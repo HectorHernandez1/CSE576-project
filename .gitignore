@@ -1,0 +1,17 @@
+# data and generated artifacts (large; regenerate with scripts/)
+data/
+artifacts/
+results/
+
+# python / uv
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# editors / os
+.vscode/
+.idea/
+.DS_Store

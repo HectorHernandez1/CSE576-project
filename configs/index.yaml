@@ -1,0 +1,69 @@
+# Single source of truth for the search-index pipeline (slide 10, box 1).
+# Small open models per the professor's guidance; no 8B models.
+
+paths:
+  data_dir: data/mrmr            # normalized MRMR copy: <subset>/{corpus.jsonl, queries.jsonl, qrels.tsv, images/}
+  artifacts_dir: artifacts       # captions/, embeddings/, index/
+  results_dir: results           # run files and metric tables
+
+dataset:
+  hf_org: MRMRbenchmark
+  subsets: [theorem, negation, design, traffic, knowledge]
+  # Subsets processed by default. `knowledge` is ~31 GB of images and needs an explicit --approve-large.
+  default_subsets: [theorem, negation, design, traffic]
+  large_subsets: [knowledge]
+  # Expected corpus sizes from the MRMR paper (Table 2); the download step asserts these.
+  expected_corpus_size:
+    knowledge: 26223
+    theorem: 14257
+    negation: 800
+    design: 700
+    traffic: 796
+  expected_query_size:
+    knowledge: 555
+    theorem: 512
+    negation: 200
+    design: 88
+    traffic: 80
+  # Images larger than this (longest side, px) are downscaled on write. Qwen2-VL rescales anyway.
+  max_image_side: 1024
+
+captioning:
+  model: Qwen/Qwen2-VL-2B-Instruct     # same captioner as MRMR's best system (54.1)
+  prompt: "Describe the image"          # MRMR appendix E.1
+  max_new_tokens: 128
+  temperature: 0.0
+  gpu_memory_utilization: 0.6            # 2B model; leaves room for other GPU users
+  max_model_len: 4096
+  # Longest image side handed to the VLM (limits vision tokens per image).
+  max_pixels: 1003520                   # 1280 * 784, vLLM/Qwen2-VL default-ish budget
+
+embedding:
+  model: Qwen/Qwen3-Embedding-0.6B      # first pass; second pass uses Qwen/Qwen3-Embedding-4B
+  alt_models: [Qwen/Qwen3-Embedding-4B]
+  max_length: 2048
+  batch_size: 32
+  dtype: bfloat16
+  normalize: true
+  # Query-side instructions (MRMR paper Table 6, text-modality rows). Documents get no instruction.
+  query_instructions:
+    knowledge: "Retrieve relevant documents that help answer the question."
+    theorem: "Retrieve relevant theorems that are involved in solving the problem."
+    negation: "Given an image caption, retrieve descriptions that have contradictory information with the image caption."
+    design: "Given a vehicle design description, retrieve the design requirements that it violates."
+    traffic: "Given a traffic case description, retrieve the driving rule documents that it violates."
+
+text_assembly:
+  # How an image is rendered into text once captioned. {n} is the 1-based image number.
+  image_template: "[Image {n}: {caption}]"
+
+index:
+  type: flat_ip                         # exact inner product over L2-normalized vectors
+  bm25:
+    stemmer: english
+    k1: 1.5
+    b: 0.75
+
+evaluation:
+  top_k: 100
+  metrics: [ndcg_cut_10, recall_100]
