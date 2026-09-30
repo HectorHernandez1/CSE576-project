@@ -1,0 +1,20 @@
+# Status (updated 2026-09-29 22:36 MST)
+
+## Running
+- nothing
+
+## Finished
+- small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
+
+## Results so far (stage 2 only: original query + captions)
+
+nDCG@10 / Recall@100 (x100), captions from Qwen2-VL-2B-Instruct, top-100 candidates. Paper reference: Qwen3-Embedding-8B row of MRMR Table 3 (nDCG@10; knowledge and theorem are means of their four categories; negation uses a different metric there).
+
+| retriever | knowledge | theorem | negation | design | traffic |
+|---|---:|---:|---:|---:|---:|
+| BM25 (captions) | pending | 20.7 / 49.5 | 8.8 / 48.5 | 18.7 / 80.7 | 15.3 / 61.6 |
+| Qwen3-Embedding-0.6B | pending | 39.5 / 74.4 | 7.7 / 55.0 | 57.7 / 100.0 | 44.0 / 84.4 |
+| Qwen3-Embedding-4B | pending | 43.5 / 77.5 | 7.4 / 50.0 | 61.9 / 100.0 | 46.6 / 93.6 |
+| paper: Qwen3-Embedding-8B | ~68.0 | ~47.3 | ~12.0 | ~67.8 | ~54.2 |
+
+Per-category and per-query numbers: `results/<captioner>/<subset>/<retriever>/metrics.json`. Logs: `logs/`.

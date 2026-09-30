@@ -25,15 +25,17 @@ dataset:
     negation: 200
     design: 88
     traffic: 80
-  # Images larger than this (longest side, px) are downscaled on write. Qwen2-VL rescales anyway.
+  # Corpus images larger than this (longest side, px) are downscaled on write. Qwen2-VL rescales anyway.
   max_image_side: 1024
+  # Query images are kept at full resolution (null = no downscaling); stage 1 will look at them directly.
+  query_max_image_side: null
 
 captioning:
   model: Qwen/Qwen2-VL-2B-Instruct     # same captioner as MRMR's best system (54.1)
   prompt: "Describe the image"          # MRMR appendix E.1
   max_new_tokens: 128
   temperature: 0.0
-  gpu_memory_utilization: 0.6            # 2B model; leaves room for other GPU users
+  gpu_memory_utilization: 0.8            # whisper-server stopped; nothing else on the GPU
   max_model_len: 4096
   # Longest image side handed to the VLM (limits vision tokens per image).
   max_pixels: 1003520                   # 1280 * 784, vLLM/Qwen2-VL default-ish budget

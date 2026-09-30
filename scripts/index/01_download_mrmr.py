@@ -36,6 +36,7 @@ def main() -> None:
             subset,
             data_dir / subset,
             max_image_side=ds["max_image_side"],
+            query_max_image_side=ds.get("query_max_image_side"),
             limit=args.limit,
             expected_corpus=ds["expected_corpus_size"].get(subset),
             expected_queries=ds["expected_query_size"].get(subset),

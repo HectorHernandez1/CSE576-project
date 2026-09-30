@@ -23,12 +23,31 @@ from mmrqr.index.captioning import CaptionCache
 log = logging.getLogger("embed")
 
 
+def encode_in_chunks(embedder: Qwen3Embedder, texts: list[str], parts_dir, chunk_size: int) -> np.ndarray:
+    """Encode `texts` in chunks saved as parts/part_XXXX.npy; a rerun resumes at the first missing chunk."""
+    parts_dir.mkdir(parents=True, exist_ok=True)
+    chunks = []
+    n_chunks = (len(texts) + chunk_size - 1) // chunk_size
+    for i in range(n_chunks):
+        part = parts_dir / f"part_{i:04d}.npy"
+        if part.exists():
+            chunks.append(np.load(part))
+            continue
+        emb = embedder.encode_docs(texts[i * chunk_size : (i + 1) * chunk_size], show_progress=n_chunks == 1)
+        np.save(part.with_suffix(".tmp.npy"), emb)
+        part.with_suffix(".tmp.npy").replace(part)
+        chunks.append(emb)
+        log.info("chunk %d/%d done (%d docs)", i + 1, n_chunks, min((i + 1) * chunk_size, len(texts)))
+    return np.concatenate(chunks, axis=0) if len(chunks) > 1 else chunks[0]
+
+
 def main() -> None:
     p = common_parser(__doc__)
     p.add_argument("--embedder", default=None, help="default: config embedding.model")
     p.add_argument("--captioner", default=None, help="default: config captioning.model")
     p.add_argument("--batch-size", type=int, default=None, help="default: config embedding.batch_size (use 8 for 4B)")
     p.add_argument("--force", action="store_true", help="re-embed even if outputs exist")
+    p.add_argument("--chunk-size", type=int, default=2048, help="docs per checkpointed chunk (resume after a crash)")
     args = p.parse_args()
     cfg, subsets, data_dir, artifacts_dir = resolve(args)
     emb_cfg = cfg["embedding"]
@@ -59,10 +78,12 @@ def main() -> None:
                 batch_size=args.batch_size or emb_cfg["batch_size"],
             )
         t0 = time.time()
-        emb = embedder.encode_docs(texts)
+        emb = encode_in_chunks(embedder, texts, out_dir / "parts", args.chunk_size)
         dt = time.time() - t0
         out_dir.mkdir(parents=True, exist_ok=True)
         np.save(out_dir / "doc_emb.npy", emb)
+        for part in (out_dir / "parts").glob("part_*.npy"):
+            part.unlink()
         (out_dir / "doc_ids.json").write_text(json.dumps([rec["id"] for rec in corpus]))
         meta = {
             "embedder": embedder_name,

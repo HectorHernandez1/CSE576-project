@@ -127,7 +127,7 @@ def image_fields(row: dict) -> list[tuple[int, bytes]]:
     return out
 
 
-def save_image(data: bytes, images_dir: Path, max_side: int) -> dict:
+def save_image(data: bytes, images_dir: Path, max_side: int | None) -> dict:
     """Write the image as images/<sha1>.<ext> (skipping if present) and return its record."""
     sha1 = hashlib.sha1(data).hexdigest()
     with Image.open(io.BytesIO(data)) as img:
@@ -138,7 +138,7 @@ def save_image(data: bytes, images_dir: Path, max_side: int) -> dict:
         if out.exists():
             return {"path": f"images/{out.name}", "sha1": sha1, "width": width, "height": height}
         images_dir.mkdir(parents=True, exist_ok=True)
-        if max(width, height) > max_side:
+        if max_side is not None and max(width, height) > max_side:
             img = img.convert("RGB") if ext == "jpg" else img.copy()
             img.thumbnail((max_side, max_side), Image.LANCZOS)
             img.save(out)
@@ -177,7 +177,7 @@ class SubsetStats:
         return sum(s.file_bytes for s in self.shards.values())
 
 
-def _record(row: dict, images_dir: Path, max_side: int, extra: tuple[str, ...] = ()) -> tuple[dict, int]:
+def _record(row: dict, images_dir: Path, max_side: int | None, extra: tuple[str, ...] = ()) -> tuple[dict, int]:
     images = []
     for n, data in image_fields(row):
         try:
@@ -197,12 +197,19 @@ def download_subset(
     org: str,
     subset: str,
     out_dir: Path,
-    max_image_side: int = 1024,
+    max_image_side: int | None = 1024,
+    query_max_image_side: int | None = None,
     limit: int | None = None,
     expected_corpus: int | None = None,
     expected_queries: int | None = None,
 ) -> SubsetStats:
-    """Materialize one subset under out_dir. Resumable per config via a `.done` marker."""
+    """Materialize one subset under out_dir.
+
+    Resumable at two levels: each parquet shard is written to `.parts/<config>/<shard>.jsonl` with a
+    `.done` marker (so a crash in a 53-shard corpus resumes at the failed shard), and each finished
+    config file (`corpus.jsonl`, ...) gets its own `.done` marker. Corpus images are downscaled to
+    `max_image_side`; query images to `query_max_image_side` (None keeps full resolution).
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
     images_dir = out_dir / "images"
     stats = SubsetStats()
@@ -217,35 +224,47 @@ def download_subset(
                 n_lines = sum(1 for _ in f) - (1 if config == "qrels" else 0)
             setattr(stats, f"{config}_rows", n_lines)
             continue
+        max_side = query_max_image_side if config == "query" else max_image_side
         shards = list_shards(org, subset, config)
+        parts_dir = out_dir / ".parts" / config
+        parts_dir.mkdir(parents=True, exist_ok=True)
         rows_written = 0
-        tmp = target.with_suffix(target.suffix + ".tmp")
-        with open(tmp, "w") as out:
-            if config == "qrels":
-                out.write("query-id\tcorpus-id\tscore\n")
-            for shard in shards:
-                if limit is not None and rows_written >= limit:
-                    break
-                url = shard_url(org, subset, shard)
-                f, pf = open_remote_parquet(url)
-                try:
-                    cols = projected_columns(pf)
-                    sstats = ShardStats(file_bytes=f.size, read_bytes=column_bytes(pf, cols))
-                    stats.shards[shard] = sstats
-                    log.info(
-                        "%s/%s: %s rows=%d reading %.0f/%.0f MB (%d cols, skipping %s)",
-                        subset, config, shard, pf.metadata.num_rows,
-                        sstats.read_bytes / 1e6, sstats.file_bytes / 1e6, len(cols),
-                        [c for c in pf.schema_arrow.names if c in SKIP_COLUMNS],
-                    )
-                    remaining = None if limit is None else limit - rows_written
+        part_files: list[Path] = []
+        for shard in shards:
+            if limit is not None and rows_written >= limit:
+                break
+            part = parts_dir / (Path(shard).stem + ".jsonl")
+            part_done = part.with_suffix(".jsonl.done")
+            part_files.append(part)
+            if part_done.exists() and limit is None:
+                with open(part) as f:
+                    n = sum(1 for _ in f)
+                rows_written += n
+                log.info("%s/%s: %s already done (%d rows), skipping", subset, config, shard, n)
+                continue
+            url = shard_url(org, subset, shard)
+            f, pf = open_remote_parquet(url)
+            n_before = rows_written
+            try:
+                cols = projected_columns(pf)
+                sstats = ShardStats(file_bytes=f.size, read_bytes=column_bytes(pf, cols))
+                stats.shards[shard] = sstats
+                log.info(
+                    "%s/%s: %s rows=%d reading %.0f/%.0f MB (%d cols, skipping %s)",
+                    subset, config, shard, pf.metadata.num_rows,
+                    sstats.read_bytes / 1e6, sstats.file_bytes / 1e6, len(cols),
+                    [c for c in pf.schema_arrow.names if c in SKIP_COLUMNS],
+                )
+                remaining = None if limit is None else limit - rows_written
+                tmp = part.with_suffix(".jsonl.tmp")
+                with open(tmp, "w") as out:
                     for row in iter_rows(pf, cols, remaining):
                         if config == "qrels":
                             q, d, score = qrels_fields(row)
                             out.write(f"{q}\t{d}\t{score}\n")
                         else:
                             extra = ("category", "question", "options", "answer") if config == "query" else ()
-                            rec, n_img = _record(row, images_dir, max_image_side, extra)
+                            rec, n_img = _record(row, images_dir, max_side, extra)
                             if config == "query":
                                 rec.setdefault("category", subset)
                                 stats.query_images += n_img
@@ -254,8 +273,21 @@ def download_subset(
                             seen_hashes.update(i["sha1"] for i in rec["images"])
                             out.write(json.dumps(rec, ensure_ascii=False) + "\n")
                         rows_written += 1
-                finally:
-                    f.close()
+                tmp.replace(part)
+                if limit is None:
+                    part_done.touch()
+                log.info("%s/%s: %s -> %d rows (%d total so far)", subset, config, shard, rows_written - n_before, rows_written)
+            finally:
+                f.close()
+        # concatenate parts into the final file
+        tmp = target.with_suffix(target.suffix + ".tmp")
+        with open(tmp, "w") as out:
+            if config == "qrels":
+                out.write("query-id\tcorpus-id\tscore\n")
+            for part in part_files:
+                with open(part) as f:
+                    for line in f:
+                        out.write(line)
         tmp.replace(target)
         if limit is None:
             marker.touch()

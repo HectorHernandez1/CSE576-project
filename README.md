@@ -83,19 +83,20 @@ captioned in ~1 min after a ~1 min vLLM startup; theorem (14,257 docs) embedded 
 
 ## Results: stage 2 only (original query + captions)
 
-nDCG@10 / Recall@100 (x100), Qwen2-VL-2B captions, top-100 candidates. Paper reference is the
-Qwen3-Embedding-**8B** row of MRMR Table 3 (nDCG@10 only; theorem is the mean of its four categories).
+<!-- results:start -->
+nDCG@10 / Recall@100 (x100), captions from Qwen2-VL-2B-Instruct, top-100 candidates. Paper reference: Qwen3-Embedding-8B row of MRMR Table 3 (nDCG@10; knowledge and theorem are means of their four categories; negation uses a different metric there).
 
-| retriever                  | theorem     | negation   | design      | traffic     |
-|----------------------------|------------:|-----------:|------------:|------------:|
-| BM25 (captions)            | 20.7 / 49.5 | 8.8 / 48.5 | 18.7 / 80.7 | 15.3 / 61.6 |
-| Qwen3-Embedding-0.6B       | 39.5 / 74.4 | 7.7 / 55.0 | 57.7 / 100  | 44.0 / 84.4 |
-| Qwen3-Embedding-4B         | see results/ | | | |
-| paper: Qwen3-Embedding-8B  | ~47.3       | 12.0       | 67.8        | 54.2        |
+| retriever | knowledge | theorem | negation | design | traffic |
+|---|---:|---:|---:|---:|---:|
+| BM25 (captions) | pending | 20.7 / 49.5 | 8.8 / 48.5 | 18.7 / 80.7 | 15.3 / 61.6 |
+| Qwen3-Embedding-0.6B | pending | 39.5 / 74.4 | 7.7 / 55.0 | 57.7 / 100.0 | 44.0 / 84.4 |
+| Qwen3-Embedding-4B | pending | 43.5 / 77.5 | 7.4 / 50.0 | 61.9 / 100.0 | 46.6 / 93.6 |
+| paper: Qwen3-Embedding-8B | ~68.0 | ~47.3 | ~12.0 | ~67.8 | ~54.2 |
+<!-- results:end -->
 
 Per-category tables and per-query scores are in `results/<captioner>/<subset>/<retriever>/metrics.json`,
-run files in `run.trec`. The paper's Negation score uses a different metric, so that column is only
-indicative.
+run files in `run.trec`. `STATUS.md` (kept current by `scripts/eval/write_status.py`) lists what has
+finished and what is running.
 
 ### Cross-check with the official evaluator
 

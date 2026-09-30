@@ -2,9 +2,12 @@
 data/
 artifacts/
 results/
+logs/
 
 # python / uv
 .venv/
+.venv-mteb/
+.mrmr-fork-src/
 __pycache__/
 *.pyc
 *.egg-info/
