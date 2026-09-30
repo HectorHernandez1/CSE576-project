@@ -1,7 +1,7 @@
 # Status (updated 2026-09-29 23:48 MST)
 
 ## Running
-- nothing
+- knowledge: caption doc + query images (Qwen2-VL-2B via vLLM) (since 09-29 23:48)
 
 ## Finished
 - small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
