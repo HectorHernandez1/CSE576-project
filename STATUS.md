@@ -1,7 +1,7 @@
 # Status (updated 2026-09-30 00:20 MST)
 
 ## Running
-- nothing
+- knowledge: eval 4B dense (since 09-30 00:20)
 
 ## Finished
 - small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
