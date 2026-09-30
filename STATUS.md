@@ -1,10 +1,11 @@
-# Status (updated 2026-09-29 22:38 MST)
+# Status (updated 2026-09-29 23:48 MST)
 
 ## Running
-- knowledge: download (26,223 docs, ~31 GB, shard-checkpointed) (since 09-29 22:38)
+- nothing
 
 ## Finished
 - small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
+- knowledge: download (26,223 docs, ~31 GB, shard-checkpointed) (09-29 23:48)
 
 ## Results so far (stage 2 only: original query + captions)
 
