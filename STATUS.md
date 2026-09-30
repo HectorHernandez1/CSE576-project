@@ -1,7 +1,7 @@
 # Status (updated 2026-09-30 00:20 MST)
 
 ## Running
-- knowledge: FAISS index (4B) (since 09-30 00:20)
+- nothing
 
 ## Finished
 - small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
@@ -13,6 +13,7 @@
 - knowledge: official cross-check (0.6B dense) (09-30 00:06)
 - knowledge: official cross-check (BM25) (09-30 00:06)
 - knowledge: embed with Qwen3-Embedding-4B (09-30 00:20)
+- knowledge: FAISS index (4B) (09-30 00:20)
 
 ## Results so far (stage 2 only: original query + captions)
 
