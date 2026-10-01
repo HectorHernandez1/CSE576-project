@@ -184,6 +184,20 @@ Paper reference (MRMR Appendix F.3, Tables 9-10): nDCG@10 of two multimodal retr
 | Ops-MM-Embedding / Qwen2.5-VL-72B | 68.5 | 40.1 |
 <!-- rewrite-results:end -->
 
+**What the table says (Oct 1, 2026).** With the strong retriever (Qwen3-Embedding-4B) the 2B rewrite hurts on
+every subset in replace mode, reproducing the paper's Table 10 finding that a weak VLM's expansion degrades a strong
+retriever; with BM25 it helps a lot (knowledge 35.4 to 50.2), the BRIGHT pattern. Gains grow with rewriter size: the
+7B beats the original query on knowledge (69.2 vs 64.8), theorem (46.0 vs 43.5) and traffic (52.0 vs 46.6) even in
+replace mode, and append adds a little more (knowledge 70.0). Two subsets resist: design, where the queries carry
+exact dimensions that every rewrite drops (replace collapses it; append keeps most of it), and negation, where the
+task needs a contradicting caption and a reasoning trace is the wrong object (the 3B often refuses outright).
+**Mode decision:** `replace` is the paper-comparable row and is what we report as "prompted VLM rewriting";
+`append` is kept in the table because it is never much worse and is the safer default when the original query
+holds specifics (design). Rewrites that answer the question instead of expanding it are common and help only
+when the answer is right; see `results/rewrites/examples.md` (two queries per subset, one helped, one hurt, with the
+2B / 3B / 7B rewrites side by side and reviewed flags) and `scripts/rewrite/02_examples.py`. Timings on the 5090:
+2B rewrites all 1,435 queries in ~3.5 min, 3B ~5 min, 7B ~10 min (after a 16 GB download); each eval pass ~1.5 min.
+
 ### Cross-check with the official evaluator
 
 `scripts/eval/crosscheck_mteb.py` feeds our run file and qrels through the official MRMR fork of MTEB

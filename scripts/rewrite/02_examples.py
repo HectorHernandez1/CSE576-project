@@ -26,9 +26,29 @@ TAG = "dense-Qwen3-Embedding-4B"
 MODE = "replace"
 MAX_CHARS = 1500
 ANSWER_RE = re.compile(
-    r"(?i)\b(the (correct |final )?answer is|answer:|final answer|correct (answer|option|statement|choice) is|"
-    r"the (organ|disease|diagnosis|theorem|rule|requirement) (is|that applies is)|therefore,? the (answer|value|result))\b"
+    r"(?i)(the (correct |final )?answer (is|to the (query|problem|question) is)|\banswer:|final answer|"
+    r"correct (answer|option|statement|choice) is|therefore,? the \w+ (is|was|would be)|\bis \*\*[A-Z][^*]+\*\*)"
 )
+# Reviewed by eye on Oct 1, 2026 (Hector asked for the flags). Keyed by (subset, query id, rewriter);
+# None removes a heuristic flag. Categories: answers / refuses / degenerate.
+REVIEWED = {
+    ("knowledge", "validation_Art_15", "Qwen2.5-VL-7B-Instruct"): "answers the question (names Hieronymus Bosch; correct, and the name is what retrieves the gold document)",
+    ("knowledge", "test_Art_93", "Qwen2-VL-2B-Instruct"): "answers the question (attributes it to John Lavery; wrong)",
+    ("knowledge", "test_Art_93", "Qwen2.5-VL-3B-Instruct"): "answers the question (one sentence naming George Lambert; wrong, nothing else to match on)",
+    ("knowledge", "test_Art_93", "Qwen2.5-VL-7B-Instruct"): "answers the question (Frank Cadogan Cowper and an invented title; wrong)",
+    ("theorem", "test_Energy_and_Power_28", "Qwen2-VL-2B-Instruct"): "degenerate: repeats one sentence until the 1,024-token cap (still retrieves the gold theorem)",
+    ("theorem", "test_Math_215", "Qwen2-VL-2B-Instruct"): "answers the question (dy/dx = k; wrong)",
+    ("theorem", "test_Math_215", "Qwen2.5-VL-3B-Instruct"): "answers the question (\"first-order linear\"; vague)",
+    ("theorem", "test_Math_215", "Qwen2.5-VL-7B-Instruct"): "answers the question (works toward a specific equation from an invented reading of the plot)",
+    ("negation", "144333", "Qwen2.5-VL-3B-Instruct"): "refuses: says there is nothing contradictory, no expansion",
+    ("negation", "144333", "Qwen2.5-VL-7B-Instruct"): None,
+    ("negation", "105014", "Qwen2.5-VL-3B-Instruct"): "refuses: says there is no contradiction to identify",
+    ("traffic", "78", "Qwen2.5-VL-3B-Instruct"): "refuses: says it cannot answer without more detail",
+    # heuristic false positives: a promise to answer, or "Answer:" used as a heading over an expansion
+    ("knowledge", "validation_Art_15", "Qwen2-VL-2B-Instruct"): None,
+    ("design", "9", "Qwen2.5-VL-3B-Instruct"): None,
+    ("traffic", "38", "Qwen2.5-VL-3B-Instruct"): None,
+}
 
 
 def per_query_ndcg(path: Path) -> dict[str, float]:
@@ -68,7 +88,24 @@ def main() -> None:
         f"Per subset: the query where rewriting helped nDCG@10 most and the one where it hurt most, by the mean change "
         f"over the three rewriters ({MODE} mode, {TAG}). Scores are nDCG@10 x100 for the original query and for each "
         f"rewrite. Rewrites longer than {MAX_CHARS} characters are clipped. A **flag** line marks rewrites that answer "
-        "the question instead of expanding it (keyword heuristic, then checked by eye).",
+        "the question instead of expanding it, refuses, or degenerates (keyword heuristic, then every flag below "
+        "was checked by eye; see REVIEWED in scripts/rewrite/02_examples.py).",
+        "",
+        "What the ten examples show:",
+        "",
+        "- **Answering is the common failure, and it cuts both ways.** All three rewriters answer the two Art "
+        "questions and the slope-field question instead of expanding them. When the answer is right (7B names "
+        "Hieronymus Bosch) the name alone retrieves the gold document; when it is a hallucinated name (three "
+        "different wrong painters for the Manchester portrait) the rewrite has nothing left to match on and nDCG "
+        "goes from 100 to 0. A retrieval reward will therefore reward correct answers, not reasoning per se.",
+        "- **Refusals are a 3B habit.** On image-only negation queries and on the sparse traffic query the 3B says "
+        "there is nothing to find, which leaves an empty query; the 7B lists candidate contradictory captions "
+        "(the right kind of expansion) and the 2B restates the prompt.",
+        "- **Design needs the original text.** The engineering queries carry exact dimensions and member names; "
+        "every rewrite drops them for generic FSAE talk, which is why `replace` collapses design (61.9 to 21.9-58.8) "
+        "and why `append` is the mode to use there.",
+        "- **2B degenerates.** Its Energy rewrite repeats one sentence to the token cap (14 percent of its theorem "
+        "rewrites hit the cap); it still retrieved the gold theorem because the first lines name the principle.",
         "",
     ]
     for subset in SUBSETS:
@@ -97,7 +134,8 @@ def main() -> None:
             out.append("")
             for rw in REWRITERS:
                 text = rewrites[rw].get(qid, "")
-                flag = flag_answer(text, q.get("options"))
+                key = (subset, qid, rw)
+                flag = REVIEWED[key] if key in REVIEWED else flag_answer(text, q.get("options"))
                 out.append(f"**{rw} rewrite** ({100 * scores[rw][qid]:.1f}):" + (f" **flag: {flag}**" if flag else ""))
                 out.append("")
                 out.append(quote(clip(text)))
