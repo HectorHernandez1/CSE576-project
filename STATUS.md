@@ -1,7 +1,7 @@
 # Status (updated 2026-09-30 20:53 MST)
 
 ## Running
-- knowledge: official cross-check (8B dense) (since 09-30 20:53)
+- nothing
 
 ## Finished
 - small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
@@ -35,6 +35,7 @@
 - knowledge: embed with Qwen3-Embedding-8B (09-30 20:53)
 - knowledge: FAISS index (8B) (09-30 20:53)
 - knowledge: eval 8B dense (09-30 20:53)
+- knowledge: official cross-check (8B dense) (09-30 20:53)
 
 ## Results so far (stage 2 only: original query + captions)
 
