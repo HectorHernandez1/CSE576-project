@@ -1,7 +1,7 @@
 # Status (updated 2026-09-30 20:32 MST)
 
 ## Running
-- nothing
+- theorem: FAISS index (8B) (since 09-30 20:32)
 
 ## Finished
 - small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
