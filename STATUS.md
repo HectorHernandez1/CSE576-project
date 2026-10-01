@@ -1,7 +1,7 @@
-# Status (updated 2026-09-30 20:23 MST)
+# Status (updated 2026-09-30 20:24 MST)
 
 ## Running
-- traffic: embed with Qwen3-Embedding-8B (since 09-30 20:23)
+- nothing
 
 ## Finished
 - small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
@@ -24,6 +24,7 @@
 - design: FAISS index (8B) (09-30 20:23)
 - design: eval 8B dense (09-30 20:23)
 - design: official cross-check (8B dense) (09-30 20:23)
+- traffic: embed with Qwen3-Embedding-8B (09-30 20:24)
 
 ## Results so far (stage 2 only: original query + captions)
 
