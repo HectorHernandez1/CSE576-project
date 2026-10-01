@@ -1,4 +1,4 @@
-# Status (updated 2026-10-01 09:36 MST)
+# Status (updated 2026-10-01 09:41 MST)
 
 ## Running
 - nothing
@@ -36,6 +36,8 @@
 - knowledge: FAISS index (8B) (09-30 20:53)
 - knowledge: eval 8B dense (09-30 20:53)
 - knowledge: official cross-check (8B dense) (09-30 20:53)
+- rewrite: Qwen2-VL-2B-Instruct: prompted rewrites, 5 subsets (10-01 09:40)
+- rewrite: Qwen2-VL-2B-Instruct: eval 4B dense + BM25 (replace, append) (10-01 09:41)
 
 ## Results so far (stage 2 only: original query + captions)
 
@@ -56,8 +58,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | Qwen3-Embedding-4B, query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
 | original query (no rewrite) | 64.8 / 91.3 | 43.5 / 77.5 | 7.4 / 50.0 | 61.9 / 100.0 | 46.6 / 93.6 |
-| Qwen2-VL-2B (replace) | pending | pending | pending | pending | pending |
-| Qwen2-VL-2B (append) | pending | pending | pending | pending | pending |
+| Qwen2-VL-2B (replace) | 60.2 / 88.3 | 42.0 / 76.8 | 5.7 / 49.5 | 31.7 / 88.6 | 41.6 / 89.3 |
+| Qwen2-VL-2B (append) | 63.9 / 91.1 | 42.7 / 77.4 | 7.8 / 49.0 | 32.6 / 98.9 | 44.0 / 90.5 |
 | Qwen2.5-VL-3B (replace) | pending | pending | pending | pending | pending |
 | Qwen2.5-VL-3B (append) | pending | pending | pending | pending | pending |
 | Qwen2.5-VL-7B (replace) | pending | pending | pending | pending | pending |
@@ -66,8 +68,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | BM25 (captions), query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
 | original query (no rewrite) | 35.4 / 70.8 | 20.7 / 49.5 | 8.8 / 48.5 | 18.7 / 80.7 | 15.3 / 61.6 |
-| Qwen2-VL-2B (replace) | pending | pending | pending | pending | pending |
-| Qwen2-VL-2B (append) | pending | pending | pending | pending | pending |
+| Qwen2-VL-2B (replace) | 50.2 / 79.0 | 27.7 / 58.5 | 6.5 / 42.5 | 25.7 / 79.5 | 33.6 / 73.3 |
+| Qwen2-VL-2B (append) | 51.0 / 82.2 | 27.8 / 59.4 | 8.6 / 51.5 | 27.0 / 86.4 | 34.2 / 76.4 |
 | Qwen2.5-VL-3B (replace) | pending | pending | pending | pending | pending |
 | Qwen2.5-VL-3B (append) | pending | pending | pending | pending | pending |
 | Qwen2.5-VL-7B (replace) | pending | pending | pending | pending | pending |
