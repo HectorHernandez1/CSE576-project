@@ -2,6 +2,9 @@
 data/
 artifacts/
 results/
+!results/rewrites/
+results/rewrites/*
+!results/rewrites/examples.md
 logs/
 
 # python / uv
