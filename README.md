@@ -113,7 +113,8 @@ which is why it reproduces while knowledge does not.
 
 Our pipeline captions every document. Re-embedding knowledge with 8B the official way (captions only on the 993
 gold-pool ids, our template otherwise) reproduces the paper: macro mean over the 16 categories 69.3 vs the paper's
-70.4 (Table 7), group means Art 71.2 / Humanities 79.7 / Medicine 53.2 / Science 73.2. Truncation is not the cause:
+70.4 (Table 7), group means Art 71.2 / Humanities 79.7 / Medicine 53.2 / Science 73.2. Also copying the official text format
+(`<caption>` substitution, query wrapped in `<...>`) gives 69.2, so the template does not matter. Truncation is not the cause:
 only 1.2% of assembled knowledge documents exceed 2048 tokens and no gold document does. The symmetric
 (all-captioned) numbers in the table above are the ones we use; they are harder and the fair setup for MM-RQR.
 
