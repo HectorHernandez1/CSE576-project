@@ -57,11 +57,14 @@ uv run python scripts/index/04_build_index.py              # FAISS flat IP + BM2
 uv run python scripts/eval/eval_stage2.py --show 2         # nDCG@10 / Recall@100 per subset and category
 ```
 
-For a second embedder, pass `--embedder Qwen/Qwen3-Embedding-4B` to steps 3, 4 and the eval.
+For a second embedder, pass `--embedder Qwen/Qwen3-Embedding-4B` to steps 3, 4 and the eval
+(`--batch-size 8`; use `--batch-size 4` for 8B). `scripts/index/run_8b_all.sh` runs the one-off 8B pass over all
+five subsets (embed, FAISS, dense eval, official cross-check); captions and BM25 are reused.
 
 Models follow MRMR's best reported setup (captions from Qwen2-VL-2B-Instruct with the prompt
 "Describe the image"; a text embedder over captioned documents), with small embedders (0.6B, then 4B)
-per the professor's guidance. Query-side instructions are the paper's Table 6; documents get none.
+per the professor's guidance. The 8B embedder was run once (Sep 30, 2026) only to reproduce the paper's
+reference row; it is not the default and is not used as the GRPO reward embedder. Query-side instructions are the paper's Table 6; documents get none.
 
 ### What the data step does
 
@@ -73,6 +76,8 @@ are resolved by `mmrqr/common/text_assembly.py` into `[Image N: <caption>]` when
 
 Observed on the four small subsets (Sep 29, 2026): download 248 MB total in ~3 min; 1,887 unique images
 captioned in ~1 min after a ~1 min vLLM startup; theorem (14,257 docs) embedded in 87 s with the 0.6B model.
+Knowledge (26,223 docs) embedded in 228 s (0.6B, batch 32), 816 s (4B, batch 8) and 1,245 s (8B, batch 4, ~17 GB
+GPU); the full 8B pass over all five subsets took 31 min on the RTX 5090.
 
 | subset   | docs   | queries | qrels | unique images |
 |----------|-------:|--------:|------:|--------------:|
