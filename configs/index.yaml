@@ -42,7 +42,7 @@ captioning:
 
 embedding:
   model: Qwen/Qwen3-Embedding-0.6B      # first pass; second pass uses Qwen/Qwen3-Embedding-4B
-  alt_models: [Qwen/Qwen3-Embedding-4B]
+  alt_models: [Qwen/Qwen3-Embedding-4B, Qwen/Qwen3-Embedding-8B]   # 8B downloaded Sep 30, 2026, not yet run; use batch_size <= 16
   max_length: 2048
   batch_size: 32
   dtype: bfloat16
