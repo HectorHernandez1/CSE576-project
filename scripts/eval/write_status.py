@@ -23,6 +23,26 @@ SUBSETS = ["knowledge", "theorem", "negation", "design", "traffic"]
 # MRMR Table 3, Qwen3-Embedding-8B row (nDCG@10). Knowledge/theorem are means of their four categories.
 PAPER_8B = {"knowledge": 68.0, "theorem": 47.3, "negation": 12.0, "design": 67.8, "traffic": 54.2}
 MARK_START, MARK_END = "<!-- results:start -->", "<!-- results:end -->"
+RW_START, RW_END = "<!-- rewrite-results:start -->", "<!-- rewrite-results:end -->"
+# Prompted-VLM rewriting (box 3 baseline): rows in this order, retrievers shown, and the original-query row.
+REWRITERS = ["Qwen2-VL-2B-Instruct", "Qwen2.5-VL-3B-Instruct", "Qwen2.5-VL-7B-Instruct"]
+REWRITE_RETRIEVERS = ["dense-Qwen3-Embedding-4B", "bm25"]
+REWRITE_MODES = ["replace", "append"]
+BASE_CAPTIONER = "Qwen2-VL-2B-Instruct"
+# MRMR Appendix F.3, Tables 9 and 10 (nDCG@10 of two *multimodal* retrievers on raw images, no captions);
+# knowledge/theorem are means of the four category groups printed there. Only those two subsets were run.
+PAPER_REWRITE = {
+    "GME-Qwen2-VL": {
+        "original": {"knowledge": (54.3 + 40.1 + 46.8 + 45.6) / 4, "theorem": (28.8 + 36.0 + 30.2 + 45.1) / 4},
+        "Qwen2-VL-2B": {"knowledge": (64.9 + 49.6 + 64.6 + 48.9) / 4, "theorem": (23.5 + 36.5 + 31.5 + 48.3) / 4},
+        "Qwen2.5-VL-72B": {"knowledge": (76.9 + 61.8 + 77.0 + 72.2) / 4, "theorem": (33.3 + 36.9 + 32.7 + 55.0) / 4},
+    },
+    "Ops-MM-Embedding": {
+        "original": {"knowledge": (79.3 + 52.5 + 70.0 + 67.8) / 4, "theorem": (27.7 + 39.5 + 30.1 + 52.3) / 4},
+        "Qwen2-VL-2B": {"knowledge": (77.2 + 45.7 + 67.1 + 58.0) / 4, "theorem": (24.7 + 35.6 + 29.5 + 50.2) / 4},
+        "Qwen2.5-VL-72B": {"knowledge": (80.5 + 55.9 + 73.1 + 64.6) / 4, "theorem": (31.8 + 39.4 + 35.3 + 53.9) / 4},
+    },
+}
 
 
 def load_steps(path: Path) -> dict:
@@ -45,6 +65,55 @@ def collect_results(results_dir: Path) -> dict[str, dict[str, dict[str, dict]]]:
             "n": all_["n_queries"],
         }
     return out
+
+
+def collect_rewrite_results(results_dir: Path) -> dict[str, dict[str, dict[str, dict[str, dict]]]]:
+    """rewriter -> mode -> retriever tag -> subset -> {'ndcg', 'recall', 'n'}  (results/rewrites/<rewriter>/eval-<mode>/<subset>/<tag>/)"""
+    out: dict = {}
+    for metrics in sorted((results_dir / "rewrites").glob("*/eval-*/*/*/metrics.json")):
+        tag_dir = metrics.parent
+        subset, mode_dir, rewriter = tag_dir.parent.name, tag_dir.parent.parent.name, tag_dir.parent.parent.parent.name
+        m = json.loads(metrics.read_text())
+        all_ = m["by_category"]["all"]
+        out.setdefault(rewriter, {}).setdefault(mode_dir.removeprefix("eval-"), {}).setdefault(m["retriever"], {})[subset] = {
+            "ndcg": 100 * all_["ndcg_cut_10"], "recall": 100 * all_["recall_100"], "n": all_["n_queries"]}
+    return out
+
+
+def _cell(r: dict | None) -> str:
+    return f"{r['ndcg']:.1f} / {r['recall']:.1f}" if r else "pending"
+
+
+def rewrite_table(base: dict[str, dict[str, dict[str, dict]]], rewrites: dict) -> str:
+    """Second results table: prompted-VLM query rewriting vs the original query, per retriever."""
+    lines = [f"nDCG@10 / Recall@100 (x100). Same index as above (captions from {BASE_CAPTIONER}); the stage-1 "
+             "rewrite either *replaces* the original query (the paper's setting) or is *appended* to it "
+             "(original text + query-image captions, then the rewrite). Rewriter prompt: BRIGHT's three steps "
+             "(identify the problem, reason about the relevant documents, draft an answer), greedy, max 1,024 new tokens.",
+             ""]
+    for tag in REWRITE_RETRIEVERS:
+        lines.append(f"| {label(tag)}, query = | " + " | ".join(SUBSETS) + " |")
+        lines.append("|---|" + "---:|" * len(SUBSETS))
+        base_tag = base.get(BASE_CAPTIONER, {}).get(tag, {})
+        lines.append("| original query (no rewrite) | " + " | ".join(_cell(base_tag.get(s)) for s in SUBSETS) + " |")
+        for rw in REWRITERS:
+            for mode in REWRITE_MODES:
+                per = rewrites.get(rw, {}).get(mode, {}).get(tag, {})
+                if not per and rw not in rewrites:
+                    lines.append(f"| {rw.removesuffix('-Instruct')} ({mode}) | " + " | ".join("pending" for _ in SUBSETS) + " |")
+                    continue
+                lines.append(f"| {rw.removesuffix('-Instruct')} ({mode}) | " + " | ".join(_cell(per.get(s)) for s in SUBSETS) + " |")
+        lines.append("")
+    lines.append("Paper reference (MRMR Appendix F.3, Tables 9-10): nDCG@10 of two multimodal retrievers over raw "
+                 "images (no captions), original query vs. rewrite *replacing* it; knowledge/theorem only, means of "
+                 "the four category groups printed there.")
+    lines.append("")
+    lines.append("| paper: retriever / query | knowledge | theorem |")
+    lines.append("|---|---:|---:|")
+    for retriever, rows in PAPER_REWRITE.items():
+        for query, vals in rows.items():
+            lines.append(f"| {retriever} / {query} | {vals['knowledge']:.1f} | {vals['theorem']:.1f} |")
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def label(tag: str) -> str:
@@ -74,7 +143,7 @@ def results_table(results: dict[str, dict[str, dict[str, dict]]]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def render_status(steps: dict, table: str) -> str:
+def render_status(steps: dict, table: str, rw_table: str) -> str:
     now = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M %Z")
     lines = [f"# Status (updated {now})", ""]
     lines.append("## Running")
@@ -90,17 +159,22 @@ def render_status(steps: dict, table: str) -> str:
     lines.append("## Results so far (stage 2 only: original query + captions)")
     lines.append("")
     lines.append(table)
-    lines.append("Per-category and per-query numbers: `results/<captioner>/<subset>/<retriever>/metrics.json`. "
-                 "Logs: `logs/`.")
+    lines.append("## Results so far (prompted-VLM query rewriting, row 2)")
+    lines.append("")
+    lines.append(rw_table)
+    lines.append("Per-category and per-query numbers: `results/<captioner>/<subset>/<retriever>/metrics.json` and "
+                 "`results/rewrites/<rewriter>/eval-<mode>/<subset>/<retriever>/metrics.json`; rewrites in "
+                 "`results/rewrites/<rewriter>/<subset>.jsonl`. Logs: `logs/`.")
     return "\n".join(lines) + "\n"
 
 
-def patch_readme(readme: Path, table: str) -> None:
+def patch_readme(readme: Path, table: str, rw_table: str) -> None:
     text = readme.read_text()
-    if MARK_START not in text or MARK_END not in text:
-        return
-    pattern = re.compile(re.escape(MARK_START) + ".*?" + re.escape(MARK_END), re.DOTALL)
-    readme.write_text(pattern.sub(f"{MARK_START}\n{table}{MARK_END}", text))
+    for start, end, body in ((MARK_START, MARK_END, table), (RW_START, RW_END, rw_table)):
+        if start in text and end in text:
+            pattern = re.compile(re.escape(start) + ".*?" + re.escape(end), re.DOTALL)
+            text = pattern.sub(lambda _m: f"{start}\n{body}{end}", text)
+    readme.write_text(text)
 
 
 def main() -> None:
@@ -126,9 +200,11 @@ def main() -> None:
         steps["running"] = None
     steps_path.write_text(json.dumps(steps, indent=2))
 
-    table = results_table(collect_results(cfg["paths"]["results_dir"]))
-    (REPO_ROOT / "STATUS.md").write_text(render_status(steps, table))
-    patch_readme(REPO_ROOT / "README.md", table)
+    base = collect_results(cfg["paths"]["results_dir"])
+    table = results_table(base)
+    rw_table = rewrite_table(base, collect_rewrite_results(cfg["paths"]["results_dir"]))
+    (REPO_ROOT / "STATUS.md").write_text(render_status(steps, table, rw_table))
+    patch_readme(REPO_ROOT / "README.md", table, rw_table)
     print((REPO_ROOT / "STATUS.md").read_text())
 
 

@@ -7,8 +7,9 @@ search query (trained with GRPO, our contribution); **stage 2** an off-the-shelf
 captioned document index. Evaluated on [MRMR](https://huggingface.co/MRMRbenchmark).
 
 This repo currently contains **box 1 of the plan: the one-time search-index setup**
-(MRMR corpus -> caption images -> embed documents -> vector + BM25 index), plus the stage-2-only
-evaluation used to validate it ("2 only" row of the experiment table).
+(MRMR corpus -> caption images -> embed documents -> vector + BM25 index), the stage-2-only
+evaluation used to validate it ("2 only", row 1 of the experiment table), and the **prompted-VLM query
+rewriting baseline** (row 2: a zero-shot VLM rewrites the query before the same retrieval).
 
 ## Layout
 
@@ -16,9 +17,10 @@ evaluation used to validate it ("2 only" row of the experiment table).
 mmrqr/common/    data loading, text assembly, embedding, evaluation   (shared by everything)
 mmrqr/index/     captioning, indexing, retrieval                     (box 1)
 mmrqr/train/     GRPO training                                       (box 2, reserved)
-mmrqr/rewrite/   stage-1 rewriters                                   (box 3, reserved)
+mmrqr/rewrite/   stage-1 rewriters: prompted-VLM baseline (box 3); MM-RQR policy later
 scripts/index/   01_download_mrmr, 02_caption_images, 03_embed_corpus, 04_build_index
-scripts/eval/    eval_stage2, crosscheck_mteb
+scripts/rewrite/ 01_prompted_vlm (row 2 baseline), run_prompted_vlm.sh (driver)
+scripts/eval/    eval_stage2 (original or rewritten queries), crosscheck_mteb, write_status
 configs/         index.yaml is the single source of truth for models, prompts, paths
 ```
 
@@ -122,6 +124,66 @@ Per-category tables and per-query scores are in `results/<captioner>/<subset>/<r
 run files in `run.trec`. `STATUS.md` (kept current by `scripts/eval/write_status.py`) lists what has
 finished and what is running.
 
+## Results: prompted-VLM query rewriting (row 2)
+
+The paper's test-time-scaling baseline (MRMR Section 5.2 / Appendix F.3): a VLM is prompted with the query
+images + text to write a reasoning trace, which becomes the search query. MRMR gives no verbatim prompt; it says
+it follows BRIGHT (Su et al., 2025), whose prompt is "(1) Identify the essential problem in the post. (2) Think
+step by step to reason about what should be included in the relevant documents. (3) Draft an answer." We use
+those three steps preceded by the subset's multimodal task instruction (MRMR Table 6), see `rewrite:` in
+`configs/index.yaml`. Images are placed at their `<image N>` positions in the chat prompt; decoding is greedy
+with at most 1,024 new tokens (the paper did not cap length; its 2B rewrites averaged ~700 GPT-2 tokens).
+
+```bash
+uv run python scripts/rewrite/01_prompted_vlm.py --model Qwen/Qwen2-VL-2B-Instruct --subset knowledge theorem negation design traffic
+uv run python scripts/eval/eval_stage2.py --rewrites results/rewrites/Qwen2-VL-2B-Instruct \
+    --rewrite-mode replace append --embedder Qwen/Qwen3-Embedding-4B --batch-size 8
+nohup scripts/rewrite/run_prompted_vlm.sh > logs/driver_rewrite.log 2>&1 &   # all three rewriters, both modes
+```
+
+Rewrites are `results/rewrites/<model>/<subset>.jsonl` (`{"query_id", "text", "finish_reason", "n_tokens"}`),
+resumable per query. **Replace vs. append:** the paper replaces the original query with the trace; we also run
+the rewrite appended to the original assembled query (text + query-image captions). Both are reported because
+they are only an extra eval pass over the same rewrites; `replace` is the paper-comparable row. Rewriters are
+Qwen2-VL-2B-Instruct (the paper's weak VLM, as a sanity check), Qwen2.5-VL-3B-Instruct and
+Qwen2.5-VL-7B-Instruct (the MM-RQR policy candidates); the 72B rewriter is skipped. Retrieval uses the
+Qwen3-Embedding-4B index and BM25 from the table above.
+
+<!-- rewrite-results:start -->
+nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Instruct); the stage-1 rewrite either *replaces* the original query (the paper's setting) or is *appended* to it (original text + query-image captions, then the rewrite). Rewriter prompt: BRIGHT's three steps (identify the problem, reason about the relevant documents, draft an answer), greedy, max 1,024 new tokens.
+
+| Qwen3-Embedding-4B, query = | knowledge | theorem | negation | design | traffic |
+|---|---:|---:|---:|---:|---:|
+| original query (no rewrite) | 64.8 / 91.3 | 43.5 / 77.5 | 7.4 / 50.0 | 61.9 / 100.0 | 46.6 / 93.6 |
+| Qwen2-VL-2B (replace) | pending | pending | pending | pending | pending |
+| Qwen2-VL-2B (append) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-3B (replace) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-3B (append) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-7B (replace) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-7B (append) | pending | pending | pending | pending | pending |
+
+| BM25 (captions), query = | knowledge | theorem | negation | design | traffic |
+|---|---:|---:|---:|---:|---:|
+| original query (no rewrite) | 35.4 / 70.8 | 20.7 / 49.5 | 8.8 / 48.5 | 18.7 / 80.7 | 15.3 / 61.6 |
+| Qwen2-VL-2B (replace) | pending | pending | pending | pending | pending |
+| Qwen2-VL-2B (append) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-3B (replace) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-3B (append) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-7B (replace) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-7B (append) | pending | pending | pending | pending | pending |
+
+Paper reference (MRMR Appendix F.3, Tables 9-10): nDCG@10 of two multimodal retrievers over raw images (no captions), original query vs. rewrite *replacing* it; knowledge/theorem only, means of the four category groups printed there.
+
+| paper: retriever / query | knowledge | theorem |
+|---|---:|---:|
+| GME-Qwen2-VL / original | 46.7 | 35.0 |
+| GME-Qwen2-VL / Qwen2-VL-2B | 57.0 | 35.0 |
+| GME-Qwen2-VL / Qwen2.5-VL-72B | 72.0 | 39.5 |
+| Ops-MM-Embedding / original | 67.4 | 37.4 |
+| Ops-MM-Embedding / Qwen2-VL-2B | 62.0 | 35.0 |
+| Ops-MM-Embedding / Qwen2.5-VL-72B | 68.5 | 40.1 |
+<!-- rewrite-results:end -->
+
 ### Cross-check with the official evaluator
 
 `scripts/eval/crosscheck_mteb.py` feeds our run file and qrels through the official MRMR fork of MTEB
@@ -141,4 +203,4 @@ Recall@100 agree to 5 decimals (the fork rounds to 5). To repeat it, install the
 - `knowledge` subset (26,223 docs, ~31 GB of images): needs an explicit OK, then
   `01_download_mrmr.py --subset knowledge --approve-large` and the same four steps.
 - Box 2 (GRPO training of the stage-1 rewriter) reuses `mmrqr/common/embedding.py` and the saved
-  `doc_emb.npy` for the reward; box 3 baselines plug a rewritten query string into `eval_stage2.py`.
+  `doc_emb.npy` for the reward; its rewrites plug into `eval_stage2.py --rewrites` exactly like the prompted baseline.

@@ -1,4 +1,4 @@
-# Single source of truth for the search-index pipeline (slide 10, box 1).
+# Single source of truth for the search-index pipeline (slide 10, box 1) and the stage-1 baselines (box 3).
 # Small open models per the professor's guidance; no 8B models.
 
 paths:
@@ -69,3 +69,28 @@ index:
 evaluation:
   top_k: 100
   metrics: [ndcg_cut_10, recall_100]
+
+rewrite:
+  # Prompted (zero-shot) VLM query rewriting, the paper's test-time-scaling baseline (MRMR §5.2 / App. F.3).
+  # MRMR gives no verbatim prompt; it says it follows BRIGHT (Su et al., 2025), whose prompt is the three
+  # numbered steps below. The first line is the subset's multimodal retrieval instruction (MRMR Table 6),
+  # which BRIGHT's StackExchange-only prompt did not need.
+  models: [Qwen/Qwen2-VL-2B-Instruct, Qwen/Qwen2.5-VL-3B-Instruct, Qwen/Qwen2.5-VL-7B-Instruct]
+  out_dir: results/rewrites         # <out_dir>/<model>/<subset>.jsonl, evals under <out_dir>/<model>/eval-<mode>/
+  max_new_tokens: 1024              # paper did not cap length (2B averaged ~700 GPT-2 tokens, 72B ~1,200)
+  temperature: 0.0
+  gpu_memory_utilization: 0.75      # desktop holds ~5 GB of the 5090
+  max_model_len: 16384              # up to 6 query images x ~1.3k vision tokens + prompt + 1k output
+  max_pixels: 1003520
+  max_images: 8
+  prompt_template: |
+    {task}
+    (1) Identify the essential problem in the query above (text and image(s)).
+    (2) Think step by step to reason about what should be included in the relevant documents.
+    (3) Draft an answer.
+  tasks:
+    knowledge: "Task: retrieve relevant documents that help answer the question."
+    theorem: "Task: retrieve relevant theorems that are involved in solving the problem."
+    negation: "Task: given an image, retrieve descriptions that have contradictory information with the image."
+    design: "Task: given a vehicle design, retrieve the design requirements that it violates."
+    traffic: "Task: given a traffic case, retrieve the driving rule documents that it violates."

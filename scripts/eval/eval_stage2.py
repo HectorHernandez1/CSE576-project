@@ -7,6 +7,12 @@ Qwen3-Embedding-8B with Qwen2-VL-2B captions. Any stage-1 rewriter later plugs i
     uv run python scripts/eval/eval_stage2.py                      # dense + bm25, default models
     uv run python scripts/eval/eval_stage2.py --retriever dense --embedder Qwen/Qwen3-Embedding-4B
     uv run python scripts/eval/eval_stage2.py --subset theorem --show 3   # print top-3 vs gold
+
+With a stage-1 rewriter's output (results/rewrites/<model>/<subset>.jsonl from scripts/rewrite/), the rewrite
+either replaces the original query or is appended to it; results then go under <rewrites>/eval-<mode>/:
+
+    uv run python scripts/eval/eval_stage2.py --rewrites results/rewrites/Qwen2-VL-2B-Instruct \
+        --rewrite-mode replace append --embedder Qwen/Qwen3-Embedding-4B --batch-size 8
 """
 
 from __future__ import annotations
@@ -22,6 +28,7 @@ from mmrqr.common.mrmr_data import load_subset
 from mmrqr.common.text_assembly import query_text
 from mmrqr.index.captioning import CaptionCache
 from mmrqr.index.retrieval import BM25Retriever, DenseRetriever
+from mmrqr.rewrite.rewrites import MODES, apply_rewrite, load_rewrites
 
 log = logging.getLogger("eval")
 
@@ -44,6 +51,9 @@ def main() -> None:
     p.add_argument("--k", type=int, default=None, help="candidates per query (default: config evaluation.top_k)")
     p.add_argument("--results-dir", default=None)
     p.add_argument("--show", type=int, default=0, help="print top-3 vs gold for the first N queries per subset")
+    p.add_argument("--rewrites", default=None, help="directory with <subset>.jsonl rewritten queries (stage-1 output)")
+    p.add_argument("--rewrite-mode", nargs="+", choices=MODES, default=["replace"],
+                   help="how a rewrite is used as the query: replace it or append it to the original")
     args = p.parse_args()
     cfg, subsets, data_dir, artifacts_dir = resolve(args)
     embedder_name = args.embedder or cfg["embedding"]["model"]
@@ -55,6 +65,12 @@ def main() -> None:
     results_dir = Path(args.results_dir) if args.results_dir else cfg["paths"]["results_dir"]
     if not results_dir.is_absolute():
         results_dir = REPO_ROOT / results_dir
+    rewrites_dir = Path(args.rewrites) if args.rewrites else None
+    if rewrites_dir and not rewrites_dir.is_absolute():
+        rewrites_dir = REPO_ROOT / rewrites_dir
+    # (mode, output root): the plain stage-2 run has one "mode" (original query) under results/<captioner>/
+    variants = [(m, rewrites_dir / f"eval-{m}") for m in args.rewrite_mode] if rewrites_dir \
+        else [(None, results_dir / layout.captioner)]
 
     cache = CaptionCache(layout.captions_file)
     retrievers = ["dense", "bm25"] if args.retriever == "both" else [args.retriever]
@@ -62,20 +78,27 @@ def main() -> None:
                              dtype=cfg["embedding"]["dtype"], batch_size=args.batch_size or cfg["embedding"]["batch_size"]) \
         if "dense" in retrievers else None
 
-    summary: dict[str, dict[str, dict]] = {}
+    summaries: dict[str, dict[str, dict[str, dict]]] = {str(root): {} for _, root in variants}
     for subset in subsets:
         corpus, queries, qrels_path = load_subset(data_dir, subset)
         if args.limit:
             queries = queries[: args.limit]
         qrels = load_qrels(qrels_path)
         qids = [q["id"] for q in queries]
-        texts = [query_text(q, cache.captions, template) for q in queries]
+        originals = [query_text(q, cache.captions, template) for q in queries]
         categories = {q["id"]: q.get("category") or subset for q in queries}
         missing = sum(1 for q in queries for img in q["images"] if img["sha1"] not in cache)
         if missing:
             log.warning("%s: %d query images have no caption", subset, missing)
+        rewrites = load_rewrites(rewrites_dir / f"{subset}.jsonl") if rewrites_dir else {}
+        if rewrites_dir:
+            absent = [q for q in qids if not rewrites.get(q, "").strip()]
+            if absent:
+                log.warning("%s: %d/%d queries have no rewrite; using the original query for them", subset, len(absent), len(qids))
 
-        for name in retrievers:
+        for (mode, out_root), name in ((v, r) for v in variants for r in retrievers):
+            texts = originals if mode is None else [apply_rewrite(o, rewrites.get(q), mode) for o, q in zip(originals, qids)]
+            summary = summaries[str(out_root)]
             if name == "dense":
                 vecs = embedder.encode_queries(texts, cfg["embedding"]["query_instructions"][subset])
                 run = DenseRetriever(layout.dense_index_dir(subset)).search(qids, vecs, k)
@@ -85,12 +108,13 @@ def main() -> None:
                 tag = "bm25"
             per_query = evaluate(run, {q: d for q, d in qrels.items() if q in set(qids)}, metrics)
             by_cat = mean_by_category(per_query, categories)
-            out = results_dir / layout.captioner / subset / tag
+            out = out_root / subset / tag
             out.mkdir(parents=True, exist_ok=True)
             write_run(run, out / "run.trec", tag)
-            save_json({"subset": subset, "retriever": tag, "k": k, "by_category": by_cat, "per_query": per_query},
-                      out / "metrics.json")
-            print_table(f"{subset} / {tag}", by_cat, metrics)
+            save_json({"subset": subset, "retriever": tag, "k": k, "rewrite_mode": mode,
+                       "rewrites": str(rewrites_dir) if rewrites_dir else None,
+                       "by_category": by_cat, "per_query": per_query}, out / "metrics.json")
+            print_table(f"{subset} / {tag}" if mode is None else f"{subset} / {mode} / {tag}", by_cat, metrics)
             summary.setdefault(tag, {})[subset] = by_cat["all"]
 
             for q in queries[: args.show]:
@@ -99,12 +123,14 @@ def main() -> None:
                 hit = "HIT" if set(top) & set(gold) else "miss"
                 print(f"  [{hit}] {q['id']}: top3={top} gold={gold}\n        q: {texts[qids.index(q['id'])][:160]!r}")
 
-    print("\n== summary (nDCG@10 / Recall@100, x100)")
-    print(f"{'retriever':28s} " + " ".join(f"{s:>16s}" for s in subsets))
-    for tag, per_subset in summary.items():
-        cells = [f"{100 * per_subset[s]['ndcg_cut_10']:6.1f}/{100 * per_subset[s]['recall_100']:6.1f}" if s in per_subset else "" for s in subsets]
-        print(f"{tag:28s} " + " ".join(f"{c:>16s}" for c in cells))
-    save_json(summary, results_dir / layout.captioner / "summary.json")
+    for (mode, out_root) in variants:
+        summary = summaries[str(out_root)]
+        print(f"\n== summary (nDCG@10 / Recall@100, x100)" + (f", rewrite mode = {mode}" if mode else ""))
+        print(f"{'retriever':28s} " + " ".join(f"{s:>16s}" for s in subsets))
+        for tag, per_subset in summary.items():
+            cells = [f"{100 * per_subset[s]['ndcg_cut_10']:6.1f}/{100 * per_subset[s]['recall_100']:6.1f}" if s in per_subset else "" for s in subsets]
+            print(f"{tag:28s} " + " ".join(f"{c:>16s}" for c in cells))
+        save_json(summary, out_root / "summary.json")
 
 
 if __name__ == "__main__":

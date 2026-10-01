@@ -1,4 +1,4 @@
-# Status (updated 2026-09-30 20:53 MST)
+# Status (updated 2026-10-01 09:36 MST)
 
 ## Running
 - nothing
@@ -49,4 +49,39 @@ nDCG@10 / Recall@100 (x100), captions from Qwen2-VL-2B-Instruct, top-100 candida
 | Qwen3-Embedding-8B | 63.4 / 91.8 | 48.2 / 83.7 | 11.1 / 53.5 | 71.3 / 100.0 | 56.9 / 93.6 |
 | paper: Qwen3-Embedding-8B | ~68.0 | ~47.3 | ~12.0 | ~67.8 | ~54.2 |
 
-Per-category and per-query numbers: `results/<captioner>/<subset>/<retriever>/metrics.json`. Logs: `logs/`.
+## Results so far (prompted-VLM query rewriting, row 2)
+
+nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Instruct); the stage-1 rewrite either *replaces* the original query (the paper's setting) or is *appended* to it (original text + query-image captions, then the rewrite). Rewriter prompt: BRIGHT's three steps (identify the problem, reason about the relevant documents, draft an answer), greedy, max 1,024 new tokens.
+
+| Qwen3-Embedding-4B, query = | knowledge | theorem | negation | design | traffic |
+|---|---:|---:|---:|---:|---:|
+| original query (no rewrite) | 64.8 / 91.3 | 43.5 / 77.5 | 7.4 / 50.0 | 61.9 / 100.0 | 46.6 / 93.6 |
+| Qwen2-VL-2B (replace) | pending | pending | pending | pending | pending |
+| Qwen2-VL-2B (append) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-3B (replace) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-3B (append) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-7B (replace) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-7B (append) | pending | pending | pending | pending | pending |
+
+| BM25 (captions), query = | knowledge | theorem | negation | design | traffic |
+|---|---:|---:|---:|---:|---:|
+| original query (no rewrite) | 35.4 / 70.8 | 20.7 / 49.5 | 8.8 / 48.5 | 18.7 / 80.7 | 15.3 / 61.6 |
+| Qwen2-VL-2B (replace) | pending | pending | pending | pending | pending |
+| Qwen2-VL-2B (append) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-3B (replace) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-3B (append) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-7B (replace) | pending | pending | pending | pending | pending |
+| Qwen2.5-VL-7B (append) | pending | pending | pending | pending | pending |
+
+Paper reference (MRMR Appendix F.3, Tables 9-10): nDCG@10 of two multimodal retrievers over raw images (no captions), original query vs. rewrite *replacing* it; knowledge/theorem only, means of the four category groups printed there.
+
+| paper: retriever / query | knowledge | theorem |
+|---|---:|---:|
+| GME-Qwen2-VL / original | 46.7 | 35.0 |
+| GME-Qwen2-VL / Qwen2-VL-2B | 57.0 | 35.0 |
+| GME-Qwen2-VL / Qwen2.5-VL-72B | 72.0 | 39.5 |
+| Ops-MM-Embedding / original | 67.4 | 37.4 |
+| Ops-MM-Embedding / Qwen2-VL-2B | 62.0 | 35.0 |
+| Ops-MM-Embedding / Qwen2.5-VL-72B | 68.5 | 40.1 |
+
+Per-category and per-query numbers: `results/<captioner>/<subset>/<retriever>/metrics.json` and `results/rewrites/<rewriter>/eval-<mode>/<subset>/<retriever>/metrics.json`; rewrites in `results/rewrites/<rewriter>/<subset>.jsonl`. Logs: `logs/`.
