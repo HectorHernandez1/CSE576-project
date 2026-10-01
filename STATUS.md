@@ -1,7 +1,7 @@
 # Status (updated 2026-09-30 20:23 MST)
 
 ## Running
-- design: eval 8B dense (since 09-30 20:23)
+- nothing
 
 ## Finished
 - small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
@@ -22,6 +22,7 @@
 - negation: official cross-check (8B dense) (09-30 20:23)
 - design: embed with Qwen3-Embedding-8B (09-30 20:23)
 - design: FAISS index (8B) (09-30 20:23)
+- design: eval 8B dense (09-30 20:23)
 
 ## Results so far (stage 2 only: original query + captions)
 
@@ -32,7 +33,7 @@ nDCG@10 / Recall@100 (x100), captions from Qwen2-VL-2B-Instruct, top-100 candida
 | BM25 (captions) | 35.4 / 70.8 | 20.7 / 49.5 | 8.8 / 48.5 | 18.7 / 80.7 | 15.3 / 61.6 |
 | Qwen3-Embedding-0.6B | 54.7 / 85.8 | 39.5 / 74.4 | 7.7 / 55.0 | 57.7 / 100.0 | 44.0 / 84.4 |
 | Qwen3-Embedding-4B | 64.8 / 91.3 | 43.5 / 77.5 | 7.4 / 50.0 | 61.9 / 100.0 | 46.6 / 93.6 |
-| Qwen3-Embedding-8B | pending | pending | 11.1 / 53.5 | pending | pending |
+| Qwen3-Embedding-8B | pending | pending | 11.1 / 53.5 | 71.3 / 100.0 | pending |
 | paper: Qwen3-Embedding-8B | ~68.0 | ~47.3 | ~12.0 | ~67.8 | ~54.2 |
 
 Per-category and per-query numbers: `results/<captioner>/<subset>/<retriever>/metrics.json`. Logs: `logs/`.
