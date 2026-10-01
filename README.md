@@ -100,6 +100,23 @@ nDCG@10 / Recall@100 (x100), captions from Qwen2-VL-2B-Instruct, top-100 candida
 | paper: Qwen3-Embedding-8B | ~68.0 | ~47.3 | ~12.0 | ~67.8 | ~54.2 |
 <!-- results:end -->
 
+#### Why our knowledge number is below the paper's 8B row
+
+Verified Sep 30, 2026 (`scripts/eval/official_emulation_knowledge.py`, log `logs/official_emulation_8B.log`).
+The paper's T2T baseline (`mteb/tasks/Retrieval/eng/KnowledgeRetrieval.py` in the official fork) loads the older
+`MMB-25/knowledge` copy, whose `corpus` config holds only the 993 gold-pool documents and whose `pin_p` config
+holds the 25,230 distractors (our `MRMRbenchmark/knowledge` corpus is exactly their union). Captions are substituted
+only into the `corpus` config; `pin_p` rows are appended with raw text and their `<image N>` placeholders left
+uncaptioned. Half of the knowledge distractors contain images, so the official run embeds gold documents with
+richer text than the distractors. Theorem is unaffected (4% of gold and 0% of distractor documents have images),
+which is why it reproduces while knowledge does not.
+
+Our pipeline captions every document. Re-embedding knowledge with 8B the official way (captions only on the 993
+gold-pool ids, our template otherwise) reproduces the paper: macro mean over the 16 categories 69.3 vs the paper's
+70.4 (Table 7), group means Art 71.2 / Humanities 79.7 / Medicine 53.2 / Science 73.2. Truncation is not the cause:
+only 1.2% of assembled knowledge documents exceed 2048 tokens and no gold document does. The symmetric
+(all-captioned) numbers in the table above are the ones we use; they are harder and the fair setup for MM-RQR.
+
 Per-category tables and per-query scores are in `results/<captioner>/<subset>/<retriever>/metrics.json`,
 run files in `run.trec`. `STATUS.md` (kept current by `scripts/eval/write_status.py`) lists what has
 finished and what is running.
