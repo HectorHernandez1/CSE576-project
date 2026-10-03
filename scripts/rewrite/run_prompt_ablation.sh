@@ -29,11 +29,12 @@ commit() {
 }
 
 # vLLM asks for a fixed fraction of the whole GPU and refuses to start if that much is not free. The desktop and
-# whisper-server hold a varying 5-8 GB, so size the fraction from what is free now (1 GB headroom, at most 0.75,
+# whisper-server hold a varying 5-8 GB, so size the fraction from what is free now (3 GB headroom for the vision
+# encoder's peak, which vLLM under-profiles; at most 0.75,
 # the value the v0 run used). This only changes KV-cache headroom, never the greedy outputs.
 gpu_frac() {
   nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits | \
-    awk -F', ' '{f=($2-$1-1024)/$2; if (f>0.75) f=0.75; printf "%.2f", f}'
+    awk -F', ' '{f=($2-$1-3072)/$2; if (f>0.75) f=0.75; printf "%.2f", f}'
 }
 
 is_done() { grep -qF "\"$1 (" logs/steps.json 2>/dev/null; }
