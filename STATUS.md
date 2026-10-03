@@ -1,10 +1,7 @@
-# Status (updated 2026-10-02 18:35 MST)
+# Status (updated 2026-10-02 19:05 MST)
 
 ## Running
 - nothing
-
-## Failed
-- ablation v1_keep_specifics: Qwen2-VL-2B-Instruct: prompted rewrites, 5 subsets (10-02 18:35), see logs/
 
 ## Finished
 - small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
@@ -51,6 +48,18 @@
 - ablation v0: Qwen2.5-VL-3B-Instruct: eval 8B (replace, append) (10-02 18:30)
 - ablation v0: Qwen2.5-VL-7B-Instruct: eval BM25 + 0.6B (replace, append) (10-02 18:31)
 - ablation v0: Qwen2.5-VL-7B-Instruct: eval 8B (replace, append) (10-02 18:34)
+- ablation v1_keep_specifics: Qwen2-VL-2B-Instruct: prompted rewrites, 5 subsets (10-02 18:39)
+- ablation v1_keep_specifics: Qwen2-VL-2B-Instruct: eval BM25 + 0.6B (replace, append) (10-02 18:39)
+- ablation v1_keep_specifics: Qwen2-VL-2B-Instruct: eval 4B (replace, append) (10-02 18:41)
+- ablation v1_keep_specifics: Qwen2-VL-2B-Instruct: eval 8B (replace, append) (10-02 18:43)
+- ablation v1_keep_specifics: Qwen2.5-VL-3B-Instruct: prompted rewrites, 5 subsets (10-02 18:48)
+- ablation v1_keep_specifics: Qwen2.5-VL-3B-Instruct: eval BM25 + 0.6B (replace, append) (10-02 18:49)
+- ablation v1_keep_specifics: Qwen2.5-VL-3B-Instruct: eval 4B (replace, append) (10-02 18:50)
+- ablation v1_keep_specifics: Qwen2.5-VL-3B-Instruct: eval 8B (replace, append) (10-02 18:52)
+- ablation v1_keep_specifics: Qwen2.5-VL-7B-Instruct: prompted rewrites, 5 subsets (10-02 19:00)
+- ablation v1_keep_specifics: Qwen2.5-VL-7B-Instruct: eval BM25 + 0.6B (replace, append) (10-02 19:01)
+- ablation v1_keep_specifics: Qwen2.5-VL-7B-Instruct: eval 4B (replace, append) (10-02 19:03)
+- ablation v1_keep_specifics: Qwen2.5-VL-7B-Instruct: eval 8B (replace, append) (10-02 19:05)
 
 ## Results so far (stage 2 only: original query + captions)
 
