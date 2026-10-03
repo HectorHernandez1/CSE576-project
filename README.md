@@ -198,6 +198,15 @@ when the answer is right; see `results/rewrites/examples.md` (two queries per su
 2B / 3B / 7B rewrites side by side and reviewed flags) and `scripts/rewrite/02_examples.py`. Timings on the 5090:
 2B rewrites all 1,435 queries in ~3.5 min, 3B ~5 min, 7B ~10 min (after a 16 GB download); each eval pass ~1.5 min.
 
+**Prompt ablation (Oct 2, 2026).** Two variants of the rewriter prompt test the two failure modes above: `v1_keep_specifics`
+adds "keep every number, name, measurement, and technical term from the original query verbatim" (aimed at design),
+and `v2_no_guessing` replaces step (3) with "draft the answer only if confident, otherwise list the concepts, terms and
+entities a relevant document would contain" (aimed at hallucinated names on knowledge). Both run with the same three
+rewriters and settings, scored by all four retrievers (BM25, Qwen3-Embedding-0.6B/4B/8B) in replace and append mode;
+the v0 control above is re-scored on 0.6B and 8B so every cell is comparable. Prompts, tables, findings and examples:
+[results/rewrites_ablation/RESULTS.md](results/rewrites_ablation/RESULTS.md), `PROMPTS.md` and `examples.md` in the same
+folder; driver `scripts/rewrite/run_prompt_ablation.sh` (variants live under `rewrite.prompts` in `configs/index.yaml`).
+
 ### Cross-check with the official evaluator
 
 `scripts/eval/crosscheck_mteb.py` feeds our run file and qrels through the official MRMR fork of MTEB

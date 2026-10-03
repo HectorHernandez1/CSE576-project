@@ -131,7 +131,9 @@ class VLLMRewriter:
         subset: str,
         store: RewriteStore,
         batch_size: int = 32,
+        extra: Mapping | None = None,
     ) -> int:
+        """Rewrite the queries not yet in `store`; `extra` fields (e.g. the prompt variant name) go into each record."""
         todo = [q for q in queries if str(q["id"]) not in store.done]
         log.info("%s: %d queries, %d already rewritten, %d to do", subset, len(queries), len(queries) - len(todo), len(todo))
         done = 0
@@ -148,7 +150,7 @@ class VLLMRewriter:
                 continue
             outs = self.rewrite(inputs)
             store.add_many(
-                {"query_id": str(q["id"]), "text": text, "model": self.model, "finish_reason": reason, "n_tokens": n}
+                {"query_id": str(q["id"]), "text": text, "model": self.model, "finish_reason": reason, "n_tokens": n, **(extra or {})}
                 for q, (text, reason, n) in zip(kept, outs)
             )
             done += len(kept)

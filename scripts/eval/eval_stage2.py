@@ -54,6 +54,9 @@ def main() -> None:
     p.add_argument("--rewrites", default=None, help="directory with <subset>.jsonl rewritten queries (stage-1 output)")
     p.add_argument("--rewrite-mode", nargs="+", choices=MODES, default=["replace"],
                    help="how a rewrite is used as the query: replace it or append it to the original")
+    p.add_argument("--eval-out", default=None,
+                   help="with --rewrites: write eval-<mode>/ under this directory instead of next to the rewrites "
+                        "(the rewrites directory is then only read)")
     args = p.parse_args()
     cfg, subsets, data_dir, artifacts_dir = resolve(args)
     embedder_name = args.embedder or cfg["embedding"]["model"]
@@ -68,8 +71,11 @@ def main() -> None:
     rewrites_dir = Path(args.rewrites) if args.rewrites else None
     if rewrites_dir and not rewrites_dir.is_absolute():
         rewrites_dir = REPO_ROOT / rewrites_dir
+    eval_root = Path(args.eval_out) if args.eval_out else rewrites_dir
+    if eval_root and not eval_root.is_absolute():
+        eval_root = REPO_ROOT / eval_root
     # (mode, output root): the plain stage-2 run has one "mode" (original query) under results/<captioner>/
-    variants = [(m, rewrites_dir / f"eval-{m}") for m in args.rewrite_mode] if rewrites_dir \
+    variants = [(m, eval_root / f"eval-{m}") for m in args.rewrite_mode] if rewrites_dir \
         else [(None, results_dir / layout.captioner)]
 
     cache = CaptionCache(layout.captions_file)

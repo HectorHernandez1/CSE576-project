@@ -7,6 +7,9 @@ which eval_stage2.py consumes via --rewrites. Resumable: existing query ids are 
 
     uv run python scripts/rewrite/01_prompted_vlm.py --subset theorem --limit 5         # smoke run
     uv run python scripts/rewrite/01_prompted_vlm.py --model Qwen/Qwen2.5-VL-3B-Instruct --subset knowledge theorem negation design traffic
+
+Prompt ablation: --prompt <name> picks a variant from config rewrite.prompts (default: rewrite.prompt_template,
+the v0 control) and should go with --out-dir results/rewrites_ablation/<name>.
 """
 
 from __future__ import annotations
@@ -29,6 +32,9 @@ def main() -> None:
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--max-new-tokens", type=int, default=None)
     p.add_argument("--out-dir", default=None, help="default: config rewrite.out_dir")
+    p.add_argument("--prompt", default=None, help="prompt variant name from config rewrite.prompts (default: v0 prompt_template)")
+    p.add_argument("--gpu-memory-utilization", type=float, default=None,
+                   help="vLLM memory fraction (default: config; only changes memory headroom, not outputs)")
     args = p.parse_args()
     cfg, subsets, data_dir, _ = resolve(args)
     rw = cfg["rewrite"]
@@ -37,6 +43,8 @@ def main() -> None:
     if not out_dir.is_absolute():
         out_dir = REPO_ROOT / out_dir
     out_dir = out_dir / model_slug(model)
+    template = rw["prompts"][args.prompt] if args.prompt else rw["prompt_template"]
+    prompt_name = args.prompt or "v0"
 
     work: list[tuple[str, list[dict], RewriteStore]] = []
     for subset in subsets:
@@ -55,15 +63,16 @@ def main() -> None:
         model=model,
         max_new_tokens=args.max_new_tokens or rw["max_new_tokens"],
         temperature=rw["temperature"],
-        gpu_memory_utilization=rw["gpu_memory_utilization"],
+        gpu_memory_utilization=args.gpu_memory_utilization or rw["gpu_memory_utilization"],
         max_model_len=rw["max_model_len"],
         max_pixels=rw.get("max_pixels"),
         max_images=rw.get("max_images", 8),
     )
     for subset, queries, store in work:
-        instruction = rw["prompt_template"].format(task=rw["tasks"][subset]).strip()
+        instruction = template.format(task=rw["tasks"][subset]).strip()
         t0 = time.time()
-        n = rewriter.rewrite_subset(queries, instruction, data_dir, subset, store, batch_size=args.batch_size)
+        n = rewriter.rewrite_subset(queries, instruction, data_dir, subset, store, batch_size=args.batch_size,
+                                    extra={"prompt": prompt_name})
         log.info("%s: rewrote %d queries in %.0f s -> %s", subset, n, time.time() - t0, store.path)
 
 

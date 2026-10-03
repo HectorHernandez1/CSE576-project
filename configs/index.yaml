@@ -94,3 +94,19 @@ rewrite:
     negation: "Task: given an image, retrieve descriptions that have contradictory information with the image."
     design: "Task: given a vehicle design, retrieve the design requirements that it violates."
     traffic: "Task: given a traffic case, retrieve the driving rule documents that it violates."
+  # Prompt ablation (Oct 2, 2026). `prompt_template` above is the control (v0, BRIGHT's three steps); these
+  # variants are selected with `01_prompted_vlm.py --prompt <name>` and written under results/rewrites_ablation/<name>/.
+  prompts:
+    # v0 + one line after step (3): keep the query's specifics (design queries carry exact dimensions).
+    v1_keep_specifics: |
+      {task}
+      (1) Identify the essential problem in the query above (text and image(s)).
+      (2) Think step by step to reason about what should be included in the relevant documents.
+      (3) Draft an answer.
+      Keep every number, name, measurement, and technical term from the original query verbatim in your output.
+    # v0 with step (3) replaced: no guessed names/facts (knowledge rewrites hallucinate painters etc.).
+    v2_no_guessing: |
+      {task}
+      (1) Identify the essential problem in the query above (text and image(s)).
+      (2) Think step by step to reason about what should be included in the relevant documents.
+      (3) If you are confident of the answer, draft it. If not, do not guess a name or fact. Instead list the concepts, terms, and entities a relevant document would contain.

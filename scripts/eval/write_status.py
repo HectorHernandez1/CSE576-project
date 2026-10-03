@@ -162,6 +162,15 @@ def render_status(steps: dict, table: str, rw_table: str) -> str:
     lines.append("## Results so far (prompted-VLM query rewriting, row 2)")
     lines.append("")
     lines.append(rw_table)
+    lines.append("## Prompt ablation (started Oct 2, 2026)")
+    lines.append("")
+    lines.append("Two prompt variants of the row-2 rewriter (v1_keep_specifics: keep the query's numbers/names verbatim; "
+                 "v2_no_guessing: no guessed facts, list concepts instead) x three rewriters x four retrievers "
+                 "(BM25, Qwen3-Embedding-0.6B/4B/8B), replace and append, with the v0 control re-scored on 0.6B and 8B. "
+                 "Steps are the `ablation ...` entries above; tables and findings in `results/rewrites_ablation/RESULTS.md`, "
+                 "prompts in `results/rewrites_ablation/PROMPTS.md`, side-by-side 7B rewrites in "
+                 "`results/rewrites_ablation/examples.md`. Driver: `scripts/rewrite/run_prompt_ablation.sh`.")
+    lines.append("")
     lines.append("Per-category and per-query numbers: `results/<captioner>/<subset>/<retriever>/metrics.json` and "
                  "`results/rewrites/<rewriter>/eval-<mode>/<subset>/<retriever>/metrics.json`; rewrites in "
                  "`results/rewrites/<rewriter>/<subset>.jsonl`. Logs: `logs/`.")

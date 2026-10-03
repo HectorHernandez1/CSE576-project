@@ -1,4 +1,4 @@
-# Status (updated 2026-10-01 10:03 MST)
+# Status (updated 2026-10-02 18:34 MST)
 
 ## Running
 - nothing
@@ -42,6 +42,12 @@
 - rewrite: Qwen2.5-VL-3B-Instruct: eval 4B dense + BM25 (replace, append) (10-01 09:50)
 - rewrite: Qwen2.5-VL-7B-Instruct: prompted rewrites, 5 subsets (10-01 10:01)
 - rewrite: Qwen2.5-VL-7B-Instruct: eval 4B dense + BM25 (replace, append) (10-01 10:03)
+- ablation v0: Qwen2-VL-2B-Instruct: eval BM25 + 0.6B (replace, append) (10-02 18:24)
+- ablation v0: Qwen2-VL-2B-Instruct: eval 8B (replace, append) (10-02 18:27)
+- ablation v0: Qwen2.5-VL-3B-Instruct: eval BM25 + 0.6B (replace, append) (10-02 18:27)
+- ablation v0: Qwen2.5-VL-3B-Instruct: eval 8B (replace, append) (10-02 18:30)
+- ablation v0: Qwen2.5-VL-7B-Instruct: eval BM25 + 0.6B (replace, append) (10-02 18:31)
+- ablation v0: Qwen2.5-VL-7B-Instruct: eval 8B (replace, append) (10-02 18:34)
 
 ## Results so far (stage 2 only: original query + captions)
 
@@ -89,5 +95,9 @@ Paper reference (MRMR Appendix F.3, Tables 9-10): nDCG@10 of two multimodal retr
 | Ops-MM-Embedding / original | 67.4 | 37.4 |
 | Ops-MM-Embedding / Qwen2-VL-2B | 62.0 | 35.0 |
 | Ops-MM-Embedding / Qwen2.5-VL-72B | 68.5 | 40.1 |
+
+## Prompt ablation (started Oct 2, 2026)
+
+Two prompt variants of the row-2 rewriter (v1_keep_specifics: keep the query's numbers/names verbatim; v2_no_guessing: no guessed facts, list concepts instead) x three rewriters x four retrievers (BM25, Qwen3-Embedding-0.6B/4B/8B), replace and append, with the v0 control re-scored on 0.6B and 8B. Steps are the `ablation ...` entries above; tables and findings in `results/rewrites_ablation/RESULTS.md`, prompts in `results/rewrites_ablation/PROMPTS.md`, side-by-side 7B rewrites in `results/rewrites_ablation/examples.md`. Driver: `scripts/rewrite/run_prompt_ablation.sh`.
 
 Per-category and per-query numbers: `results/<captioner>/<subset>/<retriever>/metrics.json` and `results/rewrites/<rewriter>/eval-<mode>/<subset>/<retriever>/metrics.json`; rewrites in `results/rewrites/<rewriter>/<subset>.jsonl`. Logs: `logs/`.

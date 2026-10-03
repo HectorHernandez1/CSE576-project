@@ -5,6 +5,9 @@ results/*
 !results/rewrites/
 results/rewrites/*
 !results/rewrites/examples.md
+!results/rewrites_ablation/
+results/rewrites_ablation/*
+!results/rewrites_ablation/*.md
 logs/
 
 # python / uv
