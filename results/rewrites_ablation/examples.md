@@ -73,18 +73,18 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > Therefore, the war artist who painted the artwork is **Frank Cadogan Cowper**.
 
-**v1_keep_specifics** (0.0, 128 words): **flag: answers the question (Paul Nash, 'The Pilot'; wrong)**
+**v1_keep_specifics** (0.0, 132 words): **flag: answers the question (Paul Nash, 'The Pilot'; wrong)**
 
 > (1) The essential problem in the query is identifying the war artist who painted the artwork shown in the image, which is housed in Manchester Art Gallery.
 > 
 > (2) To reason about what should be included in the relevant documents, we need to:
 > - Identify the artwork in the image.
-> - Determine the artist who painted it.
+> - Determine the artist who created it.
 > - Confirm that the artist is a war artist.
-> - Verify that the artwork is housed in Manchester Art Gallery.
+> - Verify that the artwork is indeed housed in Manchester Art Gallery.
 > 
 > (3) Draft an answer:
-> The artwork in the image is "The Pilot" by Paul Nash, a war artist. This painting is indeed housed in Manchester Art Gallery. Paul Nash was a British painter and sculptor who was a key figure in the Vorticist movement and a war artist during World War I.
+> The artwork in the image is "The Pilot" by Paul Nash, a war artist. This painting is housed in Manchester Art Gallery. Paul Nash was a British painter and sculptor who was a key figure in the Vorticist movement and a war artist during World War I and World War II.
 
 **v2_no_guessing** (0.0, 174 words): **flag: does not guess: '[Artist's Name]' placeholders and generic concepts; no wrong name, but nothing specific left to match on, still 0**
 
@@ -155,28 +155,26 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > - **Volume of the Needle**: The volume of a cylinder is given by \( V = \pi \left(\frac{d}{2}\right)^2 L \).
 > - **Contact Angle**: The contact angle of 0° implies that the needle is in full contact with the liquid surface, which simplifies the problem as the surface tension force acts along the entire circumference of the needle [... 961 more characters]
 
-**v2_no_guessing** (0.0, 423 words): **flag: lists glossary terms (buoyancy, surface tension, contact angle, equilibrium) instead of the governing balance; drops to 0**
+**v2_no_guessing** (0.0, 410 words): **flag: lists glossary terms (buoyancy, surface tension, contact angle, equilibrium) instead of the governing balance; drops to 0**
 
-> (1) The essential problem in the query is to determine the maximum diameter of a cylindrical needle that can float on a liquid surface, given the needle's length, density, and the assumption of a contact angle of 0°. The problem involves the principles of buoyancy and the relationship between the needle's weight and the surface tension of the liquid.
+> (1) The essential problem in the query is to calculate the maximum diameter of a cylindrical needle that can float on a liquid surface, given the needle's length, density, and the assumption of a contact angle of 0°. The problem involves the principles of buoyancy and the relationship between the weight of the needle and the surface tension of the liquid.
 > 
 > (2) To reason about what should be included in the relevant documents, the following concepts and terms should be considered:
 > 
-> - **Buoyancy**: The upward force exerted by a fluid on a submerged object.
+> - **Buoyancy**: The upward force exerted by a fluid on an object immersed in it.
 > - **Surface Tension**: The force per unit length along the surface of a liquid that tends to minimize its surface area.
 > - **Contact Angle**: The angle between the solid surface and the liquid surface at the point of contact.
 > - **Weight of the Needle**: The gravitational force acting on the needle.
-> - **Diameter of the Needle**: The size of the needle that needs to be determined.
-> - **Length of the Needle**: The length of the needle.
-> - **Density of the Needle**: The mass per unit volume of the needle.
-> - **Liquid Surface**: The surface on which the needle is floating.
-> - **Equilibrium Condition**: The condition where the weight of the needle is balanced by the surface tension force.
+> - **Diameter of the Needle**: The size of the needle that can be supported by the surface tension of the liquid.
+> - **Length of the Needle**: The length of the needle, which is not directly relevant to the calculation of the maximum diameter but is provided for context.
+> - **Density of the Needle**: The mass per unit volume of the needle, which is used to calculate its weight.
 > 
 > (3) A relevant document would contain the following concepts, terms, and entities:
 > 
-> - **Archimedes' Principle**: The principle that the buoyant force on a submerged object is equal to the weight of the fluid displaced by the object.
-> - **Surface Tension For [... 863 more characters]
+> - **Archimedes' Principle**: Explains the relationship between the weight of the needle and the buoyant force.
+> - **Surface Tension Formula**: Relates the surface tension t [... 901 more characters]
 
-### v0 rewrite hurt (4B): `test_Math_215` (Math), nDCG@10 vs 8B: original 100.0 -> v0 100.0 / v1_keep_specifics 100.0 / v2_no_guessing 100.0
+### v0 rewrite hurt (4B): `test_Math_215` (Math), nDCG@10 vs 8B: original 100.0 -> v0 100.0 / v1_keep_specifics 63.1 / v2_no_guessing 100.0
 
 **Original query text:** <image 1>Shown above is a slope field for which of the following differential equations?
 
@@ -202,25 +200,27 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > Given the observations:
 > - The slope is positive for \( x > 0 \) and negative for \( x < 0 \), which suggests a form like \( \frac{dy}{dx} = -y \) or \( \frac{dy}{dx} = y \) but with a si [... 394 more characters]
 
-**v1_keep_specifics** (100.0, 197 words): **flag: answers the question (boxed dy/dx = y; invented reading of the plot)**
+**v1_keep_specifics** (63.1, 238 words): **flag: answers the question (boxed dy/dx = y; invented reading of the plot)**
 
 > To determine the differential equation that corresponds to the given slope field, we need to analyze the direction of the vectors in the field. The slope field shows the direction of the tangent lines to the solutions of the differential equation at various points in the \(xy\)-plane.
 > 
 > Here are the steps to reason about the differential equation:
 > 
-> 1. **Identify the general form of the differential equation**: The general form of a first-order differential equation is \( \frac{dy}{dx} = f(x, y) \). The slope field represents the function \( f(x, y) \) at each point \((x, y)\).
+> 1. **Identify the general form of the differential equation**: The general form of a first-order differential equation is \( \frac{dy}{dx} = f(x, y) \). The slope field represents the slopes \( f(x, y) \) at each point \((x, y)\).
 > 
-> 2. **Analyze the slope field**: The slope field shows that the direction of the tangent lines is consistent with the function \( f(x, y) = y \). This is because the vectors are pointing in the direction of the \(y\)-axis, which suggests that the slope of the tangent lines is \( y \).
+> 2. **Analyze the slope field**: The slope field shows that the slopes are constant in the \(y\)-direction and vary in the \(x\)-direction. This suggests that the differential equation might be of the form where the slope is a function of \(x\) only, i.e., \( \frac{dy}{dx} = g(x) \).
 > 
-> 3. **Determine the differential equation**: Since the slope field indicates that the slope of the tangent lines is \( y \), the differential equation must be \( \frac{dy}{dx} = y \).
+> 3. **Determine the specific form**: From the slope field, we can see that the slopes are positive for \(x > 0\) and negative for \(x < 0\). This indicates that the differential equation is likely of the form \( \frac{dy}{dx} = kx \), where \(k\) is a constant.
+> 
+> 4. **Verify the form**: The slope field shows that the slopes are proportional to \(x\), which matches the form \( \frac{dy}{dx} = kx \).
 > 
 > Therefore, the differential equation that corresponds to the given slope field is:
 > 
-> \[
-> \boxed{\frac{dy}{dx} = y}
-> \]
+> \[ \frac{dy}{dx} = kx \]
+> 
+> where \(k\) is a constant.
 
-**v2_no_guessing** (100.0, 445 words): **flag: answers the question (dy/dx = -y/x; invented reading of the plot) despite the no-guessing instruction**
+**v2_no_guessing** (100.0, 385 words): **flag: answers the question (dy/dx = -y/x; invented reading of the plot) despite the no-guessing instruction**
 
 > To determine the differential equation that corresponds to the given slope field, we need to analyze the direction of the vectors in the field. The slope field represents the derivative of the function \( y = f(x) \) at various points \((x, y)\).
 > 
@@ -234,18 +234,19 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 >    The slope field shows the direction of the tangent lines at each point \((x, y)\), which corresponds to the value of \(\frac{dy}{dx}\) at that point.
 > 
 > 2. **Analyze the Slope Field:**
->    - The slope field shows that the direction of the tangent lines is horizontal in the region where \( y = 0 \).
->    - The slope field shows that the direction of the tangent lines is vertical in the region where \( x = 0 \).
->    - The slope field shows that the direction of the tangent lines is positive (upward) in the region where \( y > 0 \).
->    - The slope field shows that the direction of the tangent lines is negative (downward) in the region where \( y < 0 \).
+>    - The slope field shows that the direction of the tangent lines is horizontal in the regions where \( y = 0 \).
+>    - The slope field shows that the direction of the tangent lines is vertical in the regions where \( x = 0 \).
+>    - The slope field shows that the direction of the tangent lines is positive (slightly to the right) in the regions where \( y > 0 \).
+>    - The slope field shows that the direction of the tangent lines is negative (slightly to the left) in the regions where \( y < 0 \).
 > 
 > 3. **Determine the Differential Equation:**
->    - The horizontal lines at \( y = 0 \) suggest that the derivative \(\frac{dy}{dx}\) is zero when \( y = 0 \). This implies that \( f(x, y) = 0 \) when \( y = 0 \).
->    - The vertical lines at \( x = 0 \) suggest that the derivative \(\frac{dy}{dx}\) is undefined or infinite when \( x = 0 \). This implies that \( f(x, y) \) is undefined or infinite when [... 1038 more characters]
+>    - The horizontal lines at \( y = 0 \) suggest that \( \frac{dy}{dx} = 0 \) when \( y = 0 \).
+>    - The vertical lines at \( x = 0 \) suggest that \( \frac{dy}{dx} \) is undefined or infinite when \( x = 0 \).
+>    - The positive and negative slopes in the regions where \( y > 0 \) and \( y < 0 \) suggest that \( \frac{dy}{dx [... 675 more characters]
 
 ## negation
 
-### v0 rewrite helped (4B): `144333` (negation), nDCG@10 vs 8B: original 35.6 -> v0 100.0 / v1_keep_specifics 33.3 / v2_no_guessing 31.5
+### v0 rewrite helped (4B): `144333` (negation), nDCG@10 vs 8B: original 35.6 -> v0 100.0 / v1_keep_specifics 31.5 / v2_no_guessing 31.5
 
 **Original query text:** (image only)
 
@@ -282,15 +283,15 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 5. **The person is not wearing a uniform.**
 >    - Contradiction: The person is wearing a uniform, which is visible in the [... 316 more characters]
 
-**v1_keep_specifics** (33.3, 118 words): **flag: refuses: says the image contains no contradictory information, nothing else**
+**v1_keep_specifics** (31.5, 152 words): **flag: refuses: says the image contains no contradictory information, nothing else**
 
-> (1) The essential problem in the query is that it asks for descriptions that have contradictory information with the image, but the image itself does not provide any contradictory information. The image shows a person sitting on a bicycle, looking at a phone, and there is no information in the image that contradicts this.
+> (1) The essential problem in the query is that it asks for descriptions that have contradictory information with the image, but the image itself does not contain any contradictory information. The image shows a person sitting on a bicycle, looking at a phone, and there is no information in the image that contradicts this.
 > 
-> (2) To reason about what should be included in the relevant documents, we need to consider what information could be contradictory. However, since the image does not provide any contradictory information, there is no relevant information to include in the documents.
+> (2) To reason about what should be included in the relevant documents, we need to consider the context of the query. Since the image does not contain any contradictory information, the relevant documents should not include any statements that contradict the image. Instead, they should provide accurate descriptions of the image.
 > 
 > (3) Draft an answer:
 > 
-> There is no contradictory information in the image, so no relevant documents can be drafted based on the query.
+> The image shows a person sitting on a bicycle, looking at a phone. There is no contradictory information in the image. The relevant documents should provide accurate descriptions of the image, such as the person's attire, the bicycle's features, and the surrounding environment.
 
 **v2_no_guessing** (31.5, 86 words): **flag: refuses, then lists the image's entities (person, bicycle, phone, sidewalk); the list is what still retrieves**
 
@@ -307,7 +308,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > - Transportation
 > - Communication device
 
-### v0 rewrite hurt (4B): `105014` (negation), nDCG@10 vs 8B: original 50.0 -> v0 0.0 / v1_keep_specifics 35.6 / v2_no_guessing 50.0
+### v0 rewrite hurt (4B): `105014` (negation), nDCG@10 vs 8B: original 50.0 -> v0 0.0 / v1_keep_specifics 100.0 / v2_no_guessing 100.0
 
 **Original query text:** (image only)
 
@@ -336,36 +337,40 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > These descriptions contradict the visual content of th [... 72 more characters]
 
-**v1_keep_specifics** (35.6, 169 words): **flag: refuses, then describes the meal (rice, lettuce, cucumber, tomato, broccoli)**
+**v1_keep_specifics** (100.0, 134 words): **flag: refuses, then describes the meal (rice, lettuce, cucumber, tomato, broccoli)**
 
-> (1) The essential problem in the query is that it asks for descriptions that have contradictory information with the image, but the image itself does not contain any contradictory information. The image shows a meal in a wooden bowl with various food items, and there is no text or information in the image that contradicts the visual content.
+> (1) The essential problem in the query is that the image does not contain any contradictory information. The image shows a meal in a wooden bowl with various food items, including rice, vegetables, and a fork. There is no text or information in the image that contradicts the query.
 > 
-> (2) To reason about what should be included in the relevant documents, we need to consider the context of the query. Since the image does not contain any contradictory information, the relevant documents should not include any text or information that contradicts the visual content of the image. Instead, the documents should focus on describing the meal and its components.
+> (2) To reason about what should be included in the relevant documents, we need to ensure that the documents do not contain any contradictory information. Since the image does not have any contradictory information, the relevant documents should not include any text or information that contradicts the image.
 > 
 > (3) Draft an answer:
 > 
-> The image shows a meal in a wooden bowl with various food items, including rice, lettuce, cucumber, tomato, broccoli, and what appears to be fried food. There is no contradictory information in the image, so the relevant documents should focus on describing the meal and its components.
+> The image does not contain any contradictory information. The meal in the wooden bowl includes rice, vegetables, and a fork. There is no text or information in the image that contradicts the query.
 
-**v2_no_guessing** (50.0, 208 words): **flag: refuses, but its entity list (bento box, rice, vegetables, floral tablecloth, orange fork) carries the caption content; back to the original score**
+**v2_no_guessing** (100.0, 229 words): **flag: refuses, but its entity list (bento box, rice, vegetables, floral tablecloth, orange fork) carries the caption content; back to the original score**
 
 > The image depicts a bento box with various food items, including rice, vegetables, and what appears to be fried items. The tablecloth has a floral pattern, and there is a small container of mayonnaise and an orange fork next to the bento box. The query asks for descriptions that have contradictory information with the image.
 > 
-> To identify the essential problem:
-> 1. The image shows a bento box with a variety of food items, which is a common and typical scene.
-> 2. The query asks for descriptions that have contradictory information, which implies that the descriptions should not match the image.
+> To reason about this, we need to identify what aspects of the image could be contradictory:
 > 
-> Reasoning:
-> - The image does not contain any contradictory information because it shows a typical bento box with food items.
-> - The query is asking for descriptions that do not match the image, which is not possible since the image is consistent with the typical presentation of a bento box.
+> 1. The bento box contains a variety of foods, which is not contradictory.
+> 2. The tablecloth has a floral pattern, which is not contradictory.
+> 3. The presence of a fork and mayonnaise is not contradictory.
+> 4. The fried items in the bento box could be contradictory if the image were to depict a vegetarian meal without any fried items.
 > 
-> Relevant concepts, terms, and entities a relevant document would contain:
+> Given these points, the essential problem in the query is that it asks for contradictory information, but the image does not provide enough context to determine what could be contradictory. The image does not suggest the presence of any items that are not present, nor does it imply the absence of items that are present.
+> 
+> Therefore, the concepts, terms, and entities a relevant document would contain are:
+> 
 > - Bento box
-> - Food items (rice, vegetables, fried items)
-> - Tablecloth with a floral pattern
-> - Mayonnaise container
-> - Orange fork
+> - Rice
+> - Vegetables
+> - Fried items
+> - Floral tablecloth
+> - Fork
+> - Mayonnaise
 > 
-> Since the query asks for contradictory information, and the image does not contain any, the answer is that there is no contradictory information in the image.
+> Since the image does not provide contradictory information, no specific contradictory descriptions can be identified.
 
 ## design
 
@@ -494,7 +499,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 >    - **Maximum Stress**: The highest stress values should be compared with the material's yield strength.
 >    - **Stress Concentration**: Areas of high stress conce [... 2122 more characters]
 
-**v2_no_guessing** (100.0, 506 words): **flag: keeps '6061-T6'; strength / durability / safety requirement terms**
+**v2_no_guessing** (100.0, 611 words): **flag: keeps '6061-T6'; strength / durability / safety requirement terms**
 
 > ### Step 1: Identify the Essential Problem
 > 
@@ -507,15 +512,15 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 2. **Stress Distribution**: The FEA simulation results show a color gradient indicating stress levels. Areas with high stress (red and orange) could be problematic if they exceed the material's yield strength or if they are in critical areas where failure could lead to safety issues.
 > 
 > 3. **Design Requirements**: Common design requirements for vehicle components include:
->    - **Strength**: The structure must be able to withstand the expected loads without failure.
+>    - **Strength**: The structure should be able to withstand the expected loads without failure.
 >    - **Durability**: The structure should be able to withstand repeated loads and environmental conditions without degradation.
 >    - **Safety**: The structure should not pose a risk to the vehicle's occupants or the environment in the event of a failure.
 > 
-> ### [... 2164 more characters]
+> ## [... 2752 more characters]
 
 ## traffic
 
-### v0 rewrite helped (4B): `38` (traffic), nDCG@10 vs 8B: original 0.0 -> v0 63.1 / v1_keep_specifics 100.0 / v2_no_guessing 38.7
+### v0 rewrite helped (4B): `38` (traffic), nDCG@10 vs 8B: original 0.0 -> v0 63.1 / v1_keep_specifics 100.0 / v2_no_guessing 0.0
 
 **Original query text:** Ginny was driving in Singapore, passing by a wall  as shown in the picture. <image>
 
@@ -557,29 +562,31 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > - **Traffic Signs and Signals Manual**: This manual provides guidance on the interpretation of road signs, which may include a sign indicating the minimum clearance from walls.
 > - **Local Traffic Regulations**: These regulations may have specific provisions [... 224 more characters]
 
-**v2_no_guessing** (38.7, 269 words): **flag: keeps 0.1 m; lists concept categories (minimum distance, vehicle dimensions) instead of rule content**
+**v2_no_guessing** (0.0, 280 words): **flag: keeps 0.1 m; lists concept categories (minimum distance, vehicle dimensions) instead of rule content**
 
 > ### Step 1: Identify the Essential Problem
 > 
-> The essential problem in the query is that the car is too close to the wall, as indicated by the distance of 0.1 meters. This suggests a potential traffic violation related to the car's proximity to a wall or barrier.
+> The essential problem in the query is that the car is too close to the wall, as indicated by the distance of 0.1 meters. This suggests a potential traffic violation related to the car's proximity to a wall.
 > 
 > ### Step 2: Reason About Relevant Documents
 > 
 > To determine the relevant traffic rules, we need to consider the following concepts and entities:
 > 
 > 1. **Traffic Rules for Parking and Stopping**: These rules typically specify the minimum distance a vehicle must maintain from walls, curbs, or other vehicles.
-> 2. **Roadside Safety**: Rules that ensure vehicles are not too close to walls to avoid collisions or damage.
-> 3. **Vehicle Dimensions**: Understanding the typical dimensions of vehicles can help in assessing whether the car is too close to the wall.
-> 4. **Local Traffic Regulations**: Specific regulations for Singapore might include guidelines for parking and stopping near walls.
+> 2. **Safety Distances**: These are crucial for preventing collisions and ensuring the safety of the driver and passengers.
+> 3. **Regulations for Parking**: These rules might specify the maximum distance a vehicle can be from a wall when parked.
+> 4. **Local Traffic Laws**: These laws can vary by country and region, so it's important to consider the specific regulations in Singapore.
 > 
 > ### Step 3: Draft the Answer
 > 
-> Given the information, the relevant documents would likely contain the following concepts and entities:
+> Given the information, the relevant documents would likely contain the following concepts and terms:
 > 
-> - **Minimum Distance Requirements**: Specifies the minimum distance a vehicle must maintain from walls or barriers.
-> - **Vehicle Dimensions**: Information on the typical dimensions of vehicles to help assess if the car is too close to the wall.
-> - **Local Traffic Regulations**: Specific rules for Singapore regarding parking and stopping near walls.
-> - **Safety Guidelines**: Rules that ensure vehicles are not too clos [... 210 more characters]
+> - **Minimum Parking Distance**: The specific distance a vehicle must maintain from a wall when parked.
+> - **Safety Regulations**: Guidelines for maintaining a safe distance from walls to prevent collisions.
+> - **Traffic Laws**: The specific laws in Singapore that regulate parking and stopping distances.
+> - **Penalties**: The potential penalties for violating the parking distance regulations.
+> 
+> Since the exact document names are [... 295 more characters]
 
 ### v0 rewrite hurt (4B): `78` (traffic), nDCG@10 vs 8B: original 100.0 -> v0 100.0 / v1_keep_specifics 100.0 / v2_no_guessing 0.0
 
@@ -610,13 +617,13 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > In conclusion, Mike is likely violating the following documents:
 > - **Traffic Laws and Regulations**: By skating on a h [... 478 more characters]
 
-**v1_keep_specifics** (100.0, 114 words): **flag: refuses: says there is no traffic case to retrieve for; 'skating' and 'highway' remain, which is enough to retrieve**
+**v1_keep_specifics** (100.0, 149 words): **flag: refuses: says there is no traffic case to retrieve for; 'skating' and 'highway' remain, which is enough to retrieve**
 
-> (1) The essential problem in the query is that it describes a scenario where Mike is skating after dinner, and the image shows a highway with traffic and a Ferris wheel in the background. The query does not provide a specific traffic case or driving rule that needs to be identified or violated. Therefore, there is no clear traffic case or driving rule to retrieve documents for.
+> (1) The essential problem in the query is that it describes a scenario where Mike is skating after dinner, and the image shows a highway with traffic and a Ferris wheel in the background. The query does not provide a specific traffic case or driving rule that needs to be identified and the relevant documents retrieved.
 > 
-> (2) Since there is no specific traffic case or driving rule mentioned, there are no relevant documents to include in the answer.
+> (2) Since the query does not provide a specific traffic case or driving rule, it is not possible to reason about what should be included in the relevant documents. The image does not depict any traffic violations or driving rules that need to be addressed.
 > 
-> (3) There are no documents to draft an answer for as the query does not provide a specific traffic case or driving rule to violate.
+> (3) There is no specific traffic case or driving rule to address in this query. The image shows a highway with traffic and a Ferris wheel in the background, but it does not provide any information about a traffic violation or driving rule that needs to be identified.
 
 **v2_no_guessing** (0.0, 316 words): **flag: hedges (no specific violation), then lists generic traffic rules (speed limits, lane usage, signs); skating is buried, 0**
 
