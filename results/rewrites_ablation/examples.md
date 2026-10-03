@@ -155,7 +155,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > - **Volume of the Needle**: The volume of a cylinder is given by \( V = \pi \left(\frac{d}{2}\right)^2 L \).
 > - **Contact Angle**: The contact angle of 0° implies that the needle is in full contact with the liquid surface, which simplifies the problem as the surface tension force acts along the entire circumference of the needle [... 961 more characters]
 
-**v2_no_guessing** (0.0, 410 words): **flag: lists glossary terms (buoyancy, surface tension, contact angle, equilibrium) instead of the governing balance; drops to 0**
+**v2_no_guessing** (0.0, 410 words): **flag: lists glossary terms (buoyancy, surface tension, contact angle) and says a formula exists without stating it; drops to 0**
 
 > (1) The essential problem in the query is to calculate the maximum diameter of a cylindrical needle that can float on a liquid surface, given the needle's length, density, and the assumption of a contact angle of 0°. The problem involves the principles of buoyancy and the relationship between the weight of the needle and the surface tension of the liquid.
 > 
@@ -200,7 +200,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > Given the observations:
 > - The slope is positive for \( x > 0 \) and negative for \( x < 0 \), which suggests a form like \( \frac{dy}{dx} = -y \) or \( \frac{dy}{dx} = y \) but with a si [... 394 more characters]
 
-**v1_keep_specifics** (63.1, 238 words): **flag: answers the question (boxed dy/dx = y; invented reading of the plot)**
+**v1_keep_specifics** (63.1, 238 words): **flag: answers the question (dy/dx = kx; invented reading of the plot)**
 
 > To determine the differential equation that corresponds to the given slope field, we need to analyze the direction of the vectors in the field. The slope field shows the direction of the tangent lines to the solutions of the differential equation at various points in the \(xy\)-plane.
 > 
@@ -220,7 +220,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > where \(k\) is a constant.
 
-**v2_no_guessing** (100.0, 385 words): **flag: answers the question (dy/dx = -y/x; invented reading of the plot) despite the no-guessing instruction**
+**v2_no_guessing** (100.0, 385 words): **flag: answers the question (boxed dy/dx = -x/y; invented reading of the plot) despite the no-guessing instruction**
 
 > To determine the differential equation that corresponds to the given slope field, we need to analyze the direction of the vectors in the field. The slope field represents the derivative of the function \( y = f(x) \) at various points \((x, y)\).
 > 
@@ -283,7 +283,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 5. **The person is not wearing a uniform.**
 >    - Contradiction: The person is wearing a uniform, which is visible in the [... 316 more characters]
 
-**v1_keep_specifics** (31.5, 152 words): **flag: refuses: says the image contains no contradictory information, nothing else**
+**v1_keep_specifics** (31.5, 152 words): **flag: refuses: says the image contains no contradictory information; only a one-line description of the image remains**
 
 > (1) The essential problem in the query is that it asks for descriptions that have contradictory information with the image, but the image itself does not contain any contradictory information. The image shows a person sitting on a bicycle, looking at a phone, and there is no information in the image that contradicts this.
 > 
@@ -337,7 +337,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > These descriptions contradict the visual content of th [... 72 more characters]
 
-**v1_keep_specifics** (100.0, 134 words): **flag: refuses, then describes the meal (rice, lettuce, cucumber, tomato, broccoli)**
+**v1_keep_specifics** (100.0, 134 words): **flag: refuses, then describes the meal (wooden bowl, rice, vegetables, fork); those caption words are what retrieves**
 
 > (1) The essential problem in the query is that the image does not contain any contradictory information. The image shows a meal in a wooden bowl with various food items, including rice, vegetables, and a fork. There is no text or information in the image that contradicts the query.
 > 
@@ -347,7 +347,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > The image does not contain any contradictory information. The meal in the wooden bowl includes rice, vegetables, and a fork. There is no text or information in the image that contradicts the query.
 
-**v2_no_guessing** (100.0, 229 words): **flag: refuses, but its entity list (bento box, rice, vegetables, floral tablecloth, orange fork) carries the caption content; back to the original score**
+**v2_no_guessing** (100.0, 229 words): **flag: refuses, but its entity list (bento box, rice, vegetables, fried items, floral tablecloth, fork, mayonnaise) carries the caption content; above the original score**
 
 > The image depicts a bento box with various food items, including rice, vegetables, and what appears to be fried items. The tablecloth has a floral pattern, and there is a small container of mayonnaise and an orange fork next to the bento box. The query asks for descriptions that have contradictory information with the image.
 > 
@@ -499,7 +499,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 >    - **Maximum Stress**: The highest stress values should be compared with the material's yield strength.
 >    - **Stress Concentration**: Areas of high stress conce [... 2122 more characters]
 
-**v2_no_guessing** (100.0, 611 words): **flag: keeps '6061-T6'; strength / durability / safety requirement terms**
+**v2_no_guessing** (100.0, 611 words): **flag: keeps '6061-T6'; ends by committing to a violation ('not exceeding 250 MPa of stress') in the 'if confident' branch**
 
 > ### Step 1: Identify the Essential Problem
 > 
@@ -562,7 +562,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > - **Traffic Signs and Signals Manual**: This manual provides guidance on the interpretation of road signs, which may include a sign indicating the minimum clearance from walls.
 > - **Local Traffic Regulations**: These regulations may have specific provisions [... 224 more characters]
 
-**v2_no_guessing** (0.0, 280 words): **flag: keeps 0.1 m; lists concept categories (minimum distance, vehicle dimensions) instead of rule content**
+**v2_no_guessing** (0.0, 280 words): **flag: keeps 0.1 m; lists concept categories (minimum parking distance, safety regulations, penalties) instead of rule content; 0**
 
 > ### Step 1: Identify the Essential Problem
 > 
@@ -617,7 +617,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > In conclusion, Mike is likely violating the following documents:
 > - **Traffic Laws and Regulations**: By skating on a h [... 478 more characters]
 
-**v1_keep_specifics** (100.0, 149 words): **flag: refuses: says there is no traffic case to retrieve for; 'skating' and 'highway' remain, which is enough to retrieve**
+**v1_keep_specifics** (100.0, 149 words): **flag: refuses: says there is no traffic case or driving rule to address; 'skating' and 'highway' remain, which is enough to retrieve**
 
 > (1) The essential problem in the query is that it describes a scenario where Mike is skating after dinner, and the image shows a highway with traffic and a Ferris wheel in the background. The query does not provide a specific traffic case or driving rule that needs to be identified and the relevant documents retrieved.
 > 
