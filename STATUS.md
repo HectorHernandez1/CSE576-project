@@ -1,7 +1,10 @@
-# Status (updated 2026-10-02 18:34 MST)
+# Status (updated 2026-10-02 18:35 MST)
 
 ## Running
 - nothing
+
+## Failed
+- ablation v1_keep_specifics: Qwen2-VL-2B-Instruct: prompted rewrites, 5 subsets (10-02 18:35), see logs/
 
 ## Finished
 - small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
