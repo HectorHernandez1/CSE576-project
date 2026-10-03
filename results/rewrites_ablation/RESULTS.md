@@ -187,9 +187,20 @@ change only on theorem (v2 / 7B / 8B 50.0) and negation (v2 / 3B / 8B 12.4), whi
 8B). The 7B is the best rewriter in every cell of both modes; no prompt makes the 2B or 3B beat the original query on
 design, negation or traffic.
 
+**v3 = v1 + v2 combined (run Oct 3 after the two above): the effects do not add, they compound the hedging.** For the
+7B against the 8B retriever v3 gives knowledge 67.4 (-2.2 vs v0, the worst of the four prompts), theorem 50.8 (-0.6),
+negation 10.0 (+0.5, the best rewrite cell but still below the no-rewrite 11.1), design 60.9 (+5.6, less than v1's
++8.0) and traffic 54.7 (+0.3); against the 4B it loses 3.7 on knowledge and 5.2 on design. It inherits v2's knowledge
+damage (Art 74.0, catastrophic drops 9 vs 6 under v0) and only part of v1's design gain, because the two instructions
+together make the 7B hedge more, not less: hedge phrasing on 19 percent of knowledge rewrites, refusal phrasing on 8
+percent of design and 70 percent of negation queries, and the shortest rewrites of the four (235 tokens on knowledge).
+The 2B copies both instructions back and collapses on negation (2.0); the 3B gets v1's design gain (+8.4 on 8B) at
+-1.6 to -8.2 on traffic. Prediction before the run was "about v1 on design, flat to slightly down on knowledge,
+v2's negation gain survives": design came in 2 under v1, knowledge fell more than expected, negation held.
+
 **Decision.** v0 stays the reported row-2 baseline: neither variant is a uniform improvement, and the two target
 failure modes are not prompt-fixable with these models. If one prompt had to be picked per rewriter, v1 for the 7B
-(design +8 at <= 0.7 cost elsewhere on the 8B retriever) and v2 for the 2B/3B. For the GRPO stage this says the
+(design +8 at <= 0.7 cost elsewhere on the 8B retriever) and v2 for the 2B/3B; combining them (v3) is worse than either. For the GRPO stage this says the
 reward, not the prompt, has to teach the policy when a confident answer is worth more than an expansion and when the
 query's own wording must survive.
 

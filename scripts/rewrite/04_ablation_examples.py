@@ -77,6 +77,16 @@ REVIEWED: dict[tuple[str, str, str], str | None] = {
     ("traffic", "38", "v2_no_guessing"): "keeps 0.1 m; lists concept categories (minimum parking distance, safety regulations, penalties) instead of rule content; 0",
     ("traffic", "78", "v0"): "expands: skating on a highway vs traffic laws / road-use policies",
     ("traffic", "78", "v1_keep_specifics"): "refuses: says there is no traffic case or driving rule to address; 'skating' and 'highway' remain, which is enough to retrieve",
+    ("knowledge", "validation_Art_15", "v3_keep_specifics_no_guessing"): "answers the question up front (Hieronymus Bosch; correct) and adds museum and medium; the 'if confident' clause comes after the answer",
+    ("knowledge", "test_Art_93", "v3_keep_specifics_no_guessing"): "does not guess: '[Artist's Name]' placeholder and a concept list; still 0",
+    ("theorem", "test_Energy_and_Power_28", "v3_keep_specifics_no_guessing"): "argues (wrongly) that a 0 degree contact angle means the needle cannot float, then lists glossary terms",
+    ("theorem", "test_Math_215", "v3_keep_specifics_no_guessing"): "answers the question (dy/dx = kx; invented reading of the plot) despite the no-guessing instruction",
+    ("negation", "144333", "v3_keep_specifics_no_guessing"): "refuses, then lists the image's entities (person, bicycle, sidewalk, phone, ...)",
+    ("negation", "105014", "v3_keep_specifics_no_guessing"): "lists candidate contradictory statements ('the meal does not include rice ...') built from the caption content; the right kind of output, above the original score",
+    ("design", "9", "v3_keep_specifics_no_guessing"): "restates the query's description (side impact members in blue and pink, mm units), then requirement categories, and declines a detailed analysis",
+    ("design", "76", "v3_keep_specifics_no_guessing"): "keeps '6061-T6' and MPa; stress / fatigue / safety-factor terms",
+    ("traffic", "38", "v3_keep_specifics_no_guessing"): "keeps 0.1 m and Singapore; names traffic regulations and driving manuals as document types",
+    ("traffic", "78", "v3_keep_specifics_no_guessing"): "says no traffic case is given, lists generic concepts (speed limits, lane usage) and echoes the prompt's step (3) verbatim; 'skating' is gone, 0",
     ("traffic", "78", "v2_no_guessing"): "hedges (no specific violation), then lists generic traffic rules (speed limits, lane usage, signs); skating is buried, 0",
 }
 

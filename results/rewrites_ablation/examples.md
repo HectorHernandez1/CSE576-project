@@ -51,7 +51,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > (3) If I were confident in the answer, I would draft it as follows:
 > The painting is "The Temptation of Saint Anthony" by Hieronymus Bosch. Hieronymus Bosch was a Dutch painter active in the late 15th and early 16th centuries, known for his innovative and often surrealistic style. The painting is a prime example of his work, depicting the biblical story of Saint Anthony's temptation by demons.
 
-**v3_keep_specifics_no_guessing** (100.0, 151 words):
+**v3_keep_specifics_no_guessing** (100.0, 151 words): **flag: answers the question up front (Hieronymus Bosch; correct) and adds museum and medium; the 'if confident' clause comes after the answer**
 
 > The image depicts a painting titled "The Temptation of Saint Anthony" by Hieronymus Bosch. The essential problem in the query is identifying the creator of the painting shown in the image.
 > 
@@ -121,7 +121,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > (3) If I were confident in the answer, I would draft it as follows:
 > The war artist who painted the artwork shown in the image, housed in Manchester Art Gallery, is [Artist's Name]. The artwork depicts [Artwork Title], which is a portrayal of a soldier in a war setting. The style and period of the artwork suggest it was created during [Artwork Period], and it is housed in Manchester Art Gallery, a museum dedicated to the collection and display of art from the North of England.
 
-**v3_keep_specifics_no_guessing** (0.0, 124 words):
+**v3_keep_specifics_no_guessing** (0.0, 124 words): **flag: does not guess: '[Artist's Name]' placeholder and a concept list; still 0**
 
 > (1) The essential problem in the query is identifying the war artist who painted the artwork shown in the image, which is housed in Manchester Art Gallery.
 > 
@@ -210,7 +210,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > - **Archimedes' Principle**: Explains the relationship between the weight of the needle and the buoyant force.
 > - **Surface Tension Formula**: Relates the surface tension t [... 901 more characters]
 
-**v3_keep_specifics_no_guessing** (28.9, 430 words): **flag: keeps all 1 numbers from the query**
+**v3_keep_specifics_no_guessing** (28.9, 430 words): **flag: argues (wrongly) that a 0 degree contact angle means the needle cannot float, then lists glossary terms**
 
 > To solve this problem, we need to consider the following concepts and theorems:
 > 
@@ -296,7 +296,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 >    - The vertical lines at \( x = 0 \) suggest that \( \frac{dy}{dx} \) is undefined or infinite when \( x = 0 \).
 >    - The positive and negative slopes in the regions where \( y > 0 \) and \( y < 0 \) suggest that \( \frac{dy}{dx [... 675 more characters]
 
-**v3_keep_specifics_no_guessing** (100.0, 344 words): **flag: answers the question (answer-like phrasing)**
+**v3_keep_specifics_no_guessing** (100.0, 344 words): **flag: answers the question (dy/dx = kx; invented reading of the plot) despite the no-guessing instruction**
 
 > The image shows a slope field, which is a graphical representation of the slopes of the solutions to a differential equation at various points in the plane. To determine the differential equation that corresponds to this slope field, we need to analyze the direction of the vectors at different points.
 > 
@@ -392,7 +392,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > - Transportation
 > - Communication device
 
-**v3_keep_specifics_no_guessing** (30.1, 96 words): **flag: refuses / says there is nothing to find (refusal phrasing)**
+**v3_keep_specifics_no_guessing** (30.1, 96 words): **flag: refuses, then lists the image's entities (person, bicycle, sidewalk, phone, ...)**
 
 > The image shows a person sitting on a bicycle on a sidewalk, looking at a phone. The essential problem in the query is that the image does not contain any contradictory information. The person is not riding the bicycle, and there is no indication of any contradictory actions or statements in the image.
 > 
@@ -476,7 +476,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > Since the image does not provide contradictory information, no specific contradictory descriptions can be identified.
 
-**v3_keep_specifics_no_guessing** (100.0, 208 words): **flag: refuses / says there is nothing to find (refusal phrasing)**
+**v3_keep_specifics_no_guessing** (100.0, 208 words): **flag: lists candidate contradictory statements ('the meal does not include rice ...') built from the caption content; the right kind of output, above the original score**
 
 > The image depicts a meal in a wooden bento box with various food items, including rice, vegetables, and what appears to be fried items. There is a fork and a small container of mayonnaise next to the bento box. The tablecloth has a floral pattern. 
 > 
@@ -584,7 +584,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 3. **Draft the answer:**
 >    - Since the image and the attached CAD [... 788 more characters]
 
-**v3_keep_specifics_no_guessing** (100.0, 498 words):
+**v3_keep_specifics_no_guessing** (100.0, 498 words): **flag: restates the query's description (side impact members in blue and pink, mm units), then requirement categories, and declines a detailed analysis**
 
 > The image provided includes an engineering drawing of a vehicle and six CAD views, each highlighting different aspects of the design. The CAD views are oriented to provide a 3D understanding of the vehicle, with the upper side impact member highlighted in blue and the lower side impact member highlighted in pink. The engineering drawing is aligned with one of the CAD views, and all measurements are in millimeters.
 > 
@@ -660,7 +660,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > ## [... 2752 more characters]
 
-**v3_keep_specifics_no_guessing** (63.1, 581 words): **flag: keeps all 1 numbers from the query**
+**v3_keep_specifics_no_guessing** (63.1, 581 words): **flag: keeps '6061-T6' and MPa; stress / fatigue / safety-factor terms**
 
 > The image provided is a finite element analysis (FEA) simulation result for a battery structure made from non-welded 6061-T6 aluminum tubing. The simulation appears to show stress distribution in the structure, with the color bar indicating stress in MPa. The red areas indicate high stress concentrations, which could be a concern for the structural integrity of the battery structure.
 > 
@@ -747,7 +747,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > Since the exact document names are [... 295 more characters]
 
-**v3_keep_specifics_no_guessing** (50.0, 163 words):
+**v3_keep_specifics_no_guessing** (50.0, 163 words): **flag: keeps 0.1 m and Singapore; names traffic regulations and driving manuals as document types**
 
 > The essential problem in the query is that the car is driving too close to a wall, as indicated by the 0.1 m gap between the car and the wall.
 > 
@@ -825,7 +825,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > - **Traffic Signs and Signals**: Understanding and following traffic signs and signals, such as stop signs, yield signs, and lane markings.
 > - **Driver Responsibilities**: General responsibilities of drivers, such as maintaining control of the [... 528 more characters]
 
-**v3_keep_specifics_no_guessing** (0.0, 191 words):
+**v3_keep_specifics_no_guessing** (0.0, 191 words): **flag: says no traffic case is given, lists generic concepts (speed limits, lane usage) and echoes the prompt's step (3) verbatim; 'skating' is gone, 0**
 
 > (1) The essential problem in the query is identifying a traffic case and retrieving the driving rule documents that it violates. The image provided shows a highway at dusk with a Ferris wheel in the background, but there is no specific traffic case or violation mentioned in the text.
 > 
