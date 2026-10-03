@@ -1,4 +1,4 @@
-# Status (updated 2026-10-03 08:24 MST)
+# Status (updated 2026-10-03 08:57 MST)
 
 ## Running
 - nothing
@@ -60,6 +60,18 @@
 - ablation v1_keep_specifics: Qwen2.5-VL-7B-Instruct: eval BM25 + 0.6B (replace, append) (10-03 08:20)
 - ablation v1_keep_specifics: Qwen2.5-VL-7B-Instruct: eval 4B (replace, append) (10-03 08:22)
 - ablation v1_keep_specifics: Qwen2.5-VL-7B-Instruct: eval 8B (replace, append) (10-03 08:24)
+- ablation v2_no_guessing: Qwen2-VL-2B-Instruct: prompted rewrites, 5 subsets (10-03 08:29)
+- ablation v2_no_guessing: Qwen2-VL-2B-Instruct: eval BM25 + 0.6B (replace, append) (10-03 08:29)
+- ablation v2_no_guessing: Qwen2-VL-2B-Instruct: eval 4B (replace, append) (10-03 08:31)
+- ablation v2_no_guessing: Qwen2-VL-2B-Instruct: eval 8B (replace, append) (10-03 08:33)
+- ablation v2_no_guessing: Qwen2.5-VL-3B-Instruct: prompted rewrites, 5 subsets (10-03 08:39)
+- ablation v2_no_guessing: Qwen2.5-VL-3B-Instruct: eval BM25 + 0.6B (replace, append) (10-03 08:40)
+- ablation v2_no_guessing: Qwen2.5-VL-3B-Instruct: eval 4B (replace, append) (10-03 08:41)
+- ablation v2_no_guessing: Qwen2.5-VL-3B-Instruct: eval 8B (replace, append) (10-03 08:44)
+- ablation v2_no_guessing: Qwen2.5-VL-7B-Instruct: prompted rewrites, 5 subsets (10-03 08:52)
+- ablation v2_no_guessing: Qwen2.5-VL-7B-Instruct: eval BM25 + 0.6B (replace, append) (10-03 08:53)
+- ablation v2_no_guessing: Qwen2.5-VL-7B-Instruct: eval 4B (replace, append) (10-03 08:54)
+- ablation v2_no_guessing: Qwen2.5-VL-7B-Instruct: eval 8B (replace, append) (10-03 08:57)
 
 ## Results so far (stage 2 only: original query + captions)
 

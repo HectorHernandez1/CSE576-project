@@ -78,30 +78,30 @@ Three prompts (see `PROMPTS.md`): **v0** = BRIGHT's three steps (control, the ro
 
 | retriever | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
-| BM25 (captions) | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-0.6B | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-4B | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-8B | pending | pending | pending | pending | pending |
+| BM25 (captions) | 44.8 / 75.6 | 26.3 / 56.0 | 8.2 / 46.5 | 26.8 / 72.7 | 32.5 / 64.0 |
+| Qwen3-Embedding-0.6B | 56.9 / 86.0 | 38.5 / 73.7 | 7.2 / 51.5 | 54.8 / 97.7 | 38.5 / 85.9 |
+| Qwen3-Embedding-4B | 62.0 / 90.3 | 41.8 / 77.9 | 7.1 / 53.0 | 41.6 / 96.6 | 43.9 / 87.5 |
+| Qwen3-Embedding-8B | 61.3 / 90.8 | 44.7 / 81.9 | 8.3 / 52.0 | 44.9 / 96.6 | 45.4 / 85.4 |
 | paper: Qwen3-Embedding-8B (no rewrite, reference) | ~68.0 | ~47.3 | ~12.0 | ~67.8 | ~54.2 |
 
 ### v2_no_guessing / Qwen2.5-VL-3B (replace)
 
 | retriever | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
-| BM25 (captions) | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-0.6B | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-4B | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-8B | pending | pending | pending | pending | pending |
+| BM25 (captions) | 53.5 / 80.6 | 31.0 / 66.1 | 4.6 / 34.0 | 17.8 / 67.0 | 33.8 / 75.8 |
+| Qwen3-Embedding-0.6B | 60.4 / 87.3 | 42.0 / 77.6 | 4.8 / 40.0 | 41.5 / 80.7 | 41.4 / 85.3 |
+| Qwen3-Embedding-4B | 65.0 / 89.9 | 45.0 / 80.8 | 4.1 / 39.0 | 26.7 / 78.4 | 46.4 / 89.7 |
+| Qwen3-Embedding-8B | 65.0 / 91.7 | 49.4 / 85.3 | 7.0 / 43.5 | 20.7 / 80.7 | 49.1 / 87.9 |
 | paper: Qwen3-Embedding-8B (no rewrite, reference) | ~68.0 | ~47.3 | ~12.0 | ~67.8 | ~54.2 |
 
 ### v2_no_guessing / Qwen2.5-VL-7B (replace)
 
 | retriever | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
-| BM25 (captions) | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-0.6B | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-4B | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-8B | pending | pending | pending | pending | pending |
+| BM25 (captions) | 57.9 / 85.2 | 32.5 / 66.6 | 7.2 / 43.0 | 29.2 / 80.7 | 37.2 / 76.2 |
+| Qwen3-Embedding-0.6B | 64.8 / 91.0 | 42.7 / 78.1 | 7.3 / 50.5 | 64.7 / 97.7 | 44.6 / 88.8 |
+| Qwen3-Embedding-4B | 68.3 / 92.5 | 46.5 / 81.9 | 7.9 / 54.5 | 46.6 / 97.7 | 50.2 / 93.4 |
+| Qwen3-Embedding-8B | 68.9 / 93.2 | 50.7 / 85.6 | 9.6 / 54.0 | 55.8 / 97.7 | 53.4 / 88.6 |
 | paper: Qwen3-Embedding-8B (no rewrite, reference) | ~68.0 | ~47.3 | ~12.0 | ~67.8 | ~54.2 |
 
 ## Findings
@@ -179,18 +179,18 @@ query's own wording must survive.
 
 | v2_no_guessing minus v0, nDCG@10 (replace) | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
-| Qwen2-VL-2B / BM25 (captions) | pending | pending | pending | pending | pending |
-| Qwen2-VL-2B / Qwen3-Embedding-0.6B | pending | pending | pending | pending | pending |
-| Qwen2-VL-2B / Qwen3-Embedding-4B | pending | pending | pending | pending | pending |
-| Qwen2-VL-2B / Qwen3-Embedding-8B | pending | pending | pending | pending | pending |
-| Qwen2.5-VL-3B / BM25 (captions) | pending | pending | pending | pending | pending |
-| Qwen2.5-VL-3B / Qwen3-Embedding-0.6B | pending | pending | pending | pending | pending |
-| Qwen2.5-VL-3B / Qwen3-Embedding-4B | pending | pending | pending | pending | pending |
-| Qwen2.5-VL-3B / Qwen3-Embedding-8B | pending | pending | pending | pending | pending |
-| Qwen2.5-VL-7B / BM25 (captions) | pending | pending | pending | pending | pending |
-| Qwen2.5-VL-7B / Qwen3-Embedding-0.6B | pending | pending | pending | pending | pending |
-| Qwen2.5-VL-7B / Qwen3-Embedding-4B | pending | pending | pending | pending | pending |
-| Qwen2.5-VL-7B / Qwen3-Embedding-8B | pending | pending | pending | pending | pending |
+| Qwen2-VL-2B / BM25 (captions) | -5.4 | -1.3 | +1.7 | +1.2 | -1.2 |
+| Qwen2-VL-2B / Qwen3-Embedding-0.6B | +0.4 | +0.5 | +0.0 | +17.3 | +1.5 |
+| Qwen2-VL-2B / Qwen3-Embedding-4B | +1.8 | -0.2 | +1.3 | +9.9 | +2.3 |
+| Qwen2-VL-2B / Qwen3-Embedding-8B | -0.2 | -0.1 | -0.1 | +13.1 | +0.7 |
+| Qwen2.5-VL-3B / BM25 (captions) | +0.9 | +0.8 | +1.9 | +3.2 | -3.6 |
+| Qwen2.5-VL-3B / Qwen3-Embedding-0.6B | +1.2 | +1.0 | +0.2 | +12.1 | +1.3 |
+| Qwen2.5-VL-3B / Qwen3-Embedding-4B | +0.9 | +0.3 | +1.0 | +4.8 | -0.1 |
+| Qwen2.5-VL-3B / Qwen3-Embedding-8B | +0.7 | -0.3 | +1.6 | +5.4 | -1.0 |
+| Qwen2.5-VL-7B / BM25 (captions) | -3.5 | +1.3 | +0.3 | -11.8 | +4.0 |
+| Qwen2.5-VL-7B / Qwen3-Embedding-0.6B | -1.0 | -0.2 | -0.2 | -3.2 | -0.7 |
+| Qwen2.5-VL-7B / Qwen3-Embedding-4B | -0.8 | +0.6 | +1.6 | -12.3 | -1.8 |
+| Qwen2.5-VL-7B / Qwen3-Embedding-8B | -0.7 | -0.7 | +0.2 | +0.6 | -1.0 |
 
 ### Best (prompt, rewriter, retriever) per subset
 
@@ -198,15 +198,15 @@ query's own wording must survive.
 |---|---|---:|---|---:|
 | knowledge | v0, Qwen2.5-VL-7B, Qwen3-Embedding-8B | 69.6 / 94.4 | Qwen3-Embedding-4B | 64.8 / 91.3 |
 | theorem | v0, Qwen2.5-VL-7B, Qwen3-Embedding-8B | 51.4 / 85.3 | Qwen3-Embedding-8B | 48.2 / 83.7 |
-| negation | v1_keep_specifics, Qwen2.5-VL-7B, Qwen3-Embedding-8B | 9.5 / 55.0 | Qwen3-Embedding-8B | 11.1 / 53.5 |
+| negation | v2_no_guessing, Qwen2.5-VL-7B, Qwen3-Embedding-8B | 9.6 / 54.0 | Qwen3-Embedding-8B | 11.1 / 53.5 |
 | design | v0, Qwen2.5-VL-7B, Qwen3-Embedding-0.6B | 67.9 / 100.0 | Qwen3-Embedding-8B | 71.3 / 100.0 |
 | traffic | v1_keep_specifics, Qwen2.5-VL-7B, Qwen3-Embedding-8B | 54.9 / 88.4 | Qwen3-Embedding-8B | 56.9 / 93.6 |
 
 | subset | best (prompt, rewriter, retriever), append | nDCG@10 / R@100 | best no-rewrite retriever | nDCG@10 / R@100 |
 |---|---|---:|---|---:|
 | knowledge | v0, Qwen2.5-VL-7B, Qwen3-Embedding-8B | 70.9 / 94.2 | Qwen3-Embedding-4B | 64.8 / 91.3 |
-| theorem | v1_keep_specifics, Qwen2.5-VL-7B, Qwen3-Embedding-8B | 50.0 / 85.4 | Qwen3-Embedding-8B | 48.2 / 83.7 |
-| negation | v1_keep_specifics, Qwen2.5-VL-7B, Qwen3-Embedding-8B | 12.2 / 58.0 | Qwen3-Embedding-8B | 11.1 / 53.5 |
+| theorem | v2_no_guessing, Qwen2.5-VL-7B, Qwen3-Embedding-8B | 50.0 / 84.6 | Qwen3-Embedding-8B | 48.2 / 83.7 |
+| negation | v2_no_guessing, Qwen2.5-VL-3B, Qwen3-Embedding-8B | 12.4 / 55.5 | Qwen3-Embedding-8B | 11.1 / 53.5 |
 | design | v0, Qwen2.5-VL-7B, Qwen3-Embedding-0.6B | 65.6 / 100.0 | Qwen3-Embedding-8B | 71.3 / 100.0 |
 | traffic | v0, Qwen2.5-VL-7B, Qwen3-Embedding-8B | 56.2 / 91.2 | Qwen3-Embedding-8B | 56.9 / 93.6 |
 
@@ -276,28 +276,28 @@ query's own wording must survive.
 
 | retriever | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
-| BM25 (captions) | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-0.6B | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-4B | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-8B | pending | pending | pending | pending | pending |
+| BM25 (captions) | 46.3 / 78.5 | 26.4 / 58.2 | 9.5 / 48.0 | 26.6 / 83.0 | 33.4 / 70.5 |
+| Qwen3-Embedding-0.6B | 60.1 / 89.5 | 39.0 / 75.2 | 9.1 / 53.5 | 54.0 / 100.0 | 43.0 / 86.4 |
+| Qwen3-Embedding-4B | 65.9 / 92.4 | 42.8 / 78.3 | 7.4 / 53.5 | 40.4 / 100.0 | 45.4 / 88.3 |
+| Qwen3-Embedding-8B | 64.8 / 93.0 | 46.3 / 82.0 | 9.0 / 53.5 | 39.3 / 97.7 | 47.1 / 86.6 |
 | paper: Qwen3-Embedding-8B (no rewrite, reference) | ~68.0 | ~47.3 | ~12.0 | ~67.8 | ~54.2 |
 
 ### v2_no_guessing / Qwen2.5-VL-3B (append)
 
 | retriever | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
-| BM25 (captions) | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-0.6B | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-4B | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-8B | pending | pending | pending | pending | pending |
+| BM25 (captions) | 55.4 / 84.6 | 30.6 / 65.8 | 8.7 / 49.5 | 25.8 / 83.0 | 34.6 / 77.7 |
+| Qwen3-Embedding-0.6B | 62.6 / 90.9 | 42.1 / 78.1 | 8.1 / 51.5 | 47.7 / 100.0 | 45.0 / 89.1 |
+| Qwen3-Embedding-4B | 66.9 / 92.4 | 45.3 / 80.6 | 8.3 / 52.5 | 30.8 / 94.3 | 46.9 / 95.3 |
+| Qwen3-Embedding-8B | 67.8 / 93.5 | 47.7 / 84.0 | 12.4 / 55.5 | 21.5 / 90.9 | 50.5 / 92.0 |
 | paper: Qwen3-Embedding-8B (no rewrite, reference) | ~68.0 | ~47.3 | ~12.0 | ~67.8 | ~54.2 |
 
 ### v2_no_guessing / Qwen2.5-VL-7B (append)
 
 | retriever | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
-| BM25 (captions) | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-0.6B | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-4B | pending | pending | pending | pending | pending |
-| Qwen3-Embedding-8B | pending | pending | pending | pending | pending |
+| BM25 (captions) | 57.6 / 87.2 | 32.0 / 66.9 | 9.1 / 51.0 | 31.9 / 86.4 | 36.4 / 78.6 |
+| Qwen3-Embedding-0.6B | 65.8 / 92.2 | 43.3 / 78.8 | 8.1 / 52.5 | 59.1 / 100.0 | 48.0 / 91.8 |
+| Qwen3-Embedding-4B | 70.1 / 92.8 | 46.9 / 81.9 | 7.9 / 54.0 | 43.2 / 100.0 | 51.3 / 95.9 |
+| Qwen3-Embedding-8B | 70.5 / 94.2 | 50.0 / 84.6 | 11.0 / 55.5 | 43.7 / 100.0 | 54.0 / 90.3 |
 | paper: Qwen3-Embedding-8B (no rewrite, reference) | ~68.0 | ~47.3 | ~12.0 | ~67.8 | ~54.2 |
