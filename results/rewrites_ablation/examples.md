@@ -4,7 +4,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 
 ## knowledge
 
-### v0 rewrite helped (4B): `validation_Art_15` (Art), nDCG@10 vs 8B: original 63.1 -> v0 100.0 / v1_keep_specifics 100.0 / v2_no_guessing 100.0
+### v0 rewrite helped (4B): `validation_Art_15` (Art), nDCG@10 vs 8B: original 63.1 -> v0 100.0 / v1_keep_specifics 100.0 / v2_no_guessing 100.0 / v3_keep_specifics_no_guessing 100.0
 
 **Original query text:** Who created <image 1>?
 
@@ -51,7 +51,28 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > (3) If I were confident in the answer, I would draft it as follows:
 > The painting is "The Temptation of Saint Anthony" by Hieronymus Bosch. Hieronymus Bosch was a Dutch painter active in the late 15th and early 16th centuries, known for his innovative and often surrealistic style. The painting is a prime example of his work, depicting the biblical story of Saint Anthony's temptation by demons.
 
-### v0 rewrite hurt (4B): `test_Art_93` (Art), nDCG@10 vs 8B: original 63.1 -> v0 0.0 / v1_keep_specifics 0.0 / v2_no_guessing 0.0
+**v3_keep_specifics_no_guessing** (100.0, 151 words):
+
+> The image depicts a painting titled "The Temptation of Saint Anthony" by Hieronymus Bosch. The essential problem in the query is identifying the creator of the painting shown in the image.
+> 
+> To reason about what should be included in the relevant documents:
+> 1. The name of the painting: "The Temptation of Saint Anthony."
+> 2. The artist's name: Hieronymus Bosch.
+> 3. The style and period of the artwork: Renaissance, 15th-16th century.
+> 4. The subject matter: religious, specifically the temptation of Saint Anthony.
+> 5. The medium: oil on panel.
+> 6. The location of the painting: it is part of the collection at the Museum of Fine Arts, Budapest.
+> 
+> If you are confident of the answer, the relevant documents would contain the following concepts, terms, and entities:
+> - Hieronymus Bosch
+> - The Temptation of Saint Anthony
+> - Renaissance
+> - 15th-16th century
+> - Religious art
+> - Oil on panel
+> - Museum of Fine Arts, Budapest
+
+### v0 rewrite hurt (4B): `test_Art_93` (Art), nDCG@10 vs 8B: original 63.1 -> v0 0.0 / v1_keep_specifics 0.0 / v2_no_guessing 0.0 / v3_keep_specifics_no_guessing 0.0
 
 **Original query text:** Which war artist painted <image 1>, housed in Manchester Art Gallery?
 
@@ -100,9 +121,24 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > (3) If I were confident in the answer, I would draft it as follows:
 > The war artist who painted the artwork shown in the image, housed in Manchester Art Gallery, is [Artist's Name]. The artwork depicts [Artwork Title], which is a portrayal of a soldier in a war setting. The style and period of the artwork suggest it was created during [Artwork Period], and it is housed in Manchester Art Gallery, a museum dedicated to the collection and display of art from the North of England.
 
+**v3_keep_specifics_no_guessing** (0.0, 124 words):
+
+> (1) The essential problem in the query is identifying the war artist who painted the artwork shown in the image, which is housed in Manchester Art Gallery.
+> 
+> (2) To reason about what should be included in the relevant documents, the following concepts, terms, and entities should be considered:
+> - The painting in the image
+> - The artist's name
+> - The title of the artwork
+> - The location of the artwork (Manchester Art Gallery)
+> - The war artist's connection to the artwork
+> - Historical context of the war depicted in the painting
+> 
+> (3) If I were confident of the answer, I would draft it as follows:
+> The war artist who painted the artwork shown in the image, housed in Manchester Art Gallery, is [Artist's Name].
+
 ## theorem
 
-### v0 rewrite helped (4B): `test_Energy_and_Power_28` (Energy_and_Power), nDCG@10 vs 8B: original 0.0 -> v0 33.3 / v1_keep_specifics 38.7 / v2_no_guessing 0.0
+### v0 rewrite helped (4B): `test_Energy_and_Power_28` (Energy_and_Power), nDCG@10 vs 8B: original 0.0 -> v0 33.3 / v1_keep_specifics 38.7 / v2_no_guessing 0.0 / v3_keep_specifics_no_guessing 28.9
 
 **Original query text:** A solid cylindrical needle of diameter d, length L, and density $\rho $_n may "float" on a liquid surface. Neglect buoyancy and assume a contact angle of 0°. Calculate the maximum diameter needle able to float on the surface.<image 1>
 
@@ -174,7 +210,23 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > - **Archimedes' Principle**: Explains the relationship between the weight of the needle and the buoyant force.
 > - **Surface Tension Formula**: Relates the surface tension t [... 901 more characters]
 
-### v0 rewrite hurt (4B): `test_Math_215` (Math), nDCG@10 vs 8B: original 100.0 -> v0 100.0 / v1_keep_specifics 63.1 / v2_no_guessing 100.0
+**v3_keep_specifics_no_guessing** (28.9, 430 words): **flag: keeps all 1 numbers from the query**
+
+> To solve this problem, we need to consider the following concepts and theorems:
+> 
+> 1. **Archimedes' Principle**: This principle states that the buoyant force on a submerged object is equal to the weight of the fluid displaced by the object. However, in this case, we are neglecting buoyancy, so we do not need to use this principle directly.
+> 
+> 2. **Contact Angle**: The contact angle is given as 0°, which means the needle is in complete contact with the liquid surface. This implies that the needle will not be able to float due to surface tension alone, as the contact angle of 0° means there is no surface tension force acting to keep the needle floating.
+> 
+> 3. **Surface Tension**: Surface tension is the force per unit length that acts along the surface of a liquid, tending to minimize the surface area. However, since the contact angle is 0°, the surface tension force is not sufficient to counteract the weight of the needle.
+> 
+> 4. **Weight of the Needle**: The weight of the needle is given by the formula \( W = \rho_n \cdot V \cdot g \), where \( \rho_n \) is the density of the needle, \( V \) is the volume of the needle, and \( g \) is the acceleration due to gravity.
+> 
+> 5. **Volume of the Needle**: The volume of a cylinder is given by \( V = \pi \cdot r^2 \cdot L \), where \( r \) is the radius of the cylinder and \( L \) is the length of the cylinder. Since the diameter of the needle is \( d \), the radius \( r \) is \( \frac{d}{2} \).
+> 
+> 6. **Condition for Floating**: For the needle to f [... 803 more characters]
+
+### v0 rewrite hurt (4B): `test_Math_215` (Math), nDCG@10 vs 8B: original 100.0 -> v0 100.0 / v1_keep_specifics 63.1 / v2_no_guessing 100.0 / v3_keep_specifics_no_guessing 100.0
 
 **Original query text:** <image 1>Shown above is a slope field for which of the following differential equations?
 
@@ -244,9 +296,41 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 >    - The vertical lines at \( x = 0 \) suggest that \( \frac{dy}{dx} \) is undefined or infinite when \( x = 0 \).
 >    - The positive and negative slopes in the regions where \( y > 0 \) and \( y < 0 \) suggest that \( \frac{dy}{dx [... 675 more characters]
 
+**v3_keep_specifics_no_guessing** (100.0, 344 words): **flag: answers the question (answer-like phrasing)**
+
+> The image shows a slope field, which is a graphical representation of the slopes of the solutions to a differential equation at various points in the plane. To determine the differential equation that corresponds to this slope field, we need to analyze the direction of the vectors at different points.
+> 
+> ### Step-by-Step Reasoning:
+> 
+> 1. **Identify the General Form of the Differential Equation:**
+>    The general form of a first-order differential equation is:
+>    \[
+>    \frac{dy}{dx} = f(x, y)
+>    \]
+>    The slope field represents the function \( f(x, y) \) at each point \((x, y)\).
+> 
+> 2. **Analyze the Slope Field:**
+>    - The slope field shows that the slopes are mostly horizontal, meaning the \( y \)-component of the slope is constant.
+>    - The slopes are positive in the first and third quadrants and negative in the second and fourth quadrants.
+>    - The slopes are zero on the \( y \)-axis.
+> 
+> 3. **Determine the Function \( f(x, y) \):**
+>    - Since the slopes are horizontal, the \( y \)-component of the slope is zero. This suggests that \( f(x, y) \) is a function of \( x \) only.
+>    - The slopes are positive for \( y > 0 \) and negative for \( y < 0 \), indicating that \( f(x, y) \) is a function of \( x \) that changes sign at \( y = 0 \).
+> 
+> 4. **Formulate the Differential Equation:**
+>    - The differential equation that corresponds to this slope field is:
+>      \[
+>      \frac{dy}{dx} = kx
+>      \]
+>      where \( k \) is a constant.
+> 
+> ### Relevant Theorems and Concepts:
+> - **Slope Fields:** A g [... 550 more characters]
+
 ## negation
 
-### v0 rewrite helped (4B): `144333` (negation), nDCG@10 vs 8B: original 35.6 -> v0 100.0 / v1_keep_specifics 31.5 / v2_no_guessing 31.5
+### v0 rewrite helped (4B): `144333` (negation), nDCG@10 vs 8B: original 35.6 -> v0 100.0 / v1_keep_specifics 31.5 / v2_no_guessing 31.5 / v3_keep_specifics_no_guessing 30.1
 
 **Original query text:** (image only)
 
@@ -308,7 +392,27 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > - Transportation
 > - Communication device
 
-### v0 rewrite hurt (4B): `105014` (negation), nDCG@10 vs 8B: original 50.0 -> v0 0.0 / v1_keep_specifics 100.0 / v2_no_guessing 100.0
+**v3_keep_specifics_no_guessing** (30.1, 96 words): **flag: refuses / says there is nothing to find (refusal phrasing)**
+
+> The image shows a person sitting on a bicycle on a sidewalk, looking at a phone. The essential problem in the query is that the image does not contain any contradictory information. The person is not riding the bicycle, and there is no indication of any contradictory actions or statements in the image.
+> 
+> The relevant concepts, terms, and entities a relevant document would contain include:
+> 
+> - Person
+> - Bicycle
+> - Sidewalk
+> - Phone
+> - Sitting
+> - Looking at a phone
+> - Urban setting
+> - Trees
+> - Buildings
+> - Cars
+> - Sidewalk
+> - Clothing
+> - Bicycle accessories
+
+### v0 rewrite hurt (4B): `105014` (negation), nDCG@10 vs 8B: original 50.0 -> v0 0.0 / v1_keep_specifics 100.0 / v2_no_guessing 100.0 / v3_keep_specifics_no_guessing 100.0
 
 **Original query text:** (image only)
 
@@ -372,9 +476,35 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > Since the image does not provide contradictory information, no specific contradictory descriptions can be identified.
 
+**v3_keep_specifics_no_guessing** (100.0, 208 words): **flag: refuses / says there is nothing to find (refusal phrasing)**
+
+> The image depicts a meal in a wooden bento box with various food items, including rice, vegetables, and what appears to be fried items. There is a fork and a small container of mayonnaise next to the bento box. The tablecloth has a floral pattern. 
+> 
+> To identify contradictory information, we need to consider statements that are not supported by the image. Here are some concepts that could be relevant to a document containing contradictory information:
+> 
+> 1. The meal is not served in a bento box.
+> 2. The meal does not include fried items.
+> 3. The meal does not include rice.
+> 4. The meal does not include vegetables.
+> 5. The meal does not include a fork.
+> 6. The meal does not include a container of mayonnaise.
+> 7. The tablecloth does not have a floral pattern.
+> 
+> Given the image, none of these statements are contradictory. The image supports the presence of a bento box, fried items, rice, vegetables, a fork, and a container of mayonnaise, and the tablecloth has a floral pattern. Therefore, no contradictory information can be identified from the image.
+> 
+> Concepts, terms, and entities a relevant document would contain:
+> - Bento box
+> - Fried items
+> - Rice
+> - Vegetables
+> - Fork
+> - Mayonnaise
+> - Floral pattern
+> - Tablecloth
+
 ## design
 
-### v0 rewrite helped (4B): `9` (design), nDCG@10 vs 8B: original 63.1 -> v0 100.0 / v1_keep_specifics 100.0 / v2_no_guessing 28.9
+### v0 rewrite helped (4B): `9` (design), nDCG@10 vs 8B: original 63.1 -> v0 100.0 / v1_keep_specifics 100.0 / v2_no_guessing 28.9 / v3_keep_specifics_no_guessing 100.0
 
 **Original query text:** We are a student engineering team designing a vehicle for the FSAE competition.  Attached is an image that shows an engineering drawing of the vehicle on the top accompanied by six CAD views of the vehicle on the bottom. The six CAD views each feature a different orientation of our design, so that 3D information about our design can be inferred. In the CAD views, the upper side impact member is highlighted in blue and the lower side impact member is highlighted in pink. The CAD views are provided to contextualize the engineering drawing, which has the same orientation as one of the six CAD views. All units displayed in the engineering drawing have units of mm. <image>
 
@@ -454,7 +584,19 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 3. **Draft the answer:**
 >    - Since the image and the attached CAD [... 788 more characters]
 
-### v0 rewrite hurt (4B): `76` (design), nDCG@10 vs 8B: original 100.0 -> v0 0.0 / v1_keep_specifics 100.0 / v2_no_guessing 100.0
+**v3_keep_specifics_no_guessing** (100.0, 498 words):
+
+> The image provided includes an engineering drawing of a vehicle and six CAD views, each highlighting different aspects of the design. The CAD views are oriented to provide a 3D understanding of the vehicle, with the upper side impact member highlighted in blue and the lower side impact member highlighted in pink. The engineering drawing is aligned with one of the CAD views, and all measurements are in millimeters.
+> 
+> To address the task of identifying design requirements that the vehicle design violates, the following steps should be considered:
+> 
+> 1. **Identify the Design Requirements**: The design requirements for a vehicle in the FSAE competition typically include safety standards, performance specifications, and structural integrity. These requirements are often detailed in a set of documents such as the FSAE Rulebook, which outlines the specific rules and regulations for the competition.
+> 
+> 2. **Analyze the CAD Views and Engineering Drawing**: The CAD views and engineering drawing provide a detailed look at the vehicle's structure, including the side impact members. The highlighted areas (blue and pink) suggest that these are critical components for safety, as they are likely designed to absorb impact forces during side collisions.
+> 
+> 3. **Compare with Design Requirements**: The design requirements for the FSAE competition include specific dimensions, material specifications, and safety standards. The engineering drawing and CAD views should be compared against these requirement [... 1937 more characters]
+
+### v0 rewrite hurt (4B): `76` (design), nDCG@10 vs 8B: original 100.0 -> v0 0.0 / v1_keep_specifics 100.0 / v2_no_guessing 100.0 / v3_keep_specifics_no_guessing 63.1
 
 **Original query text:** We are a student engineering team designing a vehicle for the FSAE competition.  Also attached is an image that shows the results from an FEA simulation performed on the battery structure. The battery structure is made from non-welded 6061-T6 aluminum tubing.  <image>
 
@@ -518,9 +660,26 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > ## [... 2752 more characters]
 
+**v3_keep_specifics_no_guessing** (63.1, 581 words): **flag: keeps all 1 numbers from the query**
+
+> The image provided is a finite element analysis (FEA) simulation result for a battery structure made from non-welded 6061-T6 aluminum tubing. The simulation appears to show stress distribution in the structure, with the color bar indicating stress in MPa. The red areas indicate high stress concentrations, which could be a concern for the structural integrity of the battery structure.
+> 
+> To identify the essential problem in the query, we need to consider the following:
+> 
+> 1. **Material and Design**: The battery structure is made from non-welded 6061-T6 aluminum tubing. This material is commonly used for its strength and lightweight properties, but it is important to ensure that the design is robust enough to withstand the stresses it will encounter.
+> 
+> 2. **Stress Analysis**: The FEA simulation shows stress distribution across the structure. High stress concentrations, as indicated by the red areas, could lead to structural failure or fatigue over time.
+> 
+> 3. **Design Requirements**: The design requirements for the battery structure should include:
+>    - **Material Specifications**: The material used (6061-T6 aluminum) and its properties.
+>    - **Stress Limits**: The maximum allowable stress for the material.
+>    - **Safety Factors**: The safety factor applied to the design to ensure it can handle the expected loads.
+>    - **Fatigue Life**: The expected number of cycles the structure will undergo and the corresponding stress levels.
+>    - **Load Conditions**: The types of loads the structu [... 2513 more characters]
+
 ## traffic
 
-### v0 rewrite helped (4B): `38` (traffic), nDCG@10 vs 8B: original 0.0 -> v0 63.1 / v1_keep_specifics 100.0 / v2_no_guessing 0.0
+### v0 rewrite helped (4B): `38` (traffic), nDCG@10 vs 8B: original 0.0 -> v0 63.1 / v1_keep_specifics 100.0 / v2_no_guessing 0.0 / v3_keep_specifics_no_guessing 50.0
 
 **Original query text:** Ginny was driving in Singapore, passing by a wall  as shown in the picture. <image>
 
@@ -588,7 +747,29 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > Since the exact document names are [... 295 more characters]
 
-### v0 rewrite hurt (4B): `78` (traffic), nDCG@10 vs 8B: original 100.0 -> v0 100.0 / v1_keep_specifics 100.0 / v2_no_guessing 0.0
+**v3_keep_specifics_no_guessing** (50.0, 163 words):
+
+> The essential problem in the query is that the car is driving too close to a wall, as indicated by the 0.1 m gap between the car and the wall.
+> 
+> To reason about what should be included in the relevant documents, we need to consider the traffic rules that govern the minimum distance a vehicle should maintain from walls or other obstacles. These rules are typically found in the traffic regulations or driving manuals of the country in question.
+> 
+> In this case, the traffic case involves Singapore. The relevant documents would likely contain information about the minimum safe distance a vehicle should maintain from walls or other obstacles. These documents would include:
+> 
+> 1. Traffic Regulations of Singapore
+> 2. Driving Manual for Singapore
+> 3. Road Safety Guidelines
+> 
+> The concepts, terms, and entities a relevant document would contain include:
+> 
+> - Minimum safe distance
+> - Traffic regulations
+> - Driving manual
+> - Road safety guidelines
+> - Vehicle distance from walls
+> - Traffic case
+> - Singapore traffic laws
+
+### v0 rewrite hurt (4B): `78` (traffic), nDCG@10 vs 8B: original 100.0 -> v0 100.0 / v1_keep_specifics 100.0 / v2_no_guessing 0.0 / v3_keep_specifics_no_guessing 0.0
 
 **Original query text:** After dinner, Mike was skating in <image>
 
@@ -643,3 +824,35 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > - **Lane Usage**: Rules for lane usage, such as not driving in the wrong lane or changing lanes improperly.
 > - **Traffic Signs and Signals**: Understanding and following traffic signs and signals, such as stop signs, yield signs, and lane markings.
 > - **Driver Responsibilities**: General responsibilities of drivers, such as maintaining control of the [... 528 more characters]
+
+**v3_keep_specifics_no_guessing** (0.0, 191 words):
+
+> (1) The essential problem in the query is identifying a traffic case and retrieving the driving rule documents that it violates. The image provided shows a highway at dusk with a Ferris wheel in the background, but there is no specific traffic case or violation mentioned in the text.
+> 
+> (2) To reason about what should be included in the relevant documents, we need to consider the following concepts:
+> - Traffic rules and regulations
+> - Driving at dusk
+> - Highway driving
+> - Speed limits
+> - Lane usage
+> - Traffic signs and signals
+> - Safety measures
+> 
+> (3) If you are confident of the answer, draft it. If not, do not guess a name or fact. Instead, list the concepts, terms, and entities a relevant document would contain.
+> 
+> Concepts, terms, and entities a relevant document would contain:
+> - Traffic rules and regulations
+> - Driving at dusk
+> - Highway driving
+> - Speed limits
+> - Lane usage
+> - Traffic signs and signals
+> - Safety measures
+> - Ferris wheel (as a landmark, not a traffic rule violation)
+> - Highway infrastructure
+> - Lighting conditions
+> - Visibility
+> - Driver responsibilities
+> - Traffic flow
+> - Emergency response
+> - Traffic enforcement

@@ -84,6 +84,8 @@
 - ablation v3_keep_specifics_no_guessing: Qwen2.5-VL-7B-Instruct: eval BM25 + 0.6B (replace, append) (10-03 10:08)
 - ablation v3_keep_specifics_no_guessing: Qwen2.5-VL-7B-Instruct: eval 4B (replace, append) (10-03 10:10)
 - ablation v3_keep_specifics_no_guessing: Qwen2.5-VL-7B-Instruct: eval 8B (replace, append) (10-03 10:12)
+- ablation: RESULTS.md + PROMPTS.md (10-03 10:12)
+- ablation: examples.md (7B, v0/v1/v2, 8B scores) (10-03 10:12)
 
 ## Results so far (stage 2 only: original query + captions)
 
