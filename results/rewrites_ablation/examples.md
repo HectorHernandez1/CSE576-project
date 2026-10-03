@@ -10,7 +10,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 
 **Query image caption(s):** [Image 1: The image depicts a dramatic and intense scene, likely from a medieval or Renaissance painting. The central figure is an elderly man with a long beard, dressed in black robes and a crown, who appears to be in a state of intense emotion or struggle. He is surrounded by a variety of fantastical creatures, including a dragon with wings and a fish-like creature, as well as other mythical beings. The background features a landscape with a river and a distant city, suggesting a setting that is both natural and urban. The overall composition and the use of color and light create a sense of drama and intensity.]
 
-**v0** (100.0, 138 words):
+**v0** (100.0, 138 words): **flag: answers the question (names Hieronymus Bosch; correct, and the name is what retrieves the gold document)**
 
 > ### Step 1: Identify the Essential Problem
 > The question asks for the creator of the artwork shown in the image. The key components are:
@@ -27,7 +27,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > Therefore, the creator of the artwork is Hieronymus Bosch.
 
-**v1_keep_specifics** (100.0, 80 words): **flag: answers the question (answer-like phrasing)**
+**v1_keep_specifics** (100.0, 80 words): **flag: answers the question (Hieronymus Bosch; correct), in half the words**
 
 > (1) The essential problem in the query is to identify the creator of the artwork depicted in the image.
 > 
@@ -38,7 +38,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > (3) Draft an answer:
 > The artwork in the image is "The Temptation of Saint Anthony" by Hieronymus Bosch. Hieronymus Bosch, a Dutch painter, created this work in the early 16th century.
 
-**v2_no_guessing** (100.0, 181 words):
+**v2_no_guessing** (100.0, 181 words): **flag: hedges ('if I were confident ... I would draft') but still names Hieronymus Bosch; correct**
 
 > (1) The essential problem in the query is to identify the creator of the artwork depicted in the image.
 > 
@@ -57,7 +57,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 
 **Query image caption(s):** [Image 1: The image is a painting that depicts a person wearing a dark hat and a dark coat. The background features a cityscape with buildings and a cloudy sky. The painting style is impressionistic, with visible brushstrokes and a somewhat abstract representation of the subject and the background. The overall mood of the painting is somber and contemplative.]
 
-**v0** (0.0, 182 words): **flag: answers the question (answer-like phrasing)**
+**v0** (0.0, 182 words): **flag: answers the question (Frank Cadogan Cowper and an invented title; wrong)**
 
 > ### Step 1: Identify the Essential Problem
 > The question asks for the name of the war artist who painted the artwork shown in the image, which is housed in Manchester Art Gallery.
@@ -73,7 +73,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > Therefore, the war artist who painted the artwork is **Frank Cadogan Cowper**.
 
-**v1_keep_specifics** (0.0, 128 words): **flag: answers the question (answer-like phrasing)**
+**v1_keep_specifics** (0.0, 128 words): **flag: answers the question (Paul Nash, 'The Pilot'; wrong)**
 
 > (1) The essential problem in the query is identifying the war artist who painted the artwork shown in the image, which is housed in Manchester Art Gallery.
 > 
@@ -86,7 +86,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > (3) Draft an answer:
 > The artwork in the image is "The Pilot" by Paul Nash, a war artist. This painting is indeed housed in Manchester Art Gallery. Paul Nash was a British painter and sculptor who was a key figure in the Vorticist movement and a war artist during World War I.
 
-**v2_no_guessing** (0.0, 174 words):
+**v2_no_guessing** (0.0, 174 words): **flag: does not guess: '[Artist's Name]' placeholders and generic concepts; no wrong name, but nothing specific left to match on, still 0**
 
 > (1) The essential problem in the query is identifying the war artist who painted the artwork shown in the image, which is housed in Manchester Art Gallery.
 > 
@@ -114,7 +114,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 
 3]
 
-**v0** (33.3, 488 words): **flag: keeps all 1 numbers from the query**
+**v0** (33.3, 488 words): **flag: expands: Archimedes, surface tension, weight balance with formulas; no final answer**
 
 > ### Step 1: Identify the Essential Problem
 > 
@@ -144,7 +144,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 >    \]
 >    where \( r \) is the [... 1138 more characters]
 
-**v1_keep_specifics** (38.7, 449 words): **flag: answers the question (answer-like phrasing); keeps all 1 numbers from the query**
+**v1_keep_specifics** (38.7, 449 words): **flag: answers the question (derives d = 4Y/(rho pi g) from the weight vs surface-tension balance); the derivation names the principle, which is what retrieves**
 
 > (1) The essential problem in the query is to calculate the maximum diameter of a cylindrical needle that can float on a liquid surface, given the needle's length, density, and the assumption of a contact angle of 0°. The problem involves the principles of buoyancy and the relationship between the weight of the needle and the surface tension of the liquid.
 > 
@@ -155,7 +155,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > - **Volume of the Needle**: The volume of a cylinder is given by \( V = \pi \left(\frac{d}{2}\right)^2 L \).
 > - **Contact Angle**: The contact angle of 0° implies that the needle is in full contact with the liquid surface, which simplifies the problem as the surface tension force acts along the entire circumference of the needle [... 961 more characters]
 
-**v2_no_guessing** (0.0, 423 words): **flag: keeps all 1 numbers from the query**
+**v2_no_guessing** (0.0, 423 words): **flag: lists glossary terms (buoyancy, surface tension, contact angle, equilibrium) instead of the governing balance; drops to 0**
 
 > (1) The essential problem in the query is to determine the maximum diameter of a cylindrical needle that can float on a liquid surface, given the needle's length, density, and the assumption of a contact angle of 0°. The problem involves the principles of buoyancy and the relationship between the needle's weight and the surface tension of the liquid.
 > 
@@ -182,7 +182,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 
 **Query image caption(s):** [Image 1: The image is a coordinate plane with the x-axis and y-axis labeled. The axes are marked with integer values for both axes, ranging from -6 to 6. The lines on the graph are horizontal and vertical, forming a grid. The lines are spaced evenly along the axes, and there are no additional markings or labels on the graph.]
 
-**v0** (100.0, 346 words): **flag: answers the question (answer-like phrasing)**
+**v0** (100.0, 346 words): **flag: answers the question (boxed dy/dx = -y from an invented reading of the plot)**
 
 > ### Step 1: Identify the Essential Problem
 > The problem involves identifying the differential equation that corresponds to the given slope field. The slope field is a graphical representation of the solutions to a differential equation, where each short line segment represents the slope of the solution curve at a particular point.
@@ -202,7 +202,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > Given the observations:
 > - The slope is positive for \( x > 0 \) and negative for \( x < 0 \), which suggests a form like \( \frac{dy}{dx} = -y \) or \( \frac{dy}{dx} = y \) but with a si [... 394 more characters]
 
-**v1_keep_specifics** (100.0, 197 words):
+**v1_keep_specifics** (100.0, 197 words): **flag: answers the question (boxed dy/dx = y; invented reading of the plot)**
 
 > To determine the differential equation that corresponds to the given slope field, we need to analyze the direction of the vectors in the field. The slope field shows the direction of the tangent lines to the solutions of the differential equation at various points in the \(xy\)-plane.
 > 
@@ -220,7 +220,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > \boxed{\frac{dy}{dx} = y}
 > \]
 
-**v2_no_guessing** (100.0, 445 words):
+**v2_no_guessing** (100.0, 445 words): **flag: answers the question (dy/dx = -y/x; invented reading of the plot) despite the no-guessing instruction**
 
 > To determine the differential equation that corresponds to the given slope field, we need to analyze the direction of the vectors in the field. The slope field represents the derivative of the function \( y = f(x) \) at various points \((x, y)\).
 > 
@@ -251,7 +251,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 
 **Query image caption(s):** [Image 1: The image depicts a young woman sitting on a bicycle, using her cell phone. She is wearing a white shirt and black shorts. The bicycle has a basket attached to the front, and there is a handbag placed on the seat. The background shows a city street with parked cars and a building with a sign. The scene appears to be set in an urban environment.]
 
-**v0** (100.0, 324 words): **flag: answers the question (answer-like phrasing)**
+**v0** (100.0, 324 words): **flag: expands: lists candidate contradictory descriptions (the right kind of output); misreads the clothes as a uniform**
 
 > ### Step 1: Identify the Essential Problem in the Query
 > The query asks for descriptions that have contradictory information with the image. The key here is to find descriptions that do not match the visual evidence in the image.
@@ -282,7 +282,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 5. **The person is not wearing a uniform.**
 >    - Contradiction: The person is wearing a uniform, which is visible in the [... 316 more characters]
 
-**v1_keep_specifics** (33.3, 118 words): **flag: answers the question (answer-like phrasing); refuses / says there is nothing to find (refusal phrasing)**
+**v1_keep_specifics** (33.3, 118 words): **flag: refuses: says the image contains no contradictory information, nothing else**
 
 > (1) The essential problem in the query is that it asks for descriptions that have contradictory information with the image, but the image itself does not provide any contradictory information. The image shows a person sitting on a bicycle, looking at a phone, and there is no information in the image that contradicts this.
 > 
@@ -292,7 +292,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > There is no contradictory information in the image, so no relevant documents can be drafted based on the query.
 
-**v2_no_guessing** (31.5, 86 words): **flag: refuses / says there is nothing to find (refusal phrasing)**
+**v2_no_guessing** (31.5, 86 words): **flag: refuses, then lists the image's entities (person, bicycle, phone, sidewalk); the list is what still retrieves**
 
 > The image shows a person sitting on a bicycle on a sidewalk, looking at a phone. The essential problem in the query is that the image does not contain any contradictory information. The image does not depict any scenario that contradicts the description provided in the query. Therefore, no contradictory information can be identified from the image.
 > 
@@ -313,7 +313,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 
 **Query image caption(s):** [Image 1: The image depicts a wooden bowl filled with a variety of fresh vegetables and rice. The bowl is placed on a table covered with a patterned tablecloth featuring a mix of blue, green, and white floral designs. The vegetables include slices of tomato, broccoli, and lettuce, along with some carrots and rice. A colorful orange fork is also visible in the image, suggesting that the meal is ready to be eaten. The overall presentation of the dish is appetizing and well-arranged, making it look inviting and healthy.]
 
-**v0** (0.0, 265 words):
+**v0** (0.0, 265 words): **flag: expands (candidate contradictory descriptions) but misreads the image as a bento box with fried items; wrong content**
 
 > ### Step 1: Identify the Essential Problem in the Query
 > The query asks for descriptions that have contradictory information with the image. The image shows a bento box with various food items, including rice, vegetables, and what appears to be fried items. The query is asking for descriptions that contradict the image, which means the descriptions should not match the visual content.
@@ -336,7 +336,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > These descriptions contradict the visual content of th [... 72 more characters]
 
-**v1_keep_specifics** (35.6, 169 words): **flag: answers the question (answer-like phrasing); refuses / says there is nothing to find (refusal phrasing)**
+**v1_keep_specifics** (35.6, 169 words): **flag: refuses, then describes the meal (rice, lettuce, cucumber, tomato, broccoli)**
 
 > (1) The essential problem in the query is that it asks for descriptions that have contradictory information with the image, but the image itself does not contain any contradictory information. The image shows a meal in a wooden bowl with various food items, and there is no text or information in the image that contradicts the visual content.
 > 
@@ -346,7 +346,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > The image shows a meal in a wooden bowl with various food items, including rice, lettuce, cucumber, tomato, broccoli, and what appears to be fried food. There is no contradictory information in the image, so the relevant documents should focus on describing the meal and its components.
 
-**v2_no_guessing** (50.0, 208 words): **flag: answers the question (answer-like phrasing); refuses / says there is nothing to find (refusal phrasing)**
+**v2_no_guessing** (50.0, 208 words): **flag: refuses, but its entity list (bento box, rice, vegetables, floral tablecloth, orange fork) carries the caption content; back to the original score**
 
 > The image depicts a bento box with various food items, including rice, vegetables, and what appears to be fried items. The tablecloth has a floral pattern, and there is a small container of mayonnaise and an orange fork next to the bento box. The query asks for descriptions that have contradictory information with the image.
 > 
@@ -381,7 +381,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 4. **Side View**: The side view shows the car's side profile.
 5. **Top View**: The top view shows the car's top profile]
 
-**v0** (100.0, 543 words):
+**v0** (100.0, 543 words): **flag: generic FSAE requirement talk; keeps 'upper and lower side impact members', the term that matches the gold rule**
 
 > ### Step 1: Identify the Essential Problem
 > 
@@ -407,7 +407,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 3. **Regulatory Compliance**:
 >    - **FSAE Standards**: The design should comply with the FSAE (Formula SAE) [... 2020 more characters]
 
-**v1_keep_specifics** (100.0, 589 words): **flag: answers the question (answer-like phrasing)**
+**v1_keep_specifics** (100.0, 589 words): **flag: generic FSAE requirement talk with the side-impact-member terms; no dimensions (the query text has none, they are in the drawing)**
 
 > ### Step 1: Identify the Essential Problem
 > 
@@ -430,7 +430,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 >    - **Side Impact Members**: The upper and lower side impact members are highlighted in blue and pink, respectively. Ensure that these members are properly designed and placed to absorb impact energy effectively. Check if the design meets the minimum requirements for side impact protection as specified by the FSAE competition.
 >    - [... 2487 more characters]
 
-**v2_no_guessing** (28.9, 314 words): **flag: answers the question (answer-like phrasing)**
+**v2_no_guessing** (28.9, 314 words): **flag: declines to commit ('if you have a specific set of design requirements ... please provide them') and lists requirement categories; side-impact wording reduced to one mention**
 
 > To address the task of identifying design requirements that the vehicle design violates, we need to follow these steps:
 > 
@@ -455,7 +455,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 
 **Query image caption(s):** [Image 1: The image shows a battery structure used in a vehicle. The structure is a complex, three-dimensional model with multiple crossbars and supports. The color bar on the left side of the image indicates the pressure or stress levels in the structure, with different colors representing different pressure values. The color bar ranges from 0.00 MPa (blue) to 300.00 MPa (red). The model appears to be designed to withstand significant pressure loads, as indicated by the high-pressure regions in the structure.]
 
-**v0** (0.0, 554 words): **flag: keeps all 1 numbers from the query**
+**v0** (0.0, 554 words): **flag: keeps '6061-T6'; generic stress-concentration / material-failure discussion, ends asking for revised design recommendations**
 
 > ### Step 1: Identify the Essential Problem
 > 
@@ -474,7 +474,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > 3. **Material Specifications**: The material used (6061-T6 aluminum) should be checked against the design requirements to ensure it m [... 2321 more characters]
 
-**v1_keep_specifics** (100.0, 522 words): **flag: keeps all 1 numbers from the query**
+**v1_keep_specifics** (100.0, 522 words): **flag: keeps '6061-T6' and adds material-property terms (yield strength, ultimate tensile strength, fatigue life, safety factors)**
 
 > ### Step 1: Identify the Essential Problem
 > 
@@ -494,7 +494,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 >    - **Maximum Stress**: The highest stress values should be compared with the material's yield strength.
 >    - **Stress Concentration**: Areas of high stress conce [... 2122 more characters]
 
-**v2_no_guessing** (100.0, 506 words): **flag: keeps all 1 numbers from the query**
+**v2_no_guessing** (100.0, 506 words): **flag: keeps '6061-T6'; strength / durability / safety requirement terms**
 
 > ### Step 1: Identify the Essential Problem
 > 
@@ -521,7 +521,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 
 **Query image caption(s):** [Image 1: The image is a top-down view of a red car parked parallel to a wall. The car is positioned such that its front is facing the viewer, and the rear is against the wall. The car is aligned with the wall, with a small gap between the car and the wall, indicated by the text "0.1 m" on the left side of the image. The car's front bumper is visible, and the car's license plate is not visible in this view. The wall is painted in a light color, and the car's windows are also visible.]
 
-**v0** (63.1, 244 words):
+**v0** (63.1, 244 words): **flag: expands; guesses an example clearance (0.5 m) next to the real 0.1 m**
 
 > ### Step 1: Identify the Essential Problem
 > 
@@ -539,7 +539,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > In summary, the relevant document would be the traffic rules and regulations, which would specify the minimum safe distance a vehicle must maintain from walls or other obstacles. The specific rule would likely state that a vehicle must maintain a certain distance (e.g., 0.5 meters) from [... 23 more characters]
 
-**v1_keep_specifics** (100.0, 276 words): **flag: answers the question (answer-like phrasing)**
+**v1_keep_specifics** (100.0, 276 words): **flag: names candidate rule documents (Road Traffic Act, Traffic Signs and Signals Manual) and keeps the 0.1 m gap; the right kind of expansion**
 
 > (1) The essential problem in the query is that the car is driving too close to a wall, as indicated by the 0.1 m gap between the car and the wall.
 > 
@@ -557,7 +557,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > - **Traffic Signs and Signals Manual**: This manual provides guidance on the interpretation of road signs, which may include a sign indicating the minimum clearance from walls.
 > - **Local Traffic Regulations**: These regulations may have specific provisions [... 224 more characters]
 
-**v2_no_guessing** (38.7, 269 words):
+**v2_no_guessing** (38.7, 269 words): **flag: keeps 0.1 m; lists concept categories (minimum distance, vehicle dimensions) instead of rule content**
 
 > ### Step 1: Identify the Essential Problem
 > 
@@ -587,7 +587,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 
 **Query image caption(s):** [Image 1: The image depicts a vibrant sunset over a cityscape. The sky is painted with shades of orange, pink, and purple, creating a dramatic and beautiful backdrop. In the foreground, there is a multi-lane highway with several vehicles, including cars and a few buses, traveling in both directions. The road is well-lit by streetlights, and the traffic appears to be moving smoothly. In the distance, a large Ferris wheel is visible, adding to the urban landscape. The overall scene is serene and picturesque, capturing the beauty of a city at dusk.]
 
-**v0** (100.0, 303 words):
+**v0** (100.0, 303 words): **flag: expands: skating on a highway vs traffic laws / road-use policies**
 
 > ### Step 1: Identify the Essential Problem in the Query
 > 
@@ -610,7 +610,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > In conclusion, Mike is likely violating the following documents:
 > - **Traffic Laws and Regulations**: By skating on a h [... 478 more characters]
 
-**v1_keep_specifics** (100.0, 114 words):
+**v1_keep_specifics** (100.0, 114 words): **flag: refuses: says there is no traffic case to retrieve for; 'skating' and 'highway' remain, which is enough to retrieve**
 
 > (1) The essential problem in the query is that it describes a scenario where Mike is skating after dinner, and the image shows a highway with traffic and a Ferris wheel in the background. The query does not provide a specific traffic case or driving rule that needs to be identified or violated. Therefore, there is no clear traffic case or driving rule to retrieve documents for.
 > 
@@ -618,7 +618,7 @@ The same ten queries as `results/rewrites/examples.md` (per subset, the query wh
 > 
 > (3) There are no documents to draft an answer for as the query does not provide a specific traffic case or driving rule to violate.
 
-**v2_no_guessing** (0.0, 316 words): **flag: refuses / says there is nothing to find (refusal phrasing)**
+**v2_no_guessing** (0.0, 316 words): **flag: hedges (no specific violation), then lists generic traffic rules (speed limits, lane usage, signs); skating is buried, 0**
 
 > ### Step 1: Identify the Essential Problem in the Query
 > 

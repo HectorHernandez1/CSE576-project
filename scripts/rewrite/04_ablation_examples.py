@@ -47,7 +47,38 @@ REFUSAL_RE = re.compile(
 )
 NUM_RE = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?![\w.])")
 # Reviewed by eye (Oct 2, 2026). Keyed by (subset, query id, variant); None removes a heuristic flag.
-REVIEWED: dict[tuple[str, str, str], str | None] = {}
+REVIEWED: dict[tuple[str, str, str], str | None] = {
+    ("knowledge", "validation_Art_15", "v0"): "answers the question (names Hieronymus Bosch; correct, and the name is what retrieves the gold document)",
+    ("knowledge", "validation_Art_15", "v1_keep_specifics"): "answers the question (Hieronymus Bosch; correct), in half the words",
+    ("knowledge", "validation_Art_15", "v2_no_guessing"): "hedges ('if I were confident ... I would draft') but still names Hieronymus Bosch; correct",
+    ("knowledge", "test_Art_93", "v0"): "answers the question (Frank Cadogan Cowper and an invented title; wrong)",
+    ("knowledge", "test_Art_93", "v1_keep_specifics"): "answers the question (Paul Nash, 'The Pilot'; wrong)",
+    ("knowledge", "test_Art_93", "v2_no_guessing"): "does not guess: '[Artist's Name]' placeholders and generic concepts; no wrong name, but nothing specific left to match on, still 0",
+    ("theorem", "test_Energy_and_Power_28", "v0"): "expands: Archimedes, surface tension, weight balance with formulas; no final answer",
+    ("theorem", "test_Energy_and_Power_28", "v1_keep_specifics"): "answers the question (derives d = 4Y/(rho pi g) from the weight vs surface-tension balance); the derivation names the principle, which is what retrieves",
+    ("theorem", "test_Energy_and_Power_28", "v2_no_guessing"): "lists glossary terms (buoyancy, surface tension, contact angle, equilibrium) instead of the governing balance; drops to 0",
+    ("theorem", "test_Math_215", "v0"): "answers the question (boxed dy/dx = -y from an invented reading of the plot)",
+    ("theorem", "test_Math_215", "v1_keep_specifics"): "answers the question (boxed dy/dx = y; invented reading of the plot)",
+    ("theorem", "test_Math_215", "v2_no_guessing"): "answers the question (dy/dx = -y/x; invented reading of the plot) despite the no-guessing instruction",
+    ("negation", "144333", "v0"): "expands: lists candidate contradictory descriptions (the right kind of output); misreads the clothes as a uniform",
+    ("negation", "144333", "v1_keep_specifics"): "refuses: says the image contains no contradictory information, nothing else",
+    ("negation", "144333", "v2_no_guessing"): "refuses, then lists the image's entities (person, bicycle, phone, sidewalk); the list is what still retrieves",
+    ("negation", "105014", "v0"): "expands (candidate contradictory descriptions) but misreads the image as a bento box with fried items; wrong content",
+    ("negation", "105014", "v1_keep_specifics"): "refuses, then describes the meal (rice, lettuce, cucumber, tomato, broccoli)",
+    ("negation", "105014", "v2_no_guessing"): "refuses, but its entity list (bento box, rice, vegetables, floral tablecloth, orange fork) carries the caption content; back to the original score",
+    ("design", "9", "v0"): "generic FSAE requirement talk; keeps 'upper and lower side impact members', the term that matches the gold rule",
+    ("design", "9", "v1_keep_specifics"): "generic FSAE requirement talk with the side-impact-member terms; no dimensions (the query text has none, they are in the drawing)",
+    ("design", "9", "v2_no_guessing"): "declines to commit ('if you have a specific set of design requirements ... please provide them') and lists requirement categories; side-impact wording reduced to one mention",
+    ("design", "76", "v0"): "keeps '6061-T6'; generic stress-concentration / material-failure discussion, ends asking for revised design recommendations",
+    ("design", "76", "v1_keep_specifics"): "keeps '6061-T6' and adds material-property terms (yield strength, ultimate tensile strength, fatigue life, safety factors)",
+    ("design", "76", "v2_no_guessing"): "keeps '6061-T6'; strength / durability / safety requirement terms",
+    ("traffic", "38", "v0"): "expands; guesses an example clearance (0.5 m) next to the real 0.1 m",
+    ("traffic", "38", "v1_keep_specifics"): "names candidate rule documents (Road Traffic Act, Traffic Signs and Signals Manual) and keeps the 0.1 m gap; the right kind of expansion",
+    ("traffic", "38", "v2_no_guessing"): "keeps 0.1 m; lists concept categories (minimum distance, vehicle dimensions) instead of rule content",
+    ("traffic", "78", "v0"): "expands: skating on a highway vs traffic laws / road-use policies",
+    ("traffic", "78", "v1_keep_specifics"): "refuses: says there is no traffic case to retrieve for; 'skating' and 'highway' remain, which is enough to retrieve",
+    ("traffic", "78", "v2_no_guessing"): "hedges (no specific violation), then lists generic traffic rules (speed limits, lane usage, signs); skating is buried, 0",
+}
 
 
 def per_query_ndcg(variant: str, subset: str) -> dict[str, float]:
