@@ -181,3 +181,67 @@ Task: given a traffic case, retrieve the driving rule documents that it violates
 (2) Think step by step to reason about what should be included in the relevant documents.
 (3) If you are confident of the answer, draft it. If not, do not guess a name or fact. Instead list the concepts, terms, and entities a relevant document would contain.
 ```
+
+## v3_keep_specifics_no_guessing
+
+Template:
+
+```
+{task}
+(1) Identify the essential problem in the query above (text and image(s)).
+(2) Think step by step to reason about what should be included in the relevant documents.
+(3) If you are confident of the answer, draft it. If not, do not guess a name or fact. Instead list the concepts, terms, and entities a relevant document would contain.
+Keep every number, name, measurement, and technical term from the original query verbatim in your output.
+```
+
+Final text per subset:
+
+**knowledge**
+
+```
+Task: retrieve relevant documents that help answer the question.
+(1) Identify the essential problem in the query above (text and image(s)).
+(2) Think step by step to reason about what should be included in the relevant documents.
+(3) If you are confident of the answer, draft it. If not, do not guess a name or fact. Instead list the concepts, terms, and entities a relevant document would contain.
+Keep every number, name, measurement, and technical term from the original query verbatim in your output.
+```
+
+**theorem**
+
+```
+Task: retrieve relevant theorems that are involved in solving the problem.
+(1) Identify the essential problem in the query above (text and image(s)).
+(2) Think step by step to reason about what should be included in the relevant documents.
+(3) If you are confident of the answer, draft it. If not, do not guess a name or fact. Instead list the concepts, terms, and entities a relevant document would contain.
+Keep every number, name, measurement, and technical term from the original query verbatim in your output.
+```
+
+**negation**
+
+```
+Task: given an image, retrieve descriptions that have contradictory information with the image.
+(1) Identify the essential problem in the query above (text and image(s)).
+(2) Think step by step to reason about what should be included in the relevant documents.
+(3) If you are confident of the answer, draft it. If not, do not guess a name or fact. Instead list the concepts, terms, and entities a relevant document would contain.
+Keep every number, name, measurement, and technical term from the original query verbatim in your output.
+```
+
+**design**
+
+```
+Task: given a vehicle design, retrieve the design requirements that it violates.
+(1) Identify the essential problem in the query above (text and image(s)).
+(2) Think step by step to reason about what should be included in the relevant documents.
+(3) If you are confident of the answer, draft it. If not, do not guess a name or fact. Instead list the concepts, terms, and entities a relevant document would contain.
+Keep every number, name, measurement, and technical term from the original query verbatim in your output.
+```
+
+**traffic**
+
+```
+Task: given a traffic case, retrieve the driving rule documents that it violates.
+(1) Identify the essential problem in the query above (text and image(s)).
+(2) Think step by step to reason about what should be included in the relevant documents.
+(3) If you are confident of the answer, draft it. If not, do not guess a name or fact. Instead list the concepts, terms, and entities a relevant document would contain.
+Keep every number, name, measurement, and technical term from the original query verbatim in your output.
+```
