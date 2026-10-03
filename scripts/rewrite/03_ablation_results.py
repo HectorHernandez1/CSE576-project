@@ -3,7 +3,7 @@
 
 Control = v0 (BRIGHT three steps, rewrites in results/rewrites/, read only; their 4B/BM25 evals are read from
 there, their 0.6B/8B evals from results/rewrites_ablation/v0/). Variants v1_keep_specifics and v2_no_guessing
-live entirely under results/rewrites_ablation/<variant>/<rewriter>/. One table per (variant, rewriter):
+live entirely under results/rewrites_ablation/<variant>/<rewriter>/ (v3 = v1 + v2 combined, Oct 3). One table per (variant, rewriter):
 rows = retrievers (+ paper reference), columns = subsets, cells = nDCG@10 / Recall@100 (x100).
 FINDINGS below is written by hand once the numbers are in; everything else is generated.
 
@@ -19,7 +19,7 @@ from mmrqr.common.config import REPO_ROOT, load_config
 
 SUBSETS = ["knowledge", "theorem", "negation", "design", "traffic"]
 REWRITERS = ["Qwen2-VL-2B-Instruct", "Qwen2.5-VL-3B-Instruct", "Qwen2.5-VL-7B-Instruct"]
-VARIANTS = ["v0", "v1_keep_specifics", "v2_no_guessing"]
+VARIANTS = ["v0", "v1_keep_specifics", "v2_no_guessing", "v3_keep_specifics_no_guessing"]
 TAGS = ["bm25", "dense-Qwen3-Embedding-0.6B", "dense-Qwen3-Embedding-4B", "dense-Qwen3-Embedding-8B"]
 MODES = ["replace", "append"]
 CAPTIONER = "Qwen2-VL-2B-Instruct"

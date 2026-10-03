@@ -33,7 +33,7 @@ QUERIES = {  # (helped, hurt) under v0, from results/rewrites/examples.md
     "design": ("9", "76"),
     "traffic": ("38", "78"),
 }
-VARIANTS = ["v0", "v1_keep_specifics", "v2_no_guessing"]
+VARIANTS = ["v0", "v1_keep_specifics", "v2_no_guessing", "v3_keep_specifics_no_guessing"]
 REWRITER = "Qwen2.5-VL-7B-Instruct"
 CAPTIONER = "Qwen2-VL-2B-Instruct"
 TAG = "dense-Qwen3-Embedding-8B"

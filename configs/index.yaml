@@ -110,3 +110,10 @@ rewrite:
       (1) Identify the essential problem in the query above (text and image(s)).
       (2) Think step by step to reason about what should be included in the relevant documents.
       (3) If you are confident of the answer, draft it. If not, do not guess a name or fact. Instead list the concepts, terms, and entities a relevant document would contain.
+    # v3 = v1 + v2 combined (Oct 3, 2026): step (3) from v2, then v1's keep-specifics line.
+    v3_keep_specifics_no_guessing: |
+      {task}
+      (1) Identify the essential problem in the query above (text and image(s)).
+      (2) Think step by step to reason about what should be included in the relevant documents.
+      (3) If you are confident of the answer, draft it. If not, do not guess a name or fact. Instead list the concepts, terms, and entities a relevant document would contain.
+      Keep every number, name, measurement, and technical term from the original query verbatim in your output.
