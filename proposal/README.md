@@ -42,7 +42,7 @@ have, where they come from, and what is still missing. Last updated Oct 3, 2026.
 
 ## Plan sent to Sandipan (Hector's email, Oct 3)
 
-- **Training data:** StackExchange posts with images, about 20k (question, accepted answer) pairs before
+- **Training data:** posts with images from StackExchange sites, following RQR's source data; about 20k (question, accepted answer) pairs before
   removing overlap with MM-BRIGHT.
 - **First run:** GRPO on Qwen2.5-VL-3B on the RTX 5090 to get the loop working, then ASU Sol for the 7B and the
   full runs.
@@ -135,7 +135,7 @@ queries, 23 domains across 6 disciplines, image-text interleaved queries and doc
 - Human annotation: none. We use MRMR's expert-verified relevance labels, so no guidelines, tool or
   inter-annotator agreement apply.
 
-**Training set (chosen, still to build): StackExchange posts with images.**
+**Training set (chosen, still to build): posts with images from StackExchange sites, following RQR's source data.**
 - MRMR has no training split, so training data comes from elsewhere.
 - RQR built its training data from StackExchange (question, accepted answer as the positive document) and kept
   text-only posts. We keep the posts that have images.
@@ -143,8 +143,8 @@ queries, 23 domains across 6 disciplines, image-text interleaved queries and doc
 - Deduplication: remove anything overlapping MM-BRIGHT, which is also built from StackExchange.
 - Leakage: MRMR queries come from MMMU-Pro, so MMMU material is excluded.
 - The reward only needs the accepted answer, so no retrieval corpus is required for training.
-- Still to state once built: which StackExchange sites, how many pairs survive deduplication, images per
-  question, and whether image links resolved.
+- Left for the midterm report, once built: the per-site breakdown, how many pairs survive deduplication, and
+  images per question.
 
 **Second test set (optional): MM-BRIGHT** (Abdallah et al., 2026): 2,803 queries, 29 domains *(paper, checked)*.
 **Text-only control (optional):** BRIGHT.
