@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Arial, 'Liberation Sans', sans-serif">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B6B6B"/></marker>
+<marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38761D"/></marker>
+</defs>
+<rect width="1600" height="1000" fill="#FFFFFF"/>
+<text x="800.0" y="46" text-anchor="middle" font-size="30" font-weight="700" fill="#1F1F1F">MM-RQR setup, RL training and evaluation</text>
+<rect x="20" y="75" width="1560" height="250" rx="16" fill="#F4F6F2"/>
+<text x="44" y="109" font-size="22" font-weight="700" fill="#1F1F1F">① One-time setup to build the search index</text>
+<text x="1556" y="109" text-anchor="end" font-size="17" fill="#595959">RTX 5090</text>
+<rect x="50" y="135" width="330" height="130" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
+<text x="215.0" y="167" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">MRMR corpus</text>
+<text x="215.0" y="195" text-anchor="middle" font-size="16" fill="#1F1F1F">~43k documents</text>
+<text x="215.0" y="218" text-anchor="middle" font-size="16" fill="#1F1F1F">(text + images)</text>
+<line x1="380" y1="200.0" x2="434" y2="200.0" stroke="#6B6B6B" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="440" y="135" width="330" height="130" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
+<text x="605.0" y="167" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Caption doc images</text>
+<text x="605.0" y="195" text-anchor="middle" font-size="16" fill="#1F1F1F">small VLM (Qwen2-VL-2B)</text>
+<text x="605.0" y="218" text-anchor="middle" font-size="16" fill="#1F1F1F">once, offline</text>
+<line x1="770" y1="200.0" x2="824" y2="200.0" stroke="#6B6B6B" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="830" y="135" width="330" height="130" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
+<text x="995.0" y="167" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Embed documents</text>
+<text x="995.0" y="195" text-anchor="middle" font-size="16" fill="#1F1F1F">frozen text embedder</text>
+<text x="995.0" y="218" text-anchor="middle" font-size="16" fill="#1F1F1F">(Qwen3-Embedding)</text>
+<line x1="1160" y1="200.0" x2="1214" y2="200.0" stroke="#6B6B6B" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="1220" y="135" width="330" height="130" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
+<text x="1385.0" y="167" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Vector index</text>
+<text x="1385.0" y="195" text-anchor="middle" font-size="16" fill="#1F1F1F">used by stage 2</text>
+<text x="1385.0" y="218" text-anchor="middle" font-size="16" fill="#1F1F1F">search in ③</text>
+<rect x="20" y="345" width="1560" height="300" rx="16" fill="#F4F6F2"/>
+<text x="44" y="379" font-size="22" font-weight="700" fill="#1F1F1F">② Train MM-RQR with reinforcement learning (GRPO)</text>
+<text x="1556" y="379" text-anchor="end" font-size="17" fill="#595959">RTX 5090 first, then ASU Sol</text>
+<rect x="50" y="405" width="330" height="150" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
+<text x="215.0" y="437" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Training example</text>
+<text x="215.0" y="465" text-anchor="middle" font-size="16" fill="#1F1F1F">StackExchange post,</text>
+<text x="215.0" y="488" text-anchor="middle" font-size="16" fill="#1F1F1F">question + image,</text>
+<text x="215.0" y="511" text-anchor="middle" font-size="16" fill="#1F1F1F">accepted answer = d+</text>
+<line x1="380" y1="480" x2="434" y2="480" stroke="#6B6B6B" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="440" y="405" width="330" height="150" rx="12" fill="#B6D7A8" stroke="#B6D7A8" stroke-width="2"/>
+<text x="605.0" y="437" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">MM-RQR policy (ours)</text>
+<text x="605.0" y="465" text-anchor="middle" font-size="16" fill="#1F1F1F">Qwen2.5-VL sees the image</text>
+<text x="605.0" y="488" text-anchor="middle" font-size="16" fill="#1F1F1F">+ question, writes 16</text>
+<text x="605.0" y="511" text-anchor="middle" font-size="16" fill="#1F1F1F">reasoned rewrites q′</text>
+<line x1="770" y1="480" x2="824" y2="480" stroke="#6B6B6B" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="830" y="405" width="330" height="150" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
+<text x="995.0" y="437" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Reward per rewrite</text>
+<text x="995.0" y="465" text-anchor="middle" font-size="16" fill="#1F1F1F">cos(q′, d+) − cos(q, d+)</text>
+<text x="995.0" y="488" text-anchor="middle" font-size="16" fill="#1F1F1F">frozen Qwen3-Embedding-0.6B</text>
+<text x="995.0" y="511" text-anchor="middle" font-size="16" fill="#1F1F1F">no corpus search</text>
+<line x1="1160" y1="480" x2="1214" y2="480" stroke="#6B6B6B" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="1220" y="405" width="330" height="150" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
+<text x="1385.0" y="437" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">GRPO update</text>
+<text x="1385.0" y="465" text-anchor="middle" font-size="16" fill="#1F1F1F">push the model toward</text>
+<text x="1385.0" y="488" text-anchor="middle" font-size="16" fill="#1F1F1F">rewrites that scored</text>
+<text x="1385.0" y="511" text-anchor="middle" font-size="16" fill="#1F1F1F">above the group average</text>
+<path d="M 1385.0 555 L 1385.0 587 L 605.0 587 L 605.0 563" fill="none" stroke="#6B6B6B" stroke-width="3" marker-end="url(#ah)"/>
+<text x="995.0" y="578" text-anchor="middle" font-size="16" font-style="italic" fill="#595959">repeat over batches → trained MM-RQR</text>
+<rect x="20" y="665" width="1560" height="310" rx="16" fill="#F4F6F2"/>
+<text x="44" y="699" font-size="22" font-weight="700" fill="#1F1F1F">③ Evaluate</text>
+<text x="1556" y="699" text-anchor="end" font-size="17" fill="#595959">MRMR · RTX 5090</text>
+<rect x="50" y="775" width="264" height="150" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
+<text x="182.0" y="807" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Test query</text>
+<text x="182.0" y="835" text-anchor="middle" font-size="16" fill="#1F1F1F">text + image</text>
+<text x="182.0" y="858" text-anchor="middle" font-size="16" fill="#1F1F1F">(MRMR)</text>
+<line x1="314" y1="850" x2="353" y2="850" stroke="#6B6B6B" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="359" y="775" width="264" height="150" rx="12" fill="#B6D7A8" stroke="#B6D7A8" stroke-width="2"/>
+<text x="491.0" y="807" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Stage 1 rewriter</text>
+<text x="491.0" y="835" text-anchor="middle" font-size="16" fill="#1F1F1F">MM-RQR (ours)</text>
+<text x="491.0" y="858" text-anchor="middle" font-size="16" fill="#1F1F1F">or the baseline, a prompted</text>
+<text x="491.0" y="881" text-anchor="middle" font-size="16" fill="#1F1F1F">VLM (2B, 3B or 7B)</text>
+<line x1="623" y1="850" x2="662" y2="850" stroke="#6B6B6B" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="668" y="775" width="264" height="150" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
+<text x="800.0" y="807" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Rewritten query</text>
+<text x="800.0" y="835" text-anchor="middle" font-size="16" fill="#1F1F1F">reasoned text</text>
+<text x="800.0" y="858" text-anchor="middle" font-size="16" fill="#1F1F1F">(~500 tokens)</text>
+<line x1="932" y1="850" x2="971" y2="850" stroke="#6B6B6B" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="977" y="775" width="264" height="150" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
+<text x="1109.0" y="807" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Stage 2 retrieval</text>
+<text x="1109.0" y="835" text-anchor="middle" font-size="16" fill="#1F1F1F">embed query, search</text>
+<text x="1109.0" y="858" text-anchor="middle" font-size="16" fill="#1F1F1F">the index from ①</text>
+<text x="1109.0" y="881" text-anchor="middle" font-size="16" fill="#1F1F1F">→ top 100 docs</text>
+<line x1="1241" y1="850" x2="1280" y2="850" stroke="#6B6B6B" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="1286" y="775" width="264" height="150" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
+<text x="1418.0" y="807" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Score</text>
+<text x="1418.0" y="835" text-anchor="middle" font-size="16" fill="#1F1F1F">nDCG@10, Recall@100</text>
+<text x="1418.0" y="858" text-anchor="middle" font-size="16" fill="#1F1F1F">per task (Knowledge,</text>
+<text x="1418.0" y="881" text-anchor="middle" font-size="16" fill="#1F1F1F">Theorem, Contradiction)</text>
+<path d="M 545.0 555 L 545.0 725 L 491.0 725 L 491.0 767" fill="none" stroke="#38761D" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ahg)"/>
+<text x="503.0" y="755" font-size="16" font-style="italic" fill="#38761D">trained model plugs in here</text>
+</svg>
