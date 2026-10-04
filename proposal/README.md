@@ -10,12 +10,10 @@ have, where they come from, and what is still missing. Last updated Oct 4, 2026.
   (https://github.com/HectorHernandez1/CSE576-project/blob/main/proposal/latex/acl_latex.tex)
 - Bibliography in this repo: [`latex/custom.bib`](latex/custom.bib)
   (https://github.com/HectorHernandez1/CSE576-project/blob/main/proposal/latex/custom.bib)
-- **The repo is ahead of Overleaf in the Methodology only.** The repo has the shortened Methodology (680 words of
-  prose, 2 tables, 3 figures) and the preamble lines it needs (`booktabs`, `pgfplots`, three colours). Overleaf
-  still has the TODO markers there and no `figures/mmrqr_pipeline.png`. The teammates' Abstract and Related Work
-  were copied from Overleaf into the repo on Oct 4, 2026, so everything else is identical.
-- Page count with this version: 6 pages in total, references from page 5, body about 4.35 pages against a
-  limit of 4.
+- **Overleaf and the repo are identical as of Oct 4, 2026** (`acl_latex.tex` and `custom.bib` checked by checksum,
+  `figures/mmrqr_pipeline.png` uploaded to Overleaf). Abstract and Related Work came from Overleaf into the repo;
+  the Methodology went from the repo into Overleaf. Later Overleaf edits are not in the repo until copied back.
+- Page count: 6 pages in total, references from page 5, body about 4.35 pages against a limit of 4.
 
 ## Rules
 
