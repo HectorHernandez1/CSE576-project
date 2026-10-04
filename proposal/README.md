@@ -5,8 +5,9 @@ have, where they come from, and what is still missing. Last updated Oct 3, 2026.
 
 - **Due:** Sunday, Oct 4, 2026, on Canvas ("M1: Project Proposal"), one submission per team.
 - **Format:** 4 pages, official ACL template, citations as (Name, Year). Draft in the team Overleaf.
-- **LaTeX source:** `latex/acl_latex.tex` is a snapshot of the Overleaf file (Oct 3, still template text). Overleaf
-  is the working copy; `acl.sty`, `acl_natbib.bst` and `custom.bib` live there and are not in the repo.
+- **LaTeX source:** `latex/acl_latex.tex` is a cleaned skeleton: course-template sections, the five authors, final
+  (non-anonymous) mode, the timeline table, and a TODO marker per section. Paste it into Overleaf, which is the
+  working copy; `acl.sty`, `acl_natbib.bst` and `custom.bib` live there and are not in the repo.
 - **Graded on (course guidelines):** problem statement, literature survey, datasets, models, illustrations and
   motivating examples.
 - **Course policy:** generative AI is banned on written assignments unless explicitly permitted. This file holds
