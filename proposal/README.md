@@ -13,8 +13,9 @@ have, where they come from, and what is still missing. Last updated Oct 4, 2026.
 - **Overleaf and the repo are identical as of Oct 4, 2026** (`acl_latex.tex` and `custom.bib` checked by checksum,
   `figures/mmrqr_pipeline.png` uploaded to Overleaf). Abstract and Related Work came from Overleaf into the repo;
   the Methodology went from the repo into Overleaf. Later Overleaf edits are not in the repo until copied back.
-- Page count: 6 pages in total, references from page 5, body about 4.2 pages against a limit of 4 (the pipeline
-  figure and the baseline table now sit side by side, which saved about 0.15 page).
+- Page count (Oct 4, after the title change): 6 pages in total. The body fills pages 1 to 4 and about 65% of the
+  first column of page 5, so it is about 4.3 pages against a limit of 4. References start on page 5.
+- Title: "MM-RQR: Reasoning-Based Query Rewriting for Multimodal Retrieval with GRPO".
 
 ## Rules
 
@@ -57,7 +58,8 @@ Put a name in **Owner** and change **Status** to `done` when finished. Section n
 
 ### A. Get the body to 4 pages
 
-The body is about 4.2 pages after A5, so about 0.2 page (roughly 160 words) still has to go. The cuts below remove about
+The body is about 4.3 pages after A5, so about 0.3 page (two thirds of a column, roughly 260 words) still has
+to go. What spills onto page 5 is the end of Expected Impact and all of Future Extensions. The cuts below remove about
 315 words. Most are text that is said twice.
 
 | ID | Section | Now | Target | What to cut | Owner | Status |
