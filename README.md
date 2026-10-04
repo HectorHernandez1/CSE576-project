@@ -22,7 +22,7 @@ mmrqr/index/     captioning, indexing, retrieval                     (box 1)
 mmrqr/train/     GRPO training                                       (box 2, reserved)
 mmrqr/rewrite/   stage-1 rewriters: prompted-VLM baseline (box 3); MM-RQR policy later
 scripts/index/   01_download_mrmr, 02_caption_images, 03_embed_corpus, 04_build_index
-scripts/rewrite/ 01_prompted_vlm (row 2 baseline), run_prompted_vlm.sh (driver)
+scripts/rewrite/ 01_prompted_vlm (row 2 baseline), run_prompted_vlm.sh (driver), 02_examples, 03_negation_refusals
 scripts/eval/    eval_stage2 (original or rewritten queries), crosscheck_mteb, write_status
 configs/         index.yaml is the single source of truth for models, prompts, paths
 ```
@@ -200,6 +200,22 @@ holds specifics (design). Rewrites that answer the question instead of expanding
 when the answer is right; see `results/rewrites/examples.md` (two queries per subset, one helped, one hurt, with the
 2B / 3B / 7B rewrites side by side and reviewed flags) and `scripts/rewrite/02_examples.py`. Timings on the 5090:
 2B rewrites all 1,435 queries in ~3.5 min, 3B ~5 min, 7B ~10 min (after a 16 GB download); each eval pass ~1.5 min.
+
+**Why negation drops (Oct 4, 2026).** Negation queries are image-only, so the no-rewrite query is the image
+caption, and the documents are object lists ("This image includes person, umbrella, handbag but no bus."; the
+gold one names an object that is present). The rewrite does not add noise on top of the caption, it removes the
+image content: the 3B rewrite is shorter than the caption and in 174 of 200 queries it says there is nothing
+contradictory to find, so the gold document's object names appear in 7% of 3B rewrites against 26% of captions.
+The 2B and 7B refuse less but write reasoning traces that look nothing like the documents, so no rewriter beats
+the caption in replace mode, and append only matches it. From `scripts/rewrite/03_negation_refusals.py`
+(refusals by keyword heuristic; `--tag dense-Qwen3-Embedding-8B` for another retriever):
+
+| negation, Qwen3-Embedding-4B, query = | refusals | mean words | gold object names in query | nDCG@10 replace | nDCG@10 append | gold in top 10 (replace) |
+|---|---:|---:|---:|---:|---:|---:|
+| original query (caption) | 0 / 200 | 100 | 26% | 7.4 | | 29 |
+| Qwen2-VL-2B | 48 / 200 | 137 | 17% | 5.7 | 7.8 | 26 |
+| Qwen2.5-VL-3B | 174 / 200 | 86 | 7% | 3.1 | 7.7 | 15 |
+| Qwen2.5-VL-7B | 14 / 200 | 244 | 17% | 6.3 | 7.6 | 29 |
 
 ### Cross-check with the official evaluator
 
