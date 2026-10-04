@@ -17,8 +17,12 @@ have, where they come from, and what is still missing. Last updated Oct 4, 2026.
 
 ## Rules
 
-- **Due:** Sunday, Oct 4, 2026, on Canvas ("M1: Project Proposal"), one submission per team.
-- **Format:** 4 pages, official ACL template, citations as (Name, Year). Draft in the team Overleaf.
+- **Due:** Sunday, Oct 4, 2026, 23:59, on Canvas ("M1: Project Proposal", 15 points, file upload), one submission
+  per team. Source: Canvas announcement "Project Proposal Deadline Extended!" (Sep 29, 2026). The assignment
+  stays open for late upload until Oct 5, 23:59.
+- **Format:** 4 pages, official ACL template, citations as (Name, Year). Source: Prof. Gupta's Canvas announcement
+  of Sep 25, 2026, "Your proposal should be 4 pages long and should cover all or most of the points given in the
+  template". It does not say whether references count. Draft in the team Overleaf.
 - **LaTeX source:** `latex/acl_latex.tex` and `latex/custom.bib` are the same files as in Overleaf (see Links).
   Written so far, by the team: Introduction, Objectives, Expected Impact, Future Extensions. Still TODO markers:
   Abstract, Related Work and all of Methodology. The PDF is 3 pages: 2 of body, 1 of references.
@@ -94,8 +98,8 @@ The body is about 4.35 pages, so about 0.35 page (roughly 280 words) has to go. 
 | ID | Item | Owner | Status |
 |---|---|---|---|
 | D1 | Sandipan's answer on the reward. If none, the text already states the proposed option as the plan. | Hector | waiting |
-| D2 | Confirm whether references count toward the 4 pages. | ___ | open |
-| D3 | Confirm the Canvas cutoff time for Oct 4. | ___ | open |
+| D2 | Ask the TA whether references count toward the 4 pages. The announcement says "4 pages long" and nothing about references; the course guidelines and the template give no limit. | ___ | open |
+| D3 | Canvas cutoff confirmed: Oct 4, 23:59 (announcement of Sep 29). | Hector | done |
 | D4 | AI policy: confirm with the TA or disclose any use. | ___ | open |
 | D5 | Copy the final Overleaf text back into the repo. | Hector | open |
 | D6 | One member submits on Canvas; everyone confirms the final PDF. | ___ | open |
