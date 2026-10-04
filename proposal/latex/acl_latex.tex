@@ -84,11 +84,11 @@ Concisely, our novelty claim is: unlike prior RL-trained rewriters, which are te
 
 Our objectives for this project are four-fold:
 \begin{enumerate}
-    \item \textbf{Model (proposal)} Develop MM-RQR, a query-side reasoner built on RQR \citep{qin2025rqr}, in which a small open VLM reads a query's text and images and then rewrites it into a text search query for a fixed, off-the-shelf retriever.
-    \item \textbf{Training} Train MM-RQR with GRPO \citep{shao2024grpo} using a reward model from the question-answer pairs, on a multi-modal training set built from StackExchange posts with images while keeping a separate split for model selection since MRMR is test-only.
-    \item \textbf{Evaluation} Measure whether MM-RQR improves retrieval on MRMR over the original query and over the prompted VLM rewriters of equal and larger size.
+    \item \textbf{Model (proposal).} Develop MM-RQR, a query-side reasoner built on RQR \citep{qin2025rqr}, in which a small open VLM reads a query's text and images and then rewrites it into a text search query for a fixed, off-the-shelf retriever.
+    \item \textbf{Training.} Train MM-RQR with GRPO \citep{shao2024grpo} using a reward model from the question-answer pairs, on a multi-modal training set built from StackExchange posts with images while keeping a separate split for model selection since MRMR is test-only.
+    \item \textbf{Evaluation.} Measure whether MM-RQR improves retrieval on MRMR over the original query and over the prompted VLM rewriters of equal and larger size.
     Metrics: nDCG@10 and Recall@100 per task and category.
-    \item \textbf{Analysis} Determine when and why query reasoning helps or detereorates performance - whether reading the image outperforms reading its caption, and which task types and failure modes (viz. dropped specifications, hallucinated answers, etc) training resolves.
+    \item \textbf{Analysis.} Determine when and why query reasoning helps or detereorates performance - whether reading the image outperforms reading its caption, and which task types and failure modes (viz. dropped specifications, hallucinated answers, etc) training resolves.
 \end{enumerate}
 
 \section{Related Work}
@@ -219,7 +219,7 @@ Our method builds on RQR, whose rewriter reads text only. We change three things
 
 \subsection{Training \& Evaluation}
 
-We train the rewriter with GRPO \citep{shao2024grpo} and start from RQR's settings, which are 16 rewrites per query, a learning rate of 1e-6, a KL coefficient of 0.008 and at most 500 output tokens. The first run uses the 3B model on one RTX 5090, and the 7B and full runs move to the ASU Sol cluster.
+We train the rewriter with GRPO \citep{shao2024grpo} and start from RQR's settings, which are 16 rewrites per query, a learning rate of 1e-6, a Kullback-Leibler (KL) coefficient of 0.008 and at most 500 output tokens. The first run uses the 3B model on one RTX 5090, and the 7B and full runs move to the ASU Sol cluster.
 
 The reward is the cosine similarity between the rewrite and the accepted answer minus the cosine similarity between the original query and the accepted answer, computed by a frozen Qwen3-Embedding-0.6B. The reward compares text with text. The original query is represented by its text plus the image caption, so the rewriter is rewarded only when its rewrite does better than the caption.
 
@@ -228,6 +228,8 @@ One limit is that StackExchange has no contradiction-style questions. If the Con
 We report nDCG@10 and Recall@100 for each subset. Repeated runs differ by up to 1 point on knowledge, theorem and negation, and by up to 4 points on design and traffic. We treat differences smaller than that as noise.
 
 \section{Project Plan \& Timeline}
+
+Table \ref{tab:timeline} shows our tentatively planned timeline for this project throughout the Fall 2026 semester.
 
 \begin{table}[h]
 \centering
