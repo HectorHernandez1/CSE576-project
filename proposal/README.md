@@ -3,7 +3,6 @@
 For the team to review. This maps each section of the course proposal template to the facts we already
 have, where they come from, and what is still missing. Last updated Oct 4, 2026.
 
-- **Due:** Sunday, Oct 4, 2026, on Canvas ("M1: Project Proposal"), one submission per team.
 ## Links
 
 - Overleaf project (the working copy): https://www.overleaf.com/project/6ab72238e86a0a4bea2b7e8f
@@ -14,6 +13,9 @@ have, where they come from, and what is still missing. Last updated Oct 4, 2026.
 - Overleaf and the repo were identical on Oct 4, 2026 (both files checked by checksum). Edits made in Overleaf
   after that are not in the repo until someone copies them back.
 
+## Rules
+
+- **Due:** Sunday, Oct 4, 2026, on Canvas ("M1: Project Proposal"), one submission per team.
 - **Format:** 4 pages, official ACL template, citations as (Name, Year). Draft in the team Overleaf.
 - **LaTeX source:** `latex/acl_latex.tex` is ready to paste into Overleaf: the team's own text for the
   Introduction, Objectives, Expected Impact and Future Work (as of the Oct 4 Overleaf draft), with final mode, the
