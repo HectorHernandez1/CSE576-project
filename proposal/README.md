@@ -104,13 +104,31 @@ Still unverified or blank:
   read together, and this is probably something to learn. He asked us to check negation samples; the result is
   in the main `README.md` ("Why negation drops").
 
+## Our reply to Sandipan (sent by Hector, Oct 4; awaiting his answer)
+
+- **Negation samples.** The drop is not from word expansion. Negation queries are image-only, so the no-rewrite
+  query is the caption; the 3B rewrite is usually shorter and mostly says there is nothing contradictory to
+  find, so it describes the task instead of the image. Example: gold "This image includes person, umbrella,
+  handbag but no bus"; the caption mentions the woman, the umbrella and the bus; the rewrite is "there is no
+  contradiction to find in this image"; the gold falls from rank 1 to outside the top 100. Appending the rewrite
+  to the caption scores the same as no rewrite. We agreed this points to a learned rewriter that keeps what is in
+  the query and image.
+- **Reward and the query image.** The image goes into the policy only; the VLM writes a text query q'. The
+  reward stays text against text: cos(q', d+) minus cos(q, d+), where q is the original text plus the image
+  caption (our no-rewrite query), so the model is rewarded only when it beats the caption. Stated as the
+  difference from FORGE, whose policy reads a GPT-4o caption and never the image.
+- **Questions asked:** does this work as the first run, and is synthetic contradiction data (GPT or Claude
+  writing an image or case paired with a rule it contradicts) worth trying, since StackExchange has no
+  contradiction-style questions? A retrieval-based reward can be added later if needed.
+- **Reporting, committed:** 8B main row, 4B secondary, and an embedder outside the Qwen family added later.
+
 ## Open decisions (waiting on Sandipan)
 
 1. **Reward for the first run.** Proposed: RQR's reward, cosine(rewrite, accepted answer) minus
    cosine(original query, accepted answer), with Qwen3-Embedding-0.6B as the frozen embedder and no corpus
    search. Alternative: FORGE's style, a full retrieval per rollout scored by nDCG. Our answer to his question
-   on the image is drafted, not yet sent.
-2. **Synthetic contradiction data.** To be asked with the reward answer; see 3.1.
+   on the image was sent Oct 4 (above); waiting for his reply.
+2. **Synthetic contradiction data.** Asked Oct 4 with the reward answer; see 3.1.
 3. Is our difference from FORGE (we read the image, FORGE reads GPT-4o captions) enough?
 4. MM-BRIGHT as a second test set, yes or no.
 
