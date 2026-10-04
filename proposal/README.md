@@ -20,9 +20,9 @@ have, where they come from, and what is still missing. Last updated Oct 3, 2026.
 | Abstract | ___ | Write last | Sections 1-3 below |
 | 1 Introduction & problem statement | ___ | Facts ready, Figure 1 to draw | Below; MRMR and RQR papers |
 | 2 Objectives & research questions | ___ | Ready | Below |
-| 3.1 Dataset & data creation | Hector | Evaluation data ready; **training data undecided** | Below; main `README.md` |
+| 3.1 Dataset & data creation | Hector | Evaluation data ready; training set chosen, still to build | Below; main `README.md` |
 | 3.2.1 Baselines | ___ | Ready, already run | Main `README.md` results tables |
-| 3.2.2 Proposed model | ___ | Design ready; **reward undecided**; Figure 2 to draw | Below; RQR paper |
+| 3.2.2 Proposed model | ___ | Design ready; reward proposed, awaiting Sandipan; Figure 2 to draw | Below; RQR paper |
 | 3.3 Training & evaluation | ___ | Evaluation ready; training setup from RQR | Below |
 | 4 Plan & timeline | ___ | Ready | Below |
 | 5 Expected contributions | ___ | Ready | Below |
@@ -40,16 +40,24 @@ have, where they come from, and what is still missing. Last updated Oct 3, 2026.
 - Prompt ablation (Oct 2-3, branch `prompt-ablation`, `results/rewrites_ablation/BRIEF.md`): prompt changes do
   not fix the two failure modes of the prompted baseline, so the effort goes into GRPO training.
 
-## Open decisions (settle before submitting)
+## Plan sent to Sandipan (Hector's email, Oct 3)
 
-1. **Training data.** MRMR is test-only. See section 3.1 below.
-2. **Reward.** Our planning notes use RQR's reward (gain in cosine similarity to the positive documents from a
-   frozen embedder). The ablation brief proposes nDCG@10 against the frozen Qwen3-Embedding-4B index. The second
-   option uses the saved MRMR document embeddings, so it only works if the training queries have their own
-   corpus, or it trains on the test set.
-3. **Policy size.** Qwen2.5-VL-3B first, 7B if compute allows.
-4. **Second test set.** MM-BRIGHT yes or no (it is where FORGE reports results).
-5. Ask Sandipan whether our difference from FORGE (we read the image, FORGE reads GPT-4o captions) is enough.
+- **Training data:** StackExchange posts with images, about 20k (question, accepted answer) pairs before
+  removing overlap with MM-BRIGHT.
+- **First run:** GRPO on Qwen2.5-VL-3B on the RTX 5090 to get the loop working, then ASU Sol for the 7B and the
+  full runs.
+- **Baseline prompt:** v0 (BRIGHT's three steps) stays; no ablation variant is adopted.
+
+## Open decisions (waiting on Sandipan's reply)
+
+1. **Reward for the first run.** Proposed: RQR's reward, cosine(rewrite, accepted answer) minus
+   cosine(original query, accepted answer), with Qwen3-Embedding-0.6B as the frozen embedder and no corpus
+   search. Alternative: FORGE's style, a full retrieval per rollout scored by nDCG.
+2. **Reporting.** Proposed: Qwen3-Embedding-8B as the main row (it is the paper's retriever), 4B as secondary.
+3. Is our difference from FORGE (we read the image, FORGE reads GPT-4o captions) enough?
+4. MM-BRIGHT as a second test set, yes or no.
+
+If there is no reply before submission, write the proposed options as the plan.
 
 ## 1 Introduction & problem statement
 
@@ -64,6 +72,10 @@ have, where they come from, and what is still missing. Last updated Oct 3, 2026.
   - We reproduced this *(repo)*: with Qwen3-Embedding-4B the 2B rewrite lowers every subset; the 7B rewrite raises
     knowledge 64.8 to 69.2, theorem 43.5 to 46.0 and traffic 46.6 to 52.0, but lowers design (61.9 to 58.8) and
     negation (7.4 to 6.3).
+  - With the 8B retriever *(repo, branch `prompt-ablation`)* the 7B rewrite raises knowledge 63.4 to 69.6 and
+    theorem 48.2 to 51.4 but lowers negation (11.1 to 9.4), design (71.3 to 55.2) and traffic (56.9 to 54.4). The
+    3B rewrite collapses design to 15.2.
+  - Three prompt variants did not fix the design or knowledge failures, which motivates training the rewriter.
   - Small RL-trained query reasoners work for text: RQR reports 27.9 nDCG@10 on BRIGHT with BM25, above GPT-4o
     at 26.5 *(recheck)*.
   - The only RL-trained multimodal one, FORGE, is a text model reading GPT-4o captions; it never sees the image
@@ -123,13 +135,16 @@ queries, 23 domains across 6 disciplines, image-text interleaved queries and doc
 - Human annotation: none. We use MRMR's expert-verified relevance labels, so no guidelines, tool or
   inter-annotator agreement apply.
 
-**Training data (undecided, the biggest gap in this section):**
-- MRMR has no training split.
-- Candidate from our planning notes: RQR built its data from StackExchange (question, accepted answer as the
-  positive document) and kept text-only posts; we could use the posts with images that RQR discarded. Not yet
-  verified that the image links resolve *(recheck)*.
-- Alternative: MM-BRIGHT's training split (FORGE trained on it) *(recheck)*.
-- Leakage: MRMR queries come from MMMU-Pro, so MMMU material must be excluded from training.
+**Training set (chosen, still to build): StackExchange posts with images.**
+- MRMR has no training split, so training data comes from elsewhere.
+- RQR built its training data from StackExchange (question, accepted answer as the positive document) and kept
+  text-only posts. We keep the posts that have images.
+- Size: about 20k (question, accepted answer) pairs before deduplication.
+- Deduplication: remove anything overlapping MM-BRIGHT, which is also built from StackExchange.
+- Leakage: MRMR queries come from MMMU-Pro, so MMMU material is excluded.
+- The reward only needs the accepted answer, so no retrieval corpus is required for training.
+- Still to state once built: which StackExchange sites, how many pairs survive deduplication, images per
+  question, and whether image links resolved.
 
 **Second test set (optional): MM-BRIGHT** (Abdallah et al., 2026): 2,803 queries, 29 domains *(paper, checked)*.
 **Text-only control (optional):** BRIGHT.
@@ -150,7 +165,8 @@ queries, 23 domains across 6 disciplines, image-text interleaved queries and doc
 
 - Stage 1 (ours): a VLM policy (Qwen2.5-VL-3B, then 7B) reads the query text and images, reasons, and outputs a
   text query.
-- Stage 2 (frozen): Qwen3-Embedding-4B and BM25 over the captioned index we already built.
+- Stage 2 (frozen): Qwen3-Embedding over the captioned index we already built (8B as the main row, 4B
+  secondary, if Sandipan agrees), plus BM25.
 - Changes from RQR: text LLM becomes a VLM; the reward embedder matches our retriever; training data has images.
 - **Figure 2 (to draw):** the two-stage pipeline with stage 1 highlighted. The team deck has a pipeline slide.
 
@@ -158,7 +174,8 @@ queries, 23 domains across 6 disciplines, image-text interleaved queries and doc
 
 - GRPO as in RQR: 16 sampled rewrites per query; RQR used lr 1e-6, KL 0.008, 500 max completion tokens, and
   about 16 h (1.5B) to 48 h (7B) on 4 x 80 GB GPUs *(recheck)*.
-- Compute: one RTX 5090 (32 GB) so far; ASU Sol A100s for training.
+- Reward for the first run: see open decision 1.
+- Compute: first GRPO pass of the 3B on one RTX 5090 (32 GB); then ASU Sol for the 7B and full runs.
 - Reward shaping ideas from the ablation: score "original + rewrite" instead of the rewrite alone; penalise
   dropped numbers and terms; cap length.
 - Metrics: nDCG@10 (main) and Recall@100, per subset and category. Our evaluator matches the official MRMR
@@ -172,7 +189,7 @@ queries, 23 domains across 6 disciplines, image-text interleaved queries and doc
 | Phase | Dates | Tasks | Status |
 |---|---|---|---|
 | 1 | Sep 28 - Oct 5 | Proposal; MRMR download and eval harness | Harness done |
-| 2 | Oct 6 - Oct 19 | Baselines; build training set (midterm exam Oct 8) | Rows 1-2 done early; training set open |
+| 2 | Oct 6 - Oct 19 | Baselines; build StackExchange training set; first 3B GRPO pass on the 5090 (midterm exam Oct 8) | Rows 1-2 and prompt ablation done early |
 | 3 | Oct 20 - Oct 25 | First small MM-RQR training run; midterm report Oct 25 | |
 | 4 | Oct 26 - Nov 16 | Full GRPO training (3B, then 7B); ablations (images vs captions, reward) | |
 | 5 | Nov 17 - Nov 27 | Error analysis, per-task results | |
@@ -185,7 +202,7 @@ queries, 23 domains across 6 disciplines, image-text interleaved queries and doc
 - A reproducible MRMR baseline with every document captioned, including the finding about the paper's
   knowledge setup.
 - Per-task analysis of when a rewrite helps or hurts, including the Contradiction tasks.
-- A multimodal training set, if the StackExchange route works.
+- A multimodal training set of about 20k StackExchange questions with images.
 
 ## 6 Related work: what to read
 
@@ -222,7 +239,7 @@ VLM reasoning pays off only with large models; no trained query reasoner has bee
 
 ## Before submitting
 
-- [ ] Open decisions above settled with Sandipan
+- [ ] Sandipan's reply on reward and reporting folded in (or the proposed options written as the plan)
 - [ ] Figures 1 and 2 drawn
 - [ ] Every *(recheck)* number confirmed against the PDF
 - [ ] Knowledge qrels and image counts filled in
