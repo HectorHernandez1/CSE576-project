@@ -2,7 +2,7 @@
 
 % Change "review" to "final" to generate the final (sometimes called camera-ready) version.
 % Change to "preprint" to generate a non-anonymous version with page numbers.
-\usepackage[final]{acl}
+\usepackage[review]{acl}
 
 % Standard package includes
 \usepackage{times}
@@ -39,89 +39,210 @@
 
 \title{Reasoning Intensive Retrieval (Multimodal)}
 
-\author{
-  \textbf{Siddharth Jain},
-  \textbf{Haamid Juvale},
-  \textbf{Priyanshu Patra},
-  \textbf{Hector Hernandez},
-  \textbf{Venkata Sai Ganesh Manda}
-\\
-  Arizona State University
-\\
-  \texttt{\{sjain330, hjuvale, ppatra1, hehernan, vmanda12\}@asu.edu}
-}
+% Author information can be set in various styles:
+% For several authors from the same institution:
+% \author{Author 1 \and ... \and Author n \\
+%         Address line \\ ... \\ Address line}
+% if the names do not fit well on one line use
+%         Author 1 \\ {\bf Author 2} \\ ... \\ {\bf Author n} \\
+% For authors from different institutions:
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \And  ... \And
+%         Author n \\ Address line \\ ... \\ Address line}
+% To start a separate ``row'' of authors use \AND, as in
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \AND
+%         Author 2 \\ Address line \\ ... \\ Address line \And
+%         Author 3 \\ Address line \\ ... \\ Address line}
 
-% Placeholder marker, visible in the PDF. Facts and sources for every section are in proposal/README.md.
-\newcommand{\todo}[1]{\textbf{[TODO: #1]}}
+\author{First Author \\
+  Affiliation / Address line 1 \\
+  Affiliation / Address line 2 \\
+  Affiliation / Address line 3 \\
+  \texttt{email@domain} \\\And
+  Second Author \\
+  Affiliation / Address line 1 \\
+  Affiliation / Address line 2 \\
+  Affiliation / Address line 3 \\
+  \texttt{email@domain} \\}
+
+%\author{
+%  \textbf{First Author\textsuperscript{1}},
+%  \textbf{Second Author\textsuperscript{1,2}},
+%  \textbf{Third T. Author\textsuperscript{1}},
+%  \textbf{Fourth Author\textsuperscript{1}},
+%\\
+%  \textbf{Fifth Author\textsuperscript{1,2}},
+%  \textbf{Sixth Author\textsuperscript{1}},
+%  \textbf{Seventh Author\textsuperscript{1}},
+%  \textbf{Eighth Author \textsuperscript{1,2,3,4}},
+%\\
+%  \textbf{Ninth Author\textsuperscript{1}},
+%  \textbf{Tenth Author\textsuperscript{1}},
+%  \textbf{Eleventh E. Author\textsuperscript{1,2,3,4,5}},
+%  \textbf{Twelfth Author\textsuperscript{1}},
+%\\
+%  \textbf{Thirteenth Author\textsuperscript{3}},
+%  \textbf{Fourteenth F. Author\textsuperscript{2,4}},
+%  \textbf{Fifteenth Author\textsuperscript{1}},
+%  \textbf{Sixteenth Author\textsuperscript{1}},
+%\\
+%  \textbf{Seventeenth S. Author\textsuperscript{4,5}},
+%  \textbf{Eighteenth Author\textsuperscript{3,4}},
+%  \textbf{Nineteenth N. Author\textsuperscript{2,5}},
+%  \textbf{Twentieth Author\textsuperscript{1}}
+%\\
+%\\
+%  \textsuperscript{1}Affiliation 1,
+%  \textsuperscript{2}Affiliation 2,
+%  \textsuperscript{3}Affiliation 3,
+%  \textsuperscript{4}Affiliation 4,
+%  \textsuperscript{5}Affiliation 5
+%\\
+%  \small{
+%    \textbf{Correspondence:} \href{mailto:email@domain}{email@domain}
+%  }
+%}
 
 \begin{document}
 \maketitle
 \begin{abstract}
-\todo{write last}
+This document is a supplement to the general instructions for *ACL authors. It contains instructions for using the \LaTeX{} style files for ACL conferences.
+The document itself conforms to its own specifications, and is therefore an example of what your manuscript should look like.
+These instructions should be used both for papers submitted for review and for final versions of accepted papers.
 \end{abstract}
 
-\section{Introduction \& Problem Statement}
+\section{Introduction - Sai Ganesh}
 
-\todo{problem, gap, question; Figure 1 (motivating example)}
+Retrieval-Augmented Generation (RAG) has made information retrieval (IR) fundamental to the way large language models (LLMs) answer questions \citep{RAG CITATION HERE}. Yet for much of its history, IR has treated relevance solely as a measure of similarity: a document is relevant if it shares words with the input query or lies nearby in an abstract and latent embedding space. This assumption underlies both lexical methods such as BM25 \citep{CITE THE BM25 PAPER HERE} and semantic methods built on text embeddings \citep{SENTENCE-BERT}, \citep{DPR CITATIONS HERE}, including those that rank high in today's embedding benchmarks \citep{MTEB CITATION HERE}.
 
-\section{Research Objectives \& Questions}
+BRIGHT \citep{BRIGHT CITATION HERE} showed that this conventional keyword or semantic-based retrieval approach is insufficient for expert queries, where the relevant document is linked to the query by latent reasoning (could be a shared theorem, an underlying fundamental principle, or an applicable rule) rather than superficial overlap alone. The problem worsens in a multi-modal setting where the most relevant clues might not be directly apparent from the input images or queries alone. \emph{Reasoning-intensive retrieval} has since become an active research direction \citep{RIR 2026 SURVEY PAPER CITATION HERE}, with work on query rewriters trained to reason \citep{RQR CITATION HERE}, reasoning-aware embedders \citep{REASONEMBED}, \citep{RADER CITATIONS HERE}, and reasoning-based re-rankers \citep{RANK1}, \citep{RETRO* CITATIONS HERE}. BRIGHT is the first text retrieval benchmark that requires reasoning-intensive retrieval.
 
-\todo{objectives; RQ1--RQ3}
+Expert questions are rarely text-only. When prompting, sometimes an image carries the information or context that determines what is relevant to the problem in question better than a mere text. MRMR \citep{MRMR CITATION HERE} applies reasoning-intensive retrieval to this setting with 1,435 expert-annotated image-text queries samples across 23 domains, and confirms that the problem gets more challenging.
 
-\section{Methodology}
+In our work, we study \emph{multimodal reasoning-intensive retrieval}: given a query consisting of text and one or more images, retrieve from a corpus of interleaved image-text documents that are relevant to the query through reasoning rather than superficial similarity. We address the problem on the query side. A rewriter reads the query’s text \& images and produces a text query; a fixed retriever then searches the corpus with it. The rewriter must be a small vision language model (VLM) that reads the images directly, must be trained without human-written reasoning, and must generalize to MRMR, which provides no training data.
 
-\subsection{Dataset \& Data Creation}
+No existing method satisfies these requirements. Prompted rewriters help only scale: \citep{MRMR CITATION HERE}  find that a 73B rewriter improves retrieval on MRMR where a 2B rewriter degrades it. Rewriters trained with reinforcement learning (RL) match much larger models in text retrieval \citep{RQR CITATION HERE} but are text-only, and their multimodal extension reasons over captions instead of images \citep{BRIDGE/FORGE CITATION HERE}. Therefore, what we ask is whether a small VLM, trained with RL on an automatically computed reward, can learn to reason over multi-modal queries and rewrite them for retrieval.
 
-\todo{MRMR evaluation set and subset table; preprocessing; StackExchange training set}
+Concisely, our novelty claim is: unlike prior RL-trained rewriters, which are text-only \citep{RQR CITATION HERE} or reason over captions produced by a proprietary model \citep{BRIDGE/FORGE CITATION HERE}, our method trains a small VLM to reason over the query image directly alongside the textual input.
 
-\subsection{Model \& Approach}
 
-\subsubsection{Baseline Models for Comparison}
+\section{Research Goals \& Overview - Sai Ganesh}
 
-\todo{no-rewrite retrievers; prompted VLM rewriters; limitations}
+Our objectives for this project are four-fold:
+\begin{enumerate}
+    \item \textbf{Model (proposal)} Develop MM-RQR <still unconfirmed if we will use RQR since it may complicate things>, a query-side reasoner in which a small open VLM reads a query's text and images and then rewrites it into a text search query for a fixed, off-the-shelf retriever. NOTE: we may drop RQR and use FORGE instead.
+    \item \textbf{Training} Train <our proposed model> with GRPO \citep{GRPO} using a reward model from the question-answer pairs, on a multi-modal training set built from StackExchange posts with images while keeping a separate split for model selection since MRMR is test-only.
+    \item \textbf{Evaluation} Measure whether <our proposed model> improves retrieval on MRMR over the original query and over the prompted VLM rewriters of equal and larger size.
+    Metrics: nDCG@10 and Recall@100 per task and category.
+    \item \textbf{Analysis} Determine when and why query reasoning helps or detereorates performance - whether reading the image outperforms reading its caption, and which task types and failure modes (viz. dropped specifications, hallucinated answers, etc) training resolves.
+\end{enumerate}
 
-\subsubsection{Proposed Model Architecture}
-
-\todo{MM-RQR two-stage pipeline; Figure 2}
-
-\subsection{Training \& Evaluation}
-
-\todo{GRPO setup and reward; nDCG@10 and Recall@100}
-
-\section{Project Plan \& Timeline}
-
-\begin{table}[h]
-\centering
-\small
-\begin{tabular}{lp{0.2\columnwidth}p{0.52\columnwidth}}
-\hline
-\textbf{Phase} & \textbf{Dates} & \textbf{Tasks} \\
-\hline
-1 & Sep 28 -- Oct 5 & Proposal; MRMR download and evaluation harness \\
-2 & Oct 6 -- Oct 19 & Baselines; StackExchange training set; first 3B GRPO pass \\
-3 & Oct 20 -- Oct 25 & First small MM-RQR training run; midterm report \\
-4 & Oct 26 -- Nov 16 & Full GRPO training (3B, then 7B); ablations \\
-5 & Nov 17 -- Nov 27 & Error analysis; per-task results \\
-6 & Nov 28 -- Dec 4 & Poster; final report and slides \\
-\hline
-\end{tabular}
-\caption{Project timeline.}
-\label{tab:timeline}
-\end{table}
-
-\section{Expected Contributions \& Impact}
-
-\todo{contributions}
 
 \section{Related Work}
 
-\todo{benchmarks; query reasoning; multimodal query rewriting; gap}
+To produce a PDF file, pdf\LaTeX{} is strongly recommended (over original \LaTeX{} plus dvips+ps2pdf or dvipdf).
+The style file \texttt{acl.sty} can also be used with
+lua\LaTeX{} and
+Xe\LaTeX{}, which are especially suitable for text in non-Latin scripts.
+The file \texttt{acl\_lualatex.tex} in this repository provides
+an example of how to use \texttt{acl.sty} with either
+lua\LaTeX{} or
+Xe\LaTeX{}.
 
-\section{Potential Future Extensions}
+\section{Methodology}
 
-\todo{reranker stage; reasoning-aware retriever; iterative retrieval}
+To produce a PDF file, pdf\LaTeX{} is strongly recommended (over original \LaTeX{} plus dvips+ps2pdf or dvipdf).
+The style file \texttt{acl.sty} can also be used with
+lua\LaTeX{} and
+Xe\LaTeX{}, which are especially suitable for text in non-Latin scripts.
+The file \texttt{acl\_lualatex.tex} in this repository provides
+an example of how to use \texttt{acl.sty} with either
+lua\LaTeX{} or
+Xe\LaTeX{}.
+
+\section{Project Plan \& Timeline}
+
+To produce a PDF file, pdf\LaTeX{} is strongly recommended (over original \LaTeX{} plus dvips+ps2pdf or dvipdf).
+The style file \texttt{acl.sty} can also be used with
+lua\LaTeX{} and
+Xe\LaTeX{}, which are especially suitable for text in non-Latin scripts.
+The file \texttt{acl\_lualatex.tex} in this repository provides
+an example of how to use \texttt{acl.sty} with either
+lua\LaTeX{} or
+Xe\LaTeX{}.
+
+\section{Expected Impact}
+
+RAG is one of the most important fields of AI engineering. It requires less effort than fine-tuning and has been readily adopted throughout industry. Working on that application, Reasoning Intensive Retrieval allows AI to make connections between what the user is saying and what they really mean. The added benefit of this being a multi-modal approach allows us to capture a wider range of input and RAG documents.
+
+For engineering and manufacturing jobs, having image inputs allows AI to solve actual everyday problems such as debugging machine failure based on error codes displayed or identifying physical defects. Instruction sets and work documents that help engineers solve these issues lost on these LLMs. This serves as a roadblock for true floor-level intelligence. This project serves to bridge that gap in this field and many others like it.
+
+\section{Future Work}
+
+In order to finish our project in reasonable amount of time (2 months) we focused only on enhancing query reasoning. To expand we could shift our focus to the two latter stages of our pipeline: retrieval and re-ranking. Retrieval allows us to improves the actual retrieval of the documents for speed and accuracy. Re-ranking refers to sorting the best RAG document candidates to provide the best fidelity in our answer. The last aspect would be considering other modalities such as audio or even physical. This project could be adapted in a manner to suit a world model AI that actually can reason over the natural world. This would allow it to truly have the same understanding of a problem that a human would have.
+
+\section{Limitations}
+
+This document does not cover the content requirements for ACL or any
+other specific venue.  Check the author instructions for
+information on
+maximum page lengths, the required ``Limitations'' section,
+and so on.
+
+
+\section{References}
+
+\nocite{Ando2005,andrew2007scalable,rasooli-tetrault-2015}
+
+The \LaTeX{} and Bib\TeX{} style files provided roughly follow the American Psychological Association format.
+If your own bib file is named \texttt{custom.bib}, then placing the following before any appendices in your \LaTeX{} file will generate the references section for you:
+\begin{quote}
+\begin{verbatim}
+\bibliography{custom}
+\end{verbatim}
+\end{quote}
+
+You can obtain the complete ACL Anthology as a Bib\TeX{} file from \url{https://aclweb.org/anthology/anthology.bib.gz}.
+To include both the Anthology and your own .bib file, use the following instead of the above.
+\begin{quote}
+\begin{verbatim}
+\bibliography{anthology,custom}
+\end{verbatim}
+\end{quote}
+
+\section*{Acknowledgments}
+
+This document has been adapted
+by Steven Bethard, Ryan Cotterell and Rui Yan
+from the instructions for earlier ACL and NAACL proceedings, including those for
+ACL 2019 by Douwe Kiela and Ivan Vuli\'{c},
+NAACL 2019 by Stephanie Lukin and Alla Roskovskaya,
+ACL 2018 by Shay Cohen, Kevin Gimpel, and Wei Lu,
+NAACL 2018 by Margaret Mitchell and Stephanie Lukin,
+Bib\TeX{} suggestions for (NA)ACL 2017/2018 from Jason Eisner,
+ACL 2017 by Dan Gildea and Min-Yen Kan,
+NAACL 2017 by Margaret Mitchell,
+ACL 2012 by Maggie Li and Michael White,
+ACL 2010 by Jing-Shin Chang and Philipp Koehn,
+ACL 2008 by Johanna D. Moore, Simone Teufel, James Allan, and Sadaoki Furui,
+ACL 2005 by Hwee Tou Ng and Kemal Oflazer,
+ACL 2002 by Eugene Charniak and Dekang Lin,
+and earlier ACL and EACL formats written by several people, including
+John Chen, Henry S. Thompson and Donald Walker.
+Additional elements were taken from the formatting instructions of the \emph{International Joint Conference on Artificial Intelligence} and the \emph{Conference on Computer Vision and Pattern Recognition}.
+
+% Bibliography entries for the entire Anthology, followed by custom entries
+%\bibliography{custom,anthology-overleaf-1,anthology-overleaf-2}
 
 % Custom bibliography entries only
 \bibliography{custom}
+
+\appendix
+
+\section{Example Appendix}
+\label{sec:appendix}
+
+This is an appendix.
 
 \end{document}
