@@ -1,0 +1,229 @@
+# M1 proposal guide (Team 2, Project 11: MM-RQR)
+
+For the team to review. This maps each section of the course proposal template to the facts we already
+have, where they come from, and what is still missing. Last updated Oct 3, 2026.
+
+- **Format:** 4 pages, official ACL template, citations as (Name, Year). Draft in the team Overleaf.
+- **Graded on (course guidelines):** problem statement, literature survey, datasets, models, illustrations and
+  motivating examples.
+- **Course policy:** generative AI is banned on written assignments unless explicitly permitted. This file holds
+  facts, numbers and structure only. Write the proposal prose yourselves.
+- **Numbers:** anything marked *(repo)* was measured by us and is in the main `README.md`. Anything marked
+  *(paper)* comes from the cited paper; items marked *(recheck)* were copied from our planning notes and should be
+  confirmed against the PDF before they go in the proposal.
+
+## Where each section stands
+
+| Template section | Owner | Material ready? | Source |
+|---|---|---|---|
+| Abstract | ___ | Write last | Sections 1-3 below |
+| 1 Introduction & problem statement | ___ | Facts ready, Figure 1 to draw | Below; MRMR and RQR papers |
+| 2 Objectives & research questions | ___ | Ready | Below |
+| 3.1 Dataset & data creation | Hector | Evaluation data ready; **training data undecided** | Below; main `README.md` |
+| 3.2.1 Baselines | ___ | Ready, already run | Main `README.md` results tables |
+| 3.2.2 Proposed model | ___ | Design ready; **reward undecided**; Figure 2 to draw | Below; RQR paper |
+| 3.3 Training & evaluation | ___ | Evaluation ready; training setup from RQR | Below |
+| 4 Plan & timeline | ___ | Ready | Below |
+| 5 Expected contributions | ___ | Ready | Below |
+| 6 Related work | ___ | Paper list ready, needs reading | Below |
+| 7 Future extensions | ___ | Ready | Below |
+
+## Decisions already made
+
+- Prof. Gupta (Sep 28): a modeling project is preferred; both sides multimodal is more novel; GPT/Claude may be
+  used inside the system.
+- Sandipan (Sep 28): focus on the reasoning in stages 1 and 2.
+- Team (Sep 29): the reranking stage is dropped. Two stages: MM-RQR query reasoner, then retrieval. RL is used in
+  stage 1 only.
+- Base method: RQR / TongSearch-QR (Qin et al., EMNLP 2025), extended to image + text queries.
+- Prompt ablation (Oct 2-3, branch `prompt-ablation`, `results/rewrites_ablation/BRIEF.md`): prompt changes do
+  not fix the two failure modes of the prompted baseline, so the effort goes into GRPO training.
+
+## Open decisions (settle before submitting)
+
+1. **Training data.** MRMR is test-only. See section 3.1 below.
+2. **Reward.** Our planning notes use RQR's reward (gain in cosine similarity to the positive documents from a
+   frozen embedder). The ablation brief proposes nDCG@10 against the frozen Qwen3-Embedding-4B index. The second
+   option uses the saved MRMR document embeddings, so it only works if the training queries have their own
+   corpus, or it trains on the test set.
+3. **Policy size.** Qwen2.5-VL-3B first, 7B if compute allows.
+4. **Second test set.** MM-BRIGHT yes or no (it is where FORGE reports results).
+5. Ask Sandipan whether our difference from FORGE (we read the image, FORGE reads GPT-4o captions) is enough.
+
+## 1 Introduction & problem statement
+
+- **Problem:** expert users search with images plus text (microscope slide, circuit diagram, engineering drawing).
+  The useful document is linked to the query by reasoning (which disease, which theorem, which violated rule), not
+  by shared words or visual similarity.
+- **Gap:**
+  - The best system in the MRMR paper is a text embedder over image captions. Its score drops from 67.4 on
+    Knowledge to 37.4 on Theorem and 36.6 on Contradiction *(paper, checked)*.
+  - Prompted query reasoning helps only with a large VLM. In the paper a 2B rewriter hurts a strong retriever
+    (Ops-MM-Embedding, knowledge 67.4 to 62.0) and a 72B rewriter helps *(paper, in main README)*.
+  - We reproduced this *(repo)*: with Qwen3-Embedding-4B the 2B rewrite lowers every subset; the 7B rewrite raises
+    knowledge 64.8 to 69.2, theorem 43.5 to 46.0 and traffic 46.6 to 52.0, but lowers design (61.9 to 58.8) and
+    negation (7.4 to 6.3).
+  - Small RL-trained query reasoners work for text: RQR reports 27.9 nDCG@10 on BRIGHT with BM25, above GPT-4o
+    at 26.5 *(recheck)*.
+  - The only RL-trained multimodal one, FORGE, is a text model reading GPT-4o captions; it never sees the image
+    *(recheck)*.
+- **Question:** can a small VLM learn through RL to reason over a query's images and text and rewrite it into a
+  search query that retrieves the right expert documents, without large proprietary models?
+- **Figure 1 (to draw):** one motivating example, original query, MM-RQR reasoning, rewritten query, correct
+  document. Real examples with helped and hurt cases are in `results/rewrites/examples.md`.
+
+## 2 Research objectives & questions
+
+Objectives:
+- Build MM-RQR, a small VLM that reasons over a multimodal query and writes a text query for retrieval.
+- Train it with GRPO and an automatic retrieval-based reward (no human-written reasoning).
+- Evaluate on MRMR per task against the baselines we already ran.
+
+Research questions:
+- RQ1: does RL-trained query reasoning transfer to expert multimodal queries?
+- RQ2: does reasoning over the actual images beat reasoning over captions (text RQR on captioned queries)?
+- RQ3: where does it help: Knowledge, Theorem or Contradiction? Our baseline shows design and negation resist
+  prompted rewriting, so they are the test of whether training can fix what prompting cannot.
+
+## 3.1 Dataset & data creation (Hector)
+
+**Evaluation set: MRMR** (Zhang et al., ICLR 2026; `huggingface.co/MRMRbenchmark`). 1,435 expert-annotated
+queries, 23 domains across 6 disciplines, image-text interleaved queries and documents *(paper, checked)*.
+
+| subset | task | queries | docs | qrels | unique images | query source | document source |
+|---|---|---:|---:|---:|---:|---|---|
+| knowledge | Knowledge | 555 | 26,223 | *todo* | *todo* | MMMU-Pro knowledge questions | PIN-14M, web pages |
+| theorem | Theorem | 512 | 14,257 | 1,236 | 575 | MMMU-Pro calculation questions | BRIGHT theorems, web pages |
+| negation | Contradiction | 200 | 800 | 200 | 200 | COCO images | synthetic descriptions |
+| design | Contradiction | 88 | 700 | 88 | 115 | DesignQA cases | Formula SAE rulebook |
+| traffic | Contradiction | 80 | 796 | 144 | 997 | synthetic cases | driving handbook |
+
+- Counts are *(repo)* except sources, which are from MRMR Table 2. The two *todo* cells were never written down;
+  get them on the GPU machine from `data/mrmr/knowledge/` (`wc -l qrels.tsv`, count of `images/`).
+- Category sizes *(paper)*: knowledge = Art 157, Medicine 167, Science 137, Humanities 94; theorem = Math 60,
+  Physics 104, Engineering 190, Business 158.
+- Positives per query *(paper)*: about 2 for knowledge, theorem and traffic; exactly 1 for negation and design.
+- Negation in the paper is a 4-way choice per query; our corpus pools all 800 descriptions, so our negation
+  numbers are not comparable to the paper's.
+
+**Preprocessing** *(repo, all done and reproducible with `scripts/index/01` to `04`)*:
+- Download skips the `vision` page-screenshot column (only screenshot retrievers need it).
+- Images are stored once by content hash and downscaled to 1024 px.
+- Every image in documents and queries is captioned by Qwen2-VL-2B-Instruct with the prompt "Describe the
+  image" (MRMR's best reported setup). `<image N>` placeholders become `[Image N: <caption>]`.
+- Documents are embedded with Qwen3-Embedding (0.6B, 4B, 8B) into a FAISS flat index, plus a BM25 index.
+- No tokenization, stopword or lemmatization steps of our own; the embedder and BM25 library handle text.
+- Difference from the paper: the official knowledge run captions only the 993 gold-pool documents; we caption
+  all 26,223. This is harder and is why our knowledge number is lower (63.4 vs about 68.0 with 8B). Emulating the
+  official setup gives 69.3 vs the paper's 70.4.
+
+**Template bullets that need a one-line answer:**
+- Data augmentation: the generated captions are our only synthetic data.
+- Human annotation: none. We use MRMR's expert-verified relevance labels, so no guidelines, tool or
+  inter-annotator agreement apply.
+
+**Training data (undecided, the biggest gap in this section):**
+- MRMR has no training split.
+- Candidate from our planning notes: RQR built its data from StackExchange (question, accepted answer as the
+  positive document) and kept text-only posts; we could use the posts with images that RQR discarded. Not yet
+  verified that the image links resolve *(recheck)*.
+- Alternative: MM-BRIGHT's training split (FORGE trained on it) *(recheck)*.
+- Leakage: MRMR queries come from MMMU-Pro, so MMMU material must be excluded from training.
+
+**Second test set (optional): MM-BRIGHT** (Abdallah et al., 2026): 2,803 queries, 29 domains *(paper, checked)*.
+**Text-only control (optional):** BRIGHT.
+
+## 3.2.1 Baselines (all run, numbers in the main README)
+
+- Row 1, no rewriting: BM25 and Qwen3-Embedding 0.6B / 4B / 8B over captioned documents. The 8B row reproduces
+  the paper on theorem (48.2 vs about 47.3).
+- Row 2, prompted VLM rewriting with BRIGHT's three-step prompt: Qwen2-VL-2B, Qwen2.5-VL-3B, Qwen2.5-VL-7B,
+  replace and append modes.
+- Not run: Qwen2.5-VL-72B (skipped for compute; cite the paper's numbers), GPT/Claude as rewriter, text
+  TongSearch-QR on captioned queries (needed for RQ2), FORGE (compare on MM-BRIGHT only).
+- Limitations to state: captions lose visual detail; prompted small VLMs drop the query's specifics (design),
+  guess wrong names (knowledge) and write a reasoning trace where the task needs a contradicting caption
+  (negation).
+
+## 3.2.2 Proposed model: MM-RQR
+
+- Stage 1 (ours): a VLM policy (Qwen2.5-VL-3B, then 7B) reads the query text and images, reasons, and outputs a
+  text query.
+- Stage 2 (frozen): Qwen3-Embedding-4B and BM25 over the captioned index we already built.
+- Changes from RQR: text LLM becomes a VLM; the reward embedder matches our retriever; training data has images.
+- **Figure 2 (to draw):** the two-stage pipeline with stage 1 highlighted. The team deck has a pipeline slide.
+
+## 3.3 Training & evaluation
+
+- GRPO as in RQR: 16 sampled rewrites per query; RQR used lr 1e-6, KL 0.008, 500 max completion tokens, and
+  about 16 h (1.5B) to 48 h (7B) on 4 x 80 GB GPUs *(recheck)*.
+- Compute: one RTX 5090 (32 GB) so far; ASU Sol A100s for training.
+- Reward shaping ideas from the ablation: score "original + rewrite" instead of the rewrite alone; penalise
+  dropped numbers and terms; cap length.
+- Metrics: nDCG@10 (main) and Recall@100, per subset and category. Our evaluator matches the official MRMR
+  evaluator to 5 decimals.
+- Noise floor *(repo)*: repeated runs differ by up to 1 nDCG on knowledge, theorem and negation and up to 4 on
+  design and traffic (88 and 80 queries). State this next to any claimed gain.
+- BLEU, ROUGE, accuracy and perplexity from the template do not apply to retrieval.
+
+## 4 Plan & timeline
+
+| Phase | Dates | Tasks | Status |
+|---|---|---|---|
+| 1 | Sep 28 - Oct 5 | Proposal; MRMR download and eval harness | Harness done |
+| 2 | Oct 6 - Oct 19 | Baselines; build training set (midterm exam Oct 8) | Rows 1-2 done early; training set open |
+| 3 | Oct 20 - Oct 25 | First small MM-RQR training run; midterm report Oct 25 | |
+| 4 | Oct 26 - Nov 16 | Full GRPO training (3B, then 7B); ablations (images vs captions, reward) | |
+| 5 | Nov 17 - Nov 27 | Error analysis, per-task results | |
+| 6 | Nov 28 - Dec 4 | Poster (Dec 2), final report and slides (Dec 4) | |
+
+## 5 Expected contributions
+
+- An RL-trained query reasoner that reads the query image itself, evaluated on MRMR. Do not claim "first RL
+  multimodal query rewriter"; FORGE is.
+- A reproducible MRMR baseline with every document captioned, including the finding about the paper's
+  knowledge setup.
+- Per-task analysis of when a rewrite helps or hurts, including the Contradiction tasks.
+- A multimodal training set, if the StackExchange route works.
+
+## 6 Related work: what to read
+
+PDFs are in Hector's project folder under `03_papers/`; arXiv numbers are given for everyone else.
+
+Must read (abstract, introduction and method figure are enough for the proposal):
+
+| # | Paper | arXiv | Why |
+|---|---|---|---|
+| 1 | RQR / TongSearch-QR (Qin et al., EMNLP 2025) | 2506.11603 | Basis of stage 1 |
+| 2 | MRMR (Zhang et al., ICLR 2026) | 2510.09510 | Our benchmark; Section 5.2 and Appendix F.3 are the rewriting baseline |
+| 3 | BRIDGE / FORGE (2026) | 2604.07201 | Closest prior work; the proposal must say how we differ |
+| 4 | BRIGHT (Su et al., ICLR 2025) | 2407.12883 | The text benchmark and the source of our rewriting prompt |
+
+Skim for related work:
+
+| # | Paper | arXiv | Why |
+|---|---|---|---|
+| 5 | Survey of Reasoning-Intensive Retrieval (2026) | 2605.00063 | Map of the field; we sit in query-side reasoning |
+| 6 | MM-BRIGHT (2026) | 2601.09562 | Second multimodal test set |
+
+One line each, cite only: Rank-R1 (2503.06034) and Retro* (2509.24869) for rerankers; ReasonEmbed (2510.08252)
+and RaDeR (2505.18405) for reasoning-aware retrievers; RAR-b (2404.06347); Frustratingly Simple Retrieval
+(2507.01297). EKLAV is about rerankers, which we dropped; leave it until after the proposal.
+
+Gap statement to support: RL-trained query reasoners are text-only or read captions instead of images; prompted
+VLM reasoning pays off only with large models; no trained query reasoner has been tested on MRMR.
+
+## 7 Potential future extensions
+
+- A reasoning reranker stage (Rank-R1 / Retro* style).
+- A reasoning-aware retriever in stage 2 (ReasonEmbed / RaDeR style) trained with MM-RQR.
+- Iterative retrieve-and-reason loops.
+
+## Before submitting
+
+- [ ] Open decisions above settled with Sandipan
+- [ ] Figures 1 and 2 drawn
+- [ ] Every *(recheck)* number confirmed against the PDF
+- [ ] Knowledge qrels and image counts filled in
+- [ ] ACL template, 4 pages, references in (Name, Year) style
+- [ ] One member submits on Canvas; everyone confirms the final PDF

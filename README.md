@@ -6,6 +6,9 @@ Two-stage pipeline: **stage 1** a small vision-language model rewrites an image+
 search query (trained with GRPO, our contribution); **stage 2** an off-the-shelf retriever searches a
 captioned document index. Evaluated on [MRMR](https://huggingface.co/MRMRbenchmark).
 
+Writing the M1 proposal? Start with [`proposal/README.md`](proposal/README.md): it maps each template section
+to the facts, numbers and papers it needs.
+
 This repo currently contains **box 1 of the plan: the one-time search-index setup**
 (MRMR corpus -> caption images -> embed documents -> vector + BM25 index), the stage-2-only
 evaluation used to validate it ("2 only", row 1 of the experiment table), and the **prompted-VLM query
@@ -214,7 +217,5 @@ Recall@100 agree to 5 decimals (the fork rounds to 5). To repeat it, install the
 
 ## Next
 
-- `knowledge` subset (26,223 docs, ~31 GB of images): needs an explicit OK, then
-  `01_download_mrmr.py --subset knowledge --approve-large` and the same four steps.
 - Box 2 (GRPO training of the stage-1 rewriter) reuses `mmrqr/common/embedding.py` and the saved
   `doc_emb.npy` for the reward; its rewrites plug into `eval_stage2.py --rewrites` exactly like the prompted baseline.
