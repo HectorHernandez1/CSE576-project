@@ -89,27 +89,27 @@ Our objectives for this project are four-fold:
 
 \section{Related Work}
 
-\todo{benchmarks; query reasoning; multimodal query rewriting; gap}
+\todo{benchmarks \citep{su2025bright,zhang2026mrmr,abdallah2026mmbright}; query reasoning \citep{qin2025rqr}; multimodal query rewriting \citep{mounis2026bridge}; gap}
 
 \section{Methodology}
 
 \subsection{Dataset \& Data Creation}
 
-\todo{MRMR evaluation set and subset table; preprocessing; StackExchange training set}
+\todo{MRMR evaluation set \citep{zhang2026mrmr}, queries from MMMU-Pro \citep{yue2025mmmupro}, and subset table; preprocessing with Qwen2-VL captions \citep{wang2024qwen2vl}; StackExchange training set following RQR \citep{qin2025rqr}; optional second test set MM-BRIGHT \citep{abdallah2026mmbright}}
 
 \subsection{Model \& Approach}
 
 \subsubsection{Baseline Models for Comparison}
 
-\todo{no-rewrite retrievers; prompted VLM rewriters; limitations}
+\todo{no-rewrite retrievers: BM25 \citep{robertson2009bm25} and Qwen3-Embedding \citep{zhang2025qwen3embedding}; prompted VLM rewriters: Qwen2-VL \citep{wang2024qwen2vl} and Qwen2.5-VL \citep{bai2025qwen25vl} with the BRIGHT prompt \citep{su2025bright}; limitations}
 
 \subsubsection{Proposed Model Architecture}
 
-\todo{MM-RQR two-stage pipeline; Figure 2}
+\todo{MM-RQR two-stage pipeline: Qwen2.5-VL policy \citep{bai2025qwen25vl}, Qwen3-Embedding retriever \citep{zhang2025qwen3embedding}; Figure 2}
 
 \subsection{Training \& Evaluation}
 
-\todo{GRPO setup and reward; nDCG@10 and Recall@100}
+\todo{GRPO \citep{shao2024grpo} setup and RQR reward \citep{qin2025rqr}; nDCG@10 and Recall@100}
 
 \section{Project Plan \& Timeline}
 

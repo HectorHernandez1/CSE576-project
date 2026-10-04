@@ -40,9 +40,10 @@ Needed for the submission itself:
 1. **Owners.** Only section 3.1 has an owner. Put your name in the table above for the section you take.
 2. **Figures.** Figure 1 (motivating example) and Figure 2 (pipeline) do not exist yet, and the guidelines grade
    illustrations. The team deck's pipeline slide can become Figure 2.
-3. **References.** `latex/custom.bib` now has 16 entries and the draft's citation placeholders point at them.
-   Upload it to Overleaf. Still missing: MMMU-Pro, the Qwen VLMs and Qwen3-Embedding. The draft cited "RANK1";
-   the entry used is Rank-R1, the paper on our reading list. Change it if Rank1 was meant.
+3. **References.** `latex/custom.bib` has 20 entries and every one is cited in `latex/acl_latex.tex` (those for
+   unwritten sections sit inside the TODO markers, ready to keep when the text is written). Upload it to
+   Overleaf. Written from memory, check before submitting: RAG, BM25, Sentence-BERT, DPR, MTEB, GRPO, MMMU-Pro.
+   The draft cited "RANK1"; the entry used is Rank-R1, the paper on our reading list.
 4. **Template leftovers in Overleaf.** `[review]` mode (anonymous, line numbers) should be `final`; the author
    block is still placeholders; the Limitations, References, Acknowledgments and appendix sections and the
    `\nocite` line are ACL boilerplate; section titles still carry owner names.
