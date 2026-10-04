@@ -13,7 +13,8 @@ have, where they come from, and what is still missing. Last updated Oct 4, 2026.
 - **Overleaf and the repo are identical as of Oct 4, 2026** (`acl_latex.tex` and `custom.bib` checked by checksum,
   `figures/mmrqr_pipeline.png` uploaded to Overleaf). Abstract and Related Work came from Overleaf into the repo;
   the Methodology went from the repo into Overleaf. Later Overleaf edits are not in the repo until copied back.
-- Page count: 6 pages in total, references from page 5, body about 4.35 pages against a limit of 4.
+- Page count: 6 pages in total, references from page 5, body about 4.2 pages against a limit of 4 (the pipeline
+  figure and the baseline table now sit side by side, which saved about 0.15 page).
 
 ## Rules
 
@@ -56,7 +57,7 @@ Put a name in **Owner** and change **Status** to `done` when finished. Section n
 
 ### A. Get the body to 4 pages
 
-The body is about 4.35 pages, so about 0.35 page (roughly 280 words) has to go. The cuts below remove about
+The body is about 4.2 pages after A5, so about 0.2 page (roughly 160 words) still has to go. The cuts below remove about
 315 words. Most are text that is said twice.
 
 | ID | Section | Now | Target | What to cut | Owner | Status |
@@ -65,7 +66,7 @@ The body is about 4.35 pages, so about 0.35 page (roughly 280 words) has to go. 
 | A2 | 1 Introduction | 471 words | 380 | The last paragraph ("Concisely, our novelty claim is") repeats the one before it. Paragraph 2 lists RQR, ReasonEmbed, RaDeR, Rank-R1 and Retro*, which Related Work covers again. | Sai Ganesh | open |
 | A3 | 7 Future Extensions | 124 words | 50 | Three short items. Drop audio and world models. See B5. | ___ | open |
 | A4 | 6 Expected Impact | 136 words | 80 | Replace the general RAG argument with our contributions (list in section 5 of this guide). | ___ | open |
-| A5 | 4 Methodology | Figure 3 at 0.7 width | 0.6 | Reserve, only if A1 to A4 are not enough. Saves about 0.05 page; labels get small. | Hector | reserve |
+| A5 | 4 Methodology | Figure 3 and Table 2 separate | side by side | Done Oct 4. Saved about 0.15 page; the figure is now 53% of the page width. | Hector | done |
 
 ### B. Fix what the sections say differently
 
