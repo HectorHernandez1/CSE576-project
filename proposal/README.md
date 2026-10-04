@@ -17,10 +17,11 @@ have, where they come from, and what is still missing. Last updated Oct 4, 2026.
 
 - **Due:** Sunday, Oct 4, 2026, on Canvas ("M1: Project Proposal"), one submission per team.
 - **Format:** 4 pages, official ACL template, citations as (Name, Year). Draft in the team Overleaf.
-- **LaTeX source:** `latex/acl_latex.tex` is ready to paste into Overleaf: the team's own text for the
-  Introduction, Objectives, Expected Impact and Future Work (as of the Oct 4 Overleaf draft), with final mode, the
-  five authors, course-template section titles, the timeline table, real citations and no ACL boilerplate.
-  Abstract, Related Work and Methodology are TODO markers. Upload `latex/custom.bib` with it.
+- **LaTeX source:** `latex/acl_latex.tex` and `latex/custom.bib` are the same files as in Overleaf (see Links).
+  Written so far, by the team: Introduction, Objectives, Expected Impact, Future Extensions. Still TODO markers:
+  Abstract, Related Work and all of Methodology. The PDF is 3 pages: 2 of body, 1 of references.
+- **Section numbers differ.** The paper puts Related Work third, so Methodology is section 4 there (4.1 data,
+  4.2 models, 4.3 training). This guide keeps the course template's numbering (3.1, 3.2, 3.3).
 - **Graded on (course guidelines):** problem statement, literature survey, datasets, models, illustrations and
   motivating examples.
 - **Course policy:** generative AI is banned on written assignments unless explicitly permitted. This file holds
@@ -49,27 +50,38 @@ have, where they come from, and what is still missing. Last updated Oct 4, 2026.
 
 Needed for the submission itself:
 
-1. **Owners.** Only section 3.1 has an owner. Put your name in the table above for the section you take.
+1. **Owners.** Only sections 1, 2 and 3.1 have an owner. Put your name in the table above for the section you take.
 2. **Figures.** Figure 1 (motivating example) and Figure 2 (pipeline) do not exist yet, and the guidelines grade
    illustrations. The team deck's pipeline slide can become Figure 2.
-3. **References.** `latex/custom.bib` has 20 entries and every one is cited in `latex/acl_latex.tex` (those for
-   unwritten sections sit inside the TODO markers, ready to keep when the text is written). Upload it to
-   Overleaf. Written from memory, check before submitting: RAG, BM25, Sentence-BERT, DPR, MTEB, GRPO, MMMU-Pro.
-   The draft cited "RANK1"; the entry used is Rank-R1, the paper on our reading list.
-4. **Template leftovers in Overleaf.** `[review]` mode (anonymous, line numbers) should be `final`; the author
-   block is still placeholders; the Limitations, References, Acknowledgments and appendix sections and the
-   `\nocite` line are ACL boilerplate; section titles still carry owner names.
-5. **Model name.** Settled as MM-RQR, built on RQR (the mentor's Sep 28 plan). The "may use FORGE instead"
-   note is removed in the repo copy; remove it in Overleaf too.
+3. **References.** Done: `custom.bib` has 20 entries, all cited, long author lists shortened to et al., and it is
+   in Overleaf. Written from memory, check before submitting: RAG, BM25, Sentence-BERT, DPR, MTEB, GRPO,
+   MMMU-Pro. The draft cited "RANK1"; the entry used is Rank-R1, the paper on our reading list.
+4. **Template leftovers.** Done in Overleaf: final mode, the five authors with mentor and instructor, ACL
+   boilerplate removed, owner names out of section titles.
+5. **Model name.** Done: MM-RQR, built on RQR. The "may use FORGE instead" note is gone from Overleaf.
 6. **Deadline time.** Confirm the exact Canvas cutoff for Oct 4.
 7. **AI policy.** Generative AI is banned on written assignments unless permitted. Confirm with the TA or
    disclose any use.
 8. **Professor meeting.** The TA recommends meeting Prof. Gupta once before submitting.
 
+Where the written text differs from this guide:
+
+- **No research questions.** Section 2 of the paper lists four objectives; RQ1 to RQ3 below are not in it.
+- **Expected Impact is general.** It argues why multimodal RAG matters and lists none of the contributions in
+  section 5 below.
+- **Future Extensions calls retrieval and re-ranking "the two latter stages of our pipeline".** We dropped
+  re-ranking, so the pipeline has two stages. It also mentions audio and world models, which are not in our plan.
+- **Objective 2 says "reward model".** The reward is computed from the question and accepted answer; nothing is
+  learned.
+- **The introduction uses none of our own results.** The baseline numbers in section 1 below are not in it yet.
+- **Page budget.** The introduction takes most of a page. Methodology, Related Work, two figures and the data
+  table still have to fit in the remaining two.
+
 Method gaps a reviewer may ask about:
 
 9. **No validation set.** MRMR is test-only, so choosing checkpoints or reward settings by MRMR score is tuning on
-   the test set. Holding out part of the StackExchange set as a dev split fixes this; say so in 3.1 or 3.3.
+   the test set. Objective 2 in the paper now promises a separate split for model selection; 3.1 has to say
+   it is a held-out part of the StackExchange set.
 10. **The reward may not fix our own failure modes.** The RQR reward pulls rewrites toward the accepted answer.
     Our baseline fails on design (the rewrite drops the query's specifics) and negation (an answer is the wrong
     object), and StackExchange has no contradiction-style questions. Name this as a risk, or include the
@@ -82,8 +94,8 @@ Method gaps a reviewer may ask about:
 Still unverified or blank:
 
 13. Knowledge subset qrel and unique-image counts (section 3.1 table) must be read off the GPU machine.
-14. Numbers marked *(recheck)*: the RQR and FORGE figures and the GRPO settings were copied from planning notes
-    and not checked against the PDFs.
+14. Numbers marked *(recheck)*: RQR's BRIGHT scores and GRPO settings were copied from planning notes and not
+    checked against the PDF. What RQR and FORGE read and how they are rewarded was checked on Oct 4 (3.2.2).
 15. The training set is not built, so its final size after deduplication is unknown; the proposal can only say
     "about 20k pairs before deduplication".
 
@@ -168,7 +180,7 @@ If there is no reply before submission, write the proposed options as the plan.
   - Small RL-trained query reasoners work for text: RQR reports 27.9 nDCG@10 on BRIGHT with BM25, above GPT-4o
     at 26.5 *(recheck)*.
   - The only RL-trained multimodal one, FORGE, is a text model reading GPT-4o captions; it never sees the image
-    *(recheck)*.
+    *(paper, checked Oct 4)*.
 - **Question:** can a small VLM learn through RL to reason over a query's images and text and rewrite it into a
   search query that retrieves the right expert documents, without large proprietary models?
 - **Figure 1 (to draw):** one motivating example, original query, MM-RQR reasoning, rewritten query, correct
@@ -261,7 +273,7 @@ queries, 23 domains across 6 disciplines, image-text interleaved queries and doc
 - Stage 1 (ours): a VLM policy (Qwen2.5-VL-3B, then 7B) reads the query text and images, reasons, and outputs a
   text query.
 - Stage 2 (frozen): Qwen3-Embedding over the captioned index we already built (8B as the main row, 4B
-  secondary, if Sandipan agrees), plus BM25.
+  secondary, agreed with Sandipan Oct 4), plus BM25.
 - Changes from RQR: text LLM becomes a VLM; the reward embedder matches our retriever; training data has images.
 - **Where the image goes: into the policy only.** The policy (the rewriter being trained) reads the query text
   and the image itself and writes a text query q'. The retriever and the reward only ever see text.
