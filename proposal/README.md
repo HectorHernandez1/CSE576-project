@@ -5,9 +5,9 @@ have, where they come from, and what is still missing. Last updated Oct 3, 2026.
 
 - **Due:** Sunday, Oct 4, 2026, on Canvas ("M1: Project Proposal"), one submission per team.
 - **Format:** 4 pages, official ACL template, citations as (Name, Year). Draft in the team Overleaf.
-- **LaTeX source:** `latex/acl_latex.tex` is a cleaned skeleton: course-template sections, the five authors, final
-  (non-anonymous) mode, the timeline table, and a TODO marker per section. Paste it into Overleaf, which is the
-  working copy; `acl.sty`, `acl_natbib.bst` and `custom.bib` live there and are not in the repo.
+- **LaTeX source:** Overleaf is the working copy. `latex/acl_latex.tex` is a snapshot of it (Oct 4): Introduction,
+  Research Goals, Expected Impact and Future Work are drafted; Abstract, Related Work, Methodology and Timeline
+  are still template text. `acl.sty`, `acl_natbib.bst` and `custom.bib` are in Overleaf only.
 - **Graded on (course guidelines):** problem statement, literature survey, datasets, models, illustrations and
   motivating examples.
 - **Course policy:** generative AI is banned on written assignments unless explicitly permitted. This file holds
@@ -21,8 +21,8 @@ have, where they come from, and what is still missing. Last updated Oct 3, 2026.
 | Template section | Owner | Material ready? | Source |
 |---|---|---|---|
 | Abstract | ___ | Write last | Sections 1-3 below |
-| 1 Introduction & problem statement | ___ | Facts ready, Figure 1 to draw | Below; MRMR and RQR papers |
-| 2 Objectives & research questions | ___ | Ready | Below |
+| 1 Introduction & problem statement | Sai Ganesh | Facts ready, Figure 1 to draw | Below; MRMR and RQR papers |
+| 2 Objectives & research questions | Sai Ganesh | Ready | Below |
 | 3.1 Dataset & data creation | Hector | Evaluation data ready; training set chosen, still to build | Below; main `README.md` |
 | 3.2.1 Baselines | ___ | Ready, already run | Main `README.md` results tables |
 | 3.2.2 Proposed model | ___ | Design ready; reward proposed, awaiting Sandipan; Figure 2 to draw | Below; RQR paper |
@@ -41,9 +41,11 @@ Needed for the submission itself:
    illustrations. The team deck's pipeline slide can become Figure 2.
 3. **References.** There is no `custom.bib`. It needs the six papers in section 6 plus GRPO, MMMU-Pro, the Qwen
    VLMs and Qwen3-Embedding. Until it has entries the reference list is empty.
-4. **Overleaf.** `latex/acl_latex.tex` is a skeleton in this repo only. Someone has to paste it into Overleaf.
-5. **Authors.** The skeleton assumes every email is `@asu.edu` and uses the order from our project notes. Check
-   both.
+4. **Template leftovers in Overleaf.** `[review]` mode (anonymous, line numbers) should be `final`; the author
+   block is still placeholders; the Limitations, References, Acknowledgments and appendix sections and the
+   `\nocite` line are ACL boilerplate; section titles still carry owner names.
+5. **Model name.** Objective 1 says we may drop RQR for FORGE. The introduction's novelty claim and the plan sent
+   to Sandipan both assume the RQR-style approach, so this has to be settled and the note removed.
 6. **Deadline time.** Confirm the exact Canvas cutoff for Oct 4.
 7. **AI policy.** Generative AI is banned on written assignments unless permitted. Confirm with the TA or
    disclose any use.
