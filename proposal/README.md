@@ -39,13 +39,14 @@ Needed for the submission itself:
 1. **Owners.** Only section 3.1 has an owner. Put your name in the table above for the section you take.
 2. **Figures.** Figure 1 (motivating example) and Figure 2 (pipeline) do not exist yet, and the guidelines grade
    illustrations. The team deck's pipeline slide can become Figure 2.
-3. **References.** There is no `custom.bib`. It needs the six papers in section 6 plus GRPO, MMMU-Pro, the Qwen
-   VLMs and Qwen3-Embedding. Until it has entries the reference list is empty.
+3. **References.** `latex/custom.bib` now has 16 entries and the draft's citation placeholders point at them.
+   Upload it to Overleaf. Still missing: MMMU-Pro, the Qwen VLMs and Qwen3-Embedding. The draft cited "RANK1";
+   the entry used is Rank-R1, the paper on our reading list. Change it if Rank1 was meant.
 4. **Template leftovers in Overleaf.** `[review]` mode (anonymous, line numbers) should be `final`; the author
    block is still placeholders; the Limitations, References, Acknowledgments and appendix sections and the
    `\nocite` line are ACL boilerplate; section titles still carry owner names.
-5. **Model name.** Objective 1 says we may drop RQR for FORGE. The introduction's novelty claim and the plan sent
-   to Sandipan both assume the RQR-style approach, so this has to be settled and the note removed.
+5. **Model name.** Settled as MM-RQR, built on RQR (the mentor's Sep 28 plan). The "may use FORGE instead"
+   note is removed in the repo copy; remove it in Overleaf too.
 6. **Deadline time.** Confirm the exact Canvas cutoff for Oct 4.
 7. **AI policy.** Generative AI is banned on written assignments unless permitted. Confirm with the TA or
    disclose any use.
