@@ -1,7 +1,7 @@
 # M1 proposal guide (Team 2, Project 11: MM-RQR)
 
 For the team to review. This maps each section of the course proposal template to the facts we already
-have, where they come from, and what is still missing. Last updated Oct 3, 2026.
+have, where they come from, and what is still missing. Last updated Oct 4, 2026.
 
 - **Due:** Sunday, Oct 4, 2026, on Canvas ("M1: Project Proposal"), one submission per team.
 - **Format:** 4 pages, official ACL template, citations as (Name, Year). Draft in the team Overleaf.
@@ -25,7 +25,7 @@ have, where they come from, and what is still missing. Last updated Oct 3, 2026.
 | 2 Objectives & research questions | Sai Ganesh | Ready | Below |
 | 3.1 Dataset & data creation | Hector | Evaluation data ready; training set chosen, still to build | Below; main `README.md` |
 | 3.2.1 Baselines | ___ | Ready, already run | Main `README.md` results tables |
-| 3.2.2 Proposed model | ___ | Design ready; reward proposed, awaiting Sandipan; Figure 2 to draw | Below; RQR paper |
+| 3.2.2 Proposed model | ___ | Design ready; reward proposed, Sandipan asked how the image is used (answer below); Figure 2 to draw | Below; RQR paper |
 | 3.3 Training & evaluation | ___ | Evaluation ready; training setup from RQR | Below |
 | 4 Plan & timeline | ___ | Ready | Below |
 | 5 Expected contributions | ___ | Ready | Below |
@@ -91,12 +91,25 @@ Still unverified or blank:
   full runs.
 - **Baseline prompt:** v0 (BRIGHT's three steps) stays; no ablation variant is adopted.
 
-## Open decisions (waiting on Sandipan's reply)
+## Sandipan's reply (Oct 4)
+
+- **Reporting: agreed.** Qwen3-Embedding-8B is the main row, 4B secondary. Since the rewriter is also a Qwen
+  model, he suggests adding a retriever from a different family later.
+- **Reward: not decided.** He did not pick between the two rewards. He asked whether RQR handles images
+  (it does not, see 3.2.2) and how we plan to use the query image, since RQR's reward compares (q, d+) with
+  (q', d+) and an image in q complicates that. Our answer is in 3.2.2 and 3.3.
+- **Ablation table.** He reads the contradiction subsets (negation, design, traffic) as a sign that query
+  expansion should not be blind: the intent may sit in the query text or in the query image, the two have to be
+  read together, and this is probably something to learn. He asked us to check negation samples; the result is
+  in the main `README.md` ("Why negation drops").
+
+## Open decisions (waiting on Sandipan)
 
 1. **Reward for the first run.** Proposed: RQR's reward, cosine(rewrite, accepted answer) minus
    cosine(original query, accepted answer), with Qwen3-Embedding-0.6B as the frozen embedder and no corpus
-   search. Alternative: FORGE's style, a full retrieval per rollout scored by nDCG.
-2. **Reporting.** Proposed: Qwen3-Embedding-8B as the main row (it is the paper's retriever), 4B as secondary.
+   search. Alternative: FORGE's style, a full retrieval per rollout scored by nDCG. Our answer to his question
+   on the image is drafted, not yet sent.
+2. **Synthetic contradiction data.** To be asked with the reward answer; see 3.1.
 3. Is our difference from FORGE (we read the image, FORGE reads GPT-4o captions) enough?
 4. MM-BRIGHT as a second test set, yes or no.
 
@@ -186,6 +199,12 @@ queries, 23 domains across 6 disciplines, image-text interleaved queries and doc
 - Deduplication: remove anything overlapping MM-BRIGHT, which is also built from StackExchange.
 - Leakage: MRMR queries come from MMMU-Pro, so MMMU material is excluded.
 - The reward only needs the accepted answer, so no retrieval corpus is required for training.
+- **Possible second step, not decided (to ask Sandipan): synthetic contradiction data.** StackExchange has no
+  contradiction-style questions, so training on it may not help negation, design and traffic. Idea: use GPT or
+  Claude (allowed inside the system, Prof. Gupta Sep 28) to write pairs of an image or case and a rule or
+  description it contradicts, and add them to the training set. It must not be built from MRMR's own sources
+  (its COCO images, the Formula SAE rulebook cases, the driving handbook cases), or it is training on the test
+  set. Only after the first GRPO run works.
 - Left for the midterm report, once built: the per-site breakdown, how many pairs survive deduplication, and
   images per question.
 
@@ -211,13 +230,31 @@ queries, 23 domains across 6 disciplines, image-text interleaved queries and doc
 - Stage 2 (frozen): Qwen3-Embedding over the captioned index we already built (8B as the main row, 4B
   secondary, if Sandipan agrees), plus BM25.
 - Changes from RQR: text LLM becomes a VLM; the reward embedder matches our retriever; training data has images.
+- **Where the image goes: into the policy only.** The policy (the rewriter being trained) reads the query text
+  and the image itself and writes a text query q'. The retriever and the reward only ever see text.
+- **Against the two prior methods** *(papers, checked Oct 4)*:
+
+  | | policy reads | reward |
+  |---|---|---|
+  | RQR | text only (Qwen2.5 text model; text-only posts) | cosine gain against the positive document, frozen bge-base-en-v1.5 |
+  | FORGE | query text + a GPT-4o caption of the image; never the image | nDCG@k from a real retrieval with its LENS retriever |
+  | MM-RQR (ours) | query text + the image | RQR's cosine gain for the first run (open decision 1) |
+
+- The policy input and the reward are separate choices. Switching to a FORGE-style retrieval reward later does
+  not change what the policy reads; copying FORGE's caption-only policy would remove our difference from it.
 - **Figure 2 (to draw):** the two-stage pipeline with stage 1 highlighted. The team deck has a pipeline slide.
 
 ## 3.3 Training & evaluation
 
 - GRPO as in RQR: 16 sampled rewrites per query; RQR used lr 1e-6, KL 0.008, 500 max completion tokens, and
   about 16 h (1.5B) to 48 h (7B) on 4 x 80 GB GPUs *(recheck)*.
-- Reward for the first run: see open decision 1.
+- Reward for the first run: see open decision 1. RQR's formula *(paper, checked Oct 4)*: the mean over positive
+  documents of cos(q', d+) minus cos(q, d+), from a frozen embedder.
+- How the reward handles the image: it stays text against text. q' is text and the accepted answer d+ is text.
+  For the original query q we use its text plus the image caption, which is our no-rewrite query. The policy is
+  therefore rewarded only when its rewrite does better than the caption. No multimodal embedder is needed.
+- Limit to state: StackExchange has no contradiction-style questions, so this reward may not fix negation,
+  design and traffic. Options: a retrieval-based reward later, or synthetic contradiction data (3.1).
 - Compute: first GRPO pass of the 3B on one RTX 5090 (32 GB); then ASU Sol for the 7B and full runs.
 - Reward shaping ideas from the ablation: score "original + rewrite" instead of the rewrite alone; penalise
   dropped numbers and terms; cap length.
@@ -282,7 +319,7 @@ VLM reasoning pays off only with large models; no trained query reasoner has bee
 
 ## Before submitting
 
-- [ ] Sandipan's reply on reward and reporting folded in (or the proposed options written as the plan)
+- [ ] Sandipan's reply folded in: reporting done (Oct 4); reward still open (or write the proposed option as the plan)
 - [ ] Figures 1 and 2 drawn
 - [ ] Every *(recheck)* number confirmed against the PDF
 - [ ] Knowledge qrels and image counts filled in
