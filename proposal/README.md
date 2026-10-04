@@ -36,70 +36,73 @@ have, where they come from, and what is still missing. Last updated Oct 4, 2026.
 
 | Template section | Owner | Material ready? | Source |
 |---|---|---|---|
-| Abstract | ___ | Write last | Sections 1-3 below |
+| Abstract | ___ | Written (Overleaf, Oct 4) | Task tracker A1, B1, B2 |
 | 1 Introduction & problem statement | Sai Ganesh | Facts ready, Figure 1 to draw | Below; MRMR and RQR papers |
 | 2 Objectives & research questions | Sai Ganesh | Ready | Below |
-| 3.1 Dataset & data creation | Hector | Evaluation data ready; training set chosen, still to build | Below; main `README.md` |
-| 3.2.1 Baselines | ___ | Ready, already run | Main `README.md` results tables |
-| 3.2.2 Proposed model | ___ | Design ready; reward proposed, Sandipan asked how the image is used (answer below); Figure 2 to draw | Below; RQR paper |
-| 3.3 Training & evaluation | ___ | Evaluation ready; training setup from RQR | Below |
+| 3.1 to 3.3 Methodology (Section 4 in the paper) | Hector | Written, 680 words, 2 tables, 3 figures | Task tracker A5, B8 to B10 |
 | 4 Plan & timeline | ___ | Ready | Below |
 | 5 Expected contributions | ___ | Ready | Below |
-| 6 Related work | ___ | Paper list ready, needs reading | Below |
+| 6 Related work | ___ | Written (Overleaf, Oct 4) | Task tracker A2 |
 | 7 Future extensions | ___ | Ready | Below |
 
-## Concerns to resolve before submitting
+## Task tracker (Oct 4)
 
-Needed for the submission itself:
+Put a name in **Owner** and change **Status** to `done` when finished. Section numbers are the paper's
+(Methodology is Section 4). Edit in Overleaf; Hector copies Overleaf back into the repo.
 
-1. **Owners.** Only sections 1, 2 and 3.1 have an owner. Put your name in the table above for the section you take.
-2. **Figures.** Figure 1 (motivating example) and Figure 2 (pipeline) do not exist yet, and the guidelines grade
-   illustrations. The team deck's pipeline slide can become Figure 2.
-3. **References.** Done: `custom.bib` has 20 entries, all cited, long author lists shortened to et al., and it is
-   in Overleaf. Written from memory, check before submitting: RAG, BM25, Sentence-BERT, DPR, MTEB, GRPO,
-   MMMU-Pro. The draft cited "RANK1"; the entry used is Rank-R1, the paper on our reading list.
-4. **Template leftovers.** Done in Overleaf: final mode, the five authors with mentor and instructor, ACL
-   boilerplate removed, owner names out of section titles.
-5. **Model name.** Done: MM-RQR, built on RQR. The "may use FORGE instead" note is gone from Overleaf.
-6. **Deadline time.** Confirm the exact Canvas cutoff for Oct 4.
-7. **AI policy.** Generative AI is banned on written assignments unless permitted. Confirm with the TA or
-   disclose any use.
-8. **Professor meeting.** The TA recommends meeting Prof. Gupta once before submitting.
+### A. Get the body to 4 pages
 
-Where the written text differs from this guide:
+The body is about 4.35 pages, so about 0.35 page (roughly 280 words) has to go. The cuts below remove about
+315 words. Most are text that is said twice.
 
-- **No research questions.** Section 2 of the paper lists four objectives; RQ1 to RQ3 below are not in it.
-- **Expected Impact is general.** It argues why multimodal RAG matters and lists none of the contributions in
-  section 5 below.
-- **Future Extensions calls retrieval and re-ranking "the two latter stages of our pipeline".** We dropped
-  re-ranking, so the pipeline has two stages. It also mentions audio and world models, which are not in our plan.
-- **Objective 2 says "reward model".** The reward is computed from the question and accepted answer; nothing is
-  learned.
-- **The introduction uses none of our own results.** The baseline numbers in section 1 below are not in it yet.
-- **Page budget.** The introduction takes most of a page. Methodology, Related Work, two figures and the data
-  table still have to fit in the remaining two.
+| ID | Section | Now | Target | What to cut | Owner | Status |
+|---|---|---:|---:|---|---|---|
+| A1 | Abstract | 215 words | 120 | Keep problem, gap, method, evaluation in one sentence each. Drop the sentence listing every comparison and the detailed numbers. | ___ | open |
+| A2 | 1 Introduction | 471 words | 380 | The last paragraph ("Concisely, our novelty claim is") repeats the one before it. Paragraph 2 lists RQR, ReasonEmbed, RaDeR, Rank-R1 and Retro*, which Related Work covers again. | Sai Ganesh | open |
+| A3 | 7 Future Extensions | 124 words | 50 | Three short items. Drop audio and world models. See B5. | ___ | open |
+| A4 | 6 Expected Impact | 136 words | 80 | Replace the general RAG argument with our contributions (list in section 5 of this guide). | ___ | open |
+| A5 | 4 Methodology | Figure 3 at 0.7 width | 0.6 | Reserve, only if A1 to A4 are not enough. Saves about 0.05 page; labels get small. | Hector | reserve |
 
-Method gaps a reviewer may ask about:
+### B. Fix what the sections say differently
 
-9. **No validation set.** MRMR is test-only, so choosing checkpoints or reward settings by MRMR score is tuning on
-   the test set. Objective 2 in the paper now promises a separate split for model selection; 3.1 has to say
-   it is a held-out part of the StackExchange set.
-10. **The reward may not fix our own failure modes.** The RQR reward pulls rewrites toward the accepted answer.
-    Our baseline fails on design (the rewrite drops the query's specifics) and negation (an answer is the wrong
-    object), and StackExchange has no contradiction-style questions. Name this as a risk, or include the
-    reward-shaping ideas in section 3.3.
-11. **RQ2 has no baseline yet.** Comparing images against captions needs text TongSearch-QR run on captioned
-    queries. List it as planned work.
-12. **Quote one retriever consistently.** With Qwen3-Embedding-4B the 7B rewrite raises traffic (46.6 to 52.0);
-    with 8B it lowers it (56.9 to 54.4). If 8B is the main row, the introduction should use the 8B numbers.
+| ID | Section | Issue | Fix | Owner | Status |
+|---|---|---|---|---|---|
+| B1 | Abstract | Quotes Qwen3-Embedding-4B numbers (64.8 to 69.2, 43.5 to 46.0). Methodology and Sandipan's agreement use 8B. | Use 8B (knowledge 63.4 to 69.6, theorem 48.2 to 51.4) or drop the numbers (see A1). | ___ | open |
+| B2 | Abstract | Promises a comparison with "a text-only rewriter that uses image captions". Methodology no longer mentions it. | Drop it from the abstract, or Hector adds one sentence to 4.2.1. | ___ | open |
+| B3 | 2 Objectives | Item 2 says "reward model". The reward is computed by a frozen embedder; nothing is learned. | Say "a reward computed from the question and accepted answer". | Sai Ganesh | open |
+| B4 | 2 Objectives | Item 2 promises "a separate split for model selection". Methodology does not describe one. | Hector adds a sentence to 4.1, or the phrase is dropped. | Hector / Sai Ganesh | open |
+| B5 | 7 Future Extensions | Calls retrieval and re-ranking "the two latter stages of our pipeline". The pipeline has two stages and re-ranking was dropped. | Describe re-ranking as a possible added stage. | ___ | open |
+| B6 | 2 Objectives | Item 3 says rewriters "of equal and larger size". The 72B was not run; we cite the paper. | Say so, or drop "and larger". | Sai Ganesh | open |
+| B7 | 2 Objectives | The course template asks for research questions; the section has objectives only. | Add RQ1 to RQ3 from section 2 of this guide if space allows. | Sai Ganesh | open |
+| B8 | 4 Methodology, Figure 1 | Caption says rewriting "helps only the 7B", but the 3B is slightly positive on knowledge and theorem (+1.0, +1.6). | Say "clearly helps only the 7B". | Hector | open |
+| B9 | 4 Methodology | Says MRMR's queries came from "MMMU"; the paper and the citation say MMMU-Pro. | Change to MMMU-Pro. | Hector | open |
+| B10 | Figure 3 (pipeline PNG) | Labels differ from the text: "~500 tokens" (500 is a maximum); the green evaluation box also holds the baseline; "Caption doc images" (queries too); no BM25; "per task" (we report per subset). | Edit `figures/mmrqr_pipeline.svg`, re-export, re-upload to Overleaf. | Hector | open |
 
-Still unverified or blank:
+### C. Small corrections
 
-13. Knowledge subset qrel and unique-image counts (section 3.1 table) must be read off the GPU machine.
-14. Numbers marked *(recheck)*: RQR's BRIGHT scores and GRPO settings were copied from planning notes and not
-    checked against the PDF. What RQR and FORGE read and how they are rewarded was checked on Oct 4 (3.2.2).
-15. The training set is not built, so its final size after deduplication is unknown; the proposal can only say
-    "about 20k pairs before deduplication".
+| ID | Section | Issue | Owner | Status |
+|---|---|---|---|---|
+| C1 | 1 Introduction | Typos: "queries samples". | Sai Ganesh | open |
+| C2 | 2 Objectives | Typos: "Training Train", "detereorates". | Sai Ganesh | open |
+| C3 | 7 Future Extensions | Typos: "improves the actual retrieval", "in reasonable amount". | ___ | open |
+| C4 | 5 Timeline | Phase 2 still lists "Baselines", which are done. | ___ | open |
+| C5 | References | Entries written from memory, to check: RAG, BM25, Sentence-BERT, DPR, MTEB, GRPO, MMMU-Pro. "RANK1" in the first draft was mapped to Rank-R1. | ___ | open |
+| C6 | Overleaf | The compile log shows one warning; open it and check. | ___ | open |
+
+### D. Before submitting
+
+| ID | Item | Owner | Status |
+|---|---|---|---|
+| D1 | Sandipan's answer on the reward. If none, the text already states the proposed option as the plan. | Hector | waiting |
+| D2 | Confirm whether references count toward the 4 pages. | ___ | open |
+| D3 | Confirm the Canvas cutoff time for Oct 4. | ___ | open |
+| D4 | AI policy: confirm with the TA or disclose any use. | ___ | open |
+| D5 | Copy the final Overleaf text back into the repo. | Hector | open |
+| D6 | One member submits on Canvas; everyone confirms the final PDF. | ___ | open |
+
+Done since the last version of this list: final mode, authors with mentor and instructor, ACL boilerplate removed,
+bibliography with 20 entries, model fixed as MM-RQR, Abstract and Related Work written, Methodology written with
+two tables and three figures, pipeline figure in Overleaf.
 
 ## Decisions already made
 
@@ -366,9 +369,4 @@ VLM reasoning pays off only with large models; no trained query reasoner has bee
 
 ## Before submitting
 
-- [ ] Sandipan's reply folded in: reporting done (Oct 4); reward still open (or write the proposed option as the plan)
-- [ ] Figures 1 and 2 drawn
-- [ ] Every *(recheck)* number confirmed against the PDF
-- [ ] Knowledge qrels and image counts filled in
-- [ ] ACL template, 4 pages, references in (Name, Year) style
-- [ ] One member submits on Canvas; everyone confirms the final PDF
+See the task tracker near the top of this file.
