@@ -31,6 +31,7 @@
 %additional package(s)
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{capt-of}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \definecolor{mmrqrA}{HTML}{86B6EF}
@@ -140,25 +141,6 @@ traffic & Contradiction & 80 & 796 & 997 & the driving rule the case breaks \\
 
 \subsubsection{Baseline Models for Comparison}
 
-\begin{table}[t]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrrr}
-\toprule
-\textbf{Retriever, query} & \textbf{Know.} & \textbf{Theo.} & \textbf{Neg.} & \textbf{Des.} & \textbf{Traf.} \\
-\midrule
-BM25, no rewrite & 35.4 & 20.7 & 8.8 & 18.7 & 15.3 \\
-8B, no rewrite & 63.4 & 48.2 & \textbf{11.1} & \textbf{71.3} & \textbf{56.9} \\
-8B, 2B rewrite & 61.5 & 44.8 & 8.4 & 31.8 & 44.7 \\
-8B, 3B rewrite & 64.4 & 49.8 & 5.3 & 15.2 & 50.1 \\
-8B, 7B rewrite & \textbf{69.6} & \textbf{51.4} & 9.4 & 55.2 & 54.4 \\
-\bottomrule
-\end{tabular}
-\caption{Baseline nDCG@10 on the five subsets, where 8B is Qwen3-Embedding-8B, the rewriters are Qwen2-VL-2B, Qwen2.5-VL-3B and Qwen2.5-VL-7B, and the rewrite replaces the query.}
-\label{tab:baselines}
-\end{table}
-
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
@@ -208,9 +190,30 @@ Table~\ref{tab:baselines} gives the scores and Figure~\ref{fig:delta} shows the 
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.7\textwidth]{figures/mmrqr_pipeline.png}
-\caption{The one-time index setup, GRPO training and evaluation of MM-RQR, where the green boxes are our contribution.}
+\begin{minipage}[c]{0.53\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/mmrqr_pipeline.png}
+\captionof{figure}{The one-time index setup, GRPO training and evaluation of MM-RQR, where the green boxes are our contribution.}
 \label{fig:pipeline}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.45\textwidth}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Retriever, query} & \textbf{Know.} & \textbf{Theo.} & \textbf{Neg.} & \textbf{Des.} & \textbf{Traf.} \\
+\midrule
+BM25, no rewrite & 35.4 & 20.7 & 8.8 & 18.7 & 15.3 \\
+8B, no rewrite & 63.4 & 48.2 & \textbf{11.1} & \textbf{71.3} & \textbf{56.9} \\
+8B, 2B rewrite & 61.5 & 44.8 & 8.4 & 31.8 & 44.7 \\
+8B, 3B rewrite & 64.4 & 49.8 & 5.3 & 15.2 & 50.1 \\
+8B, 7B rewrite & \textbf{69.6} & \textbf{51.4} & 9.4 & 55.2 & 54.4 \\
+\bottomrule
+\end{tabular}
+\captionof{table}{Baseline nDCG@10 on the five subsets, where 8B is Qwen3-Embedding-8B, the rewriters are Qwen2-VL-2B, Qwen2.5-VL-3B and Qwen2.5-VL-7B, and the rewrite replaces the query.}
+\label{tab:baselines}
+\end{minipage}
 \end{figure*}
 
 MM-RQR has two stages (Figure~\ref{fig:pipeline}). In the first stage, a small VLM reads the query text and the image itself and writes a new text query. In the second stage, a frozen retriever searches the captioned documents with that query. Only the first stage is trained. The rewriter is Qwen2.5-VL-3B \citep{bai2025qwen25vl} first and Qwen2.5-VL-7B after. The retriever is the 8B model from the baselines, with the 4B as a secondary result.
