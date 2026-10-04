@@ -32,6 +32,44 @@ have, where they come from, and what is still missing. Last updated Oct 3, 2026.
 | 6 Related work | ___ | Paper list ready, needs reading | Below |
 | 7 Future extensions | ___ | Ready | Below |
 
+## Concerns to resolve before submitting
+
+Needed for the submission itself:
+
+1. **Owners.** Only section 3.1 has an owner. Put your name in the table above for the section you take.
+2. **Figures.** Figure 1 (motivating example) and Figure 2 (pipeline) do not exist yet, and the guidelines grade
+   illustrations. The team deck's pipeline slide can become Figure 2.
+3. **References.** There is no `custom.bib`. It needs the six papers in section 6 plus GRPO, MMMU-Pro, the Qwen
+   VLMs and Qwen3-Embedding. Until it has entries the reference list is empty.
+4. **Overleaf.** `latex/acl_latex.tex` is a skeleton in this repo only. Someone has to paste it into Overleaf.
+5. **Authors.** The skeleton assumes every email is `@asu.edu` and uses the order from our project notes. Check
+   both.
+6. **Deadline time.** Confirm the exact Canvas cutoff for Oct 4.
+7. **AI policy.** Generative AI is banned on written assignments unless permitted. Confirm with the TA or
+   disclose any use.
+8. **Professor meeting.** The TA recommends meeting Prof. Gupta once before submitting.
+
+Method gaps a reviewer may ask about:
+
+9. **No validation set.** MRMR is test-only, so choosing checkpoints or reward settings by MRMR score is tuning on
+   the test set. Holding out part of the StackExchange set as a dev split fixes this; say so in 3.1 or 3.3.
+10. **The reward may not fix our own failure modes.** The RQR reward pulls rewrites toward the accepted answer.
+    Our baseline fails on design (the rewrite drops the query's specifics) and negation (an answer is the wrong
+    object), and StackExchange has no contradiction-style questions. Name this as a risk, or include the
+    reward-shaping ideas in section 3.3.
+11. **RQ2 has no baseline yet.** Comparing images against captions needs text TongSearch-QR run on captioned
+    queries. List it as planned work.
+12. **Quote one retriever consistently.** With Qwen3-Embedding-4B the 7B rewrite raises traffic (46.6 to 52.0);
+    with 8B it lowers it (56.9 to 54.4). If 8B is the main row, the introduction should use the 8B numbers.
+
+Still unverified or blank:
+
+13. Knowledge subset qrel and unique-image counts (section 3.1 table) must be read off the GPU machine.
+14. Numbers marked *(recheck)*: the RQR and FORGE figures and the GRPO settings were copied from planning notes
+    and not checked against the PDFs.
+15. The training set is not built, so its final size after deduplication is unknown; the proposal can only say
+    "about 20k pairs before deduplication".
+
 ## Decisions already made
 
 - Prof. Gupta (Sep 28): a modeling project is preferred; both sides multimodal is more novel; GPT/Claude may be
