@@ -3,6 +3,7 @@
 For the team to review. This maps each section of the course proposal template to the facts we already
 have, where they come from, and what is still missing. Last updated Oct 3, 2026.
 
+- **Due:** Sunday, Oct 4, 2026, on Canvas ("M1: Project Proposal"), one submission per team.
 - **Format:** 4 pages, official ACL template, citations as (Name, Year). Draft in the team Overleaf.
 - **Graded on (course guidelines):** problem statement, literature survey, datasets, models, illustrations and
   motivating examples.
