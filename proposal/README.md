@@ -10,11 +10,12 @@ have, where they come from, and what is still missing. Last updated Oct 4, 2026.
   (https://github.com/HectorHernandez1/CSE576-project/blob/main/proposal/latex/acl_latex.tex)
 - Bibliography in this repo: [`latex/custom.bib`](latex/custom.bib)
   (https://github.com/HectorHernandez1/CSE576-project/blob/main/proposal/latex/custom.bib)
-- **The repo is ahead of Overleaf.** Section 3 (Methodology, full untrimmed text, two tables and Figure 2) is in
-  the repo file only. Overleaf still has the TODO markers and has no `figures/mmrqr_pipeline.png`. Everything
-  else was identical on Oct 4, 2026 (checked by checksum).
-- With the full Section 3 the PDF is 6 pages (about 4.5 of body, 1.3 of references); the limit is 4. A trimmed
-  version of about 1.75 pages was drafted and not used.
+- **The repo is ahead of Overleaf in the Methodology only.** The repo has the shortened Methodology (680 words of
+  prose, 2 tables, 3 figures) and the preamble lines it needs (`booktabs`, `pgfplots`, three colours). Overleaf
+  still has the TODO markers there and no `figures/mmrqr_pipeline.png`. The teammates' Abstract and Related Work
+  were copied from Overleaf into the repo on Oct 4, 2026, so everything else is identical.
+- Page count with this version: 6 pages in total, references from page 5, body about 4.35 pages against a
+  limit of 4.
 
 ## Rules
 
