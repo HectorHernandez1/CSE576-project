@@ -71,15 +71,13 @@
 
 Retrieval-Augmented Generation (RAG) has made information retrieval (IR) fundamental to the way large language models (LLMs) answer questions \citep{lewis2020rag}. Yet for much of its history, IR has treated relevance solely as a measure of similarity: a document is relevant if it shares words with the input query or lies nearby in an abstract and latent embedding space. This assumption underlies both lexical methods such as BM25 \citep{robertson2009bm25} and semantic methods built on text embeddings \citep{reimers2019sbert,karpukhin2020dpr}, including those that rank high in today's embedding benchmarks \citep{muennighoff2023mteb}.
 
-BRIGHT \citep{su2025bright} showed that this conventional keyword or semantic-based retrieval approach is insufficient for expert queries, where the relevant document is linked to the query by latent reasoning (could be a shared theorem, an underlying fundamental principle, or an applicable rule) rather than superficial overlap alone. The problem worsens in a multi-modal setting where the most relevant clues might not be directly apparent from the input images or queries alone. \emph{Reasoning-intensive retrieval} has since become an active research direction \citep{wei2026survey}, with work on query rewriters trained to reason \citep{qin2025rqr}, reasoning-aware embedders \citep{chen2025reasonembed,das2025rader}, and reasoning-based re-rankers \citep{zhuang2025rankr1,lan2025retro}. BRIGHT is the first text retrieval benchmark that requires reasoning-intensive retrieval.
+BRIGHT \citep{su2025bright} showed that this conventional keyword or semantic-based retrieval approach is insufficient for expert queries, where the relevant document is linked to the query by latent reasoning (could be a shared theorem, an underlying fundamental principle, or an applicable rule) rather than superficial overlap alone. The problem worsens in a multi-modal setting where the most relevant clues might not be directly apparent from the input images or queries alone. \emph{Reasoning-intensive retrieval} has since become an active research direction \citep{wei2026survey}, with work on query rewriters trained to reason \citep{qin2025rqr}, reasoning-aware embedders \citep{chen2025reasonembed,das2025rader}, and reasoning-based re-rankers \citep{zhuang2025rankr1,lan2025retro}.
 
 Expert questions are rarely text-only. When prompting, sometimes an image carries the information or context that determines what is relevant to the problem in question better than a mere text. MRMR \citep{zhang2026mrmr} applies reasoning-intensive retrieval to this setting with 1,435 expert-annotated image-text queries samples across 23 domains, and confirms that the problem gets more challenging.
 
 In our work, we study \emph{multimodal reasoning-intensive retrieval}: given a query consisting of text and one or more images, retrieve from a corpus of interleaved image-text documents that are relevant to the query through reasoning rather than superficial similarity. We address the problem on the query side. A rewriter reads the query’s text \& images and produces a text query; a fixed retriever then searches the corpus with it. The rewriter must be a small vision language model (VLM) that reads the images directly, must be trained without human-written reasoning, and must generalize to MRMR, which provides no training data.
 
 No existing method satisfies these requirements. Prompted rewriters help only at scale: the MRMR authors \citep{zhang2026mrmr} report that a 72B rewriter improves retrieval on their benchmark where a 2B rewriter degrades it. Rewriters trained with reinforcement learning (RL) match much larger models in text retrieval \citep{qin2025rqr} but are text-only, and their multimodal extension reasons over captions instead of images \citep{mounis2026bridge}. Therefore, what we ask is whether a small VLM, trained with RL on an automatically computed reward, can learn to reason over multi-modal queries and rewrite them for retrieval.
-
-Concisely, our novelty claim is: unlike prior RL-trained rewriters, which are text-only \citep{qin2025rqr} or reason over captions produced by a proprietary model \citep{mounis2026bridge}, our method trains a small VLM to reason over the query image directly alongside the textual input.
 
 \section{Research Objectives \& Questions}
 
@@ -232,8 +230,6 @@ We report nDCG@10 and Recall@100 for each subset. Repeated runs differ by up to 
 
 \section{Project Plan \& Timeline}
 
-Table \ref{tab:timeline} shows our tentatively planned timeline for this project throughout the Fall 2026 semester.
-
 \begin{table}[h]
 \centering
 \small
@@ -255,7 +251,7 @@ Table \ref{tab:timeline} shows our tentatively planned timeline for this project
 
 \section{Expected Contributions \& Impact}
 
-RAG is one of the most important fields of AI engineering. It requires less effort than fine-tuning and has been readily adopted throughout industry. Working on that application, Reasoning Intensive Retrieval allows AI to make connections between what the user is saying and what they really mean. The added benefit of this being a multi-modal approach allows us to capture a wider range of input and RAG documents.
+The added benefit of this being a multi-modal approach allows us to capture a wider range of input and RAG documents.
 
 For engineering and manufacturing jobs, having image inputs allows AI to solve actual everyday problems such as debugging machine failure based on error codes displayed or identifying physical defects. Instruction sets and work documents that help engineers solve these issues lost on these LLMs. This serves as a roadblock for true floor-level intelligence. This project serves to bridge that gap in this field and many others like it.
 
