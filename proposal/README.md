@@ -13,7 +13,7 @@ have, where they come from, and what is still missing. Last updated Oct 4, 2026.
 - **Overleaf and the repo are identical as of Oct 4, 2026** (`acl_latex.tex` and `custom.bib` checked by checksum,
   `figures/mmrqr_pipeline.png` uploaded to Overleaf). Abstract and Related Work came from Overleaf into the repo;
   the Methodology went from the repo into Overleaf. Later Overleaf edits are not in the repo until copied back.
-- Page count (Oct 4, after the title change): 6 pages in total. The body fills pages 1 to 4 and about 65% of the
+- Page count (Oct 4, after the abstract cut): 6 pages in total. The body fills pages 1 to 4 and about 56% of the
   first column of page 5, so it is about 4.3 pages against a limit of 4. References start on page 5.
 - Title: "MM-RQR: Reasoning-Based Query Rewriting for Multimodal Retrieval with GRPO".
 
@@ -58,13 +58,12 @@ Put a name in **Owner** and change **Status** to `done` when finished. Section n
 
 ### A. Get the body to 4 pages
 
-The body is about 4.3 pages after A5, so about 0.3 page (two thirds of a column, roughly 260 words) still has
-to go. What spills onto page 5 is the end of Expected Impact and all of Future Extensions. The cuts below remove about
-315 words. Most are text that is said twice.
+The body is about 4.3 pages after A1 and A5: four full pages plus 56% of a column, so about 220 more words
+have to go. What spills onto page 5 is the end of Expected Impact and all of Future Extensions.
 
 | ID | Section | Now | Target | What to cut | Owner | Status |
 |---|---|---:|---:|---|---|---|
-| A1 | Abstract | 215 words | 120 | Keep problem, gap, method, evaluation in one sentence each. Drop the sentence listing every comparison and the detailed numbers. | ___ | open |
+| A1 | Abstract | 215 words | 140 | Done Oct 4. The two results sentences and the comparison list were removed; this also closes B1 and B2. | Hector | done |
 | A2 | 1 Introduction | 471 words | 380 | The last paragraph ("Concisely, our novelty claim is") repeats the one before it. Paragraph 2 lists RQR, ReasonEmbed, RaDeR, Rank-R1 and Retro*, which Related Work covers again. | Sai Ganesh | open |
 | A3 | 7 Future Extensions | 124 words | 50 | Three short items. Drop audio and world models. See B5. | ___ | open |
 | A4 | 6 Expected Impact | 136 words | 80 | Replace the general RAG argument with our contributions (list in section 5 of this guide). | ___ | open |
@@ -74,8 +73,8 @@ to go. What spills onto page 5 is the end of Expected Impact and all of Future E
 
 | ID | Section | Issue | Fix | Owner | Status |
 |---|---|---|---|---|---|
-| B1 | Abstract | Quotes Qwen3-Embedding-4B numbers (64.8 to 69.2, 43.5 to 46.0). Methodology and Sandipan's agreement use 8B. | Use 8B (knowledge 63.4 to 69.6, theorem 48.2 to 51.4) or drop the numbers (see A1). | ___ | open |
-| B2 | Abstract | Promises a comparison with "a text-only rewriter that uses image captions". Methodology no longer mentions it. | Drop it from the abstract, or Hector adds one sentence to 4.2.1. | ___ | open |
+| B1 | Abstract | Quotes Qwen3-Embedding-4B numbers (64.8 to 69.2, 43.5 to 46.0). Methodology and Sandipan's agreement use 8B. | Use 8B (knowledge 63.4 to 69.6, theorem 48.2 to 51.4) or drop the numbers (see A1). | Hector | done (sentence removed) |
+| B2 | Abstract | Promises a comparison with "a text-only rewriter that uses image captions". Methodology no longer mentions it. | Drop it from the abstract, or Hector adds one sentence to 4.2.1. | Hector | done (sentence removed) |
 | B3 | 2 Objectives | Item 2 says "reward model". The reward is computed by a frozen embedder; nothing is learned. | Say "a reward computed from the question and accepted answer". | Sai Ganesh | open |
 | B4 | 2 Objectives | Item 2 promises "a separate split for model selection". Methodology does not describe one. | Hector adds a sentence to 4.1, or the phrase is dropped. | Hector / Sai Ganesh | open |
 | B5 | 7 Future Extensions | Calls retrieval and re-ranking "the two latter stages of our pipeline". The pipeline has two stages and re-ranking was dropped. | Describe re-ranking as a possible added stage. | ___ | open |
