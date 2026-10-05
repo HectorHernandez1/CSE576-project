@@ -170,8 +170,13 @@ traffic & Contradiction & 80 & 796 & 997 & the driving rule the case breaks \\
 \centering
 \begin{tikzpicture}
 \node[draw=black!45, rounded corners=2pt, inner sep=5pt, text width=0.93\columnwidth, align=left, font=\footnotesize] {%
+\begin{minipage}[c]{0.24\linewidth}
+\includegraphics[width=\linewidth]{figures/negation_333745.jpg}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.72\linewidth}
 \textbf{Query} (image only). Its caption says a woman is walking on a wet street holding an open blue umbrella, with a large bus in the background.\\[3pt]
-\textbf{Relevant document.} ``This image includes person, umbrella, handbag but no bus.''\\[3pt]
+\textbf{Relevant document.} ``This image includes person, umbrella, handbag but no bus.''
+\end{minipage}\\[3pt]
 \textbf{3B rewrite.} ``The query asks to find descriptions that contradict the image, but the image does not contain any text or descriptions. Therefore, there is no contradiction to find.''\\[3pt]
 \textbf{Result.} The relevant document falls from rank 1 to outside the top 100.};
 \end{tikzpicture}
