@@ -193,13 +193,16 @@ Table~\ref{tab:baselines} gives the scores and Figure~\ref{fig:delta} shows the 
 
 \begin{figure*}[t]
 \centering
-\begin{minipage}[c]{0.53\textwidth}
-\centering
-\includegraphics[width=\linewidth]{figures/mmrqr_pipeline.png}
-\captionof{figure}{The one-time index setup, GRPO training and evaluation of MM-RQR, where the green boxes are our contribution.}
+\includegraphics[width=0.57\textwidth]{figures/mmrqr_pipeline.png}
+\caption{The one-time index setup, GRPO training and evaluation of MM-RQR, where the green boxes are our contribution.}
 \label{fig:pipeline}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.45\textwidth}
+\end{figure*}
+
+MM-RQR has two stages (Figure~\ref{fig:pipeline}). In the first stage, a small VLM reads the query text and the image itself and writes a new text query. In the second stage, a frozen retriever searches the captioned documents with that query. Only the first stage is trained. The rewriter is Qwen2.5-VL-3B \citep{bai2025qwen25vl} first and Qwen2.5-VL-7B after. The retriever is the 8B model from the baselines, with the 4B as a secondary result.
+
+Our method builds on RQR, whose rewriter reads text only. We change three things. The rewriter is a VLM instead of a text model, the training data contains images, and the model that scores the reward is from the same family as our retriever. FORGE \citep{mounis2026bridge} is the closest prior work. Its rewriter reads the query text plus a GPT-4o caption and never the image. Ours reads the image itself, so it can use details that a general caption leaves out.
+
+\begin{table}[t]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -214,18 +217,13 @@ BM25, no rewrite & 35.4 & 20.7 & 8.8 & 18.7 & 15.3 \\
 8B, 7B rewrite & \textbf{69.6} & \textbf{51.4} & 9.4 & 55.2 & 54.4 \\
 \bottomrule
 \end{tabular}
-\captionof{table}{Baseline nDCG@10 on the five subsets, where 8B is Qwen3-Embedding-8B, the rewriters are Qwen2-VL-2B, Qwen2.5-VL-3B and Qwen2.5-VL-7B, and the rewrite replaces the query.}
+\caption{Baseline nDCG@10 on the five subsets, where 8B is Qwen3-Embedding-8B, the rewriters are Qwen2-VL-2B, Qwen2.5-VL-3B and Qwen2.5-VL-7B, and the rewrite replaces the query.}
 \label{tab:baselines}
-\end{minipage}
-\end{figure*}
-
-MM-RQR has two stages (Figure~\ref{fig:pipeline}). In the first stage, a small VLM reads the query text and the image itself and writes a new text query. In the second stage, a frozen retriever searches the captioned documents with that query. Only the first stage is trained. The rewriter is Qwen2.5-VL-3B \citep{bai2025qwen25vl} first and Qwen2.5-VL-7B after. The retriever is the 8B model from the baselines, with the 4B as a secondary result.
-
-Our method builds on RQR, whose rewriter reads text only. We change three things. The rewriter is a VLM instead of a text model, the training data contains images, and the model that scores the reward is from the same family as our retriever. FORGE \citep{mounis2026bridge} is the closest prior work. Its rewriter reads the query text plus a GPT-4o caption and never the image. Ours reads the image itself, so it can use details that a general caption leaves out.
+\end{table}
 
 \subsection{Training \& Evaluation}
 
-We train the rewriter with GRPO \citep{shao2024grpo} and start from RQR's settings, which are 16 rewrites per query, a learning rate of 1e-6, a Kullback-Leibler (KL) coefficient of 0.008 and at most 500 output tokens. The first run uses the 3B model on one RTX 5090, and the 7B and full runs move to the ASU Sol cluster.
+We train the rewriter with GRPO \citep{shao2024grpo} and start from RQR's settings, which are 16 rewrites per query, a learning rate of 1e-6, a Kullback-Leibler (KL) coefficient of 0.008 and at most 500 output tokens.
 
 The reward is the cosine similarity between the rewrite and the accepted answer minus the cosine similarity between the original query and the accepted answer, computed by a frozen Qwen3-Embedding-0.6B. The reward compares text with text. The original query is represented by its text plus the image caption, so the rewriter is rewarded only when its rewrite does better than the caption.
 
