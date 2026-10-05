@@ -79,10 +79,10 @@ was removed. Any new text now has to be paid for with a cut somewhere else.
 | B3 | 2 Objectives | Item 2 says "reward model". The reward is computed by a frozen embedder; nothing is learned. | Say "a reward computed from the question and accepted answer". | Sai Ganesh | done (teammate reworded it in Overleaf) |
 | B4 | 2 Objectives | Item 2 promises "a separate split for model selection". Methodology does not describe one. | Hector adds a sentence to 4.1, or the phrase is dropped. | Hector / Sai Ganesh | open |
 | B5 | 7 Future Extensions | Calls retrieval and re-ranking "the two latter stages of our pipeline". The pipeline has two stages and re-ranking was dropped. | Describe re-ranking as a possible added stage. | ___ | open |
-| B6 | 2 Objectives | Item 3 says rewriters "of equal and larger size". The 72B was not run; we cite the paper. | Say so, or drop "and larger". | Sai Ganesh | open |
+| B6 | 2 Objectives | Item 3 says rewriters "of equal and larger size". The 72B was not run; we cite the paper. | Say so, or drop "and larger". | Sai Ganesh | done (now "of comparable size"; 72B sentence removed) |
 | B7 | 2 Objectives | The course template asks for research questions; the section has objectives only. | Add RQ1 to RQ3 from section 2 of this guide if space allows. | Sai Ganesh | open |
 | B8 | 4 Methodology, Figure 1 | Caption says rewriting "helps only the 7B", but the 3B is slightly positive on knowledge and theorem (+1.0, +1.6). | Say "clearly helps only the 7B". | Hector | open |
-| B9 | 4 Methodology | Says MRMR's queries came from "MMMU"; the paper and the citation say MMMU-Pro. | Change to MMMU-Pro. | Hector | open |
+| B9 | 4 Methodology | Says MRMR's queries came from "MMMU"; the paper and the citation say MMMU-Pro. | Change to MMMU-Pro. | Hector | done |
 | B10 | Figure 3 (pipeline PNG) | Labels differ from the text: "~500 tokens" (500 is a maximum); the green evaluation box also holds the baseline; "Caption doc images" (queries too); no BM25; "per task" (we report per subset). | Edit `figures/mmrqr_pipeline.svg`, re-export, re-upload to Overleaf. | Hector | open |
 
 ### C. Small corrections
