@@ -84,7 +84,7 @@ No existing method satisfies these requirements. Prompted rewriters help only at
 Our objectives for this project are as follows:
 \begin{enumerate}
     \item \textbf{Model (proposal).} Develop MM-RQR, a query-side reasoner built on RQR \citep{qin2025rqr}, in which a small open VLM reads a query's text and images and then rewrites it into a text search query for a fixed, off-the-shelf retriever.
-    \item \textbf{Training.} Train MM-RQR with GRPO \citep{shao2024grpo} using a reward computed from the question-answer pairs by a frozen embedding model, on a multimodal training set built from StackExchange posts with images while keeping a separate split for model selection since MRMR is test-only.
+    \item \textbf{Training.} Train MM-RQR with GRPO \citep{shao2024grpo} using a reward computed from the question-answer pairs by a frozen embedding model, on a multimodal training set built from StackExchange posts with images.
     \item \textbf{Evaluation.} Measure whether MM-RQR improves retrieval on MRMR over the original query and over the prompted VLM rewriters of comparable size.
     Metrics: nDCG@10 and Recall@100 per task and category.
     \item \textbf{Analysis.} Determine when and why query reasoning helps or deteriorates performance - whether reading the image outperforms reading its caption, and which task types and failure modes (viz. dropped specifications, hallucinated answers, etc.) training resolves.
@@ -133,7 +133,7 @@ traffic & Contradiction & 80 & 796 & 997 & the driving rule the case breaks \\
 
 \paragraph{Preprocessing.} Every image in the documents and queries is turned into a text description by Qwen2-VL-2B-Instruct \citep{wang2024qwen2vl} with the prompt ``Describe the image''.
 
-\paragraph{Training data.} MRMR has no training split, so we keep all of it for testing and take our training data from StackExchange posts that include images. The question with its images is the query, and the accepted answer is the positive document. We estimate about 20k question and answer pairs before deduplication. We guard against benchmark leakage in two ways. MM-BRIGHT \citep{abdallah2026mmbright} was also built from StackExchange, so we remove any training posts that overlap with it. MRMR's queries came from MMMU-Pro \citep{yue2025mmmupro}, so we keep MMMU material out of training.
+\paragraph{Training data.} MRMR has no training split, so we keep all of it for testing and take our training data from StackExchange posts that include images. The question with its images is the query, and the accepted answer is the positive document. We estimate about 20k question and answer pairs before deduplication, and we hold out part of them for model selection. We guard against benchmark leakage in two ways. MM-BRIGHT \citep{abdallah2026mmbright} was also built from StackExchange, so we remove any training posts that overlap with it. MRMR's queries came from MMMU-Pro \citep{yue2025mmmupro}, so we keep MMMU material out of training.
 
 \subsection{Model \& Approach}
 
@@ -259,7 +259,7 @@ For engineering and manufacturing jobs, having image inputs allows AI to solve a
 
 \section{Potential Future Extensions}
 
-In order to finish our project in reasonable amount of time (2 months) we focused only on enhancing query reasoning. To expand we could shift our focus to the later pipeline stages: the retriever and a re-ranker.
+In order to finish our project in a reasonable amount of time (2 months) we focused only on enhancing query reasoning. To expand we could shift our focus to the later pipeline stages: the retriever and a re-ranker.
 
 % Custom bibliography entries only
 \bibliography{custom}
