@@ -84,7 +84,7 @@ No existing method satisfies these requirements. Prompted rewriters help only at
 Our objectives for this project are four-fold:
 \begin{enumerate}
     \item \textbf{Model (proposal).} Develop MM-RQR, a query-side reasoner built on RQR \citep{qin2025rqr}, in which a small open VLM reads a query's text and images and then rewrites it into a text search query for a fixed, off-the-shelf retriever.
-    \item \textbf{Training.} Train MM-RQR with GRPO \citep{shao2024grpo} using a reward computed from the question-answer pairs by a frozen embedding model, on a multi-modal training set built from StackExchange posts with images while keeping a separate split for model selection since MRMR is test-only.
+    \item \textbf{Training.} Train MM-RQR with GRPO \citep{shao2024grpo} using a reward computed from the question-answer pairs by a frozen embedding model, on a multimodal training set built from StackExchange posts with images while keeping a separate split for model selection since MRMR is test-only.
     \item \textbf{Evaluation.} Measure whether MM-RQR improves retrieval on MRMR over the original query and over the prompted VLM rewriters of equal and larger size.
     Metrics: nDCG@10 and Recall@100 per task and category.
     \item \textbf{Analysis.} Determine when and why query reasoning helps or detereorates performance - whether reading the image outperforms reading its caption, and which task types and failure modes (viz. dropped specifications, hallucinated answers, etc) training resolves.
