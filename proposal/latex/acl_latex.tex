@@ -178,7 +178,7 @@ traffic & Contradiction & 80 & 796 & 997 & the driving rule the case breaks \\
 \textbf{Query} (image only). Its caption says a woman is walking on a wet street holding an open blue umbrella, with a large bus in the background.\\[3pt]
 \textbf{Relevant document.} ``This image includes person, umbrella, handbag but no bus.''
 \end{minipage}\\[3pt]
-\textbf{3B rewrite.} ``The query asks to find descriptions that contradict the image, but the image does not contain any text or descriptions. Therefore, there is no contradiction to find.''\\[3pt]
+\textbf{3B rewrite.} ``The query asks to find descriptions that contradict the image, but the image does not contain any text or descriptions. Therefore, there is no contradiction to find.~\ldots''\\[3pt]
 \textbf{Result.} The relevant document falls from rank 1 to outside the top 100.};
 \end{tikzpicture}
 \caption{A failed rewrite of negation query 333745 with the 8B retriever, the kind of answer the 3B rewriter gives on 174 of 200 negation queries, against 48 for the 2B and 14 for the 7B.}

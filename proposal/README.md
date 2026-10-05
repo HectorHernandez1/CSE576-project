@@ -89,11 +89,11 @@ was removed. Any new text now has to be paid for with a cut somewhere else.
 
 | ID | Section | Issue | Owner | Status |
 |---|---|---|---|---|
-| C1 | 1 Introduction | Typos: "queries samples". | Sai Ganesh | open |
-| C2 | 2 Objectives | Typos: "Training Train", "detereorates". | Sai Ganesh | open |
-| C3 | 7 Future Extensions | Typos: "improves the actual retrieval", "in reasonable amount". | ___ | open |
-| C4 | 5 Timeline | Phase 2 still lists "Baselines", which are done. | ___ | open |
-| C5 | References | Entries written from memory, to check: RAG, BM25, Sentence-BERT, DPR, MTEB, GRPO, MMMU-Pro. "RANK1" in the first draft was mapped to Rank-R1. | ___ | open |
+| C1 | 1 Introduction | Typos: "queries samples". | Sai Ganesh | done |
+| C2 | 2 Objectives | Typos: "Training Train", "detereorates". | Sai Ganesh | done |
+| C3 | 7 Future Extensions | Typos: "improves the actual retrieval", "in reasonable amount". | ___ | done |
+| C4 | 5 Timeline | Phase 2 still lists "Baselines", which are done. | ___ | done (Baselines moved to phase 1) |
+| C5 | References | Entries written from memory, to check: RAG, BM25, Sentence-BERT, DPR, MTEB, GRPO, MMMU-Pro. "RANK1" in the first draft was mapped to Rank-R1. | ___ | done (all entries checked; the four 2026 ones against the PDFs) |
 | C6 | Overleaf | The compile log shows one warning; open it and check. | ___ | open |
 
 ### D. Before submitting
