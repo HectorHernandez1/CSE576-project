@@ -13,9 +13,8 @@ have, where they come from, and what is still missing. Last updated Oct 4, 2026.
 - **Overleaf and the repo are identical as of Oct 4, 2026** (`acl_latex.tex` and `custom.bib` checked by checksum,
   `figures/mmrqr_pipeline.png` uploaded to Overleaf). Abstract and Related Work came from Overleaf into the repo;
   the Methodology went from the repo into Overleaf. Later Overleaf edits are not in the repo until copied back.
-- Page count (Oct 4, after all cuts so far): 5 pages in total. The body fills pages 1 to 4 and two lines of
-  page 5 (the end of Future Extensions), then References. Removing the last sentence of Future Extensions puts
-  the whole body on 4 pages (tested).
+- Page count (Oct 4, evening): 5 pages in total. The body ends at the bottom of page 4 and References start at
+  the top of page 5, so the body meets the 4-page limit if references do not count.
 - Title: "MM-RQR: Reasoning-Based Query Rewriting for Multimodal Retrieval with GRPO".
 
 ## Rules
@@ -59,8 +58,9 @@ Put a name in **Owner** and change **Status** to `done` when finished. Section n
 
 ### A. Get the body to 4 pages
 
-After A1 to A5 the body is two lines over 4 pages. Tested fix: delete the last sentence of Future Extensions
-("The last aspect would be considering other modalities such as audio or even physical.").
+Done: the body fits in 4 pages. The contributions table a teammate added was removed (it belongs in the
+mid-term report), the timeline table is pinned under its heading, and the last sentence of Future Extensions
+was removed. Any new text now has to be paid for with a cut somewhere else.
 
 | ID | Section | Now | Target | What to cut | Owner | Status |
 |---|---|---:|---:|---|---|---|
