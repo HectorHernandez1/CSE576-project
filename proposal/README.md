@@ -13,8 +13,9 @@ have, where they come from, and what is still missing. Last updated Oct 4, 2026.
 - **Overleaf and the repo are identical as of Oct 4, 2026** (`acl_latex.tex` and `custom.bib` checked by checksum,
   `figures/mmrqr_pipeline.png` uploaded to Overleaf). Abstract and Related Work came from Overleaf into the repo;
   the Methodology went from the repo into Overleaf. Later Overleaf edits are not in the repo until copied back.
-- Page count (Oct 4, after the abstract cut): 6 pages in total. The body fills pages 1 to 4 and about 56% of the
-  first column of page 5, so it is about 4.3 pages against a limit of 4. References start on page 5.
+- Page count (Oct 4, after the abstract and Future Extensions cuts): 6 pages in total. The body fills pages 1 to 4
+  and about 40% of the first column of page 5, so it is about 4.2 pages against a limit of 4. References start
+  on page 5.
 - Title: "MM-RQR: Reasoning-Based Query Rewriting for Multimodal Retrieval with GRPO".
 
 ## Rules
@@ -58,14 +59,14 @@ Put a name in **Owner** and change **Status** to `done` when finished. Section n
 
 ### A. Get the body to 4 pages
 
-The body is about 4.3 pages after A1 and A5: four full pages plus 56% of a column, so about 220 more words
-have to go. What spills onto page 5 is the end of Expected Impact and all of Future Extensions.
+The body is about 4.2 pages after A1, A3 and A5: four full pages plus 40% of a column, so about 150 more words
+have to go. What spills onto page 5 is the end of Expected Impact and the three sentences of Future Extensions.
 
 | ID | Section | Now | Target | What to cut | Owner | Status |
 |---|---|---:|---:|---|---|---|
 | A1 | Abstract | 215 words | 140 | Done Oct 4. The two results sentences and the comparison list were removed; this also closes B1 and B2. | Hector | done |
 | A2 | 1 Introduction | 471 words | 380 | The last paragraph ("Concisely, our novelty claim is") repeats the one before it. Paragraph 2 lists RQR, ReasonEmbed, RaDeR, Rank-R1 and Retro*, which Related Work covers again. | Sai Ganesh | open |
-| A3 | 7 Future Extensions | 124 words | 50 | Three short items. Drop audio and world models. See B5. | ___ | open |
+| A3 | 7 Future Extensions | 124 words | 52 | Done Oct 4. Four sentences removed (definitions of retrieval and re-ranking, world model). The "two latter stages" wording is still there, see B5. | Hector | done |
 | A4 | 6 Expected Impact | 136 words | 80 | Replace the general RAG argument with our contributions (list in section 5 of this guide). | ___ | open |
 | A5 | 4 Methodology | Figure 3 and Table 2 separate | side by side | Done Oct 4. Saved about 0.15 page; the figure is now 53% of the page width. | Hector | done |
 
