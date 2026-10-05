@@ -68,31 +68,32 @@
 \begin{abstract}Reasoning-intensive retrieval focuses on finding the right documents by understanding the true motivation behind a question. This becomes harder when important details appear are in images. One existing approach to this problem called RQR rewrites text-only queries, while another, FORGE, works with query text and image captions. We propose a novel approach, MM-RQR, a query-rewriting method in which a small, open vision-language model (VLM) reads the query images and any accompanying text, then creates a text query for a fixed retriever. The retriever searches through documents comprised of both text and image captions. We plan to train the model with Group Relative Policy Optimization (GRPO) using StackExchange questions containing images and the accepted text answers. Training will use an automatic relevance reward which omits the need for human-annotated reasoning traces. Our initial results over the MRMR dataset show that prompted rewriting gives mixed results. The MRMR set will be used only for evaluation.\end{abstract}
 
 \section{Introduction \& Problem Statement}
-Retrieval-Augmented Generation (RAG) is a fundamental part of the way large language models perform information retrieval (IR)\citep{lewis2020rag}. Yet for much of its history, IR has used as it sole metric a relevance score measured between the shared words with the input query or lies nearby in an abstract and latent embedding space. This assumption underlies both lexical methods such as BM25 \citep{robertson2009bm25} and semantic methods built on text embeddings \citep{reimers2019sbert,karpukhin2020dpr}, including those that rank high in today's embedding benchmarks \citep{muennighoff2023mteb}.
 
-BRIGHT \citep{su2025bright} showed that this conventional keyword or semantic-based retrieval approach is insufficient for expert queries, where the relevant document is linked to the query by latent reasoning (could be a shared theorem, an underlying fundamental principle, or an applicable rule) rather than superficial overlap alone. The problem worsens in a multi-modal setting where the most relevant clues might not be directly apparent from the input images or queries alone. \emph{Reasoning-intensive retrieval} has since become an active research direction \citep{wei2026survey}, with work on query rewriters trained to reason \citep{qin2025rqr}, reasoning-aware embedders \citep{chen2025reasonembed,das2025rader}, and reasoning-based re-rankers \citep{zhuang2025rankr1,lan2025retro}.
+Retrieval-Augmented Generation (RAG) is a fundamental part of the way large language models perform information retrieval (IR)\citep{lewis2020rag}. However, for much of IR's history it has used as its sole metric a relevance score derived from the number of shared words with the input query or lies nearby in an abstract and latent embedding space. This critical assumption underlies both lexical methods such as BM25 \citep{robertson2009bm25} and other semantic methods \citep{reimers2019sbert,karpukhin2020dpr}, including those that rank high in today's embedding benchmarks \citep{muennighoff2023mteb}.
 
-Expert questions are rarely text-only. When prompting, sometimes an image carries the information or context that determines what is relevant to the problem in question better than a mere text. MRMR \citep{zhang2026mrmr} applies reasoning-intensive retrieval to this setting with 1,435 expert-annotated image-text queries samples across 23 domains, and confirms that the problem gets more challenging.
+BRIGHT \citep{su2025bright} showed that this conventional semantic-based retrieval approach is sufficient only when the relevant document is linked to the query via a shared theorem, a fundamental principle, an applicable rule, etc. The problem worsens in a multi-modal setting where the most relevant clues might not be directly apparent from the input query alone. \emph{Reasoning-intensive retrieval} has since become an active research direction \citep{wei2026survey}, with work on query rewriters trained to reason \citep{qin2025rqr}, reasoning-aware embedders \citep{chen2025reasonembed,das2025rader}, and reasoning-based re-rankers \citep{zhuang2025rankr1,lan2025retro}.
 
-In our work, we study \emph{multimodal reasoning-intensive retrieval}: given a query consisting of text and one or more images, retrieve from a corpus of interleaved image-text documents that are relevant to the query through reasoning rather than superficial similarity. We address the problem on the query side. A rewriter reads the query’s text \& images and produces a text query; a fixed retriever then searches the corpus with it. The rewriter must be a small vision language model (VLM) that reads the images directly, must be trained without human-written reasoning, and must generalize to MRMR, which provides no training data.
+More often than not real, expert questions contain images that carry the necessary information to really understand the problem in question. MRMR \citep{zhang2026mrmr} applies reasoning-intensive retrieval to this setting with 1,435 expert-annotated image-text queries samples across 23 domains.
 
-No existing method satisfies these requirements. Prompted rewriters help only at scale: the MRMR authors \citep{zhang2026mrmr} report that a 72B rewriter improves retrieval on their benchmark where a 2B rewriter degrades it. Rewriters trained with reinforcement learning (RL) match much larger models in text retrieval \citep{qin2025rqr} but are text-only, and their multimodal extension reasons over captions instead of images \citep{mounis2026bridge}. Therefore, what we ask is whether a small VLM, trained with RL on an automatically computed reward, can learn to reason over multi-modal queries and rewrite them for retrieval.
+In our work, we attempt to study \emph{multimodal reasoning-intensive retrieval}: given a query consisting of text and one or more images, retrieve from a corpus of interleaved image-text documents that are relevant to the query through reasoning. We are trying to address the problem on the query side. A rewriter reads the query’s text \& images and produces a text query, then a fixed retriever then searches the corpus with it. The rewriter has to be a small vision language model (VLM) that reads the images directly, and it must be trained without human-written reasoning, and it must generalize to MRMR, which provides no training data.
+
+There is no existing method satisfies these requirements. Prompted rewriters help only at scale. Rewriters trained with reinforcement learning (RL) match much larger models in text retrieval \citep{qin2025rqr} but are text-only, and the multimodal versions reasons over captions instead of images \citep{mounis2026bridge}. Therefore, what we ask is whether a small VLM, trained with RL on an automatically computed reward, can learn to reason over multi-modal queries and rewrite them for retrieval.
 
 \section{Research Objectives \& Questions}
 
-Our objectives for this project are four-fold:
+Our objectives for this project are as follows:
 \begin{enumerate}
     \item \textbf{Model (proposal).} Develop MM-RQR, a query-side reasoner built on RQR \citep{qin2025rqr}, in which a small open VLM reads a query's text and images and then rewrites it into a text search query for a fixed, off-the-shelf retriever.
     \item \textbf{Training.} Train MM-RQR with GRPO \citep{shao2024grpo} using a reward computed from the question-answer pairs by a frozen embedding model, on a multimodal training set built from StackExchange posts with images while keeping a separate split for model selection since MRMR is test-only.
     \item \textbf{Evaluation.} Measure whether MM-RQR improves retrieval on MRMR over the original query and over the prompted VLM rewriters of equal and larger size.
     Metrics: nDCG@10 and Recall@100 per task and category.
-    \item \textbf{Analysis.} Determine when and why query reasoning helps or detereorates performance - whether reading the image outperforms reading its caption, and which task types and failure modes (viz. dropped specifications, hallucinated answers, etc) training resolves.
+    \item \textbf{Analysis.} Determine when and why query reasoning helps or detereorates performance - whether reading the image outperforms reading its caption, and which task types and failure modes (viz. dropped specifications, hallucinated answers, etc.) training resolves.
 \end{enumerate}
 
 \section{Related Work}
 
 \noindent\textbf{Reasoning-intensive retrieval and benchmarks.}
-BRIGHT shows that finding relevant documents can require reasoning about a query rather than relying on keyword or semantic matching alone \citep{su2025bright}. The survey by \citet{wei2026survey} organizes approaches according to where reasoning enters the retrieval pipeline, including query processing, retrieval, and reranking. MRMR brings these challenges to multimodal queries and documents through Knowledge, Theorem, and Contradiction tasks \citep{zhang2026mrmr}. MM-BRIGHT offers a complementary benchmark covering 29 technical domains and multiple query--document modality combinations \citep{abdallah2026mmbright}.\vspace{6pt}
+BRIGHT shows that finding relevant documents can require reasoning about a query rather than relying on keyword or semantic matching alone \citep{su2025bright}. The survey by \citet{wei2026survey} organizes approaches according to where reasoning enters the retrieval pipeline, including query processing, retrieval, and reranking. MRMR brings these challenges to multimodal queries and documents through Knowledge, Theorem, and Contradiction tasks \citep{zhang2026mrmr}. MM-BRIGHT offers a similar benchmark covering 29 technical domains and multiple query--document modality combinations \citep{abdallah2026mmbright}.\vspace{6pt}
 
 \noindent\textbf{Query reasoning with reinforcement learning.}
 \citet{qin2025rqr} introduce RQR, which trains small text models to rewrite queries using Group Relative Policy Optimization (GRPO). Its reward measures the improvement in similarity between the rewritten query and a positive document relative to the original query, using a frozen relevance model. This provides a training signal without requiring human-annotated reasoning traces or a corpus search for every rollout. However, RQR operates on text-only queries. Our project builds on this approach by training a VLM to process query images together with any accompanying text.\vspace{6pt}
@@ -254,6 +255,31 @@ We report nDCG@10 and Recall@100 for each subset. Repeated runs differ by up to 
 \end{table}
 
 \section{Expected Contributions \& Impact}
+
+Our contributions are spread across the team as shown in Table \ref{tab:contributions}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{l|p{0.38\columnwidth}}
+\toprule
+\textbf{Team member} & \textbf{Contribution} \\
+\midrule
+Hector Hernandez &  \\
+\midrule
+Haamid Juvale &  \\
+\midrule
+Venkata Sai Ganesh Manda & Execute RL training jobs for query-side reasoner \\
+\midrule
+Siddharth Jain &  \\
+\midrule
+Priyanshu Patra &  \\
+\bottomrule
+\end{tabular}
+\caption{Expected contributions from each member of the team.}
+\label{tab:contributions}
+\end{table}
+
 
 The added benefit of this being a multi-modal approach allows us to capture a wider range of input and RAG documents.
 
