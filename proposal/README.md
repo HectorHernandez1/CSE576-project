@@ -83,7 +83,7 @@ was removed. Any new text now has to be paid for with a cut somewhere else.
 | B7 | 2 Objectives | The course template asks for research questions; the section has objectives only. | Add RQ1 to RQ3 from section 2 of this guide if space allows. | Sai Ganesh | open |
 | B8 | 4 Methodology, Figure 1 | Caption says rewriting "helps only the 7B", but the 3B is slightly positive on knowledge and theorem (+1.0, +1.6). | Say "clearly helps only the 7B". | Hector | open |
 | B9 | 4 Methodology | Says MRMR's queries came from "MMMU"; the paper and the citation say MMMU-Pro. | Change to MMMU-Pro. | Hector | done |
-| B10 | Figure 3 (pipeline PNG) | Labels differ from the text: "~500 tokens" (500 is a maximum); the green evaluation box also holds the baseline; "Caption doc images" (queries too); no BM25; "per task" (we report per subset). | Edit `figures/mmrqr_pipeline.svg`, re-export, re-upload to Overleaf. | Hector | open |
+| B10 | Figure 3 (pipeline PNG) | Labels differed from the text. | Done Oct 4: "Caption images", "(~500 tokens)" removed, the baseline line removed from the green box, "per subset". BM25 is still not shown, which is fine for a pipeline figure. | Hector | done |
 
 ### C. Small corrections
 

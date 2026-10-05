@@ -14,7 +14,7 @@
 <text x="215.0" y="218" text-anchor="middle" font-size="16" fill="#1F1F1F">(text + images)</text>
 <line x1="380" y1="200.0" x2="434" y2="200.0" stroke="#6B6B6B" stroke-width="3" marker-end="url(#ah)"/>
 <rect x="440" y="135" width="330" height="130" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
-<text x="605.0" y="167" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Caption doc images</text>
+<text x="605.0" y="167" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Caption images</text>
 <text x="605.0" y="195" text-anchor="middle" font-size="16" fill="#1F1F1F">small VLM (Qwen2-VL-2B)</text>
 <text x="605.0" y="218" text-anchor="middle" font-size="16" fill="#1F1F1F">once, offline</text>
 <line x1="770" y1="200.0" x2="824" y2="200.0" stroke="#6B6B6B" stroke-width="3" marker-end="url(#ah)"/>
@@ -66,13 +66,10 @@
 <rect x="359" y="775" width="264" height="150" rx="12" fill="#B6D7A8" stroke="#B6D7A8" stroke-width="2"/>
 <text x="491.0" y="807" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Stage 1 rewriter</text>
 <text x="491.0" y="835" text-anchor="middle" font-size="16" fill="#1F1F1F">MM-RQR (ours)</text>
-<text x="491.0" y="858" text-anchor="middle" font-size="16" fill="#1F1F1F">or the baseline, a prompted</text>
-<text x="491.0" y="881" text-anchor="middle" font-size="16" fill="#1F1F1F">VLM (2B, 3B or 7B)</text>
 <line x1="623" y1="850" x2="662" y2="850" stroke="#6B6B6B" stroke-width="3" marker-end="url(#ah)"/>
 <rect x="668" y="775" width="264" height="150" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
 <text x="800.0" y="807" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Rewritten query</text>
 <text x="800.0" y="835" text-anchor="middle" font-size="16" fill="#1F1F1F">reasoned text</text>
-<text x="800.0" y="858" text-anchor="middle" font-size="16" fill="#1F1F1F">(~500 tokens)</text>
 <line x1="932" y1="850" x2="971" y2="850" stroke="#6B6B6B" stroke-width="3" marker-end="url(#ah)"/>
 <rect x="977" y="775" width="264" height="150" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
 <text x="1109.0" y="807" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Stage 2 retrieval</text>
@@ -83,8 +80,7 @@
 <rect x="1286" y="775" width="264" height="150" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
 <text x="1418.0" y="807" text-anchor="middle" font-size="19" font-weight="700" fill="#1F1F1F">Score</text>
 <text x="1418.0" y="835" text-anchor="middle" font-size="16" fill="#1F1F1F">nDCG@10, Recall@100</text>
-<text x="1418.0" y="858" text-anchor="middle" font-size="16" fill="#1F1F1F">per task (Knowledge,</text>
-<text x="1418.0" y="881" text-anchor="middle" font-size="16" fill="#1F1F1F">Theorem, Contradiction)</text>
+<text x="1418.0" y="858" text-anchor="middle" font-size="16" fill="#1F1F1F">per subset</text>
 <path d="M 545.0 555 L 545.0 725 L 491.0 725 L 491.0 767" fill="none" stroke="#38761D" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ahg)"/>
 <text x="503.0" y="755" font-size="16" font-style="italic" fill="#38761D">trained model plugs in here</text>
 </svg>
