@@ -65,19 +65,19 @@
 
 \begin{document}
 \maketitle
-\begin{abstract}Reasoning-intensive retrieval focuses on finding the right documents by understanding the true motivation behind a question. This becomes harder when important details appear are in images. One existing approach to this problem called RQR rewrites text-only queries, while another, FORGE, works with query text and image captions. We propose a novel approach, MM-RQR, a query-rewriting method in which a small, open vision-language model (VLM) reads the query images and any accompanying text, then creates a text query for a fixed retriever. The retriever searches through documents comprised of both text and image captions. We plan to train the model with Group Relative Policy Optimization (GRPO) using StackExchange questions containing images and the accepted text answers. Training will use an automatic relevance reward which omits the need for human-annotated reasoning traces. Our initial results over the MRMR dataset show that prompted rewriting gives mixed results. The MRMR set will be used only for evaluation.\end{abstract}
+\begin{abstract}Reasoning-intensive retrieval focuses on finding the right documents by understanding the true motivation behind a question. This becomes harder when important details appear in images. One existing approach to this problem called RQR rewrites text-only queries, while another, FORGE, works with query text and image captions. We propose a novel approach, MM-RQR, a query-rewriting method in which a small, open vision-language model (VLM) reads the query images and any accompanying text, then creates a text query for a fixed retriever. The retriever searches through documents comprised of both text and image captions. We plan to train the model with Group Relative Policy Optimization (GRPO) using StackExchange questions containing images and the accepted text answers. Training will use an automatic relevance reward which omits the need for human-annotated reasoning traces. Our initial results over the MRMR dataset show that prompted rewriting gives mixed results. The MRMR set will be used only for evaluation.\end{abstract}
 
 \section{Introduction \& Problem Statement}
 
-Retrieval-Augmented Generation (RAG) is a fundamental part of the way large language models perform information retrieval (IR)\citep{lewis2020rag}. However, for much of IR's history it has used as its sole metric a relevance score derived from the number of shared words with the input query or lies nearby in an abstract and latent embedding space. This critical assumption underlies both lexical methods such as BM25 \citep{robertson2009bm25} and other semantic methods \citep{reimers2019sbert,karpukhin2020dpr}, including those that rank high in today's embedding benchmarks \citep{muennighoff2023mteb}.
+Retrieval-Augmented Generation (RAG) is a fundamental part of the way large language models perform information retrieval (IR) \citep{lewis2020rag}. However, for much of IR's history it has used as its sole metric a relevance score derived from the number of shared words with the input query or lies nearby in an abstract and latent embedding space. This critical assumption underlies both lexical methods such as BM25 \citep{robertson2009bm25} and other semantic methods \citep{reimers2019sbert,karpukhin2020dpr}, including those that rank high in today's embedding benchmarks \citep{muennighoff2023mteb}.
 
-BRIGHT \citep{su2025bright} showed that this conventional semantic-based retrieval approach is sufficient only when the relevant document is linked to the query via a shared theorem, a fundamental principle, an applicable rule, etc. The problem worsens in a multi-modal setting where the most relevant clues might not be directly apparent from the input query alone. \emph{Reasoning-intensive retrieval} has since become an active research direction \citep{wei2026survey}, with work on query rewriters trained to reason \citep{qin2025rqr}, reasoning-aware embedders \citep{chen2025reasonembed,das2025rader}, and reasoning-based re-rankers \citep{zhuang2025rankr1,lan2025retro}.
+BRIGHT \citep{su2025bright} showed that this conventional semantic-based retrieval approach is insufficient when the relevant document is linked to the query via a shared theorem, a fundamental principle, an applicable rule, etc. The problem worsens in a multi-modal setting where the most relevant clues might not be directly apparent from the input query alone. \emph{Reasoning-intensive retrieval} has since become an active research direction \citep{wei2026survey}, with work on query rewriters trained to reason \citep{qin2025rqr}, reasoning-aware embedders \citep{chen2025reasonembed,das2025rader}, and reasoning-based re-rankers \citep{zhuang2025rankr1,lan2025retro}.
 
-More often than not real, expert questions contain images that carry the necessary information to really understand the problem in question. MRMR \citep{zhang2026mrmr} applies reasoning-intensive retrieval to this setting with 1,435 expert-annotated image-text queries samples across 23 domains.
+More often than not real, expert questions contain images that carry the necessary information to really understand the problem in question. MRMR \citep{zhang2026mrmr} applies reasoning-intensive retrieval to this setting with 1,435 expert-annotated image-text queries across 23 domains.
 
-In our work, we attempt to study \emph{multimodal reasoning-intensive retrieval}: given a query consisting of text and one or more images, retrieve from a corpus of interleaved image-text documents that are relevant to the query through reasoning. We are trying to address the problem on the query side. A rewriter reads the query’s text \& images and produces a text query, then a fixed retriever then searches the corpus with it. The rewriter has to be a small vision language model (VLM) that reads the images directly, and it must be trained without human-written reasoning, and it must generalize to MRMR, which provides no training data.
+In our work, we attempt to study \emph{multimodal reasoning-intensive retrieval}: given a query consisting of text and one or more images, retrieve from a corpus of interleaved image-text documents that are relevant to the query through reasoning. We are trying to address the problem on the query side. A rewriter reads the query’s text \& images and produces a text query, and a fixed retriever then searches the corpus with it. The rewriter has to be a small vision language model (VLM) that reads the images directly, and it must be trained without human-written reasoning, and it must generalize to MRMR, which provides no training data.
 
-There is no existing method satisfies these requirements. Prompted rewriters help only at scale. Rewriters trained with reinforcement learning (RL) match much larger models in text retrieval \citep{qin2025rqr} but are text-only, and the multimodal versions reasons over captions instead of images \citep{mounis2026bridge}. Therefore, what we ask is whether a small VLM, trained with RL on an automatically computed reward, can learn to reason over multi-modal queries and rewrite them for retrieval.
+No existing method satisfies these requirements. Prompted rewriters help only at scale \citep{zhang2026mrmr}. Rewriters trained with reinforcement learning (RL) match much larger models in text retrieval \citep{qin2025rqr} but are text-only, and the multimodal version reasons over captions instead of images \citep{mounis2026bridge}. Therefore, what we ask is whether a small VLM, trained with RL on an automatically computed reward, can learn to reason over multi-modal queries and rewrite them for retrieval.
 
 \section{Research Objectives \& Questions}
 
@@ -85,9 +85,9 @@ Our objectives for this project are as follows:
 \begin{enumerate}
     \item \textbf{Model (proposal).} Develop MM-RQR, a query-side reasoner built on RQR \citep{qin2025rqr}, in which a small open VLM reads a query's text and images and then rewrites it into a text search query for a fixed, off-the-shelf retriever.
     \item \textbf{Training.} Train MM-RQR with GRPO \citep{shao2024grpo} using a reward computed from the question-answer pairs by a frozen embedding model, on a multimodal training set built from StackExchange posts with images while keeping a separate split for model selection since MRMR is test-only.
-    \item \textbf{Evaluation.} Measure whether MM-RQR improves retrieval on MRMR over the original query and over the prompted VLM rewriters of equal and larger size.
+    \item \textbf{Evaluation.} Measure whether MM-RQR improves retrieval on MRMR over the original query and over the prompted VLM rewriters of comparable size.
     Metrics: nDCG@10 and Recall@100 per task and category.
-    \item \textbf{Analysis.} Determine when and why query reasoning helps or detereorates performance - whether reading the image outperforms reading its caption, and which task types and failure modes (viz. dropped specifications, hallucinated answers, etc.) training resolves.
+    \item \textbf{Analysis.} Determine when and why query reasoning helps or deteriorates performance - whether reading the image outperforms reading its caption, and which task types and failure modes (viz. dropped specifications, hallucinated answers, etc.) training resolves.
 \end{enumerate}
 
 \section{Related Work}
@@ -133,7 +133,7 @@ traffic & Contradiction & 80 & 796 & 997 & the driving rule the case breaks \\
 
 \paragraph{Preprocessing.} Every image in the documents and queries is turned into a text description by Qwen2-VL-2B-Instruct \citep{wang2024qwen2vl} with the prompt ``Describe the image''.
 
-\paragraph{Training data.} MRMR has no training split, so we keep all of it for testing and take our training data from StackExchange posts that include images. The question with its images is the query, and the accepted answer is the positive document. We estimate about 20k question and answer pairs before deduplication. We keep test data out of training in two ways. MM-BRIGHT \citep{abdallah2026mmbright} was also built from StackExchange, so we remove any training posts that overlap with it. MRMR's queries came from MMMU \citep{yue2025mmmupro}, so we keep MMMU material out of training.
+\paragraph{Training data.} MRMR has no training split, so we keep all of it for testing and take our training data from StackExchange posts that include images. The question with its images is the query, and the accepted answer is the positive document. We estimate about 20k question and answer pairs before deduplication. We guard against benchmark leakage in two ways. MM-BRIGHT \citep{abdallah2026mmbright} was also built from StackExchange, so we remove any training posts that overlap with it. MRMR's queries came from MMMU-Pro \citep{yue2025mmmupro}, so we keep MMMU material out of training.
 
 \subsection{Model \& Approach}
 
@@ -163,7 +163,7 @@ traffic & Contradiction & 80 & 796 & 997 & the driving rule the case breaks \\
 \legend{2B,3B,7B}
 \end{axis}
 \end{tikzpicture}
-\caption{Change in nDCG@10 from rewriting against the 8B no-rewrite row, where rewriting helps only the 7B on knowledge and theorem and hurts every Contradiction subset.}
+\caption{Change in nDCG@10 from rewriting against the 8B no-rewrite row, where rewriting helps the 7B, and slightly the 3B, on knowledge and theorem and hurts every Contradiction subset.}
 \label{fig:delta}
 \end{figure}
 
@@ -185,7 +185,7 @@ traffic & Contradiction & 80 & 796 & 997 & the driving rule the case breaks \\
 \label{fig:example}
 \end{figure}
 
-We have two baselines. The first is retrieval with no rewriting, on the captioned query. The second is prompted rewriting, where a VLM with no training follows the three-step prompt from BRIGHT \citep{su2025bright} and its output replaces the original query. The retrievers are BM25 \citep{robertson2009bm25} and Qwen3-Embedding-8B \citep{zhang2025qwen3embedding}, the one the MRMR paper reports. We did not run the 72B rewriter from the paper, so we cite the paper's numbers for it.
+We have two baselines. The first is retrieval with no rewriting, on the captioned query. The second is prompted rewriting, where a VLM with no training follows the three-step prompt from BRIGHT \citep{su2025bright} and its output replaces the original query. The retrievers are BM25 \citep{robertson2009bm25} and Qwen3-Embedding-8B \citep{zhang2025qwen3embedding}, the one the MRMR paper reports.
 
 Table~\ref{tab:baselines} gives the scores and Figure~\ref{fig:delta} shows the change from rewriting. The prompted rewriters drop the exact details of design queries, guess wrong names on knowledge queries, and on negation say there is nothing to find (Figure~\ref{fig:example}). Three changes to the prompt did not fix these failures, which is why we train the rewriter.
 
@@ -198,7 +198,7 @@ Table~\ref{tab:baselines} gives the scores and Figure~\ref{fig:delta} shows the 
 \label{fig:pipeline}
 \end{figure*}
 
-MM-RQR has two stages (Figure~\ref{fig:pipeline}). In the first stage, a small VLM reads the query text and the image itself and writes a new text query. In the second stage, a frozen retriever searches the captioned documents with that query. Only the first stage is trained. The rewriter is Qwen2.5-VL-3B \citep{bai2025qwen25vl} first and Qwen2.5-VL-7B after. The retriever is the 8B model from the baselines, with the 4B as a secondary result.
+MM-RQR has two stages (Figure~\ref{fig:pipeline}). In the first stage, a small VLM reads the query text and the image itself and writes a new text query. In the second stage, a frozen retriever searches the captioned documents with that query. Only the first stage is trained. The rewriter is Qwen2.5-VL-3B \citep{bai2025qwen25vl} first and Qwen2.5-VL-7B after. The retriever is the 8B model from the baselines, with Qwen3-Embedding-4B as a secondary result.
 
 Our method builds on RQR, whose rewriter reads text only. We change three things. The rewriter is a VLM instead of a text model, the training data contains images, and the model that scores the reward is from the same family as our retriever. FORGE \citep{mounis2026bridge} is the closest prior work. Its rewriter reads the query text plus a GPT-4o caption and never the image. Ours reads the image itself, so it can use details that a general caption leaves out.
 
@@ -239,9 +239,9 @@ We report nDCG@10 and Recall@100 for each subset. Repeated runs differ by up to 
 \hline
 \textbf{Phase} & \textbf{Dates} & \textbf{Tasks} \\
 \hline
-1 & Sep 28 -- Oct 5 & Proposal; MRMR download and evaluation harness \\
-2 & Oct 6 -- Oct 19 & Baselines; StackExchange training set; first 3B GRPO pass \\
-3 & Oct 20 -- Oct 25 & First small MM-RQR training run; midterm report \\
+1 & Sep 28 -- Oct 5 & Proposal; MRMR evaluation harness; baselines \\
+2 & Oct 6 -- Oct 19 & StackExchange training set; GRPO training loop \\
+3 & Oct 20 -- Oct 25 & First small MM-RQR training run (3B); midterm report \\
 4 & Oct 26 -- Nov 16 & Full GRPO training (3B, then 7B); ablations \\
 5 & Nov 17 -- Nov 27 & Error analysis; per-task results \\
 6 & Nov 28 -- Dec 4 & Poster; final report and slides \\
@@ -259,7 +259,7 @@ For engineering and manufacturing jobs, having image inputs allows AI to solve a
 
 \section{Potential Future Extensions}
 
-In order to finish our project in reasonable amount of time (2 months) we focused only on enhancing query reasoning. To expand we could shift our focus to the two latter stages of our pipeline: retrieval and re-ranking.
+In order to finish our project in reasonable amount of time (2 months) we focused only on enhancing query reasoning. To expand we could shift our focus to the later pipeline stages: the retriever and a re-ranker.
 
 % Custom bibliography entries only
 \bibliography{custom}
