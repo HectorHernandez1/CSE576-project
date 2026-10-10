@@ -1,0 +1,123 @@
+"""Wire the dataset, reward and TRL's GRPOTrainer together for one run (configs/grpo.yaml).
+
+The trainer does the RL: for each prompt it samples `num_generations` rewrites (vLLM, colocated on the same
+GPU), scores them with the reward, normalizes rewards within the group (the "group relative" part), and takes a
+clipped policy-gradient step on the LoRA weights with a KL penalty toward the untrained model. We only supply
+the data, the reward and the settings. At the end the adapter is merged into the base weights so the policy
+loads in vLLM like any other model.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import time
+from pathlib import Path
+
+from ...common.config import REPO_ROOT, model_slug
+from .data import load_examples, to_dataset
+from .reward import EmbeddingReward
+
+log = logging.getLogger(__name__)
+
+
+def run_dir_for(cfg: dict) -> Path:
+    runs = Path(cfg["paths"]["runs_dir"])
+    return (runs if runs.is_absolute() else REPO_ROOT / runs) / cfg["run_name"]
+
+
+def smoke_overrides(grpo: dict) -> dict:
+    """A few tiny steps that exercise every stage: generation, reward, backward, checkpoint, merge."""
+    g = dict(grpo)
+    g.update(num_generations=4, per_device_train_batch_size=4, gradient_accumulation_steps=1,
+             steps_per_generation=1, max_steps=3, save_steps=2, eval_strategy="no", logging_steps=1,
+             max_completion_length=64, num_completions_to_print=1)
+    return g
+
+
+def build_lora(policy_cfg: dict):
+    from peft import LoraConfig
+
+    lora = policy_cfg["lora"]
+    return LoraConfig(r=lora["r"], lora_alpha=lora["alpha"], lora_dropout=lora["dropout"],
+                      target_modules=lora["target_modules"], task_type="CAUSAL_LM")
+
+
+def train(cfg: dict, index_cfg: dict, smoke: bool = False, resume: bool = False) -> Path:
+    """Train one run; returns the merged-model directory. Heavy imports happen here, not at module load."""
+    os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")  # see index/captioning.py
+    from transformers import AutoProcessor
+    from trl import GRPOConfig, GRPOTrainer
+
+    from ...common.embedding import Qwen3Embedder
+
+    return _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer, Qwen3Embedder)
+
+
+def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer, Qwen3Embedder) -> Path:
+    run_dir = run_dir_for(cfg)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    data_dir = Path(cfg["paths"]["train_data"])
+    if not data_dir.is_absolute():
+        data_dir = REPO_ROOT / data_dir
+    captions = load_captions(index_cfg)
+    instruction = index_cfg["rewrite"]["prompt_template"].format(task=cfg["prompt"]["task"]).strip()
+    template = index_cfg["text_assembly"]["image_template"]
+    d = cfg["data"]
+    limit_train = 64 if smoke else d.get("max_train")
+    limit_dev = 16 if smoke else d.get("max_dev")
+    train_ex = load_examples(data_dir, "train", captions, instruction, template, d.get("max_images"), limit_train)
+    dev_ex = load_examples(data_dir, "dev", captions, instruction, template, d.get("max_images"), limit_dev)
+    if not train_ex:
+        raise SystemExit(f"no training examples under {data_dir}; run scripts/train/01_build_stackexchange.py")
+
+    r = cfg["reward"]
+    embedder = Qwen3Embedder(r["embedder"], max_length=r["max_length"], batch_size=r["batch_size"])
+    reward = EmbeddingReward(embedder, r["instruction"], r["score"], r["empty_completion_reward"])
+    t0 = time.time()
+    n = reward.precompute(train_ex + dev_ex, cache=run_dir / "targets.npz")
+    log.info("reward targets ready (%d computed, %.0f s); mean base cos %.3f", n, time.time() - t0,
+             sum(reward.base_cos.values()) / len(reward.base_cos))
+
+    grpo = smoke_overrides(cfg["grpo"]) if smoke else cfg["grpo"]
+    args = GRPOConfig(output_dir=str(run_dir / "checkpoints"), run_name=cfg["run_name"], **grpo)
+    policy = cfg["policy"]
+    processor = AutoProcessor.from_pretrained(policy["model"], max_pixels=policy.get("max_pixels"))
+    trainer = GRPOTrainer(
+        model=policy["model"],
+        reward_funcs=[reward],
+        args=args,
+        train_dataset=to_dataset(train_ex),
+        eval_dataset=to_dataset(dev_ex) if dev_ex and grpo.get("eval_strategy", "no") != "no" else None,
+        processing_class=processor,
+        peft_config=build_lora(policy),
+    )
+    (run_dir / "config.resolved.json").write_text(json.dumps({"grpo": cfg, "smoke": smoke}, indent=2, default=str))
+    log.info("training %s: %d train / %d dev examples -> %s", policy["model"], len(train_ex), len(dev_ex), run_dir)
+    trainer.train(resume_from_checkpoint=resume or None)
+    trainer.save_model(str(run_dir / "adapter"))
+
+    merged_dir = run_dir / "merged"
+    log.info("merging the adapter into %s -> %s", model_slug(policy["model"]), merged_dir)
+    merged = trainer.model.merge_and_unload()
+    merged.save_pretrained(str(merged_dir), safe_serialization=True)
+    processor.save_pretrained(str(merged_dir))
+    log.info("done; evaluate with scripts/grpo/03_eval_policy.sh %s", cfg["run_name"])
+    return merged_dir
+
+
+def load_captions(index_cfg: dict) -> dict[str, str]:
+    """sha1 -> caption from the shared caption cache (same file the MRMR index uses)."""
+    from ...common.config import ArtifactLayout
+
+    layout = ArtifactLayout(index_cfg["paths"]["artifacts_dir"], index_cfg["captioning"]["model"])
+    out: dict[str, str] = {}
+    if layout.captions_file.exists():
+        with open(layout.captions_file) as f:
+            for line in f:
+                if line.strip():
+                    rec = json.loads(line)
+                    out[rec["sha1"]] = rec["caption"]
+    log.info("caption cache %s: %d entries", layout.captions_file, len(out))
+    return out

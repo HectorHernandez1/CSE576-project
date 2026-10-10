@@ -19,13 +19,14 @@ rewriting baseline** (row 2: a zero-shot VLM rewrites the query before the same 
 ```
 mmrqr/common/    data loading, text assembly, embedding, evaluation   (shared by everything)
 mmrqr/index/     captioning, indexing, retrieval                     (box 1)
-mmrqr/train/     training set builder (stackexchange.py); GRPO later (box 2)
+mmrqr/train/     training set builder (stackexchange.py); grpo/ (data, reward, TRL wiring)  (box 2)
 mmrqr/rewrite/   stage-1 rewriters: prompted-VLM baseline (box 3); MM-RQR policy later
 scripts/index/   01_download_mrmr, 02_caption_images, 03_embed_corpus, 04_build_index
 scripts/rewrite/ 01_prompted_vlm (row 2 baseline), run_prompted_vlm.sh (driver), 02_examples, 03_negation_refusals
 scripts/train/   01_build_stackexchange (training set: questions with images + accepted answer)
+scripts/grpo/    01_caption_train_images, 02_train (configs/grpo.yaml -> runs/grpo/<run>/), 03_eval_policy.sh
+configs/         index.yaml (pipeline, prompts, paths); grpo.yaml (one training run)
 scripts/eval/    eval_stage2 (original or rewritten queries), crosscheck_mteb, write_status
-configs/         index.yaml is the single source of truth for models, prompts, paths
 ```
 
 Import rule: `index`, `train` and `rewrite` may import from `common`; `train` and `rewrite` never import
@@ -264,8 +265,57 @@ moved) and stored by content hash under `data/stackexchange/images/`, downscaled
 - **Split:** 5% dev by a hash of the record id (stable across reruns and caps); `train.jsonl` / `dev.jsonl`.
 - Smoke run (3dprinting, 300 rows): 35 candidates, 1 dead image, 34 kept with 56 images, 4 s.
 
+## GRPO training of the rewriter (box 2, step 2)
+
+Everything for a training run sits in its own places: the code in `mmrqr/train/grpo/` (`data.py` examples,
+`reward.py` the reward, `run.py` the TRL wiring), the step scripts in `scripts/grpo/`, every setting in
+`configs/grpo.yaml`, and all outputs under `runs/grpo/<run_name>/` (gitignored). Install the extra first:
+`uv sync --extra train` (trl 1.14, peft, datasets).
+
+**What the run does.** For each training question the policy (Qwen2.5-VL-3B-Instruct with LoRA adapters on its
+language layers, vision tower frozen) sees the question text and the images themselves under the v0 prompt and
+samples 16 rewrites with vLLM. Each rewrite gets the proposal's reward: cosine of the rewrite to the accepted
+answer minus cosine of the original query (text + image captions, our no-rewrite query) to the answer, both under
+a frozen Qwen3-Embedding-0.6B. So a rewrite scores above zero only when it is closer to the answer than the
+caption was. GRPO normalizes the 16 rewards within the group, takes a clipped policy-gradient step toward the
+better rewrites, and a KL term (0.008, as in RQR) keeps the policy near the untrained model. Learning rate 1e-6,
+500 completion tokens, 2 questions x 16 rewrites per optimizer step, 300 steps for the first run. At the end
+the adapter is merged into the base weights so the policy loads in vLLM like any other model.
+
+```bash
+uv run python scripts/grpo/01_caption_train_images.py          # captions for the training images (shared cache)
+uv run python scripts/grpo/02_train.py --smoke                  # 3 tiny steps end to end, ~5 min: proves the loop
+nohup uv run python scripts/grpo/02_train.py > logs/grpo_3b_first.log 2>&1 &     # the real run
+scripts/grpo/03_eval_policy.sh 3b_first                          # rewrite MRMR with the policy, score with 8B and 4B
+uv run python scripts/grpo/02_train.py --run-name 3b_append --set reward.score=append   # a variant run
+```
+
+**First training run: what to watch** in the log (TRL prints a metrics line every step; the history is also in
+`runs/grpo/<run>/checkpoints/trainer_state.json`):
+
+- `reward` (mean over the group) should drift up from around 0 and `reward_std` should stay well above 0. If
+  every rewrite in a group gets the same reward there is no gradient.
+- `rewards/embedding_gain/mean` is the raw cosine gain, typically a few hundredths. `reward/base_cos` is the
+  caption's score the policy has to beat; `reward/empty_frac` should be 0.
+- `completions/mean_length` should not race to the 500-token cap (`completions/clipped_ratio` near 1 means the
+  cap is binding and those rollouts get no gradient) and should not collapse toward 0.
+- `kl` should stay small (well below 1). A fast-growing KL with a jumping reward means the policy found a
+  shortcut; look at the printed sample completions.
+- The dev eval every 50 steps reports the same reward on 256 held-out questions; that number, not the MRMR
+  scores, picks the checkpoint.
+
+A 3B step (2 questions, 32 rollouts) takes on the order of a minute on the 5090, so the first run is a few hours.
+If it runs out of memory: lower `vllm_gpu_memory_utilization` to 0.3, set `per_device_train_batch_size: 2` with
+`gradient_accumulation_steps: 16` and `steps_per_generation: 16`, or `data.max_images: 2`. `use_vllm: false` falls
+back to Hugging Face generation, several times slower but without the duplicate copy of the weights.
+
+**Evaluation** is the prompted-baseline pipeline with the policy as the rewriter: `03_eval_policy.sh` writes
+rewrites to `results/grpo/<run>/rewrites/merged/<subset>.jsonl` and metrics under `eval-replace/` and
+`eval-append/` there, for the 8B index (main row) and 4B (secondary). Compare to the untrained 3B rows in the
+tables above; a gain smaller than the noise floor (1 point on knowledge/theorem/negation, 4 on design/traffic)
+is not a result.
+
 ## Next
 
-- Box 2 (GRPO training of the stage-1 rewriter) reuses `mmrqr/common/embedding.py` for the reward (cosine of the
-  rewrite to the accepted answer minus cosine of the original query to it, frozen Qwen3-Embedding-0.6B); its rewrites
-  plug into `eval_stage2.py --rewrites` exactly like the prompted baseline.
+- First GRPO run on the 5090 (`3b_first`), then the reward-shaping variants: `reward.score: append`, a penalty for
+  dropped numbers and terms, a length cap. Then the 7B.

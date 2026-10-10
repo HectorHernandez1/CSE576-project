@@ -17,23 +17,20 @@ run (kept current by `scripts/eval/write_status.py`). The proposal and its facts
    Smoke it first with `--site 3dprinting.stackexchange.com --limit 300`. Expect ~45k pairs and ~70k images
    under `data/stackexchange/`; per-site files resume, so a crash just needs a rerun. When done, add the per-site
    table and totals to the README's "Training set" section and run `write_status.py`.
-2. **Caption the training-set images** with the existing captioner (`mmrqr/index/captioning.py`, same cache
-   keyed by sha1) so the no-rewrite query (text + captions) exists for the reward. Needs a small script or a
-   `--data` flag on `scripts/index/02_caption_images.py`.
-3. **GRPO loop** (`mmrqr/train/`), see the design sketch in the README's "Next" section once written. Reward is
-   the proposal's: cos(rewrite, accepted answer) - cos(original query + captions, accepted answer) under frozen
-   Qwen3-Embedding-0.6B (`mmrqr/common/embedding.py`). Policy: Qwen2.5-VL-3B-Instruct with LoRA, vLLM colocated,
-   16 rollouts, lr 1e-6, KL 0.008, 500 completion tokens, prompt = `rewrite.prompt_template` with the knowledge
-   task line. Smoke on a few hundred examples before any long run.
-4. **Evaluate** a trained policy exactly like the prompted baseline: rewrite MRMR queries with it
-   (`scripts/rewrite/01_prompted_vlm.py --model <merged checkpoint>`), then `eval_stage2.py --rewrites ...`
-   with the 8B index as the main row and 4B secondary, replace mode, both seeds where it matters (noise floor:
-   1 point on big subsets, 4 on design/traffic).
+2. **Caption the training-set images:** `scripts/grpo/01_caption_train_images.py` (same cache as the index).
+3. **GRPO smoke run, then the real run:** `scripts/grpo/02_train.py --smoke`, then without `--smoke`
+   (`configs/grpo.yaml`, outputs in `runs/grpo/<run_name>/`). The code has never run on a GPU: expect to fix
+   small things (TRL 1.14 VLM + vLLM colocate on one card, LoRA target regex, memory). README "GRPO training"
+   says what to watch in the log and what to change on OOM. Keep the fixes in the repo and tested.
+4. **Evaluate** with `scripts/grpo/03_eval_policy.sh <run_name>` (8B main row, 4B secondary, replace and append)
+   and put the numbers next to the untrained 3B rows in the README. Noise floor: 1 point on big subsets, 4 on
+   design/traffic.
+5. Then the variants in the README "Next" (append-scored reward, dropped-term penalty, length cap), then the 7B.
 
 ## Rules that stay
 
 - `configs/index.yaml` is the single source of truth; no hardcoded models, prompts or paths in scripts.
-- Layering (`tests/test_layering.py`): `index`, `train`, `rewrite` import `common` only; `train` and `rewrite`
+- Layering (`tests/test_layering.py`): `index`, `train`, `rewrite` import `common` only (scripts may import anything); `train` and `rewrite`
   never import each other. Shared code goes to `common`.
 - Every long step is resumable and logs to `logs/`; results go under `results/` with `metrics.json` + `run.trec`.
 - Branch `prompt-ablation` is data collection only; never merge it.

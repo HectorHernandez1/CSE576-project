@@ -1,0 +1,126 @@
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from mmrqr.common.config import REPO_ROOT, load_config
+from mmrqr.train.grpo.data import load_examples, make_example, to_dataset
+from mmrqr.train.grpo.reward import EmbeddingReward, completion_text
+
+CAPS = {"aaa": "a raft under a print", "bbb": "a thin brim"}
+REC = {
+    "id": "3dprinting-65", "site": "3dprinting.stackexchange.com", "qid": 65,
+    "text": "When raft or brim?\n\nRaft\n<image 1>\n\nBrim\n<image 2>",
+    "images": [{"n": 1, "path": "images/a.png", "sha1": "aaa"}, {"n": 2, "path": "images/b.png", "sha1": "bbb"}],
+    "answer": {"id": 69, "text": "A raft adds adhesion; a brim is one layer.", "pm_score": 5},
+}
+
+
+def test_make_example_prompt_images_and_reward_columns(tmp_path):
+    ex = make_example(REC, tmp_path, CAPS, "Task: answer.\n(1) ...")
+    content = ex["prompt"][0]["content"]
+    assert ex["prompt"][0]["role"] == "user"
+    assert [c["type"] for c in content] == ["text", "image", "text", "image", "text"]
+    assert content[-1]["text"] == "Task: answer.\n(1) ..."
+    assert ex["images"] == [str(tmp_path / "images/a.png"), str(tmp_path / "images/b.png")]
+    assert ex["original_query"] == "When raft or brim?\n\nRaft\n[Image 1: a raft under a print]\n\nBrim\n[Image 2: a thin brim]"
+    assert ex["answer"] == REC["answer"]["text"] and ex["example_id"] == "3dprinting-65"
+
+
+def _write_split(tmp_path, recs, split="train"):
+    (tmp_path / "images").mkdir(exist_ok=True)
+    for name in ("a.png", "b.png"):
+        Image.new("RGB", (64, 48), "red").save(tmp_path / "images" / name)
+    with open(tmp_path / f"{split}.jsonl", "w") as f:
+        for r in recs:
+            f.write(json.dumps(r) + "\n")
+
+
+def test_load_examples_filters_and_dataset_decodes_images(tmp_path):
+    many = dict(REC, id="x-1", images=REC["images"] * 3)
+    _write_split(tmp_path, [REC, many, dict(REC, id="x-2")])
+    ex = load_examples(tmp_path, "train", CAPS, "T", max_images=4)
+    assert [e["example_id"] for e in ex] == ["3dprinting-65", "x-2"]
+    assert len(load_examples(tmp_path, "train", CAPS, "T", max_images=4, limit=1)) == 1
+    pytest.importorskip("datasets")
+    ds = to_dataset(ex)
+    row = ds[0]
+    assert isinstance(row["images"][0], Image.Image) and row["images"][0].size == (64, 48)
+    assert row["prompt"][0]["content"][1]["type"] == "image"
+    assert set(ds.column_names) == {"prompt", "images", "example_id", "original_query", "answer"}
+
+
+class FakeEmbedder:
+    """Bag-of-words vectors over a fixed vocabulary, L2-normalized, so cosines are easy to reason about."""
+
+    vocab = ["raft", "brim", "adhesion", "layer", "print", "thin"]
+
+    def _vec(self, text):
+        v = np.array([text.lower().count(w) for w in self.vocab], dtype=np.float32) + 1e-6
+        return v / np.linalg.norm(v)
+
+    def encode_docs(self, texts, show_progress=True):
+        return np.stack([self._vec(t) for t in texts])
+
+    def encode_queries(self, texts, instruction, show_progress=False):
+        return np.stack([self._vec(t) for t in texts])
+
+
+def test_reward_is_cosine_gain_over_original_query(tmp_path):
+    emb = FakeEmbedder()
+    reward = EmbeddingReward(emb, "inst", score="rewrite", empty_completion_reward=-1.0)
+    ex = [{"example_id": "e1", "original_query": "raft brim print", "answer": "raft adhesion brim layer"}]
+    reward.precompute(ex, cache=tmp_path / "targets.npz")
+    base = float(emb._vec(ex[0]["answer"]) @ emb._vec(ex[0]["original_query"]))
+    assert reward.base_cos["e1"] == pytest.approx(base)
+
+    completions = [[{"role": "assistant", "content": "raft adhesion brim layer"}],  # = the answer: max gain
+                   [{"role": "assistant", "content": "thin"}],                      # unrelated: negative
+                   [{"role": "assistant", "content": "   "}]]                       # empty: fixed penalty
+    r = reward(completions, example_id=["e1"] * 3, original_query=[ex[0]["original_query"]] * 3, answer=[ex[0]["answer"]] * 3)
+    assert r[0] == pytest.approx(1.0 - base, abs=1e-5) and r[0] > 0
+    assert r[1] < 0 and r[2] == -1.0
+
+    # cache round-trip: a fresh reward loads the targets without an embedder call
+    reward2 = EmbeddingReward(emb, "inst")
+    assert reward2.precompute(ex, cache=tmp_path / "targets.npz") == 0
+    assert reward2.base_cos["e1"] == pytest.approx(base)
+
+
+def test_reward_append_mode_and_lazy_targets():
+    emb = FakeEmbedder()
+    reward = EmbeddingReward(emb, "inst", score="append")
+    r = reward(["adhesion layer"], example_id=["new"], original_query=["raft brim"], answer=["raft adhesion brim layer"])
+    appended = emb._vec("raft brim\nadhesion layer") @ emb._vec("raft adhesion brim layer")
+    base = emb._vec("raft brim") @ emb._vec("raft adhesion brim layer")
+    assert r[0] == pytest.approx(float(appended - base), abs=1e-5)
+    assert "new" in reward.answer_emb  # computed on the fly for ids not precomputed
+
+
+def test_completion_text_shapes():
+    assert completion_text("plain") == "plain"
+    assert completion_text([{"role": "assistant", "content": "a"}]) == "a"
+    assert completion_text([{"role": "assistant", "content": [{"type": "text", "text": "b"}]}]) == "b"
+
+
+def test_grpo_yaml_matches_trl_and_peft_field_names():
+    """Every key under grpo: must be a real GRPOConfig field; the LoRA regex must compile."""
+    trl = pytest.importorskip("trl")
+    peft = pytest.importorskip("peft")
+    import re
+
+    cfg = load_config(REPO_ROOT / "configs" / "grpo.yaml")
+    args = trl.GRPOConfig(output_dir="/tmp/x", **cfg["grpo"])
+    assert args.num_generations == 16 and args.beta == 0.008 and args.max_completion_length == 500
+    eff = args.per_device_train_batch_size * args.steps_per_generation
+    assert eff % args.num_generations == 0, "effective batch must be a multiple of num_generations"
+    lora = cfg["policy"]["lora"]
+    pat = re.compile(lora["target_modules"])
+    assert pat.fullmatch("model.language_model.layers.3.self_attn.q_proj")
+    assert not pat.fullmatch("model.visual.blocks.3.mlp.gate_proj")
+    peft.LoraConfig(r=lora["r"], lora_alpha=lora["alpha"], target_modules=lora["target_modules"], task_type="CAUSAL_LM")
+    from mmrqr.train.grpo.run import smoke_overrides
+    s = smoke_overrides(cfg["grpo"])
+    assert s["per_device_train_batch_size"] * s["steps_per_generation"] % s["num_generations"] == 0

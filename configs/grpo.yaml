@@ -1,0 +1,81 @@
+# GRPO training of the stage-1 rewriter (MM-RQR, box 2). Everything about a training run lives here; index.yaml
+# still supplies the shared pieces (prompt template, embedder settings, caption template, data paths).
+#
+# One run = one `run_name`; outputs go to <runs_dir>/<run_name>/:
+#   checkpoints/   TRL checkpoints (resume with --resume)         adapter/   the final LoRA adapter
+#   merged/        base weights + adapter merged, loadable by vLLM (scripts/rewrite/01_prompted_vlm.py --model ...)
+#   targets.npz    cached reward targets (answer and original-query embeddings)
+#   train.log      stdout of the run; checkpoints/trainer_state.json holds the metric history
+
+run_name: 3b_first
+
+paths:
+  train_data: data/stackexchange      # train.jsonl / dev.jsonl / images/ from scripts/train/01_build_stackexchange.py
+  runs_dir: runs/grpo
+
+policy:
+  model: Qwen/Qwen2.5-VL-3B-Instruct
+  max_pixels: 1003520                 # same vision-token budget as the prompted rewriter
+  lora:
+    r: 16
+    alpha: 32
+    dropout: 0.05
+    # Language-model projections only; the vision tower (module path contains "visual") stays frozen.
+    target_modules: "^(?!.*visual).*\\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)$"
+
+prompt:
+  # rewrite.prompt_template from index.yaml (BRIGHT's three steps, the v0 baseline prompt) with this task line.
+  # StackExchange questions are all "help answer the question", i.e. MRMR's knowledge task.
+  task: "Task: retrieve relevant documents that help answer the question."
+
+data:
+  max_images: 4                       # questions with more images than this are skipped (prompt length)
+  max_train: null                     # null = all of train.jsonl
+  max_dev: 256                        # dev examples scored during training (reward only, no retrieval)
+
+reward:
+  # The proposal's reward: cos(rewrite, accepted answer) - cos(original query, accepted answer), both under the
+  # frozen embedder; "original query" is the question text with its image captions (our no-rewrite query), so
+  # the policy is rewarded only when it beats the caption.
+  embedder: Qwen/Qwen3-Embedding-0.6B
+  instruction: "Retrieve relevant documents that help answer the question."   # query side, as at eval time
+  score: rewrite                      # rewrite: embed the rewrite alone (proposal); append: original + rewrite
+  max_length: 2048
+  batch_size: 32
+  empty_completion_reward: -1.0
+
+# Passed straight into trl.GRPOConfig (field names are TRL's). RQR settings: 16 samples per prompt, lr 1e-6,
+# KL 0.008, 500 completion tokens. Effective batch = per_device_train_batch_size x steps_per_generation = 32
+# completions = 2 prompts x 16 samples per optimizer step.
+grpo:
+  learning_rate: 1.0e-6
+  beta: 0.008
+  num_generations: 16
+  max_completion_length: 500
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 8
+  steps_per_generation: 8
+  temperature: 1.0
+  bf16: true
+  gradient_checkpointing: true
+  lr_scheduler_type: constant
+  warmup_steps: 0
+  max_steps: 300                      # 300 steps x 2 prompts = 600 questions seen; raise after the first run works
+  logging_steps: 1
+  save_steps: 50
+  save_total_limit: 3
+  eval_strategy: steps
+  eval_steps: 50
+  per_device_eval_batch_size: 16
+  num_generations_eval: 4
+  mask_truncated_completions: true    # a rollout cut at 500 tokens does not get a gradient
+  log_completions: true
+  num_completions_to_print: 2
+  report_to: none
+  seed: 0
+  use_vllm: true
+  vllm_mode: colocate                 # vLLM inside the trainer process, sharing the single GPU
+  vllm_gpu_memory_utilization: 0.35   # its share of the card: the 3B weights (~7.5 GB) + KV cache
+  vllm_max_model_length: 8192         # up to 4 images x ~1.3k vision tokens + prompt + 500 completion tokens
+  vllm_importance_sampling_correction: true
+  torch_empty_cache_steps: 1

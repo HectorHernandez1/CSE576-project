@@ -1,6 +1,7 @@
 # data and generated artifacts (large; regenerate with scripts/)
 data/
 artifacts/
+runs/
 results/*
 !results/rewrites/
 results/rewrites/*
