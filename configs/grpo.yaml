@@ -48,6 +48,7 @@ reward:
 # KL 0.008, 500 completion tokens. Effective batch = per_device_train_batch_size x steps_per_generation = 32
 # completions = 2 prompts x 16 samples per optimizer step.
 grpo:
+  model_init_kwargs: {dtype: bfloat16}  # TRL loads a model given by name in float32 unless told otherwise
   learning_rate: 1.0e-6
   beta: 0.008
   num_generations: 16

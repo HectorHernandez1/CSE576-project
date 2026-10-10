@@ -44,6 +44,35 @@ def build_lora(policy_cfg: dict):
                       target_modules=lora["target_modules"], task_type="CAUSAL_LM")
 
 
+def vllm_engine_kwargs(cfg: dict) -> dict:
+    """Engine settings the trainer's `GRPOConfig` has no field for.
+
+    The trainer tokenizes each prompt with our processor (`policy.max_pixels`) and hands vLLM the token ids plus
+    the images; vLLM re-processes the images with its own copy of the processor, so both must use the same pixel
+    budget or they disagree on the number of vision tokens and vLLM rejects the prompt. The image limit matches
+    `data.max_images`.
+    """
+    out: dict = {}
+    if cfg["policy"].get("max_pixels"):
+        out["mm_processor_kwargs"] = {"max_pixels": cfg["policy"]["max_pixels"]}
+    if cfg["data"].get("max_images"):
+        out["limit_mm_per_prompt"] = {"image": cfg["data"]["max_images"]}
+    return out
+
+
+def patch_vllm_engine(extra: dict) -> None:
+    """TRL 1.14 builds the colocated engine with a fixed `LLM(...)` call; wrap the class it calls to add `extra`."""
+    import trl.generation.vllm_generation as vg
+
+    original = getattr(vg.LLM, "_mmrqr_original", vg.LLM)
+
+    def LLM(*args, **kwargs):
+        return original(*args, **{**extra, **kwargs})
+
+    LLM._mmrqr_original = original
+    vg.LLM = LLM
+
+
 def train(cfg: dict, index_cfg: dict, smoke: bool = False, resume: bool = False) -> Path:
     """Train one run; returns the merged-model directory. Heavy imports happen here, not at module load."""
     os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")  # see index/captioning.py
@@ -52,6 +81,8 @@ def train(cfg: dict, index_cfg: dict, smoke: bool = False, resume: bool = False)
 
     from ...common.embedding import Qwen3Embedder
 
+    if cfg["grpo"].get("use_vllm", True):
+        patch_vllm_engine(vllm_engine_kwargs(cfg))
     return _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer, Qwen3Embedder)
 
 

@@ -114,6 +114,7 @@ def test_grpo_yaml_matches_trl_and_peft_field_names():
     cfg = load_config(REPO_ROOT / "configs" / "grpo.yaml")
     args = trl.GRPOConfig(output_dir="/tmp/x", **cfg["grpo"])
     assert args.num_generations == 16 and args.beta == 0.008 and args.max_completion_length == 500
+    assert args.model_init_kwargs == {"dtype": "bfloat16"}  # TRL loads a model given by name in fp32 otherwise
     eff = args.per_device_train_batch_size * args.steps_per_generation
     assert eff % args.num_generations == 0, "effective batch must be a multiple of num_generations"
     lora = cfg["policy"]["lora"]
@@ -124,3 +125,24 @@ def test_grpo_yaml_matches_trl_and_peft_field_names():
     from mmrqr.train.grpo.run import smoke_overrides
     s = smoke_overrides(cfg["grpo"])
     assert s["per_device_train_batch_size"] * s["steps_per_generation"] % s["num_generations"] == 0
+
+
+def test_vllm_engine_gets_the_processor_budget_and_image_limit(monkeypatch):
+    """TRL builds the colocated engine with fixed kwargs; our wrapper adds the pixel budget and image limit."""
+    pytest.importorskip("trl")
+    import trl.generation.vllm_generation as vg
+
+    from mmrqr.train.grpo.run import patch_vllm_engine, vllm_engine_kwargs
+
+    cfg = {"policy": {"max_pixels": 1003520}, "data": {"max_images": 4}}
+    assert vllm_engine_kwargs(cfg) == {"mm_processor_kwargs": {"max_pixels": 1003520}, "limit_mm_per_prompt": {"image": 4}}
+    assert vllm_engine_kwargs({"policy": {}, "data": {}}) == {}
+
+    calls = []
+    monkeypatch.setattr(vg, "LLM", lambda **kw: calls.append(kw))
+    patch_vllm_engine(vllm_engine_kwargs(cfg))
+    patch_vllm_engine(vllm_engine_kwargs(cfg))  # idempotent: wraps the original once, not the wrapper
+    vg.LLM(model="m", gpu_memory_utilization=0.35)
+    assert calls == [{"model": "m", "gpu_memory_utilization": 0.35, "mm_processor_kwargs": {"max_pixels": 1003520},
+                      "limit_mm_per_prompt": {"image": 4}}]
+    assert not hasattr(vg.LLM._mmrqr_original, "_mmrqr_original")  # the original, not a stacked wrapper
