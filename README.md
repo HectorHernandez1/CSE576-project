@@ -252,7 +252,11 @@ that all download, 50 to 4,000 characters of text, and an answer of 50 to 6,000 
 HTML with each `<img>` replaced by an `<image N>` placeholder, so records have the MRMR layout
 (`text` + `images[{n, path, sha1, ...}]`) and `text_assembly`, the captioner and `build_content` work on them
 unchanged. The dump has no question titles. Images are fetched from `i.sstatic.net` (where `i.stack.imgur.com`
-moved) and stored by content hash under `data/stackexchange/images/`, downscaled to 1,024 px.
+moved) and stored by content hash under `data/stackexchange/images/`, downscaled to 1,024 px. The host sits behind
+Cloudflare and answers a burst of parallel downloads with a 429 challenge page for a minute or two (the first full
+run, at 16 workers, lost 30 to 90% of each site's questions that way), so downloads are paced
+(`training_data.download_rate`, 8 requests/s over 4 workers), a 429 pauses every worker and retries with doubling
+backoff, and a site that still had throttled questions is not marked done, so a rerun retries just those.
 
 - **Sites:** every non-meta site except Stack Overflow (6.5M questions, mostly code and error screenshots).
   Estimate from the first parquet shard of each of the 177 sites (Oct 10, 2026): about 53k image+accepted pairs
@@ -290,8 +294,17 @@ scripts/grpo/03_eval_policy.sh 3b_first                          # rewrite MRMR 
 uv run python scripts/grpo/02_train.py --run-name 3b_append --set reward.score=append   # a variant run
 ```
 
+Two settings TRL 1.14 needs that are easy to miss: `model_init_kwargs: {dtype: bfloat16}` (a model given by name is
+otherwise loaded in float32, which does not fit next to the vLLM engine on 32 GB), and the engine must process images
+with the same `max_pixels` as the trainer's processor or the two disagree on the number of vision tokens; `GRPOConfig`
+has no field for that, so `run.py` wraps the engine constructor (`patch_vllm_engine`).
+
+Smoke run (Oct 10, 2026; 3 steps x 4 rollouts x 64 tokens on 64 provisional examples): generation, reward, backward,
+checkpoint and merge all ran, 15 s of training after ~50 s of model loading; rewards were negative (-0.03 to -0.3) as
+expected for rewrites cut at 64 tokens, `reward/empty_frac` 0, `kl` ~0.
+
 **First training run: what to watch** in the log (TRL prints a metrics line every step; the history is also in
-`runs/grpo/<run>/checkpoints/trainer_state.json`):
+`runs/grpo/<run>/checkpoints/checkpoint-<step>/trainer_state.json`):
 
 - `reward` (mean over the group) should drift up from around 0 and `reward_std` should stay well above 0. If
   every rewrite in a group gets the same reward there is no gradient.
