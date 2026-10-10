@@ -94,3 +94,34 @@ rewrite:
     negation: "Task: given an image, retrieve descriptions that have contradictory information with the image."
     design: "Task: given a vehicle design, retrieve the design requirements that it violates."
     traffic: "Task: given a traffic case, retrieve the driving rule documents that it violates."
+
+training_data:
+  # MM-RQR training set (box 2): StackExchange questions with images paired with their accepted answer, from
+  # the dump TongSearch-QR / RQR trained on (HuggingFaceH4/stack-exchange-preferences; they kept text-only posts,
+  # we keep the ones with images). Records follow the MRMR layout so the captioner and rewriters reuse them.
+  out_dir: data/stackexchange
+  # Every non-meta site except these. Stack Overflow is 6.5M questions of code and error screenshots, off-domain.
+  exclude_sites: [Stackoverflow.com]
+  max_per_site: 1500                # RQR capped at 1,500 questions per category
+  dev_fraction: 0.05                # held out for model selection, assigned by a hash of the record id
+  max_image_side: 1024              # same as corpus images; the policy sees these during training
+  download_workers: 16
+  filters:
+    min_images: 1
+    max_images: 4
+    min_question_chars: 50
+    max_question_chars: 4000
+    min_answer_chars: 50
+    max_answer_chars: 6000
+    min_answer_pm_score: 1          # pm_score = log2(1 + upvotes) + 1 if accepted; 1 = accepted and not downvoted
+  # Leakage guard: MM-BRIGHT (Abdallah et al., 2026) is built from these 29 StackExchange sites; any question
+  # that is one of its queries is dropped. Domain -> site is <domain>.stackexchange.com unless overridden.
+  mmbright:
+    domains: [academia, apple, askubuntu, aviation, bioacoustics, bioinformatics, biology, bitcoin, chemistry,
+              christianity, crypto, earthscience, economics, gaming, gis, islam, law, math, medicalsciences,
+              philosophy, physics, pm, psychology, quant, quantumcomputing, robotics, salesforce, sustainability, travel]
+    site_overrides:
+      askubuntu: askubuntu.com
+      medicalsciences: health.stackexchange.com   # Medical Sciences SE was health.stackexchange.com in the dump
+      psychology: cogsci.stackexchange.com        # Psychology & Neuroscience SE was cogsci.stackexchange.com
+      # bioacoustics.stackexchange.com opened after the dump; it has no questions to exclude

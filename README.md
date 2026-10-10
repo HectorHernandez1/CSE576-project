@@ -19,10 +19,11 @@ rewriting baseline** (row 2: a zero-shot VLM rewrites the query before the same 
 ```
 mmrqr/common/    data loading, text assembly, embedding, evaluation   (shared by everything)
 mmrqr/index/     captioning, indexing, retrieval                     (box 1)
-mmrqr/train/     GRPO training                                       (box 2, reserved)
+mmrqr/train/     training set builder (stackexchange.py); GRPO later (box 2)
 mmrqr/rewrite/   stage-1 rewriters: prompted-VLM baseline (box 3); MM-RQR policy later
 scripts/index/   01_download_mrmr, 02_caption_images, 03_embed_corpus, 04_build_index
 scripts/rewrite/ 01_prompted_vlm (row 2 baseline), run_prompted_vlm.sh (driver), 02_examples, 03_negation_refusals
+scripts/train/   01_build_stackexchange (training set: questions with images + accepted answer)
 scripts/eval/    eval_stage2 (original or rewritten queries), crosscheck_mteb, write_status
 configs/         index.yaml is the single source of truth for models, prompts, paths
 ```
@@ -231,7 +232,40 @@ Recall@100 agree to 5 decimals (the fork rounds to 5). To repeat it, install the
   --metrics results/Qwen2-VL-2B-Instruct/theorem/dense-Qwen3-Embedding-0.6B/metrics.json
 ```
 
+## Training set: StackExchange questions with images (box 2, step 1)
+
+MRMR has no training split, so the GRPO rewriter trains on StackExchange questions that include images, paired with
+the asker's accepted answer as the positive document. The source is `HuggingFaceH4/stack-exchange-preferences`, the
+dump TongSearch-QR / RQR trained on (they kept text-only posts and at most 1,500 questions per category; we keep the
+posts with images and the same cap per site). Settings are under `training_data:` in `configs/index.yaml`.
+
+```bash
+uv run python scripts/train/01_build_stackexchange.py --list-sites
+uv run python scripts/train/01_build_stackexchange.py --site 3dprinting.stackexchange.com --limit 300   # smoke run
+nohup uv run python scripts/train/01_build_stackexchange.py > logs/build_stackexchange.log 2>&1 &     # all sites + merge
+uv run python scripts/train/01_build_stackexchange.py --merge-only --max-per-site 500                  # re-cut train/dev
+```
+
+A question is kept when it has an accepted answer with `pm_score >= 1` (accepted and not downvoted), 1 to 4 images
+that all download, 50 to 4,000 characters of text, and an answer of 50 to 6,000 characters. Text comes from the post
+HTML with each `<img>` replaced by an `<image N>` placeholder, so records have the MRMR layout
+(`text` + `images[{n, path, sha1, ...}]`) and `text_assembly`, the captioner and `build_content` work on them
+unchanged. The dump has no question titles. Images are fetched from `i.sstatic.net` (where `i.stack.imgur.com`
+moved) and stored by content hash under `data/stackexchange/images/`, downscaled to 1,024 px.
+
+- **Sites:** every non-meta site except Stack Overflow (6.5M questions, mostly code and error screenshots).
+  Estimate from the first parquet shard of each of the 177 sites (Oct 10, 2026): about 53k image+accepted pairs
+  before the text filters, more on the multi-shard sites (math, physics, tex, electronics), 45k under the
+  1,500-per-site cap. Highest yields: blender, mathematica, graphicdesign, ux, puzzling, diy.
+- **Leakage:** MM-BRIGHT is built from 29 StackExchange sites; its 1,541 query post ids (from
+  `mm-bright/MM-BRIGHT` `examples/<domain>.parquet`) are excluded by (site, post id). `psychology` maps to
+  `cogsci.stackexchange.com` and `medicalsciences` to `health.stackexchange.com`, the sites' names in the dump;
+  `bioacoustics` opened after the dump. MRMR's queries come from MMMU-Pro, not StackExchange.
+- **Split:** 5% dev by a hash of the record id (stable across reruns and caps); `train.jsonl` / `dev.jsonl`.
+- Smoke run (3dprinting, 300 rows): 35 candidates, 1 dead image, 34 kept with 56 images, 4 s.
+
 ## Next
 
-- Box 2 (GRPO training of the stage-1 rewriter) reuses `mmrqr/common/embedding.py` and the saved
-  `doc_emb.npy` for the reward; its rewrites plug into `eval_stage2.py --rewrites` exactly like the prompted baseline.
+- Box 2 (GRPO training of the stage-1 rewriter) reuses `mmrqr/common/embedding.py` for the reward (cosine of the
+  rewrite to the accepted answer minus cosine of the original query to it, frozen Qwen3-Embedding-0.6B); its rewrites
+  plug into `eval_stage2.py --rewrites` exactly like the prompted baseline.
