@@ -6,6 +6,13 @@ results/*
 !results/rewrites/
 results/rewrites/*
 !results/rewrites/examples.md
+!results/grpo/
+results/grpo/*
+!results/grpo/*/
+results/grpo/*/*
+!results/grpo/*/report.md
+!results/grpo/*/curves.png
+!results/grpo/*/examples.jsonl
 logs/
 
 # python / uv

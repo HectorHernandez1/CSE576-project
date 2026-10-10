@@ -24,7 +24,7 @@ mmrqr/rewrite/   stage-1 rewriters: prompted-VLM baseline (box 3); MM-RQR policy
 scripts/index/   01_download_mrmr, 02_caption_images, 03_embed_corpus, 04_build_index
 scripts/rewrite/ 01_prompted_vlm (row 2 baseline), run_prompted_vlm.sh (driver), 02_examples, 03_negation_refusals
 scripts/train/   01_build_stackexchange (training set: questions with images + accepted answer)
-scripts/grpo/    01_caption_train_images, 02_train (configs/grpo.yaml -> runs/grpo/<run>/), 03_eval_policy.sh
+scripts/grpo/    01_caption_train_images, 02_train (configs/grpo.yaml -> runs/grpo/<run>/), 03_eval_policy.sh, 04_report_run
 configs/         index.yaml (pipeline, prompts, paths); grpo.yaml (one training run)
 scripts/eval/    eval_stage2 (original or rewritten queries), crosscheck_mteb, write_status
 ```
@@ -291,8 +291,17 @@ uv run python scripts/grpo/01_caption_train_images.py          # captions for th
 uv run python scripts/grpo/02_train.py --smoke                  # 3 tiny steps end to end, ~5 min: proves the loop
 nohup uv run python scripts/grpo/02_train.py > logs/grpo_3b_first.log 2>&1 &     # the real run
 scripts/grpo/03_eval_policy.sh 3b_first                          # rewrite MRMR with the policy, score with 8B and 4B
+uv run python scripts/grpo/04_report_run.py 3b_first --examples 4   # results/grpo/3b_first/report.md + curves.png
 uv run python scripts/grpo/02_train.py --run-name 3b_append --set reward.score=append   # a variant run
 ```
+
+**Report.** `04_report_run.py` writes `results/grpo/<run>/report.md` (committed, like `results/rewrites/examples.md`)
+from the run's own logs: the headline numbers, curves of reward (train and dev), base vs rewrite cosine, KL,
+completion length and clipped ratio, the per-step table, and the best and worst logged rollout of the first and last
+step. With `--examples N` it also rewrites N dev questions with the untrained model and the merged policy (greedy, in
+subprocesses, since vLLM does not free the GPU in-process) and scores both with the training reward, so the same
+question is shown before and after. It only needs the latest checkpoint, so it also works on a run in progress.
+The smoke run's report is at `results/grpo/3b_first_smoke/report.md`.
 
 Two settings TRL 1.14 needs that are easy to miss: `model_init_kwargs: {dtype: bfloat16}` (a model given by name is
 otherwise loaded in float32, which does not fit next to the vLLM engine on 32 GB), and the engine must process images
