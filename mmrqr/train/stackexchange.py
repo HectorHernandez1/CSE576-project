@@ -26,6 +26,8 @@ import hashlib
 import json
 import logging
 import re
+import threading
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -126,6 +128,7 @@ class SiteStats:
     candidates: int = 0  # passed the text filters
     excluded_mmbright: int = 0
     image_failed: int = 0
+    throttled: int = 0  # images still rate-limited (HTTP 429) after the retries; the site is not marked done
     kept: int = 0
     images: int = 0
 
@@ -185,24 +188,78 @@ def rewrite_image_url(url: str) -> str:
     return url
 
 
-def fetch_bytes(url: str, timeout: float = 20.0, max_bytes: int = 20 * 1024 * 1024) -> bytes | None:
+class Throttle:
+    """Request pacing shared by all download workers: at most `rate` requests per second in total, plus a shared
+    pause after an HTTP 429. i.sstatic.net sits behind Cloudflare and answers a burst (16 parallel workers) with a
+    429 challenge page for every request for a minute or two; about 8 requests/s sustained passes (Oct 10, 2026).
+    """
+
+    def __init__(self, rate: float | None):
+        self.min_gap = 1.0 / rate if rate else 0.0
+        self._lock = threading.Lock()
+        self._next = 0.0
+        self._paused_until = 0.0
+
+    def wait(self) -> None:
+        with self._lock:
+            t = max(time.monotonic(), self._next, self._paused_until)
+            self._next = t + self.min_gap
+        delay = t - time.monotonic()
+        if delay > 0:
+            time.sleep(delay)
+
+    def pause(self, seconds: float) -> None:
+        """Hold every worker for `seconds` (the longest pending pause wins)."""
+        with self._lock:
+            self._paused_until = max(self._paused_until, time.monotonic() + seconds)
+
+
+class RateLimited(Exception):
+    """The host kept answering 429 after the retries; the record is skipped and the site left unfinished."""
+
+
+def fetch_bytes(
+    url: str,
+    timeout: float = 20.0,
+    max_bytes: int = 20 * 1024 * 1024,
+    throttle: Throttle | None = None,
+    retries: int = 3,
+    backoff: float = 60.0,
+) -> bytes | None:
+    """The image bytes, or None when the url is dead or not an image. A 429 is not a dead image: the fetch waits
+    `backoff` seconds (doubling each time, shared with the other workers through `throttle`) and retries, and
+    raises RateLimited after `retries` failed retries."""
     req = urllib.request.Request(rewrite_image_url(url), headers={"User-Agent": USER_AGENT})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            ctype = r.headers.get("Content-Type", "")
-            if not ctype.startswith("image/"):
+    for attempt in range(retries + 1):
+        if throttle is not None:
+            throttle.wait()
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                ctype = r.headers.get("Content-Type", "")
+                if not ctype.startswith("image/"):
+                    return None
+                data = r.read(max_bytes + 1)
+                return None if len(data) > max_bytes else data
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
                 return None
-            data = r.read(max_bytes + 1)
-            return None if len(data) > max_bytes else data
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, ValueError):
-        return None
+            hold = backoff * 2**attempt
+            log.warning("429 from %s; pausing downloads %.0f s (retry %d/%d)", req.full_url.split("/")[2], hold, attempt + 1, retries)
+            if throttle is not None:
+                throttle.pause(hold)
+            else:
+                time.sleep(hold)
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+            return None
+    raise RateLimited(url)
 
 
-def materialize_images(rec: dict, images_dir: Path, max_side: int | None) -> bool:
-    """Download the record's images into images_dir. False (and the record untouched) if any image fails."""
+def materialize_images(rec: dict, images_dir: Path, max_side: int | None, throttle: Throttle | None = None) -> bool:
+    """Download the record's images into images_dir. False (and the record untouched) if any image is dead;
+    RateLimited if the host is still throttling after the retries."""
     done = []
     for img in rec["images"]:
-        data = fetch_bytes(img["url"])
+        data = fetch_bytes(img["url"], throttle=throttle)
         if data is None:
             return False
         try:
@@ -279,12 +336,14 @@ def build_site(
     exclude: set[tuple[str, int]],
     max_image_side: int | None = 1024,
     limit: int | None = None,
-    workers: int = 16,
+    workers: int = 4,
+    rate: float | None = 8.0,
 ) -> SiteStats:
     """Write out_dir/<site>.jsonl with every qualifying question whose images all downloaded.
 
     Resumable: records already in the file are kept and their qids skipped; a `.done` marker means the
-    site is complete (unless `limit` is set, which never writes the marker).
+    site is complete (unless `limit` is set, which never writes the marker, or some records were still
+    rate-limited after the retries: a rerun then retries just those).
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / f"{site}.jsonl"
@@ -298,6 +357,13 @@ def build_site(
         return stats
     have: set[int] = {r["qid"] for r in read_jsonl(target)} if target.exists() else set()
     images_dir = out_dir / "images"
+    throttle = Throttle(rate)
+
+    def materialize(rec: dict) -> str:
+        try:
+            return "kept" if materialize_images(rec, images_dir, max_image_side, throttle) else "dead"
+        except RateLimited:
+            return "throttled"
 
     def consider(row: dict) -> dict | None:
         stats.rows += 1
@@ -318,12 +384,13 @@ def build_site(
 
         def flush() -> None:
             nonlocal pending
-            ok = list(pool.map(lambda r: materialize_images(r, images_dir, max_image_side), pending))
-            for rec, good in zip(pending, ok):
-                if good:
+            for rec, status in zip(pending, pool.map(materialize, pending)):
+                if status == "kept":
                     out.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     stats.kept += 1
                     stats.images += len(rec["images"])
+                elif status == "throttled":
+                    stats.throttled += 1
                 else:
                     stats.image_failed += 1
             out.flush()
@@ -338,10 +405,13 @@ def build_site(
                 if stats.rows % 2000 < 4 * workers:
                     log.info("%s: %d rows, %d candidates, %d kept, %d image failures", site, stats.rows, stats.candidates, stats.kept, stats.image_failed)
         flush()
-    if limit is None:
+    if stats.throttled:
+        log.warning("%s: %d questions skipped while rate-limited; not marking the site done, rerun to retry them",
+                    site, stats.throttled)
+    elif limit is None:
         marker.touch()
-    log.info("%s: %d rows -> %d candidates, %d MM-BRIGHT excluded, %d image failures, %d kept (%d images)",
-             site, stats.rows, stats.candidates, stats.excluded_mmbright, stats.image_failed, stats.kept, stats.images)
+    log.info("%s: %d rows -> %d candidates, %d MM-BRIGHT excluded, %d image failures, %d throttled, %d kept (%d images)",
+             site, stats.rows, stats.candidates, stats.excluded_mmbright, stats.image_failed, stats.throttled, stats.kept, stats.images)
     return stats
 
 

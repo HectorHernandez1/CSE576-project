@@ -105,7 +105,9 @@ training_data:
   max_per_site: 1500                # RQR capped at 1,500 questions per category
   dev_fraction: 0.05                # held out for model selection, assigned by a hash of the record id
   max_image_side: 1024              # same as corpus images; the policy sees these during training
-  download_workers: 16
+  # i.sstatic.net (Cloudflare) answers a 16-worker burst with 429 for a minute or two; ~8 requests/s sustained passes.
+  download_workers: 4
+  download_rate: 8                  # image requests per second over all workers; 429s pause everyone and retry
   filters:
     min_images: 1
     max_images: 4

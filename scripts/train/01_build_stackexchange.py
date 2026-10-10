@@ -37,7 +37,8 @@ def main() -> None:
     p.add_argument("--site", nargs="+", default=None, help="sites to build (default: all non-meta sites minus exclude_sites)")
     p.add_argument("--limit", type=int, default=None, help="rows to read per site (smoke runs; no .done marker)")
     p.add_argument("--max-per-site", type=int, default=None, help="default: config training_data.max_per_site")
-    p.add_argument("--workers", type=int, default=None, help="parallel image downloads")
+    p.add_argument("--workers", type=int, default=None, help="parallel image downloads (default: config download_workers)")
+    p.add_argument("--rate", type=float, default=None, help="image requests per second over all workers (default: config download_rate)")
     p.add_argument("--no-merge", action="store_true", help="build per-site files only")
     p.add_argument("--merge-only", action="store_true", help="only rebuild train/dev from existing per-site files")
     p.add_argument("--list-sites", action="store_true")
@@ -75,12 +76,16 @@ def main() -> None:
         for site in sites:
             t1 = time.time()
             s = build_site(site, out_dir, filters, exclude, max_image_side=cfg.get("max_image_side"),
-                           limit=args.limit, workers=args.workers or cfg.get("download_workers", 16))
+                           limit=args.limit, workers=args.workers or cfg.get("download_workers", 4),
+                           rate=args.rate or cfg.get("download_rate", 8.0))
             rows.append((site, s, time.time() - t1))
-        print(f"\n{'site':40s} {'rows':>8s} {'cand':>7s} {'mmb':>5s} {'imgfail':>8s} {'kept':>7s} {'images':>7s} {'sec':>6s}")
+        print(f"\n{'site':40s} {'rows':>8s} {'cand':>7s} {'mmb':>5s} {'imgfail':>8s} {'thrott':>6s} {'kept':>7s} {'images':>7s} {'sec':>6s}")
         for site, s, dt in rows:
-            print(f"{site:40s} {s.rows:8d} {s.candidates:7d} {s.excluded_mmbright:5d} {s.image_failed:8d} {s.kept:7d} {s.images:7d} {dt:6.0f}")
+            print(f"{site:40s} {s.rows:8d} {s.candidates:7d} {s.excluded_mmbright:5d} {s.image_failed:8d} {s.throttled:6d} {s.kept:7d} {s.images:7d} {dt:6.0f}")
         print(f"total kept: {sum(s.kept for _, s, _ in rows)} in {time.time() - t0:.0f} s")
+        throttled = [site for site, s, _ in rows if s.throttled]
+        if throttled:
+            print(f"rate-limited (not marked done, rerun to finish): {len(throttled)} sites: {' '.join(throttled)}")
 
     if args.no_merge or args.limit:
         return

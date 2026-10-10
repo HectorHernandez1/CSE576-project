@@ -1,3 +1,7 @@
+import json
+
+import pytest
+
 from mmrqr.train.stackexchange import (
     Filters,
     answer_text,
@@ -91,3 +95,100 @@ def test_meta_sites_are_recognized():
     assert is_meta_site("academia.meta.stackexchange.com")
     assert is_meta_site("meta.stackoverflow.com") and is_meta_site("meta.stackexchange.com")
     assert not is_meta_site("mathoverflow.net") and not is_meta_site("askubuntu.com")
+
+
+# --------------------------------------------------------------------------- download pacing and 429 handling
+
+
+class _Resp:
+    def __init__(self, data=b"\x89PNG", ctype="image/png"):
+        self.headers = {"Content-Type": ctype}
+        self._data = data
+
+    def read(self, n=-1):
+        return self._data
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def _http_error(code):
+    import urllib.error
+
+    return urllib.error.HTTPError("https://i.sstatic.net/a.png", code, "x", {}, None)
+
+
+def test_throttle_paces_requests_and_shares_pauses(monkeypatch):
+    import time as _time
+
+    from mmrqr.train.stackexchange import Throttle
+
+    t = Throttle(rate=4.0)
+    clock = [100.0]
+    slept = []
+    monkeypatch.setattr(_time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(_time, "sleep", lambda s: (slept.append(s), clock.__setitem__(0, clock[0] + s)))
+    t.wait(); t.wait(); t.wait()
+    assert slept == pytest.approx([0.25, 0.25])  # the first call is free, the next ones are 1/rate apart
+    t.pause(30.0)
+    t.wait()
+    assert slept[-1] == pytest.approx(30.0)
+    assert Throttle(None).min_gap == 0.0
+
+
+def test_fetch_bytes_retries_429_and_gives_up(monkeypatch):
+    import urllib.request
+
+    from mmrqr.train import stackexchange as se
+
+    calls = []
+    answers = [_http_error(429), _http_error(429), _Resp()]
+    def fake_urlopen(req, timeout):
+        calls.append(req.full_url)
+        a = answers.pop(0)
+        if isinstance(a, Exception):
+            raise a
+        return a
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    pauses = []
+    throttle = se.Throttle(None)
+    monkeypatch.setattr(throttle, "pause", lambda s: pauses.append(s))
+    assert se.fetch_bytes("https://i.stack.imgur.com/a.png", throttle=throttle, backoff=10.0) == b"\x89PNG"
+    assert pauses == [10.0, 20.0] and len(calls) == 3 and calls[0] == "https://i.sstatic.net/a.png"
+
+    answers[:] = [_http_error(429)] * 3
+    with pytest.raises(se.RateLimited):
+        se.fetch_bytes("https://x/a.png", throttle=throttle, retries=2, backoff=1.0)
+    answers[:] = [_http_error(404)]
+    assert se.fetch_bytes("https://x/a.png", throttle=throttle) is None  # dead, no retry
+    assert not answers
+
+
+def test_build_site_leaves_rate_limited_site_unfinished(monkeypatch, tmp_path):
+    from mmrqr.train import stackexchange as se
+
+    rows = [_row(qid=1), _row(qid=2), _row(qid=3)]
+    monkeypatch.setattr(se, "iter_site_rows", lambda site, limit=None: iter(rows))
+    outcomes = {1: "ok", 2: "dead", 3: "429"}
+
+    def fake_materialize(rec, images_dir, max_side, throttle=None):
+        o = outcomes[rec["qid"]]
+        if o == "429":
+            raise se.RateLimited("x")
+        if o == "ok":
+            rec["images"] = [{"n": i["n"], "path": "images/a.png", "sha1": "aaa", "url": i["url"]} for i in rec["images"]]
+        return o == "ok"
+    monkeypatch.setattr(se, "materialize_images", fake_materialize)
+    site = "3dprinting.stackexchange.com"
+    s = se.build_site(site, tmp_path, Filters(), set(), workers=2)
+    assert (s.kept, s.image_failed, s.throttled) == (1, 1, 1)
+    assert not (tmp_path / f"{site}.jsonl.done").exists()
+    # rerun: the kept record is skipped, the dead and throttled ones are retried; nothing throttled -> done
+    outcomes[3] = "ok"
+    s = se.build_site(site, tmp_path, Filters(), set(), workers=2)
+    assert (s.kept, s.image_failed, s.throttled) == (2, 1, 0)
+    assert (tmp_path / f"{site}.jsonl.done").exists()
+    assert [json.loads(l)["qid"] for l in open(tmp_path / f"{site}.jsonl")] == [1, 3]
