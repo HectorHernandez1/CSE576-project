@@ -118,6 +118,15 @@ class Filters:
     min_answer_chars: int = 50
     max_answer_chars: int = 6000
     min_answer_pm_score: int = 1  # pm_score = log2(1 + upvotes) (+1 if accepted); 1 = accepted, not downvoted
+    max_aspect_ratio: float | None = 50.0  # Qwen2-VL's processor rejects images over 200:1; these are color strips
+
+
+def extreme_aspect(img: dict, max_ratio: float | None) -> bool:
+    """True when the saved image (record with width/height) is too elongated for the VLM processors."""
+    if not max_ratio:
+        return False
+    w, h = img.get("width") or 0, img.get("height") or 0
+    return min(w, h) <= 0 or max(w, h) / min(w, h) > max_ratio
 
 
 @dataclass
@@ -254,9 +263,10 @@ def fetch_bytes(
     raise RateLimited(url)
 
 
-def materialize_images(rec: dict, images_dir: Path, max_side: int | None, throttle: Throttle | None = None) -> bool:
-    """Download the record's images into images_dir. False (and the record untouched) if any image is dead;
-    RateLimited if the host is still throttling after the retries."""
+def materialize_images(rec: dict, images_dir: Path, max_side: int | None, throttle: Throttle | None = None,
+                       max_aspect_ratio: float | None = None) -> bool:
+    """Download the record's images into images_dir. False (and the record untouched) if any image is dead or
+    too elongated for the VLM; RateLimited if the host is still throttling after the retries."""
     done = []
     for img in rec["images"]:
         data = fetch_bytes(img["url"], throttle=throttle)
@@ -266,6 +276,9 @@ def materialize_images(rec: dict, images_dir: Path, max_side: int | None, thrott
             saved = save_image(data, images_dir, max_side)
         except Exception as e:  # unreadable image
             log.debug("%s image %d unreadable: %s", rec["id"], img["n"], e)
+            return False
+        if extreme_aspect(saved, max_aspect_ratio):
+            log.debug("%s image %d is %dx%d, too elongated", rec["id"], img["n"], saved["width"], saved["height"])
             return False
         done.append({"n": img["n"], **saved, "url": img["url"]})
     rec["images"] = done
@@ -376,7 +389,7 @@ def build_site(
 
     def materialize(rec: dict) -> str:
         try:
-            return "kept" if materialize_images(rec, images_dir, max_image_side, throttle) else "dead"
+            return "kept" if materialize_images(rec, images_dir, max_image_side, throttle, filters.max_aspect_ratio) else "dead"
         except RateLimited:
             return "throttled"
 
@@ -462,6 +475,7 @@ class MergeStats:
     per_site: dict[str, int] = field(default_factory=dict)
     train: int = 0
     dev: int = 0
+    dropped: int = 0  # records with an image too elongated for the VLM (built before the filter existed)
 
 
 def merge_sites(
@@ -470,9 +484,11 @@ def merge_sites(
     max_per_site: int | None,
     dev_fraction: float,
     seed: int = 0,
+    max_aspect_ratio: float | None = None,
 ) -> MergeStats:
     """Concatenate the per-site files into train.jsonl / dev.jsonl, taking at most max_per_site questions per
-    site (chosen by a seeded shuffle of the site's records, so reruns pick the same ones)."""
+    site (chosen by a seeded shuffle of the site's records, so reruns pick the same ones). Records with an
+    image over max_aspect_ratio are dropped first."""
     import random
 
     stats = MergeStats()
@@ -483,6 +499,9 @@ def merge_sites(
                 log.warning("%s: no file, skipping", site)
                 continue
             recs = read_jsonl(path)
+            usable = [r for r in recs if not any(extreme_aspect(i, max_aspect_ratio) for i in r["images"])]
+            stats.dropped += len(recs) - len(usable)
+            recs = usable
             if max_per_site is not None and len(recs) > max_per_site:
                 random.Random(f"{seed}:{site}").shuffle(recs)
                 recs = sorted(recs[:max_per_site], key=lambda r: r["qid"])

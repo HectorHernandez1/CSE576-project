@@ -91,8 +91,10 @@ def main() -> None:
 
     if args.no_merge or args.limit:
         return
-    m = merge_sites(out_dir, sites, args.max_per_site or cfg.get("max_per_site"), cfg["dev_fraction"])
-    print(f"\nmerged {len(m.per_site)} sites -> train {m.train}, dev {m.dev} (cap {args.max_per_site or cfg.get('max_per_site')} per site)")
+    m = merge_sites(out_dir, sites, args.max_per_site or cfg.get("max_per_site"), cfg["dev_fraction"],
+                    max_aspect_ratio=cfg["filters"].get("max_aspect_ratio"))
+    print(f"\nmerged {len(m.per_site)} sites -> train {m.train}, dev {m.dev} (cap {args.max_per_site or cfg.get('max_per_site')} per site, "
+          f"{m.dropped} dropped for an image over {cfg['filters'].get('max_aspect_ratio')}:1)")
     for site, n in sorted(m.per_site.items(), key=lambda x: -x[1])[:15]:
         print(f"  {site:40s} {n:6d}")
     print(f"written under {out_dir}")

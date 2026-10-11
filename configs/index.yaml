@@ -116,6 +116,7 @@ training_data:
     min_answer_chars: 50
     max_answer_chars: 6000
     min_answer_pm_score: 1          # pm_score = log2(1 + upvotes) + 1 if accepted; 1 = accepted and not downvoted
+    max_aspect_ratio: 50            # drop questions with an image more elongated than this (color strips; Qwen2-VL rejects >200:1)
   # Leakage guard: MM-BRIGHT (Abdallah et al., 2026) is built from these 29 StackExchange sites; any question
   # that is one of its queries is dropped. Domain -> site is <domain>.stackexchange.com unless overridden.
   mmbright:

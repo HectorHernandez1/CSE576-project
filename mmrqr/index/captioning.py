@@ -85,6 +85,22 @@ class VLLMCaptioner:
         outputs = self.llm.generate(inputs, self.sampling, use_tqdm=False)
         return [o.outputs[0].text.strip() for o in outputs]
 
+    def caption_or_none(self, images: list[Image.Image]) -> list[str | None]:
+        """Like `caption`, but an image the processor rejects (e.g. an aspect ratio over 200:1) gets None instead
+        of failing the whole batch: the batch is retried one image at a time."""
+        try:
+            return list(self.caption(images))
+        except ValueError as e:
+            log.warning("batch of %d rejected by the processor (%s); captioning one at a time", len(images), str(e)[:120])
+        out: list[str | None] = []
+        for im in images:
+            try:
+                out.append(self.caption([im])[0])
+            except ValueError as e:
+                log.warning("skipping %dx%d image: %s", im.width, im.height, str(e)[:120])
+                out.append(None)
+        return out
+
     def caption_paths(
         self,
         items: list[tuple[str, Path]],
@@ -106,11 +122,11 @@ class VLLMCaptioner:
                     log.warning("skipping unreadable image %s: %s", p, e)
             if not images:
                 continue
-            captions = self.caption(images)
+            captions = self.caption_or_none(images)
             cache.add_many(
                 {"sha1": sha1, "path": str(p), "caption": c, "model": self.model, "prompt": self.prompt_text}
-                for (sha1, p), c in zip(kept, captions)
+                for (sha1, p), c in zip(kept, captions) if c is not None
             )
-            done += len(kept)
+            done += sum(c is not None for c in captions)
             log.info("captioned %d/%d", done, len(todo))
         return done

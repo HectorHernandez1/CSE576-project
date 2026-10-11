@@ -174,7 +174,7 @@ def test_build_site_leaves_rate_limited_site_unfinished(monkeypatch, tmp_path):
     monkeypatch.setattr(se, "iter_site_rows", lambda site, limit=None: iter(rows))
     outcomes = {1: "ok", 2: "dead", 3: "429"}
 
-    def fake_materialize(rec, images_dir, max_side, throttle=None):
+    def fake_materialize(rec, images_dir, max_side, throttle=None, max_aspect_ratio=None):
         o = outcomes[rec["qid"]]
         if o == "429":
             raise se.RateLimited("x")
@@ -202,7 +202,7 @@ def test_build_site_samples_a_capped_site_before_downloading(monkeypatch, tmp_pa
     monkeypatch.setattr(se, "iter_site_rows", lambda site, limit=None: scans.append(site) or iter(rows))
     fetched = []
 
-    def fake_materialize(rec, images_dir, max_side, throttle=None):
+    def fake_materialize(rec, images_dir, max_side, throttle=None, max_aspect_ratio=None):
         fetched.append(rec["qid"])
         if rec["qid"] == 7:
             return False
@@ -225,3 +225,22 @@ def test_build_site_samples_a_capped_site_before_downloading(monkeypatch, tmp_pa
     s3 = se.build_site(site, tmp_path, Filters(), set(), workers=2, max_records=3)
     assert (s3.kept, len(scans)) == (3, n_scans)
     assert (tmp_path / f"{site}.jsonl.done").exists()
+
+
+def test_elongated_images_are_rejected_at_download_and_at_merge(monkeypatch, tmp_path):
+    from mmrqr.train import stackexchange as se
+
+    assert se.extreme_aspect({"width": 1024, "height": 8}, 50) and not se.extreme_aspect({"width": 1024, "height": 8}, None)
+    assert not se.extreme_aspect({"width": 1024, "height": 768}, 50)
+    monkeypatch.setattr(se, "fetch_bytes", lambda url, throttle=None: b"x")
+    saved = {"path": "images/a.png", "sha1": "a", "width": 256, "height": 1}
+    monkeypatch.setattr(se, "save_image", lambda data, d, side: dict(saved))
+    rec = {"id": "x-1", "images": [{"n": 1, "url": "https://i/a.png"}]}
+    assert se.materialize_images(dict(rec), tmp_path, 1024, max_aspect_ratio=50) is False
+    assert se.materialize_images(dict(rec), tmp_path, 1024) is True
+    site = "3dprinting.stackexchange.com"
+    good = {"id": "x-2", "qid": 2, "text": "t", "images": [{"n": 1, "path": "images/b.png", "sha1": "b", "width": 640, "height": 480}]}
+    bad = {"id": "x-3", "qid": 3, "text": "t", "images": [dict(saved, n=1)]}
+    (tmp_path / f"{site}.jsonl").write_text(json.dumps(good) + "\n" + json.dumps(bad) + "\n")
+    m = se.merge_sites(tmp_path, [site], None, 0.0, max_aspect_ratio=50)
+    assert (m.train, m.dev, m.dropped, m.per_site[site]) == (1, 0, 1, 1)
