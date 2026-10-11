@@ -70,12 +70,15 @@ class EmbeddingReward:
         """Embed each example's answer and original query once; cache to an .npz keyed by example_id."""
         examples = [e for e in examples if e["example_id"] not in self.answer_emb]
         if cache and cache.exists():
-            z = np.load(cache, allow_pickle=False)
-            for i, eid in enumerate(z["ids"]):
-                self.answer_emb[str(eid)] = z["answer_emb"][i]
-                self.base_cos[str(eid)] = float(z["base_cos"][i])
+            # Read each array once: an NpzFile re-reads the whole array on every `z[key]`, and a row view keeps
+            # that copy alive, so indexing inside the loop grew by ~150 MB per example and OOM-killed the run.
+            with np.load(cache, allow_pickle=False) as z:
+                ids, answer_emb, base_cos = z["ids"], z["answer_emb"], z["base_cos"]
+            for eid, a, c in zip(ids, answer_emb, base_cos):
+                self.answer_emb[str(eid)] = a
+                self.base_cos[str(eid)] = float(c)
             examples = [e for e in examples if e["example_id"] not in self.answer_emb]
-            log.info("reward targets: %d loaded from %s, %d to compute", len(z["ids"]), cache, len(examples))
+            log.info("reward targets: %d loaded from %s, %d to compute", len(ids), cache, len(examples))
         if examples:
             answers = self.embedder.encode_docs([e["answer"] for e in examples])
             originals = self.embedder.encode_queries([e["original_query"] for e in examples], self.instruction)

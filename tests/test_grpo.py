@@ -89,6 +89,30 @@ def test_reward_is_cosine_gain_over_original_query(tmp_path):
     assert reward2.base_cos["e1"] == pytest.approx(base)
 
 
+def test_cache_reads_each_array_once(tmp_path, monkeypatch):
+    """`z[key]` on an NpzFile re-reads the array from disk; reading per example made the real run grow ~150 MB
+    per row and OOM. Each key must be read once however many examples the cache holds."""
+    emb = FakeEmbedder()
+    ex = [{"example_id": f"e{i}", "original_query": "raft brim", "answer": f"raft adhesion {i}"} for i in range(50)]
+    EmbeddingReward(emb, "inst").precompute(ex, cache=tmp_path / "targets.npz")
+
+    reads = {}
+    real_load = np.load
+
+    class Counting:
+        def __init__(self, z): self.z = z
+        def __getitem__(self, k):
+            reads[k] = reads.get(k, 0) + 1
+            return self.z[k]
+        def __enter__(self): return self
+        def __exit__(self, *a): self.z.close()
+
+    monkeypatch.setattr(np, "load", lambda *a, **k: Counting(real_load(*a, **k)))
+    reward = EmbeddingReward(emb, "inst")
+    assert reward.precompute(ex, cache=tmp_path / "targets.npz") == 0
+    assert len(reward.answer_emb) == 50 and all(n == 1 for n in reads.values()), reads
+
+
 def test_reward_append_mode_and_lazy_targets():
     emb = FakeEmbedder()
     reward = EmbeddingReward(emb, "inst", score="append")

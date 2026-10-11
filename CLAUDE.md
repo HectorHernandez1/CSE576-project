@@ -13,7 +13,7 @@ run (kept current by `scripts/eval/write_status.py`). The proposal and its facts
 ## Where we are (Oct 10, 2026) and what to do next, in order
 
 1. **Build the training set** (code is done, tested, never run in full):
-   `nohup uv run python scripts/train/01_build_stackexchange.py > logs/build_stackexchange.log 2>&1 &`
+   `scripts/launch.sh build_stackexchange uv run python scripts/train/01_build_stackexchange.py`
    Smoke it first with `--site 3dprinting.stackexchange.com --limit 300`. Expect ~45k pairs and ~70k images
    under `data/stackexchange/`; per-site files resume, so a crash just needs a rerun. When done, add the per-site
    table and totals to the README's "Training set" section and run `write_status.py`.
@@ -29,6 +29,10 @@ run (kept current by `scripts/eval/write_status.py`). The proposal and its facts
 
 ## Rules that stay
 
+- **Launch every long job with `scripts/launch.sh <name> <command>`**, never bare `nohup ... &`. It puts the job
+  in its own systemd scope with a RAM cap (default 48 GB), so a job that runs out of memory dies alone instead
+  of taking the terminal, the Claude session and the other jobs with it (Oct 11 2026: the trainer, the build and the session died together).
+  `systemctl --user list-units 'mmrqr-*'` shows what runs; `systemctl --user stop mmrqr-<name>` kills one.
 - `configs/index.yaml` is the single source of truth; no hardcoded models, prompts or paths in scripts.
 - Layering (`tests/test_layering.py`): `index`, `train`, `rewrite` import `common` only (scripts may import anything); `train` and `rewrite`
   never import each other. Shared code goes to `common`.

@@ -143,7 +143,7 @@ with at most 1,024 new tokens (the paper did not cap length; its 2B rewrites ave
 uv run python scripts/rewrite/01_prompted_vlm.py --model Qwen/Qwen2-VL-2B-Instruct --subset knowledge theorem negation design traffic
 uv run python scripts/eval/eval_stage2.py --rewrites results/rewrites/Qwen2-VL-2B-Instruct \
     --rewrite-mode replace append --embedder Qwen/Qwen3-Embedding-4B --batch-size 8
-nohup scripts/rewrite/run_prompted_vlm.sh > logs/driver_rewrite.log 2>&1 &   # all three rewriters, both modes
+scripts/launch.sh driver_rewrite scripts/rewrite/run_prompted_vlm.sh          # all three rewriters, both modes
 ```
 
 Rewrites are `results/rewrites/<model>/<subset>.jsonl` (`{"query_id", "text", "finish_reason", "n_tokens"}`),
@@ -243,7 +243,7 @@ posts with images and the same cap per site). Settings are under `training_data:
 ```bash
 uv run python scripts/train/01_build_stackexchange.py --list-sites
 uv run python scripts/train/01_build_stackexchange.py --site 3dprinting.stackexchange.com --limit 300   # smoke run
-nohup uv run python scripts/train/01_build_stackexchange.py > logs/build_stackexchange.log 2>&1 &     # all sites + merge
+scripts/launch.sh build_stackexchange uv run python scripts/train/01_build_stackexchange.py        # all sites + merge
 uv run python scripts/train/01_build_stackexchange.py --merge-only --max-per-site 500                  # re-cut train/dev
 ```
 
@@ -293,7 +293,7 @@ the adapter is merged into the base weights so the policy loads in vLLM like any
 ```bash
 uv run python scripts/grpo/01_caption_train_images.py          # captions for the training images (shared cache)
 uv run python scripts/grpo/02_train.py --smoke                  # 3 tiny steps end to end, ~5 min: proves the loop
-nohup uv run python scripts/grpo/02_train.py > logs/grpo_3b_first.log 2>&1 &     # the real run
+scripts/launch.sh grpo_3b_first uv run python scripts/grpo/02_train.py             # the real run
 scripts/grpo/03_eval_policy.sh 3b_first                          # rewrite MRMR with the policy, score with 8B and 4B
 uv run python scripts/grpo/04_report_run.py 3b_first --examples 4   # results/grpo/3b_first/report.md + curves.png
 uv run python scripts/grpo/02_train.py --run-name 3b_append --set reward.score=append   # a variant run
