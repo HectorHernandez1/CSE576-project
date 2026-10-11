@@ -6,7 +6,8 @@
     uv run python scripts/train/01_build_stackexchange.py                                                   # all sites, then merge
 
 Per-site files are resumable (data/stackexchange/<site>.jsonl + .done); the merge into train.jsonl / dev.jsonl
-reruns from them every time. Images land in data/stackexchange/images/<sha1>.<ext>.
+reruns from them every time. Images land in data/stackexchange/images/<sha1>.<ext>. Each site is scanned in full
+(text only), then images are fetched for a seeded random sample of its candidates until max_per_site are kept.
 """
 
 from __future__ import annotations
@@ -36,7 +37,7 @@ def main() -> None:
     p.add_argument("--out-dir", default=None, help="default: config training_data.out_dir")
     p.add_argument("--site", nargs="+", default=None, help="sites to build (default: all non-meta sites minus exclude_sites)")
     p.add_argument("--limit", type=int, default=None, help="rows to read per site (smoke runs; no .done marker)")
-    p.add_argument("--max-per-site", type=int, default=None, help="default: config training_data.max_per_site")
+    p.add_argument("--max-per-site", type=int, default=None, help="questions kept per site (default: config training_data.max_per_site)")
     p.add_argument("--workers", type=int, default=None, help="parallel image downloads (default: config download_workers)")
     p.add_argument("--rate", type=float, default=None, help="image requests per second over all workers (default: config download_rate)")
     p.add_argument("--no-merge", action="store_true", help="build per-site files only")
@@ -71,13 +72,14 @@ def main() -> None:
         exclude = load_mmbright_ids(mb["domains"], mb.get("site_overrides", {}))
         log.info("MM-BRIGHT exclusion set: %d (site, qid) pairs", len(exclude))
         filters = Filters(**cfg["filters"])
+        cap = args.max_per_site or cfg.get("max_per_site")
         rows = []
         t0 = time.time()
         for site in sites:
             t1 = time.time()
             s = build_site(site, out_dir, filters, exclude, max_image_side=cfg.get("max_image_side"),
                            limit=args.limit, workers=args.workers or cfg.get("download_workers", 4),
-                           rate=args.rate or cfg.get("download_rate", 8.0))
+                           rate=args.rate or cfg.get("download_rate", 8.0), max_records=cap)
             rows.append((site, s, time.time() - t1))
         print(f"\n{'site':40s} {'rows':>8s} {'cand':>7s} {'mmb':>5s} {'imgfail':>8s} {'thrott':>6s} {'kept':>7s} {'images':>7s} {'sec':>6s}")
         for site, s, dt in rows:

@@ -257,6 +257,10 @@ Cloudflare and answers a burst of parallel downloads with a 429 challenge page f
 run, at 16 workers, lost 30 to 90% of each site's questions that way), so downloads are paced
 (`training_data.download_rate`, 8 requests/s over 4 workers), a 429 pauses every worker and retries with doubling
 backoff, and a site that still had throttled questions is not marked done, so a rerun retries just those.
+Each site is scanned in full first (text only, 1,000 to 2,000 rows/s), then images are fetched for a seeded random
+sample of its candidates until 1,500 are kept, so a big site costs only the images it contributes: the first run
+fetched every image of a site before the merge applied the cap and spent 85 min on electronics (14k questions kept,
+1,500 used), which would have made the full build a multi-day job.
 
 - **Sites:** every non-meta site except Stack Overflow (6.5M questions, mostly code and error screenshots).
   Estimate from the first parquet shard of each of the 177 sites (Oct 10, 2026): about 53k image+accepted pairs

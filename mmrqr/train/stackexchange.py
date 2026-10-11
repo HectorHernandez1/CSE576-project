@@ -338,24 +338,39 @@ def build_site(
     limit: int | None = None,
     workers: int = 4,
     rate: float | None = 8.0,
+    max_records: int | None = None,
+    seed: int = 0,
 ) -> SiteStats:
-    """Write out_dir/<site>.jsonl with every qualifying question whose images all downloaded.
+    """Write out_dir/<site>.jsonl with qualifying questions whose images all downloaded.
+
+    Without `max_records` every qualifying question is kept, images downloaded as the dump is scanned. With it
+    the site is scanned first (text only, no downloads), the candidates are shuffled with a seed, and images are
+    fetched in that order until `max_records` questions are kept, so a big site costs only the images it
+    contributes to the training set (the merge caps at the same number).
 
     Resumable: records already in the file are kept and their qids skipped; a `.done` marker means the
     site is complete (unless `limit` is set, which never writes the marker, or some records were still
     rate-limited after the retries: a rerun then retries just those).
     """
+    import random
+
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / f"{site}.jsonl"
     marker = out_dir / f"{site}.jsonl.done"
     stats = SiteStats()
+    have: dict[int, int] = {}  # qid -> number of images, for the records already in the file
+    if target.exists():
+        have = {r["qid"]: len(r["images"]) for r in read_jsonl(target)}
+        stats.kept = len(have)
+        stats.images = sum(have.values())
     if marker.exists() and limit is None:
-        recs = read_jsonl(target)
-        stats.kept = len(recs)
-        stats.images = sum(len(r["images"]) for r in recs)
         log.info("%s: already done (%d records), skipping", site, stats.kept)
         return stats
-    have: set[int] = {r["qid"] for r in read_jsonl(target)} if target.exists() else set()
+    if max_records is not None and stats.kept >= max_records and limit is None:
+        log.info("%s: already has %d records (cap %d), marking done", site, stats.kept, max_records)
+        marker.touch()
+        return stats
+    stats.kept = stats.images = 0  # recounted below as the scan passes the records we already have
     images_dir = out_dir / "images"
     throttle = Throttle(rate)
 
@@ -369,6 +384,7 @@ def build_site(
         stats.rows += 1
         if int(row["qid"]) in have:
             stats.kept += 1
+            stats.images += have[int(row["qid"])]
             return None
         rec = select_pair(row, site, filters)
         if rec is None:
@@ -379,12 +395,15 @@ def build_site(
             return None
         return rec
 
-    pending: list[dict] = []
+    def progress() -> None:
+        log.info("%s: %d rows, %d candidates, %d kept, %d image failures", site, stats.rows, stats.candidates,
+                 stats.kept, stats.image_failed)
+
+    batch = 4 * workers
     with open(target, "a") as out, ThreadPoolExecutor(max_workers=workers) as pool:
 
-        def flush() -> None:
-            nonlocal pending
-            for rec, status in zip(pending, pool.map(materialize, pending)):
+        def fetch(recs: list[dict]) -> None:
+            for rec, status in zip(recs, pool.map(materialize, recs)):
                 if status == "kept":
                     out.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     stats.kept += 1
@@ -394,17 +413,31 @@ def build_site(
                 else:
                     stats.image_failed += 1
             out.flush()
-            pending = []
 
-        for row in iter_site_rows(site, limit):
-            rec = consider(row)
-            if rec is not None:
-                pending.append(rec)
-            if len(pending) >= 4 * workers:
-                flush()
-                if stats.rows % 2000 < 4 * workers:
-                    log.info("%s: %d rows, %d candidates, %d kept, %d image failures", site, stats.rows, stats.candidates, stats.kept, stats.image_failed)
-        flush()
+        if max_records is None:
+            pending: list[dict] = []
+            for row in iter_site_rows(site, limit):
+                rec = consider(row)
+                if rec is not None:
+                    pending.append(rec)
+                if len(pending) >= batch:
+                    fetch(pending)
+                    pending = []
+                    if stats.rows % 2000 < batch:
+                        progress()
+            fetch(pending)
+        else:
+            candidates = [rec for row in iter_site_rows(site, limit) if (rec := consider(row)) is not None]
+            random.Random(f"{seed}:{site}").shuffle(candidates)
+            log.info("%s: %d rows -> %d candidates, %d already kept; fetching images until %d kept",
+                     site, stats.rows, stats.candidates, stats.kept, max_records)
+            cursor = 0
+            while cursor < len(candidates) and stats.kept < max_records:
+                chunk = candidates[cursor:cursor + min(batch, max_records - stats.kept)]
+                cursor += len(chunk)
+                fetch(chunk)
+                if cursor % (10 * batch) < batch:
+                    progress()
     if stats.throttled:
         log.warning("%s: %d questions skipped while rate-limited; not marking the site done, rerun to retry them",
                     site, stats.throttled)

@@ -102,7 +102,7 @@ training_data:
   out_dir: data/stackexchange
   # Every non-meta site except these. Stack Overflow is 6.5M questions of code and error screenshots, off-domain.
   exclude_sites: [Stackoverflow.com]
-  max_per_site: 1500                # RQR capped at 1,500 questions per category
+  max_per_site: 1500                # RQR capped at 1,500 questions per category; the builder stops fetching images there
   dev_fraction: 0.05                # held out for model selection, assigned by a hash of the record id
   max_image_side: 1024              # same as corpus images; the policy sees these during training
   # i.sstatic.net (Cloudflare) answers a 16-worker burst with 429 for a minute or two; ~8 requests/s sustained passes.

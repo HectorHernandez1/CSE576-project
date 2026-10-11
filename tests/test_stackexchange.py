@@ -192,3 +192,36 @@ def test_build_site_leaves_rate_limited_site_unfinished(monkeypatch, tmp_path):
     assert (s.kept, s.image_failed, s.throttled) == (2, 1, 0)
     assert (tmp_path / f"{site}.jsonl.done").exists()
     assert [json.loads(l)["qid"] for l in open(tmp_path / f"{site}.jsonl")] == [1, 3]
+
+
+def test_build_site_samples_a_capped_site_before_downloading(monkeypatch, tmp_path):
+    from mmrqr.train import stackexchange as se
+
+    rows = [_row(qid=q) for q in range(1, 11)]
+    scans = []
+    monkeypatch.setattr(se, "iter_site_rows", lambda site, limit=None: scans.append(site) or iter(rows))
+    fetched = []
+
+    def fake_materialize(rec, images_dir, max_side, throttle=None):
+        fetched.append(rec["qid"])
+        if rec["qid"] == 7:
+            return False
+        rec["images"] = [{"n": i["n"], "path": "images/a.png", "sha1": "aaa", "url": i["url"]} for i in rec["images"]]
+        return True
+    monkeypatch.setattr(se, "materialize_images", fake_materialize)
+    site = "3dprinting.stackexchange.com"
+    s = se.build_site(site, tmp_path, Filters(), set(), workers=2, max_records=3)
+    assert (s.rows, s.candidates, s.kept) == (10, 10, 3)
+    assert len(fetched) == 3 + (1 if 7 in fetched else 0)  # only the sample is downloaded, not the site
+    assert (tmp_path / f"{site}.jsonl.done").exists()
+    kept = [json.loads(l)["qid"] for l in open(tmp_path / f"{site}.jsonl")]
+    assert len(kept) == 3 and kept != [1, 2, 3]  # a seeded shuffle, not the first rows of the dump
+    # the same seed picks the same sample on a fresh run
+    s2 = se.build_site(site, tmp_path / "again", Filters(), set(), workers=2, max_records=3)
+    assert [json.loads(l)["qid"] for l in open(tmp_path / "again" / f"{site}.jsonl")] == kept
+    # a file that already holds the cap is marked done without scanning the dump again
+    (tmp_path / f"{site}.jsonl.done").unlink()
+    n_scans = len(scans)
+    s3 = se.build_site(site, tmp_path, Filters(), set(), workers=2, max_records=3)
+    assert (s3.kept, len(scans)) == (3, n_scans)
+    assert (tmp_path / f"{site}.jsonl.done").exists()
