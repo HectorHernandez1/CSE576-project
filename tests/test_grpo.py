@@ -146,3 +146,25 @@ def test_vllm_engine_gets_the_processor_budget_and_image_limit(monkeypatch):
     assert calls == [{"model": "m", "gpu_memory_utilization": 0.35, "mm_processor_kwargs": {"max_pixels": 1003520},
                       "limit_mm_per_prompt": {"image": 4}}]
     assert not hasattr(vg.LLM._mmrqr_original, "_mmrqr_original")  # the original, not a stacked wrapper
+
+
+def test_policy_processor_pads_on_the_left_like_the_trainer():
+    from mmrqr.train.grpo.run import load_processor
+
+    class Tok:
+        padding_side = "right"
+
+    class Proc:
+        def __init__(self):
+            self.tokenizer = Tok()
+
+    calls = []
+
+    class AutoProcessor:
+        @staticmethod
+        def from_pretrained(model, **kw):
+            calls.append((model, kw))
+            return Proc()
+    proc = load_processor(AutoProcessor, {"model": "m", "max_pixels": 1000})
+    assert calls == [("m", {"max_pixels": 1000, "padding_side": "left", "truncation_side": "left"})]
+    assert proc.tokenizer.padding_side == "left"

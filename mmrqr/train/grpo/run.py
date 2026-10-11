@@ -73,6 +73,22 @@ def patch_vllm_engine(extra: dict) -> None:
     vg.LLM = LLM
 
 
+def load_processor(AutoProcessor, policy: dict):
+    """The policy's processor with the trainer's padding convention.
+
+    TRL left-pads the prompt ids it generates from, but re-runs our processor (with `padding=True`) to get the
+    multimodal tensors; the per-token image map it returns (`mm_token_type_ids`) is padded on the processor's
+    side, right for Qwen, so it shifts off the ids whenever the prompts in a batch differ in length and the
+    model's rotary positions fail with a shape mismatch. TRL sets left padding only when it loads the processor
+    itself, so we do the same here.
+    """
+    processor = AutoProcessor.from_pretrained(policy["model"], max_pixels=policy.get("max_pixels"),
+                                              padding_side="left", truncation_side="left")
+    tokenizer = getattr(processor, "tokenizer", processor)
+    tokenizer.padding_side = "left"
+    return processor
+
+
 def train(cfg: dict, index_cfg: dict, smoke: bool = False, resume: bool = False) -> Path:
     """Train one run; returns the merged-model directory. Heavy imports happen here, not at module load."""
     os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")  # see index/captioning.py
@@ -114,7 +130,7 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
     grpo = smoke_overrides(cfg["grpo"]) if smoke else cfg["grpo"]
     args = GRPOConfig(output_dir=str(run_dir / "checkpoints"), run_name=cfg["run_name"], **grpo)
     policy = cfg["policy"]
-    processor = AutoProcessor.from_pretrained(policy["model"], max_pixels=policy.get("max_pixels"))
+    processor = load_processor(AutoProcessor, policy)
     trainer = GRPOTrainer(
         model=policy["model"],
         reward_funcs=[reward],
