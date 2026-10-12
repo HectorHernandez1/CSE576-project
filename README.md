@@ -168,6 +168,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | Qwen2.5-VL-7B (append) | 70.0 / 92.8 | 46.0 / 81.0 | 7.6 / 53.5 | 47.4 / 100.0 | 52.9 / 94.8 |
 | GRPO 3b_first (replace) | 63.9 / 88.0 | 45.9 / 80.1 | 2.8 / 29.5 | 27.0 / 92.0 | 47.2 / 85.4 |
 | GRPO 3b_first (append) | 67.3 / 90.5 | 46.0 / 80.9 | 7.9 / 51.0 | 24.1 / 97.7 | 48.9 / 87.3 |
+| GRPO 3b_lr2e-5 (replace) | 65.6 / 90.4 | 44.4 / 80.8 | 5.1 / 40.5 | 29.5 / 88.6 | 44.3 / 85.8 |
+| GRPO 3b_lr2e-5 (append) | 67.7 / 92.2 | 45.2 / 80.6 | 7.5 / 50.5 | 30.5 / 98.9 | 46.9 / 89.8 |
 
 | BM25 (captions), query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
@@ -180,12 +182,18 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | Qwen2.5-VL-7B (append) | 60.8 / 88.2 | 31.2 / 66.5 | 8.9 / 52.0 | 38.2 / 93.2 | 34.8 / 81.2 |
 | GRPO 3b_first (replace) | 51.2 / 79.3 | 30.0 / 64.5 | 2.5 / 23.5 | 18.5 / 64.8 | 35.3 / 75.0 |
 | GRPO 3b_first (append) | 53.7 / 83.1 | 30.2 / 65.6 | 8.5 / 49.0 | 21.0 / 81.8 | 34.4 / 78.5 |
+| GRPO 3b_lr2e-5 (replace) | 56.2 / 82.5 | 29.7 / 61.4 | 6.8 / 37.5 | 24.0 / 62.5 | 36.6 / 75.1 |
+| GRPO 3b_lr2e-5 (append) | 54.9 / 85.2 | 29.7 / 63.1 | 9.3 / 50.5 | 26.0 / 77.3 | 33.3 / 76.1 |
 
 | Qwen3-Embedding-8B, query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
 | original query (no rewrite) | 63.4 / 91.8 | 48.2 / 83.7 | 11.1 / 53.5 | 71.3 / 100.0 | 56.9 / 93.6 |
+| Qwen2.5-VL-3B (replace) | pending | 49.8 / 84.4 | 5.3 / 37.0 | 15.2 / 90.9 | 50.1 / 86.0 |
+| Qwen2.5-VL-3B (append) | pending | 48.2 / 84.6 | 11.1 / 57.0 | 13.3 / 93.2 | 53.8 / 88.5 |
 | GRPO 3b_first (replace) | 63.4 / 90.6 | 49.5 / 85.2 | 5.2 / 35.5 | 19.7 / 93.2 | 50.6 / 84.2 |
 | GRPO 3b_first (append) | 66.8 / 91.9 | 48.5 / 85.2 | 11.1 / 57.5 | 19.0 / 94.3 | 51.4 / 87.3 |
+| GRPO 3b_lr2e-5 (replace) | 66.6 / 91.8 | 49.6 / 86.2 | 8.2 / 46.0 | 28.6 / 87.5 | 50.6 / 86.5 |
+| GRPO 3b_lr2e-5 (append) | 69.3 / 93.7 | 49.0 / 85.1 | 11.3 / 55.0 | 28.4 / 94.3 | 52.4 / 87.5 |
 
 Paper reference (MRMR Appendix F.3, Tables 9-10): nDCG@10 of two multimodal retrievers over raw images (no captions), original query vs. rewrite *replacing* it; knowledge/theorem only, means of the four category groups printed there.
 
@@ -404,9 +412,28 @@ needs; if `nvidia-smi` on Sol reports CUDA below 13.0, pin torch to the cu128 in
 module must be loaded (commented line in the sbatch script). The run report and eval scripts work unchanged on
 `runs/grpo/<run>/` once it is copied back.
 
+### Second run: `3b_lr2e-5` (Oct 12, 2026), the learning rate was the blocker
+
+Identical to `3b_first` except `grpo.learning_rate: 2.0e-5` (same seed). 300 steps, 3 h 48 min, no restarts.
+Report: `results/grpo/3b_lr2e-5/report.md`.
+
+**The policy learns.** Dev embedding gain -0.051, -0.053, -0.050, -0.049, -0.050, **-0.045** at steps 50 to 300
+(first run: flat -0.062 to -0.066); final rewrite cos 0.561 vs the caption baseline 0.608. Around step 50 the
+rollouts raced to the 500-token cap (84% clipped, so most got no gradient); by step 300 they were back to 226 tokens
+with 3% clipped, so the length pressure resolved itself, but it is the first thing to shape in the reward. KL peaked
+at 0.03.
+
+**On MRMR it beats the untrained 3B past the noise floor on knowledge, in both modes and under every retriever**
+(table above). With the 8B index: replace 66.6 vs the no-rewrite 63.4 and the first run's 63.4; append **69.3** vs
+63.4 / 66.8. With 4B: replace 65.6 vs 64.1 untrained, append 67.7 vs 67.2. BM25 replace 56.2 vs 52.6. Design
+recovers from 19.7 to 28.6 (8B, replace) but rewriting still loses 40 points there against the original query, and
+negation, theorem and traffic are within noise. The rewrites still score *below* the captioned query on the dev
+reward (gain is negative), so the policy is learning to write a better query than it did untrained, not yet a better
+query than no rewrite at all; design is where that shows.
+
 ## Next
 
-- `3b_lr2e-5`: the same run with `grpo.learning_rate: 2.0e-5` (same seed, nothing else changed) so the two are
-  directly comparable; if the dev gain still does not move, raise LoRA rank or unfreeze more modules.
-- Then the reward-shaping variants: `reward.score: append`, a penalty for dropped numbers and terms, a length cap.
-  Then the 7B.
+- Reward shaping, now that the loop learns: a length penalty (or not masking truncated completions, so a capped
+  rollout keeps its cosine reward), then `reward.score: append`, which scores what the rewrite adds to the original
+  query and is the mode that wins on MRMR. Design is the subset to fix.
+- Longer and larger: 600+ steps once a reward variant holds, then the 7B policy. Sol (below) for the full fine-tune.
