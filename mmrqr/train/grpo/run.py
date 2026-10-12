@@ -37,9 +37,12 @@ def smoke_overrides(grpo: dict) -> dict:
 
 
 def build_lora(policy_cfg: dict):
+    """LoRA config from `policy.lora`, or None (full fine-tuning) when it is null or absent."""
+    lora = policy_cfg.get("lora")
+    if not lora:
+        return None
     from peft import LoraConfig
 
-    lora = policy_cfg["lora"]
     return LoraConfig(r=lora["r"], lora_alpha=lora["alpha"], lora_dropout=lora["dropout"],
                       target_modules=lora["target_modules"], task_type="CAUSAL_LM")
 
@@ -143,12 +146,16 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
     (run_dir / "config.resolved.json").write_text(json.dumps({"grpo": cfg, "smoke": smoke}, indent=2, default=str))
     log.info("training %s: %d train / %d dev examples -> %s", policy["model"], len(train_ex), len(dev_ex), run_dir)
     trainer.train(resume_from_checkpoint=resume or None)
-    trainer.save_model(str(run_dir / "adapter"))
 
     merged_dir = run_dir / "merged"
-    log.info("merging the adapter into %s -> %s", model_slug(policy["model"]), merged_dir)
-    merged = trainer.model.merge_and_unload()
-    merged.save_pretrained(str(merged_dir), safe_serialization=True)
+    if build_lora(policy) is None:  # full fine-tuning: the trained weights are the policy
+        log.info("saving the fine-tuned %s -> %s", model_slug(policy["model"]), merged_dir)
+        trainer.model.save_pretrained(str(merged_dir), safe_serialization=True)
+    else:
+        trainer.save_model(str(run_dir / "adapter"))
+        log.info("merging the adapter into %s -> %s", model_slug(policy["model"]), merged_dir)
+        merged = trainer.model.merge_and_unload()
+        merged.save_pretrained(str(merged_dir), safe_serialization=True)
     processor.save_pretrained(str(merged_dir))
     log.info("done; evaluate with scripts/grpo/03_eval_policy.sh %s", cfg["run_name"])
     return merged_dir

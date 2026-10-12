@@ -1,0 +1,73 @@
+# GRPO on ASU Sol: one 80 GB card (A100/H100), full fine-tuning, RQR's own optimizer settings. Same layout as
+# grpo.yaml (the 5090 / LoRA config); everything that differs is marked "Sol:". Submit with
+# scripts/grpo/sol_train.sbatch, which passes --config configs/grpo_sol.yaml.
+#
+# Memory on an 80 GB card (3B policy): fp32 master weights 12 GB + fp32 grads 12 GB + Adam states 24 GB = 48 GB,
+# activations at batch 2 with gradient checkpointing a few GB, vLLM at 0.2 of the card = 16 GB (7.5 GB bf16
+# weights + KV cache). About 70 GB. If it OOMs: per_device_train_batch_size 1 with gradient_accumulation_steps 32
+# and steps_per_generation 32, then optim: adafactor (no Adam states).
+#
+# Why fp32 weights (not bf16 as on the 5090): a weight update of lr x grad ~ 1e-6 is below bf16's resolution
+# (~4e-3 relative), so a pure-bf16 full fine-tune at 1e-6 would silently not train. bf16 autocast (grpo.bf16)
+# keeps the matmuls fast; the master copy stays fp32. The LoRA on the 5090 is unaffected (PEFT keeps adapters fp32).
+
+run_name: 3b_full
+
+paths:
+  train_data: data/stackexchange      # rsync'd from the desktop (scripts/grpo/sol_pack.sh); nothing is downloaded on Sol
+  runs_dir: runs/grpo
+
+policy:
+  model: Qwen/Qwen2.5-VL-3B-Instruct
+  max_pixels: 1003520
+  lora: null                          # Sol: full fine-tuning (every parameter, RQR's setup); grpo.yaml trains a rank-16 LoRA
+
+prompt:
+  task: "Task: retrieve relevant documents that help answer the question."
+
+data:
+  max_images: 4
+  max_train: null
+  max_dev: 256
+
+reward:
+  embedder: Qwen/Qwen3-Embedding-0.6B
+  instruction: "Retrieve relevant documents that help answer the question."
+  score: rewrite
+  max_length: 2048
+  batch_size: 32
+  empty_completion_reward: -1.0
+
+grpo:
+  model_init_kwargs: {dtype: float32}   # Sol: fp32 master weights (see the note above); grpo.yaml uses bfloat16
+  learning_rate: 1.0e-6                 # RQR's rate, which is right for full fine-tuning (too small for a LoRA)
+  beta: 0.008
+  num_generations: 16
+  max_completion_length: 500
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 16
+  steps_per_generation: 16
+  temperature: 1.0
+  bf16: true
+  gradient_checkpointing: true
+  lr_scheduler_type: constant
+  warmup_steps: 0
+  max_steps: 300
+  logging_steps: 1
+  save_steps: 50
+  save_total_limit: 3                 # Sol: a full-weight checkpoint is ~36 GB (weights + Adam), 3 of them ~110 GB of scratch
+  eval_strategy: steps
+  eval_steps: 50
+  per_device_eval_batch_size: 16
+  num_generations_eval: 4
+  mask_truncated_completions: true
+  log_completions: true
+  num_completions_to_print: 2
+  report_to: none
+  seed: 0
+  use_vllm: true
+  vllm_mode: colocate
+  vllm_gpu_memory_utilization: 0.2    # Sol: 16 GB of an 80 GB card is plenty for the 3B weights + KV cache
+  vllm_max_model_length: 12288
+  vllm_importance_sampling_correction: true
+  torch_empty_cache_steps: 1

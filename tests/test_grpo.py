@@ -129,19 +129,26 @@ def test_completion_text_shapes():
     assert completion_text([{"role": "assistant", "content": [{"type": "text", "text": "b"}]}]) == "b"
 
 
-def test_grpo_yaml_matches_trl_and_peft_field_names():
+@pytest.mark.parametrize("name", ["grpo.yaml", "grpo_sol.yaml"])
+def test_grpo_yaml_matches_trl_and_peft_field_names(name):
     """Every key under grpo: must be a real GRPOConfig field; the LoRA regex must compile."""
     trl = pytest.importorskip("trl")
     peft = pytest.importorskip("peft")
     import re
 
-    cfg = load_config(REPO_ROOT / "configs" / "grpo.yaml")
+    cfg = load_config(REPO_ROOT / "configs" / name)
     args = trl.GRPOConfig(output_dir="/tmp/x", **cfg["grpo"])
     assert args.num_generations == 16 and args.beta == 0.008 and args.max_completion_length == 500
-    assert args.model_init_kwargs == {"dtype": "bfloat16"}  # TRL loads a model given by name in fp32 otherwise
+    assert "dtype" in args.model_init_kwargs  # TRL loads a model given by name in fp32 otherwise
     eff = args.per_device_train_batch_size * args.steps_per_generation
     assert eff % args.num_generations == 0, "effective batch must be a multiple of num_generations"
-    lora = cfg["policy"]["lora"]
+    assert args.per_device_train_batch_size * args.gradient_accumulation_steps == eff, "one optimizer step = one generation batch"
+    from mmrqr.train.grpo.run import build_lora
+    lora = cfg["policy"].get("lora")
+    if not lora:
+        assert build_lora(cfg["policy"]) is None  # full fine-tuning (Sol)
+        assert args.model_init_kwargs["dtype"] == "float32", "full FT at lr 1e-6 needs fp32 master weights"
+        return
     pat = re.compile(lora["target_modules"])
     assert pat.fullmatch("model.language_model.layers.3.self_attn.q_proj")
     assert not pat.fullmatch("model.visual.blocks.3.mlp.gate_proj")

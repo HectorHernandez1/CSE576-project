@@ -26,6 +26,9 @@ run (kept current by `scripts/eval/write_status.py`). The proposal and its facts
    and put the numbers next to the untrained 3B rows in the README. Noise floor: 1 point on big subsets, 4 on
    design/traffic.
 5. Then the variants in the README "Next" (append-scored reward, dropped-term penalty, length cap), then the 7B.
+6. **Sol:** README "Running on ASU Sol" has the transfer (`scripts/grpo/sol_pack.sh`), the full-fine-tune config
+   (`configs/grpo_sol.yaml`, fp32 master weights, no LoRA) and the job script (`scripts/grpo/sol_train.sbatch`).
+   Untested on Sol as of Oct 12, 2026: expect to adjust the partition/QOS/module lines and maybe the torch CUDA build.
 
 ## Rules that stay
 
