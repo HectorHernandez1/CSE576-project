@@ -46,16 +46,16 @@ reward:
 
 # Passed straight into trl.GRPOConfig (field names are TRL's). RQR settings: 16 samples per prompt, lr 1e-6,
 # KL 0.008, 500 completion tokens. Effective batch = per_device_train_batch_size x steps_per_generation = 32
-# completions = 2 prompts x 16 samples per optimizer step.
+# completions = 2 prompts x 16 samples per optimizer step (gradient_accumulation_steps x batch = 32 as well).
 grpo:
   model_init_kwargs: {dtype: bfloat16}  # TRL loads a model given by name in float32 unless told otherwise
   learning_rate: 1.0e-6
   beta: 0.008
   num_generations: 16
   max_completion_length: 500
-  per_device_train_batch_size: 4
-  gradient_accumulation_steps: 8
-  steps_per_generation: 8
+  per_device_train_batch_size: 2   # was 4: step 53 of the first run OOMed the 32 GB card with ~0.5 GB to spare
+  gradient_accumulation_steps: 16
+  steps_per_generation: 16
   temperature: 1.0
   bf16: true
   gradient_checkpointing: true
@@ -76,7 +76,7 @@ grpo:
   seed: 0
   use_vllm: true
   vllm_mode: colocate                 # vLLM inside the trainer process, sharing the single GPU
-  vllm_gpu_memory_utilization: 0.35   # its share of the card: the 3B weights (~7.5 GB) + KV cache
+  vllm_gpu_memory_utilization: 0.3    # its share of the card: the 3B weights (~7.5 GB) + KV cache
   vllm_max_model_length: 8192         # up to 4 images x ~1.3k vision tokens + prompt + 500 completion tokens
   vllm_importance_sampling_correction: true
   torch_empty_cache_steps: 1
