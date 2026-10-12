@@ -77,6 +77,15 @@ def collect_rewrite_results(results_dir: Path) -> dict[str, dict[str, dict[str, 
         all_ = m["by_category"]["all"]
         out.setdefault(rewriter, {}).setdefault(mode_dir.removeprefix("eval-"), {}).setdefault(m["retriever"], {})[subset] = {
             "ndcg": 100 * all_["ndcg_cut_10"], "recall": 100 * all_["recall_100"], "n": all_["n_queries"]}
+    # GRPO policies (scripts/grpo/03_eval_policy.sh): results/grpo/<run>/rewrites/merged/eval-<mode>/<subset>/<tag>/
+    for metrics in sorted((results_dir / "grpo").glob("*/rewrites/merged/eval-*/*/*/metrics.json")):
+        tag_dir = metrics.parent
+        subset, mode_dir = tag_dir.parent.name, tag_dir.parent.parent.name
+        run = tag_dir.parent.parent.parent.parent.parent.name
+        m = json.loads(metrics.read_text())
+        all_ = m["by_category"]["all"]
+        out.setdefault(f"GRPO {run}", {}).setdefault(mode_dir.removeprefix("eval-"), {}).setdefault(m["retriever"], {})[subset] = {
+            "ndcg": 100 * all_["ndcg_cut_10"], "recall": 100 * all_["recall_100"], "n": all_["n_queries"]}
     return out
 
 
@@ -91,14 +100,19 @@ def rewrite_table(base: dict[str, dict[str, dict[str, dict]]], rewrites: dict) -
              "(original text + query-image captions, then the rewrite). Rewriter prompt: BRIGHT's three steps "
              "(identify the problem, reason about the relevant documents, draft an answer), greedy, max 1,024 new tokens.",
              ""]
-    for tag in REWRITE_RETRIEVERS:
+    # Retrievers: the configured ones, then any other a rewriter was scored with (the 8B index for GRPO policies).
+    extra_tags = sorted({tag for rw in rewrites.values() for mode in rw.values() for tag in mode} - set(REWRITE_RETRIEVERS))
+    grpo_rows = [rw for rw in rewrites if rw.startswith("GRPO ")]
+    for tag in REWRITE_RETRIEVERS + extra_tags:
         lines.append(f"| {label(tag)}, query = | " + " | ".join(SUBSETS) + " |")
         lines.append("|---|" + "---:|" * len(SUBSETS))
         base_tag = base.get(BASE_CAPTIONER, {}).get(tag, {})
         lines.append("| original query (no rewrite) | " + " | ".join(_cell(base_tag.get(s)) for s in SUBSETS) + " |")
-        for rw in REWRITERS:
+        for rw in REWRITERS + grpo_rows:
             for mode in REWRITE_MODES:
                 per = rewrites.get(rw, {}).get(mode, {}).get(tag, {})
+                if not per and tag in extra_tags:
+                    continue  # only rewriters actually scored with an extra retriever get a row there
                 if not per and rw not in rewrites:
                     lines.append(f"| {rw.removesuffix('-Instruct')} ({mode}) | " + " | ".join("pending" for _ in SUBSETS) + " |")
                     continue
