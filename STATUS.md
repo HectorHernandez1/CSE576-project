@@ -1,4 +1,4 @@
-# Status (updated 2026-10-12 03:51 MST)
+# Status (updated 2026-10-12 08:12 MST)
 
 ## Running
 - nothing
@@ -88,6 +88,7 @@
 - ablation: examples.md (7B, v0/v1/v2, 8B scores) (10-03 10:12)
 - train: StackExchange training set, 171 sites (10-11 15:08) (10-11 18:45)
 - grpo 3b_first: 300 steps, merged (10-12 02:26); dev eval flat at -0.06 (lr 1e-6 too small for LoRA) (10-12 02:26)
+- grpo 3b_lr2e-5: 300 steps, merged (10-12 08:10); dev gain -0.051 -> -0.045 vs 3b_first flat -0.06 (10-12 08:12)
 
 ## Results so far (stage 2 only: original query + captions)
 
@@ -132,6 +133,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | Qwen3-Embedding-8B, query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
 | original query (no rewrite) | 63.4 / 91.8 | 48.2 / 83.7 | 11.1 / 53.5 | 71.3 / 100.0 | 56.9 / 93.6 |
+| Qwen2.5-VL-3B (replace) | pending | 49.8 / 84.4 | 5.3 / 37.0 | 15.2 / 90.9 | 50.1 / 86.0 |
+| Qwen2.5-VL-3B (append) | pending | 48.2 / 84.6 | 11.1 / 57.0 | 13.3 / 93.2 | 53.8 / 88.5 |
 | GRPO 3b_first (replace) | 63.4 / 90.6 | 49.5 / 85.2 | 5.2 / 35.5 | 19.7 / 93.2 | 50.6 / 84.2 |
 | GRPO 3b_first (append) | 66.8 / 91.9 | 48.5 / 85.2 | 11.1 / 57.5 | 19.0 / 94.3 | 51.4 / 87.3 |
 
