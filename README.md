@@ -272,6 +272,14 @@ fetched every image of a site before the merge applied the cap and spent 85 min 
   `bioacoustics` opened after the dump. MRMR's queries come from MMMU-Pro, not StackExchange.
 - **Split:** 5% dev by a hash of the record id (stable across reruns and caps); `train.jsonl` / `dev.jsonl`.
 - Smoke run (3dprinting, 300 rows): 35 candidates, 1 dead image, 34 kept with 56 images, 4 s.
+- **Full build (finished Oct 11, 2026, 15:08; ~20 h of wall clock over two days, most of it waiting on the
+  image host):** 171 sites, **70,548 train / 3,726 dev** questions, 103,472 unique images (104,060 image slots:
+  71% of questions have one image, 21% two, 6% three, 2% four), 13 GB under `data/stackexchange/images/`,
+  13 questions dropped for an image over 50:1. 23 sites hit the 1,500 cap (apple, askubuntu, blender, dba, diy,
+  electronics, gaming, gis, magento, math, music, photo, physics, puzzling, salesforce, scifi, serverfault,
+  sharepoint, stats, superuser, tex, unix, ux); the long tail is thin (8 sites under 10 questions). More than the
+  45k estimate because the multi-shard sites were only sampled from their first shard in the estimate.
+  `logs/build_stackexchange.part1.log` + `logs/build_stackexchange.log` are the run.
 
 ## GRPO training of the rewriter (box 2, step 2)
 
