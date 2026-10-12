@@ -1,4 +1,4 @@
-# Status (updated 2026-10-11 18:45 MST)
+# Status (updated 2026-10-12 02:26 MST)
 
 ## Running
 - nothing
@@ -87,6 +87,7 @@
 - ablation: RESULTS.md + PROMPTS.md (10-03 10:12)
 - ablation: examples.md (7B, v0/v1/v2, 8B scores) (10-03 10:12)
 - train: StackExchange training set, 171 sites (10-11 15:08) (10-11 18:45)
+- grpo 3b_first: 300 steps, merged (10-12 02:26); dev eval flat at -0.06 (lr 1e-6 too small for LoRA) (10-12 02:26)
 
 ## Results so far (stage 2 only: original query + captions)
 
