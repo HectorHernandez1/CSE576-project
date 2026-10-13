@@ -323,7 +323,10 @@ policy loads in vLLM like any other model.
 ```bash
 uv run python scripts/grpo/01_caption_train_images.py          # captions for the training images (shared cache)
 uv run python scripts/grpo/02_train.py --smoke                  # 3 tiny steps end to end, ~5 min: proves the loop
-scripts/launch.sh grpo_3b_first uv run python scripts/grpo/02_train.py             # the real run
+scripts/launch.sh watch_3b_len scripts/grpo/watch_run.sh 3b_len   # the real run, under the watchdog (auto-resume)
+# A new run re-embeds the 70k reward targets (~40 min) unless it finds runs/grpo/<run>/targets.npz; the file is the
+# same for every run with the same data and reward embedder, so copy it from the previous run first:
+#   mkdir -p runs/grpo/<new> && cp runs/grpo/<prev>/targets.npz runs/grpo/<new>/
 scripts/grpo/03_eval_policy.sh 3b_first                          # rewrite MRMR with the policy, score with 8B and 4B
 uv run python scripts/grpo/04_report_run.py 3b_first --examples 4   # results/grpo/3b_first/report.md + curves.png
 uv run python scripts/grpo/02_train.py --run-name 3b_append --set reward.score=append   # a variant run
