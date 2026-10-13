@@ -123,6 +123,24 @@ def test_reward_append_mode_and_lazy_targets():
     assert "new" in reward.answer_emb  # computed on the fly for ids not precomputed
 
 
+def test_length_penalty_scales_from_free_tokens_to_the_cap_and_spares_empty_completions():
+    emb = FakeEmbedder()
+    kw = dict(example_id=["e1"] * 4, original_query=["raft brim print"] * 4, answer=["raft adhesion brim layer"] * 4)
+    plain = EmbeddingReward(emb, "inst")
+    shaped = EmbeddingReward(emb, "inst", length_penalty=0.05, length_free_tokens=100, max_completion_tokens=500)
+    completions = ["raft adhesion brim layer"] * 3 + ["  "]
+    ids = [[0] * 50, [0] * 300, [0] * 500, []]          # under the free budget, halfway, at the cap, empty
+    r0 = plain(completions, completion_ids=ids, **kw)
+    r1 = shaped(completions, completion_ids=ids, **kw)
+    assert r1[0] == pytest.approx(r0[0])                # 50 tokens: no penalty
+    assert r1[1] == pytest.approx(r0[1] - 0.025)        # (300-100)/(500-100) of 0.05
+    assert r1[2] == pytest.approx(r0[2] - 0.05)         # at the cap: the full penalty
+    assert r1[3] == -1.0                                # empty completions keep the fixed reward
+    assert shaped(completions, **kw) == pytest.approx(r0)  # no ids passed (older TRL): no penalty
+    with pytest.raises(ValueError):
+        EmbeddingReward(emb, "inst", length_penalty=0.05, length_free_tokens=500, max_completion_tokens=500)
+
+
 def test_completion_text_shapes():
     assert completion_text("plain") == "plain"
     assert completion_text([{"role": "assistant", "content": "a"}]) == "a"

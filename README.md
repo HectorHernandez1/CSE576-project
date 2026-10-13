@@ -188,8 +188,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | Qwen3-Embedding-8B, query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
 | original query (no rewrite) | 63.4 / 91.8 | 48.2 / 83.7 | 11.1 / 53.5 | 71.3 / 100.0 | 56.9 / 93.6 |
-| Qwen2.5-VL-3B (replace) | pending | 49.8 / 84.4 | 5.3 / 37.0 | 15.2 / 90.9 | 50.1 / 86.0 |
-| Qwen2.5-VL-3B (append) | pending | 48.2 / 84.6 | 11.1 / 57.0 | 13.3 / 93.2 | 53.8 / 88.5 |
+| Qwen2.5-VL-3B (replace) | 64.4 / 90.5 | 49.8 / 84.4 | 5.3 / 37.0 | 15.2 / 90.9 | 50.1 / 86.0 |
+| Qwen2.5-VL-3B (append) | 68.5 / 92.8 | 48.2 / 84.6 | 11.1 / 57.0 | 13.3 / 93.2 | 53.8 / 88.5 |
 | GRPO 3b_first (replace) | 63.4 / 90.6 | 49.5 / 85.2 | 5.2 / 35.5 | 19.7 / 93.2 | 50.6 / 84.2 |
 | GRPO 3b_first (append) | 66.8 / 91.9 | 48.5 / 85.2 | 11.1 / 57.5 | 19.0 / 94.3 | 51.4 / 87.3 |
 | GRPO 3b_lr2e-5 (replace) | 66.6 / 91.8 | 49.6 / 86.2 | 8.2 / 46.0 | 28.6 / 87.5 | 50.6 / 86.5 |
@@ -312,9 +312,13 @@ samples 16 rewrites with vLLM. Each rewrite gets the proposal's reward: cosine o
 answer minus cosine of the original query (text + image captions, our no-rewrite query) to the answer, both under
 a frozen Qwen3-Embedding-0.6B. So a rewrite scores above zero only when it is closer to the answer than the
 caption was. GRPO normalizes the 16 rewards within the group, takes a clipped policy-gradient step toward the
-better rewrites, and a KL term (0.008, as in RQR) keeps the policy near the untrained model. Learning rate 1e-6,
-500 completion tokens, 2 questions x 16 rewrites per optimizer step, 300 steps for the first run. At the end
-the adapter is merged into the base weights so the policy loads in vLLM like any other model.
+better rewrites, and a KL term (0.008, as in RQR) keeps the policy near the untrained model. Learning rate 2e-5
+(RQR's 1e-6 is a full-fine-tuning rate and moved the LoRA adapter nowhere, see the first run), 500 completion
+tokens, 2 questions x 16 rewrites per optimizer step, 300 steps. From the third run on, `reward.length_penalty`
+subtracts up to 0.05 (about one within-batch reward std) from a rollout that fills the token budget, linearly from
+`reward.length_free_tokens` (128), and capped rollouts keep their gradient (`mask_truncated_completions: false`), so
+the penalty is what pushes the policy off the cap. At the end the adapter is merged into the base weights so the
+policy loads in vLLM like any other model.
 
 ```bash
 uv run python scripts/grpo/01_caption_train_images.py          # captions for the training images (shared cache)
@@ -423,17 +427,25 @@ rollouts raced to the 500-token cap (84% clipped, so most got no gradient); by s
 with 3% clipped, so the length pressure resolved itself, but it is the first thing to shape in the reward. KL peaked
 at 0.03.
 
-**On MRMR it beats the untrained 3B past the noise floor on knowledge, in both modes and under every retriever**
-(table above). With the 8B index: replace 66.6 vs the no-rewrite 63.4 and the first run's 63.4; append **69.3** vs
-63.4 / 66.8. With 4B: replace 65.6 vs 64.1 untrained, append 67.7 vs 67.2. BM25 replace 56.2 vs 52.6. Design
-recovers from 19.7 to 28.6 (8B, replace) but rewriting still loses 40 points there against the original query, and
-negation, theorem and traffic are within noise. The rewrites still score *below* the captioned query on the dev
+**On MRMR it beats the untrained 3B on knowledge in replace mode under every retriever, by 1.5 to 3.6 points; in
+append mode the gain is within noise** (table above). With the 8B index: replace 66.6 vs 64.4 untrained (no-rewrite
+63.4, first run 63.4); append **69.3** vs 68.5 untrained and 66.8 first run, so append reaches the best knowledge
+number so far but only 0.8 above the untrained policy. With 4B: replace 65.6 vs 64.1, append 67.7 vs 67.2. BM25
+replace 56.2 vs 52.6. Design recovers from 19.7 to 28.6 (8B, replace) but rewriting still loses 40 points there
+against the original query, and negation, theorem and traffic are within noise. The rewrites still score *below* the captioned query on the dev
 reward (gain is negative), so the policy is learning to write a better query than it did untrained, not yet a better
 query than no rewrite at all; design is where that shows.
 
+### Third run: `3b_len` (launched Oct 13, 2026), length shaping
+
+`configs/grpo.yaml` as committed: the second run plus `reward.length_penalty: 0.05`, `reward.length_free_tokens: 128`
+and `mask_truncated_completions: false`. Same seed and learning rate. What to look for in `report.md`: the step-50
+length spike should not happen (`completions/clipped_ratio` stays low, `reward/length_penalty` in the log is the
+mean penalty paid), dev gain should match or beat -0.045, and on MRMR the replace-mode knowledge number is the one
+to compare (66.6 so far).
+
 ## Next
 
-- Reward shaping, now that the loop learns: a length penalty (or not masking truncated completions, so a capped
-  rollout keeps its cosine reward), then `reward.score: append`, which scores what the rewrite adds to the original
-  query and is the mode that wins on MRMR. Design is the subset to fix.
+- `reward.score: append` on top of the length shaping, which scores what the rewrite adds to the original query and
+  is the mode that wins on MRMR. Design is the subset to fix.
 - Longer and larger: 600+ steps once a reward variant holds, then the 7B policy. Sol (below) for the full fine-tune.

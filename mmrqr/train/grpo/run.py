@@ -122,15 +122,18 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
     if not train_ex:
         raise SystemExit(f"no training examples under {data_dir}; run scripts/train/01_build_stackexchange.py")
 
+    grpo = smoke_overrides(cfg["grpo"]) if smoke else cfg["grpo"]
     r = cfg["reward"]
     embedder = Qwen3Embedder(r["embedder"], max_length=r["max_length"], batch_size=r["batch_size"])
-    reward = EmbeddingReward(embedder, r["instruction"], r["score"], r["empty_completion_reward"])
+    reward = EmbeddingReward(embedder, r["instruction"], r["score"], r["empty_completion_reward"],
+                             length_penalty=r.get("length_penalty", 0.0),
+                             length_free_tokens=r.get("length_free_tokens", 0),
+                             max_completion_tokens=grpo["max_completion_length"])
     t0 = time.time()
     n = reward.precompute(train_ex + dev_ex, cache=run_dir / "targets.npz")
     log.info("reward targets ready (%d computed, %.0f s); mean base cos %.3f", n, time.time() - t0,
              sum(reward.base_cos.values()) / len(reward.base_cos))
 
-    grpo = smoke_overrides(cfg["grpo"]) if smoke else cfg["grpo"]
     args = GRPOConfig(output_dir=str(run_dir / "checkpoints"), run_name=cfg["run_name"], **grpo)
     policy = cfg["policy"]
     processor = load_processor(AutoProcessor, policy)

@@ -8,6 +8,10 @@ embedder. The answer and original-query embeddings never change, so they are com
 cached; a training step only embeds the rollouts.
 
 `score="append"` embeds "original query + rewrite" instead of the rewrite alone (the safer mode on MRMR design).
+
+`length_penalty` subtracts up to that much from a rollout that fills the completion budget: penalty =
+length_penalty * clip((tokens - length_free_tokens) / (max_completion_tokens - length_free_tokens), 0, 1). The second
+run's rollouts raced to the 500-token cap around step 50 (84% clipped), so length is the first thing shaped.
 """
 
 from __future__ import annotations
@@ -54,13 +58,21 @@ class EmbeddingReward:
         instruction: str,
         score: str = "rewrite",
         empty_completion_reward: float = -1.0,
+        length_penalty: float = 0.0,
+        length_free_tokens: int = 0,
+        max_completion_tokens: int = 500,
     ):
         if score not in SCORE_MODES:
             raise ValueError(f"score must be one of {SCORE_MODES}, got {score!r}")
+        if length_penalty < 0 or not 0 <= length_free_tokens < max_completion_tokens:
+            raise ValueError("length_penalty must be >= 0 and 0 <= length_free_tokens < max_completion_tokens")
         self.embedder = embedder
         self.instruction = instruction
         self.score = score
         self.empty_reward = empty_completion_reward
+        self.length_penalty = length_penalty
+        self.length_free_tokens = length_free_tokens
+        self.max_completion_tokens = max_completion_tokens
         self.answer_emb: dict[str, np.ndarray] = {}
         self.base_cos: dict[str, float] = {}
 
@@ -94,7 +106,15 @@ class EmbeddingReward:
 
     # ----------------------------------------------------------------- reward
 
-    def __call__(self, completions, example_id, original_query, answer, **kwargs) -> list[float]:
+    def length_penalties(self, completion_ids) -> list[float]:
+        """Per-rollout penalty from its token count (TRL passes `completion_ids`, one list of ids per completion)."""
+        if not self.length_penalty or completion_ids is None:
+            return [0.0] * (len(completion_ids) if completion_ids is not None else 0)
+        span = self.max_completion_tokens - self.length_free_tokens
+        return [self.length_penalty * min(1.0, max(0.0, (len(ids) - self.length_free_tokens) / span))
+                for ids in completion_ids]
+
+    def __call__(self, completions, example_id, original_query, answer, completion_ids=None, **kwargs) -> list[float]:
         missing = [e for e in set(example_id) if e not in self.answer_emb]
         if missing:  # targets not precomputed for these (e.g. eval set): do it now, no cache
             idx = {e: i for i, e in enumerate(example_id)}
@@ -112,9 +132,15 @@ class EmbeddingReward:
             for i, v in zip(todo, vecs):
                 eid = example_id[i]
                 rewards[i] = float(self.answer_emb[eid] @ v) - self.base_cos[eid]
+        penalties = self.length_penalties(completion_ids) if self.length_penalty else []
         log_metric = kwargs.get("log_metric")
         if callable(log_metric) and todo:
             log_metric("reward/base_cos", float(np.mean([self.base_cos[example_id[i]] for i in todo])))
             log_metric("reward/rewrite_cos", float(np.mean([rewards[i] + self.base_cos[example_id[i]] for i in todo])))
             log_metric("reward/empty_frac", 1.0 - len(todo) / len(texts))
+            if penalties:
+                log_metric("reward/length_penalty", float(np.mean([penalties[i] for i in todo])))
+        for i in todo:  # empty completions keep their fixed reward
+            if penalties:
+                rewards[i] -= penalties[i]
         return rewards
