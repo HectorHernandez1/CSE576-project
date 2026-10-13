@@ -1,7 +1,7 @@
-# Status (updated 2026-10-13 05:16 MST)
+# Status (updated 2026-10-13 08:57 MST)
 
 ## Running
-- grpo 3b_len: 300 steps, length penalty 0.05 + unmasked truncation (lr 2e-5) (since 10-13 05:16)
+- nothing
 
 ## Finished
 - small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
@@ -90,6 +90,7 @@
 - grpo 3b_first: 300 steps, merged (10-12 02:26); dev eval flat at -0.06 (lr 1e-6 too small for LoRA) (10-12 02:26)
 - grpo 3b_lr2e-5: 300 steps, merged (10-12 08:10); dev gain -0.051 -> -0.045 vs 3b_first flat -0.06 (10-12 08:12)
 - MRMR eval + report of 3b_lr2e-5 (10-12 09:05) (10-12 09:06)
+- grpo 3b_len: 300 steps, merged; dev gain -0.054 -> -0.019 (raw), 74-token rewrites (10-13 08:57)
 
 ## Results so far (stage 2 only: original query + captions)
 
