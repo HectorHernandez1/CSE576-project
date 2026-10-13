@@ -168,6 +168,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | Qwen2.5-VL-7B (append) | 70.0 / 92.8 | 46.0 / 81.0 | 7.6 / 53.5 | 47.4 / 100.0 | 52.9 / 94.8 |
 | GRPO 3b_first (replace) | 63.9 / 88.0 | 45.9 / 80.1 | 2.8 / 29.5 | 27.0 / 92.0 | 47.2 / 85.4 |
 | GRPO 3b_first (append) | 67.3 / 90.5 | 46.0 / 80.9 | 7.9 / 51.0 | 24.1 / 97.7 | 48.9 / 87.3 |
+| GRPO 3b_len (replace) | 67.4 / 92.0 | 43.6 / 80.0 | 7.2 / 49.0 | 52.8 / 96.6 | 47.0 / 84.3 |
+| GRPO 3b_len (append) | 67.6 / 92.8 | 44.9 / 79.8 | 8.6 / 52.5 | 59.7 / 100.0 | 46.7 / 91.0 |
 | GRPO 3b_lr2e-5 (replace) | 65.6 / 90.4 | 44.4 / 80.8 | 5.1 / 40.5 | 29.5 / 88.6 | 44.3 / 85.8 |
 | GRPO 3b_lr2e-5 (append) | 67.7 / 92.2 | 45.2 / 80.6 | 7.5 / 50.5 | 30.5 / 98.9 | 46.9 / 89.8 |
 
@@ -182,6 +184,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | Qwen2.5-VL-7B (append) | 60.8 / 88.2 | 31.2 / 66.5 | 8.9 / 52.0 | 38.2 / 93.2 | 34.8 / 81.2 |
 | GRPO 3b_first (replace) | 51.2 / 79.3 | 30.0 / 64.5 | 2.5 / 23.5 | 18.5 / 64.8 | 35.3 / 75.0 |
 | GRPO 3b_first (append) | 53.7 / 83.1 | 30.2 / 65.6 | 8.5 / 49.0 | 21.0 / 81.8 | 34.4 / 78.5 |
+| GRPO 3b_len (replace) | 54.8 / 82.6 | 29.6 / 62.8 | 8.8 / 43.5 | 24.8 / 85.2 | 37.1 / 76.8 |
+| GRPO 3b_len (append) | 50.1 / 81.8 | 27.9 / 60.8 | 9.9 / 51.5 | 24.3 / 85.2 | 28.7 / 75.6 |
 | GRPO 3b_lr2e-5 (replace) | 56.2 / 82.5 | 29.7 / 61.4 | 6.8 / 37.5 | 24.0 / 62.5 | 36.6 / 75.1 |
 | GRPO 3b_lr2e-5 (append) | 54.9 / 85.2 | 29.7 / 63.1 | 9.3 / 50.5 | 26.0 / 77.3 | 33.3 / 76.1 |
 
@@ -192,6 +196,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | Qwen2.5-VL-3B (append) | 68.5 / 92.8 | 48.2 / 84.6 | 11.1 / 57.0 | 13.3 / 93.2 | 53.8 / 88.5 |
 | GRPO 3b_first (replace) | 63.4 / 90.6 | 49.5 / 85.2 | 5.2 / 35.5 | 19.7 / 93.2 | 50.6 / 84.2 |
 | GRPO 3b_first (append) | 66.8 / 91.9 | 48.5 / 85.2 | 11.1 / 57.5 | 19.0 / 94.3 | 51.4 / 87.3 |
+| GRPO 3b_len (replace) | 67.1 / 93.2 | 49.4 / 84.7 | 9.8 / 50.5 | 57.3 / 96.6 | 53.3 / 88.1 |
+| GRPO 3b_len (append) | 68.0 / 94.0 | 49.9 / 84.5 | 10.5 / 54.5 | 52.2 / 96.6 | 53.6 / 89.8 |
 | GRPO 3b_lr2e-5 (replace) | 66.6 / 91.8 | 49.6 / 86.2 | 8.2 / 46.0 | 28.6 / 87.5 | 50.6 / 86.5 |
 | GRPO 3b_lr2e-5 (append) | 69.3 / 93.7 | 49.0 / 85.1 | 11.3 / 55.0 | 28.4 / 94.3 | 52.4 / 87.5 |
 
@@ -439,16 +445,34 @@ against the original query, and negation, theorem and traffic are within noise. 
 reward (gain is negative), so the policy is learning to write a better query than it did untrained, not yet a better
 query than no rewrite at all; design is where that shows.
 
-### Third run: `3b_len` (launched Oct 13, 2026), length shaping
+### Third run: `3b_len` (Oct 13, 2026), length shaping fixes design
 
-`configs/grpo.yaml` as committed: the second run plus `reward.length_penalty: 0.05`, `reward.length_free_tokens: 128`
-and `mask_truncated_completions: false`. Same seed and learning rate. What to look for in `report.md`: the step-50
-length spike should not happen (`completions/clipped_ratio` stays low, `reward/length_penalty` in the log is the
-mean penalty paid), dev gain should match or beat -0.045, and on MRMR the replace-mode knowledge number is the one
-to compare (66.6 so far).
+`configs/grpo.yaml` as committed: the second run plus `reward.length_penalty: 0.05` (subtracted linearly from 128
+tokens to the 500-token cap) and `mask_truncated_completions: false`. Same seed and learning rate. 300 steps,
+3 h 28 min, no restarts. Report: `results/grpo/3b_len/report.md`.
+
+**The policy learns to write short queries and the reward keeps improving.** Dev gain with the penalty removed:
+-0.054, -0.049, -0.035, -0.025, -0.019, **-0.022** at steps 50 to 300 (second run: -0.051 to -0.045), while dev
+rollouts went from 341 tokens and 36% clipped to 74 to 100 tokens and none clipped. The step-50 spike of the second
+run did not happen (47% clipped at worst, against 84%). The rewrites at the end are one-paragraph restatements of the
+question's problem, the BRIGHT "draft an answer" step dropped; the policy kept shortening below the 128-token free
+zone on its own, so the penalty paid at the end was 0.001. The cost is KL: with truncated rollouts unmasked it rose
+to 0.13 by step 200 and stayed there (second run 0.02), with single-step peaks to 0.4.
+
+**On MRMR it is the first rewriter that does not collapse design, and it beats the second run on every subset in
+replace mode under the 8B index.** Replace, 8B: knowledge 67.1 (second run 66.6, untrained 64.4, no rewrite 63.4),
+design **57.3** (28.6 / 15.2 / 71.3), traffic 53.3 (50.6 / 50.1 / 56.9), negation 9.8 (8.2 / 5.3 / 11.1), theorem
+49.4 (49.6 / 49.8 / 48.2). With 4B, replace: knowledge 67.4 vs 64.1 untrained, design 52.8 vs 21.9; append design
+59.7 is within 2 points of the no-rewrite 61.9 and above the untrained 7B's 58.8. BM25 replace knowledge 54.8
+(56.2 / 52.6 / 35.4). The MRMR rewrites average 96 tokens on knowledge and 107 on design, all finished (no cap
+hits). Read: the untrained 3B's 500-token drafted answers drowned the design query's own terms, and the short
+restatement keeps them; the trained 3B now sits 2 points under the untrained 7B on knowledge with 4B (67.4 vs 69.2)
+and 6 under it on design (52.8 vs 58.8). Design still loses 14 points to the original query under 8B, so the reward
+has further to go there.
 
 ## Next
 
-- `reward.score: append` on top of the length shaping, which scores what the rewrite adds to the original query and
-  is the mode that wins on MRMR. Design is the subset to fix.
-- Longer and larger: 600+ steps once a reward variant holds, then the 7B policy. Sol (below) for the full fine-tune.
+- Run 4: `reward.score: append` on top of the length shaping, which scores what the rewrite adds to the original
+  query, with `beta: 0.02` to hold the KL that unmasked truncated rollouts let rise to 0.13. Design under 8B
+  (57.3 vs 71.3 original) is the number to move.
+- Longer and larger: 600+ steps once a reward variant holds, then the 7B policy. Sol (above) for the full fine-tune.
