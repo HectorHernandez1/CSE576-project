@@ -141,6 +141,14 @@ def test_length_penalty_scales_from_free_tokens_to_the_cap_and_spares_empty_comp
         EmbeddingReward(emb, "inst", length_penalty=0.05, length_free_tokens=500, max_completion_tokens=500)
 
 
+def test_resume_starts_fresh_without_a_checkpoint(tmp_path):
+    from mmrqr.train.grpo.run import resume_from
+    assert resume_from(tmp_path, resume=False) is False
+    assert resume_from(tmp_path, resume=True) is False          # nothing to resume: the HF Trainer would raise
+    (tmp_path / "checkpoints" / "checkpoint-50").mkdir(parents=True)
+    assert resume_from(tmp_path, resume=True) is True
+
+
 def test_completion_text_shapes():
     assert completion_text("plain") == "plain"
     assert completion_text([{"role": "assistant", "content": "a"}]) == "a"

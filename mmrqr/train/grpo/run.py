@@ -36,6 +36,15 @@ def smoke_overrides(grpo: dict) -> dict:
     return g
 
 
+def resume_from(run_dir: Path, resume: bool) -> bool:
+    """`--resume` continues from the run's last checkpoint when there is one and starts fresh otherwise, so a
+    watchdog or an sbatch script can always pass it (the HF Trainer raises when asked to resume with no checkpoint)."""
+    if resume and not any((run_dir / "checkpoints").glob("checkpoint-*")):
+        log.info("--resume given but no checkpoint under %s yet: starting fresh", run_dir / "checkpoints")
+        return False
+    return resume
+
+
 def build_lora(policy_cfg: dict):
     """LoRA config from `policy.lora`, or None (full fine-tuning) when it is null or absent."""
     lora = policy_cfg.get("lora")
@@ -148,7 +157,7 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
     )
     (run_dir / "config.resolved.json").write_text(json.dumps({"grpo": cfg, "smoke": smoke}, indent=2, default=str))
     log.info("training %s: %d train / %d dev examples -> %s", policy["model"], len(train_ex), len(dev_ex), run_dir)
-    trainer.train(resume_from_checkpoint=resume or None)
+    trainer.train(resume_from_checkpoint=resume_from(run_dir, resume) or None)
 
     merged_dir = run_dir / "merged"
     if build_lora(policy) is None:  # full fine-tuning: the trained weights are the policy
