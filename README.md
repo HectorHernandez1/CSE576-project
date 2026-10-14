@@ -170,6 +170,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_first (append) | 67.3 / 90.5 | 46.0 / 80.9 | 7.9 / 51.0 | 24.1 / 97.7 | 48.9 / 87.3 |
 | GRPO 3b_len (replace) | 67.4 / 92.0 | 43.6 / 80.0 | 7.2 / 49.0 | 52.8 / 96.6 | 47.0 / 84.3 |
 | GRPO 3b_len (append) | 67.6 / 92.8 | 44.9 / 79.8 | 8.6 / 52.5 | 59.7 / 100.0 | 46.7 / 91.0 |
+| GRPO 3b_len600 (replace) | 64.2 / 88.8 | 43.9 / 79.4 | 7.2 / 49.0 | 39.9 / 85.2 | 44.9 / 86.9 |
+| GRPO 3b_len600 (append) | 66.7 / 91.8 | 45.0 / 79.6 | 8.7 / 53.0 | 49.2 / 100.0 | 49.8 / 90.6 |
 | GRPO 3b_lr2e-5 (replace) | 65.6 / 90.4 | 44.4 / 80.8 | 5.1 / 40.5 | 29.5 / 88.6 | 44.3 / 85.8 |
 | GRPO 3b_lr2e-5 (append) | 67.7 / 92.2 | 45.2 / 80.6 | 7.5 / 50.5 | 30.5 / 98.9 | 46.9 / 89.8 |
 
@@ -186,6 +188,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_first (append) | 53.7 / 83.1 | 30.2 / 65.6 | 8.5 / 49.0 | 21.0 / 81.8 | 34.4 / 78.5 |
 | GRPO 3b_len (replace) | 54.8 / 82.6 | 29.6 / 62.8 | 8.8 / 43.5 | 24.8 / 85.2 | 37.1 / 76.8 |
 | GRPO 3b_len (append) | 50.1 / 81.8 | 27.9 / 60.8 | 9.9 / 51.5 | 24.3 / 85.2 | 28.7 / 75.6 |
+| GRPO 3b_len600 (replace) | 47.0 / 74.9 | 27.9 / 58.8 | 8.7 / 44.0 | 26.5 / 61.4 | 34.6 / 75.6 |
+| GRPO 3b_len600 (append) | 46.7 / 79.1 | 26.2 / 58.6 | 9.8 / 52.0 | 25.1 / 78.4 | 25.1 / 76.7 |
 | GRPO 3b_lr2e-5 (replace) | 56.2 / 82.5 | 29.7 / 61.4 | 6.8 / 37.5 | 24.0 / 62.5 | 36.6 / 75.1 |
 | GRPO 3b_lr2e-5 (append) | 54.9 / 85.2 | 29.7 / 63.1 | 9.3 / 50.5 | 26.0 / 77.3 | 33.3 / 76.1 |
 
@@ -198,6 +202,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_first (append) | 66.8 / 91.9 | 48.5 / 85.2 | 11.1 / 57.5 | 19.0 / 94.3 | 51.4 / 87.3 |
 | GRPO 3b_len (replace) | 67.1 / 93.2 | 49.4 / 84.7 | 9.8 / 50.5 | 57.3 / 96.6 | 53.3 / 88.1 |
 | GRPO 3b_len (append) | 68.0 / 94.0 | 49.9 / 84.5 | 10.5 / 54.5 | 52.2 / 96.6 | 53.6 / 89.8 |
+| GRPO 3b_len600 (replace) | 63.7 / 91.2 | 48.8 / 83.9 | 10.5 / 53.0 | 37.3 / 90.9 | 49.2 / 85.2 |
+| GRPO 3b_len600 (append) | 66.9 / 93.1 | 49.7 / 84.9 | 11.0 / 54.5 | 41.1 / 100.0 | 51.4 / 90.4 |
 | GRPO 3b_lr2e-5 (replace) | 66.6 / 91.8 | 49.6 / 86.2 | 8.2 / 46.0 | 28.6 / 87.5 | 50.6 / 86.5 |
 | GRPO 3b_lr2e-5 (append) | 69.3 / 93.7 | 49.0 / 85.1 | 11.3 / 55.0 | 28.4 / 94.3 | 52.4 / 87.5 |
 
@@ -329,7 +335,7 @@ policy loads in vLLM like any other model.
 ```bash
 uv run python scripts/grpo/01_caption_train_images.py          # captions for the training images (shared cache)
 uv run python scripts/grpo/02_train.py --smoke                  # 3 tiny steps end to end, ~5 min: proves the loop
-scripts/launch.sh watch_3b_len scripts/grpo/watch_run.sh 3b_len   # the real run, under the watchdog (auto-resume)
+scripts/launch.sh watch_3b_len600 scripts/grpo/watch_run.sh 3b_len600   # the real run, under the watchdog (auto-resume)
 # A new run re-embeds the 70k reward targets (~40 min) unless it finds runs/grpo/<run>/targets.npz; the file is the
 # same for every run with the same data and reward embedder, so copy it from the previous run first:
 #   mkdir -p runs/grpo/<new> && cp runs/grpo/<prev>/targets.npz runs/grpo/<new>/
@@ -470,9 +476,46 @@ restatement keeps them; the trained 3B now sits 2 points under the untrained 7B 
 and 6 under it on design (52.8 vs 58.8). Design still loses 14 points to the original query under 8B, so the reward
 has further to go there.
 
+### Fourth run: `3b_len600` (Oct 13 to 14, 2026), the best dev reward and the worst MRMR since the first run
+
+`configs/grpo.yaml` as committed: the third run with `max_steps: 600` and `beta: 0.02` (KL weight up from 0.008).
+Same seed, data order, reward and learning rate, so the dev points up to step 300 compare one to one with the third
+run. 7 h 20 min, no restarts. Report: `results/grpo/3b_len600/report.md`.
+
+**A higher KL weight delays the length collapse by 150 steps, then the same thing happens.** Dev gain with the
+penalty removed, steps 50 to 600: -0.058, -0.051, -0.047, -0.045, -0.042, -0.042, -0.032, -0.015, -0.012, -0.012,
+**-0.008, -0.010**. At step 300 the run sat at -0.042 with 202-token rollouts and KL 0.026, where the third run had
+-0.022, 101 tokens and KL 0.20; between steps 300 and 400 the rollouts halved to about 100 tokens, KL rose to 0.19
+and the gain jumped two and a half points. So beta 0.02 does not cap the drift, it postpones it, and the second half
+of the run then went a point past the third run's best dev number. The gain is still negative: the rewrite alone
+still embeds a little farther from the accepted answer than the captioned question does.
+
+**On MRMR it loses to the third run on nearly every cell, and on knowledge it is back at the no-rewrite number.**
+Replace, 8B: knowledge 63.7 (third run 67.1, untrained 64.4, no rewrite 63.4), design 37.3 (57.3), traffic 49.2
+(53.3), theorem 48.8 (49.4), negation 10.5 (9.8). Append, 8B: knowledge 66.9 (68.0), design 41.1 (52.2). With 4B,
+replace: knowledge 64.2 (67.4), design 39.9 (52.8). BM25 replace knowledge **47.0** (54.8, untrained 52.6). The
+rewrites are shorter again (67 words on knowledge against 77, 75 on design against 91) and three of 555 knowledge
+rewrites loop to the 500-token cap repeating "the essential problem in the query is to identify the essential
+problem" (none did in the third run). Side by side on the same query, the third run's rewrite restates the problem
+and keeps a two-sentence answer draft that carries content terms ("downy mildew is a fungal disease", "likely a
+desert climate"); the fourth run's rewrite restates the problem twice ("the user is asking about ... the user wants
+to know ...") and adds nothing. BM25 shows what that costs: 8 points of lexical overlap with the gold documents gone.
+
+**Read: past a point the dev reward and MRMR disagree, and the disagreement is the reward's fault.** The 0.6B
+embedder on StackExchange keeps paying for a paraphrase of the question that is closer to the accepted answer than
+the caption query, and the policy finds that a content-free restatement does that best. The 8B retriever on MRMR,
+and BM25 above all, want the terms a drafted answer brings. The third run stopped while it still kept the draft; the
+fourth trained long enough to drop it. For the full run on Sol this means the reward needs a term that rewards
+retrieval rather than embedding proximity (the append-scored reward, or a retrieval reward against the
+StackExchange answer pool), and that MRMR, not the dev reward, has to pick the checkpoint. The beta change by
+itself cannot be separated from the extra steps here: only the step-500, 550 and 600 checkpoints were kept
+(`save_total_limit: 3`), so the step-300 policy of this run was never scored on MRMR.
+
 ## Next
 
-- Run 4: `reward.score: append` on top of the length shaping, which scores what the rewrite adds to the original
-  query, with `beta: 0.02` to hold the KL that unmasked truncated rollouts let rise to 0.13. Design under 8B
-  (57.3 vs 71.3 original) is the number to move.
-- Longer and larger: 600+ steps once a reward variant holds, then the 7B policy. Sol (above) for the full fine-tune.
+- Run 5: the third run's config (300 steps, beta 0.008) with `reward.score: append`, which scores what the rewrite
+  adds to the original query and cannot be satisfied by a paraphrase of it. Keep `save_total_limit` high enough to
+  score every 100th checkpoint on MRMR, since the dev reward alone picks the wrong one.
+- A retrieval reward: recall of the accepted answer among the site's answers under the 0.6B embedder, so that
+  dropping content terms costs reward on the training data the way it does on MRMR.
+- Larger: the 7B policy once a reward variant tracks MRMR. Sol (above) for the full fine-tune.
