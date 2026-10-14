@@ -1,7 +1,7 @@
-# Status (updated 2026-10-13 19:53 MST)
+# Status (updated 2026-10-14 03:14 MST)
 
 ## Running
-- grpo 3b_len600 (600 steps, length reward, beta 0.02, lr 2e-5) on the 5090 (since 10-13 19:53)
+- MRMR eval + report of 3b_len600 (since 10-14 03:14)
 
 ## Finished
 - small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
@@ -92,6 +92,7 @@
 - MRMR eval + report of 3b_lr2e-5 (10-12 09:05) (10-12 09:06)
 - grpo 3b_len: 300 steps, merged; dev gain -0.054 -> -0.019 (raw), 74-token rewrites (10-13 08:57)
 - MRMR eval + report of 3b_len (10-13 09:05)
+- grpo 3b_len600 (10-14 03:14)
 
 ## Results so far (stage 2 only: original query + captions)
 
