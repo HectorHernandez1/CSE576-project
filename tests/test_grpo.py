@@ -164,7 +164,8 @@ def test_grpo_yaml_matches_trl_and_peft_field_names(name):
 
     cfg = load_config(REPO_ROOT / "configs" / name)
     args = trl.GRPOConfig(output_dir="/tmp/x", **cfg["grpo"])
-    assert args.num_generations == 16 and args.beta == 0.008 and args.max_completion_length == 500
+    assert args.num_generations == 16 and args.max_completion_length == 500
+    assert args.beta == cfg["grpo"]["beta"] > 0  # the KL weight is tuned per run; it must still reach GRPOConfig
     assert "dtype" in args.model_init_kwargs  # TRL loads a model given by name in fp32 otherwise
     eff = args.per_device_train_batch_size * args.steps_per_generation
     assert eff % args.num_generations == 0, "effective batch must be a multiple of num_generations"

@@ -1,7 +1,7 @@
-# Status (updated 2026-10-13 09:05 MST)
+# Status (updated 2026-10-13 19:53 MST)
 
 ## Running
-- nothing
+- grpo 3b_len600 (600 steps, length reward, beta 0.02, lr 2e-5) on the 5090 (since 10-13 19:53)
 
 ## Finished
 - small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
