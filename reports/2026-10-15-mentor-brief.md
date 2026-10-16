@@ -63,26 +63,20 @@ and 4 on design.
   second submit continues the run. The reward-target cache, 40 minutes to rebuild, ships with the data.
 - **Prompt length drives memory.** Four images plus CJK text reached 9.7k tokens; the vLLM context is 12,288.
 
-# What we need for Sol
+# What we need for Sol, and what is still unknown
 
-- **An account on Sol with GPU access for the team**, and the partition, QOS and account lines that go with it.
-  The job script assumes the `general` partition and `public` QOS; if the allocation needs an `--account` line,
-  we need its name.
-- **One 80 GB card per job**, A100 or H100. The full fine-tune needs about 48 GB for fp32 weights, gradients and
-  Adam state plus 16 GB for the vLLM sampler, so a 40 GB A100 does not fit.
-- **About 200 GB of scratch.** The inputs are 19 GB (images, jsonl, captions and the two model snapshots). A
-  full-weight checkpoint is about 36 GB and the run keeps three, so one run holds about 130 GB at its peak; a
-  second run alongside needs its own checkpoints.
-- **GPU hours.** One 300-step run is submitted with a 12-hour limit. The LoRA run on the 5090 took 3.5 h for the
-  same steps, and a full fine-tune on an A100 is slower per step, so 8 to 12 h is the estimate until the first job
-  reports. A sensible first allocation is about 80 A100 hours, which covers the first job, a rerun or two while
-  the environment settles, and three or four variant runs.
-- **A login node with outbound internet and rsync**, for `uv sync` and the 19 GB transfer. Compute nodes need
-  neither.
-- **A driver at CUDA 13.0 or newer on the GPU nodes**, or the go-ahead to move torch to the cu128 wheel. The
-  README has the one-line change.
-- **A way to bring 7 GB back per scored checkpoint.** MRMR evaluation stays on the desktop, where the 34 GB
-  index lives, so each checkpoint we score is merged on Sol and copied back.
+Nothing in this section has been tested on Sol. The left column is what the job script assumes today, the right
+column is what we need confirmed or supplied before the first submit.
+
+| need | what we assume now | unknown, needed from Sol or the mentor |
+|------------------|--------------------------------------------|--------------------------------------------|
+| Account and queue | partition `general`, QOS `public`, no `--account` line | the team's allocation name, and the partition, QOS and account lines it can use |
+| GPU | one A100 or H100 with 80 GB per job | which 80 GB cards the allocation can reach and the queue wait for one; a 40 GB A100 does not fit (48 GB of fp32 training state plus 16 GB for vLLM) |
+| Scratch | about 200 GB (19 GB of inputs, three checkpoints of about 36 GB each, logs) | the scratch quota and whether it is purged on a schedule |
+| GPU hours | a 300-step run at a 12-hour limit; about 80 A100 hours for the first job, a rerun or two and three or four variants | the real time per step of a full fine-tune on an A100, which no run has measured yet; the 5090 LoRA run took 3.5 h for 300 steps and a full fine-tune is slower per step |
+| Software | `uv` on a login node with outbound internet, Python 3.12 from `uv.lock` | whether login nodes allow `uv sync` and `rsync` of 19 GB, and whether a `cuda` module has to be loaded |
+| Driver | the torch wheel in `uv.lock` is built for CUDA 13.0 | the driver version on the GPU nodes; below 13.0 we move torch to the cu128 wheel, a one-line change in the README |
+| Transfer back | 7 GB of merged weights per scored checkpoint, by rsync to the desktop | whether outbound rsync from a login node is allowed at that size; MRMR evaluation cannot move to Sol, since its index is 34 GB and the knowledge images 31 GB |
 
 # Getting started on Sol
 
