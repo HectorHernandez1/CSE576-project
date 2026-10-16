@@ -11,7 +11,8 @@ colorlinks: true
 The whole pipeline runs end to end on the RTX 5090. The training set is built, the GRPO loop trains a
 Qwen2.5-VL-3B rewriter against the embedding reward, and the trained policy is scored on MRMR with the same
 retrievers as the baselines. Four training runs have finished. The desktop can only fit a rank-16 LoRA next to
-the vLLM sampler on 32 GB, so the next step is a full fine-tune of the 3B on one 80 GB Sol card, RQR's own setup.
+the vLLM sampler on 32 GB, so the next step is GRPO on all the weights of the 3B on one 80 GB Sol card, RQR's own setup, and then the 7B
+on a 4-GPU node.
 The full report with curves and every table is `reports/2026-10-15-progress.pdf`.
 
 **Training set.** 70,548 train and 3,726 dev questions with 103,472 images from 171 StackExchange sites, the dump
@@ -37,7 +38,7 @@ Dev reward is the embedding gain at the last evaluation. Knowledge and design ar
 8B retriever with the rewrite replacing the query, the paper's setting. Noise floor is about 1 point on knowledge
 and 4 on design.
 
-1. **The learning rate has to match the adapter.** RQR's 1e-6 is a full fine-tuning rate and moved the LoRA
+1. **The learning rate has to match the adapter.** RQR's 1e-6 is a rate for updating all the weights and moved the LoRA
    nowhere in 300 steps. At 2e-5 the policy learns and beats the untrained 3B on knowledge under every retriever.
 2. **Length shaping fixed the design collapse.** The untrained 3B writes a 500-token drafted answer that drowns
    the query's own terms. A penalty of up to 0.05 from 128 tokens to the cap, with truncated rollouts keeping
@@ -53,8 +54,8 @@ and 4 on design.
 
 # What Sol inherits
 
-- **Full fine-tuning at 1e-6 needs fp32 master weights.** A bf16 weight cannot represent an update that small, so
-  a pure bf16 full fine-tune silently trains nothing. `configs/grpo_sol.yaml` loads fp32 and budgets 48 GB for
+- **Updating all the weights at 1e-6 needs fp32 master weights.** A bf16 weight cannot represent an update that
+  small, so a pure bf16 run silently trains nothing. `configs/grpo_sol.yaml` loads fp32 and budgets 48 GB for
   weights, gradients and Adam state, plus 16 GB for vLLM. A checkpoint is about 36 GB.
 - **Keep the length shaping, keep the KL weight at 0.008.** Both are in the Sol config.
 - **Score checkpoints on MRMR, not on the dev reward.** Keep every 100th checkpoint. The eval stays on the
@@ -71,9 +72,9 @@ column is what we need confirmed or supplied before the first submit.
 | need | what we assume now | unknown, needed from Sol or the mentor |
 |------------------|--------------------------------------------|--------------------------------------------|
 | Account and queue | partition `general`, QOS `public`, no `--account` line | the team's allocation name, and the partition, QOS and account lines it can use |
-| GPU | one A100 or H100 with 80 GB per job | which 80 GB cards the allocation can reach and the queue wait for one; a 40 GB A100 does not fit (48 GB of fp32 training state plus 16 GB for vLLM) |
-| Scratch | about 200 GB (19 GB of inputs, three checkpoints of about 36 GB each, logs) | the scratch quota and whether it is purged on a schedule |
-| GPU hours | a 300-step run at a 12-hour limit; about 80 A100 hours for the first job, a rerun or two and three or four variants | the real time per step of a full fine-tune on an A100, which no run has measured yet; the 5090 LoRA run took 3.5 h for 300 steps and a full fine-tune is slower per step |
+| GPU | 3B, one A100 or H100 with 80 GB; 7B, a 4-GPU node of 80 GB cards (112 GB of fp32 training state, sharded with DeepSpeed ZeRO, plus vLLM) | which 80 GB cards the allocation can reach and the queue wait for a 4-GPU node; a 40 GB A100 does not fit the 3B (48 GB of training state plus 16 GB for vLLM); the ZeRO and multi-GPU vLLM setup for the 7B is not written yet |
+| Scratch | about 200 GB for the 3B (19 GB of inputs, three checkpoints of about 36 GB each); about 500 GB with the 7B (checkpoints of about 85 GB, 16 GB of weights in) | the scratch quota and whether it is purged on a schedule |
+| GPU hours | 3B, a 300-step run at a 12-hour limit on one card; 7B, 10 to 15 h on four cards; about 250 GPU hours for the 3B first job and variants plus two or three 7B runs | the real time per step on an A100 with all weights updated, which no run has measured yet; the 5090 LoRA run took 3.5 h for 300 steps and updating all weights is slower per step |
 | Software | `uv` on a login node with outbound internet, Python 3.12 from `uv.lock` | whether login nodes allow `uv sync` and `rsync` of 19 GB, and whether a `cuda` module has to be loaded |
 | Driver | the torch wheel in `uv.lock` is built for CUDA 13.0 | the driver version on the GPU nodes; below 13.0 we move torch to the cu128 wheel, a one-line change in the README |
 | Transfer back | 7 GB of merged weights per scored checkpoint, by rsync to the desktop | whether outbound rsync from a login node is allowed at that size; MRMR evaluation cannot move to Sol, since its index is 34 GB and the knowledge images 31 GB |
@@ -110,6 +111,7 @@ logs to `logs/sol_<job>.log`. It has not run on Sol yet, so three things need a 
 1. Run 5 on the desktop, run 3's configuration with the reward scored on the rewrite appended to the original
    query, which a paraphrase cannot satisfy. Design under 8B, 57.3 against 71.3 for the original query, is the
    number to move; BM25 knowledge is the early warning that content terms are being dropped.
-2. The Sol full fine-tune with the same data and evaluation, once the account and the torch build check out.
+2. GRPO on all the weights of the 3B on Sol with the same data and evaluation, once the account and the torch
+   build check out; then the 7B on a 4-GPU node with the optimizer state sharded by DeepSpeed ZeRO.
 3. A retrieval reward on the StackExchange answer pool if the append-scored reward still diverges from MRMR, then
    the 7B policy.
