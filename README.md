@@ -6,6 +6,40 @@ Two-stage pipeline: **stage 1** a small vision-language model rewrites an image+
 search query (trained with GRPO, our contribution); **stage 2** an off-the-shelf retriever searches a
 captioned document index. Evaluated on [MRMR](https://huggingface.co/MRMRbenchmark).
 
+```mermaid
+flowchart LR
+  subgraph box1 ["Box 1: search index (built once)"]
+    mrmr["MRMR corpus<br/>5 subsets, 42k docs"] -->|"01_download_mrmr"| docs["doc text + images"]
+    docs -->|"02_caption_images<br/>Qwen2-VL-2B"| cdocs["captioned docs"]
+    cdocs -->|"03_embed_corpus<br/>Qwen3-Embedding 4B / 8B"| faiss[("FAISS index")]
+    cdocs -->|"04_build_index"| bm25[("BM25 index")]
+  end
+
+  subgraph box2 ["Box 2: train the rewriter"]
+    se["StackExchange dump<br/>171 sites"] -->|"01_build_stackexchange"| pairs["74k questions with images<br/>+ accepted answer"]
+    pairs -->|"01_caption_train_images<br/>Qwen2-VL-2B"| cpairs["captioned questions"]
+    cpairs --> grpo["GRPO (TRL + vLLM)<br/>Qwen2.5-VL-3B, LoRA"]
+    reward["reward = cos(rewrite, answer)<br/>− cos(caption query, answer)<br/>Qwen3-Embedding-0.6B"] --> grpo
+    grpo -->|"merge adapter"| policy["merged policy"]
+  end
+
+  subgraph eval ["Query time (MRMR evaluation)"]
+    q["query: text + images"] -->|"caption query images<br/>Qwen2-VL-2B"| cq["captioned query"]
+    cq --> rew{"stage 1 rewriter<br/>none / prompted VLM / trained policy"}
+    rew -->|"replace or append"| sq["search query"]
+    sq --> ret["stage 2 retriever"]
+    ret -->|"eval_stage2"| m["nDCG@10, Recall@100<br/>metrics.json + run.trec"]
+  end
+
+  policy -.-> rew
+  faiss --> ret
+  bm25 --> ret
+```
+
+Only the stage-1 rewriter is trained; the captioner, the embedders and the indexes are frozen. All of the above
+runs on the desktop today (box 1, the prompted baselines, four 3B LoRA runs of box 2); the full fine-tune is
+planned for Sol.
+
 Writing the M1 proposal? Start with [`proposal/README.md`](proposal/README.md): it maps each template section
 to the facts, numbers and papers it needs.
 
@@ -17,12 +51,6 @@ This file holds the pipeline, the commands and the headline numbers. The rest li
 - [`docs/sol.md`](docs/sol.md): training the full model on ASU Sol (transfer, config, job script).
 - [`docs/training_set.md`](docs/training_set.md): how the StackExchange build works and its history.
 - `reports/`: dated progress reports and the mentor brief. `STATUS.md`: what has run and what is running.
-
-What exists: **box 1**, the one-time search-index setup (MRMR corpus -> caption images -> embed documents ->
-vector + BM25 index) with the stage-2-only evaluation that validates it; the **prompted-VLM query rewriting
-baseline** (a zero-shot VLM rewrites the query before the same retrieval); and **box 2**, the GRPO rewriter:
-a 74k-question StackExchange training set, the TRL training loop with the embedding reward, and four 3B LoRA
-runs on the desktop, evaluated on MRMR with the same retrievers.
 
 ## Layout
 
