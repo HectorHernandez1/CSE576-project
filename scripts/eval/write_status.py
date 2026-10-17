@@ -1,5 +1,6 @@
 #!/usr/bin/env python
-"""Maintain STATUS.md (what finished, what is running, nDCG@10 so far) and the README results table.
+"""Maintain STATUS.md (what finished, what is running, nDCG@10 so far), the full result tables in docs/results.md
+and the headline tables in README.md.
 
 State lives in logs/steps.json: {"done": [...], "failed": [...], "running": str | null}.
 
@@ -24,10 +25,14 @@ SUBSETS = ["knowledge", "theorem", "negation", "design", "traffic"]
 PAPER_8B = {"knowledge": 68.0, "theorem": 47.3, "negation": 12.0, "design": 67.8, "traffic": 54.2}
 MARK_START, MARK_END = "<!-- results:start -->", "<!-- results:end -->"
 RW_START, RW_END = "<!-- rewrite-results:start -->", "<!-- rewrite-results:end -->"
+RW_HEAD_START, RW_HEAD_END = "<!-- rewrite-headline:start -->", "<!-- rewrite-headline:end -->"
 # Prompted-VLM rewriting (box 3 baseline): rows in this order, retrievers shown, and the original-query row.
 REWRITERS = ["Qwen2-VL-2B-Instruct", "Qwen2.5-VL-3B-Instruct", "Qwen2.5-VL-7B-Instruct"]
 REWRITE_RETRIEVERS = ["dense-Qwen3-Embedding-4B", "bm25"]
 REWRITE_MODES = ["replace", "append"]
+# The README shows only these rewriters and GRPO runs; docs/results.md shows every one found under results/.
+HEADLINE_REWRITERS = ["Qwen2.5-VL-3B-Instruct", "Qwen2.5-VL-7B-Instruct"]
+HEADLINE_GRPO_RUNS = ["3b_len"]
 BASE_CAPTIONER = "Qwen2-VL-2B-Instruct"
 # MRMR Appendix F.3, Tables 9 and 10 (nDCG@10 of two *multimodal* retrievers on raw images, no captions);
 # knowledge/theorem are means of the four category groups printed there. Only those two subsets were run.
@@ -93,8 +98,13 @@ def _cell(r: dict | None) -> str:
     return f"{r['ndcg']:.1f} / {r['recall']:.1f}" if r else "pending"
 
 
-def rewrite_table(base: dict[str, dict[str, dict[str, dict]]], rewrites: dict) -> str:
-    """Second results table: prompted-VLM query rewriting vs the original query, per retriever."""
+def rewrite_table(base: dict[str, dict[str, dict[str, dict]]], rewrites: dict, *, rewriters: list[str] = REWRITERS,
+                  grpo_runs: list[str] | None = None, paper: bool = True) -> str:
+    """Second results table: query rewriting (prompted VLMs, GRPO policies) vs the original query, per retriever.
+
+    `rewriters` are shown in that order ("pending" when unscored); GRPO rows are every `GRPO <run>` found, or only
+    `grpo_runs` when given; `paper` appends MRMR's reference rows. The README gets the headline version
+    (HEADLINE_REWRITERS, HEADLINE_GRPO_RUNS, no paper rows), docs/results.md the full one."""
     lines = [f"nDCG@10 / Recall@100 (x100). Same index as above (captions from {BASE_CAPTIONER}); the stage-1 "
              "rewrite either *replaces* the original query (the paper's setting) or is *appended* to it "
              "(original text + query-image captions, then the rewrite). Rewriter prompt: BRIGHT's three steps "
@@ -102,13 +112,16 @@ def rewrite_table(base: dict[str, dict[str, dict[str, dict]]], rewrites: dict) -
              ""]
     # Retrievers: the configured ones, then any other a rewriter was scored with (the 8B index for GRPO policies).
     extra_tags = sorted({tag for rw in rewrites.values() for mode in rw.values() for tag in mode} - set(REWRITE_RETRIEVERS))
-    grpo_rows = [rw for rw in rewrites if rw.startswith("GRPO ")]
+    if grpo_runs is None:
+        grpo_rows = [rw for rw in rewrites if rw.startswith("GRPO ")]
+    else:
+        grpo_rows = [f"GRPO {run}" for run in grpo_runs if f"GRPO {run}" in rewrites]
     for tag in REWRITE_RETRIEVERS + extra_tags:
         lines.append(f"| {label(tag)}, query = | " + " | ".join(SUBSETS) + " |")
         lines.append("|---|" + "---:|" * len(SUBSETS))
         base_tag = base.get(BASE_CAPTIONER, {}).get(tag, {})
         lines.append("| original query (no rewrite) | " + " | ".join(_cell(base_tag.get(s)) for s in SUBSETS) + " |")
-        for rw in REWRITERS + grpo_rows:
+        for rw in rewriters + grpo_rows:
             for mode in REWRITE_MODES:
                 per = rewrites.get(rw, {}).get(mode, {}).get(tag, {})
                 if not per and tag in extra_tags:
@@ -118,6 +131,8 @@ def rewrite_table(base: dict[str, dict[str, dict[str, dict]]], rewrites: dict) -
                     continue
                 lines.append(f"| {rw.removesuffix('-Instruct')} ({mode}) | " + " | ".join(_cell(per.get(s)) for s in SUBSETS) + " |")
         lines.append("")
+    if not paper:
+        return "\n".join(lines).rstrip() + "\n"
     lines.append("Paper reference (MRMR Appendix F.3, Tables 9-10): nDCG@10 of two multimodal retrievers over raw "
                  "images (no captions), original query vs. rewrite *replacing* it; knowledge/theorem only, means of "
                  "the four category groups printed there.")
@@ -182,13 +197,14 @@ def render_status(steps: dict, table: str, rw_table: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def patch_readme(readme: Path, table: str, rw_table: str) -> None:
-    text = readme.read_text()
-    for start, end, body in ((MARK_START, MARK_END, table), (RW_START, RW_END, rw_table)):
+def patch_markers(path: Path, blocks: list[tuple[str, str, str]]) -> None:
+    """Replace what sits between each (start, end) marker pair in `path` with the body; missing pairs are skipped."""
+    text = path.read_text()
+    for start, end, body in blocks:
         if start in text and end in text:
             pattern = re.compile(re.escape(start) + ".*?" + re.escape(end), re.DOTALL)
             text = pattern.sub(lambda _m: f"{start}\n{body}{end}", text)
-    readme.write_text(text)
+    path.write_text(text)
 
 
 def main() -> None:
@@ -215,10 +231,13 @@ def main() -> None:
     steps_path.write_text(json.dumps(steps, indent=2))
 
     base = collect_results(cfg["paths"]["results_dir"])
+    rewrites = collect_rewrite_results(cfg["paths"]["results_dir"])
     table = results_table(base)
-    rw_table = rewrite_table(base, collect_rewrite_results(cfg["paths"]["results_dir"]))
+    rw_table = rewrite_table(base, rewrites)
+    rw_headline = rewrite_table(base, rewrites, rewriters=HEADLINE_REWRITERS, grpo_runs=HEADLINE_GRPO_RUNS, paper=False)
     (REPO_ROOT / "STATUS.md").write_text(render_status(steps, table, rw_table))
-    patch_readme(REPO_ROOT / "README.md", table, rw_table)
+    patch_markers(REPO_ROOT / "docs" / "results.md", [(MARK_START, MARK_END, table), (RW_START, RW_END, rw_table)])
+    patch_markers(REPO_ROOT / "README.md", [(MARK_START, MARK_END, table), (RW_HEAD_START, RW_HEAD_END, rw_headline)])
     print((REPO_ROOT / "STATUS.md").read_text())
 
 

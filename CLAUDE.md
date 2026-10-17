@@ -1,7 +1,9 @@
 # MM-RQR (CSE 576, Team 2) — notes for Claude
 
-Read `README.md` first: it holds the pipeline, every result so far, and the commands. `STATUS.md` lists what has
-run (kept current by `scripts/eval/write_status.py`). The proposal and its facts are under `proposal/`.
+Read `README.md` first: the pipeline, the commands and the headline tables. `docs/` holds the rest: `results.md`
+(every table in full, generated), `grpo_runs.md` (one section per training run), `sol.md`, `training_set.md`.
+`STATUS.md` lists what has run (kept current by `scripts/eval/write_status.py`, which also fills the tables in the
+README and `docs/results.md`). The proposal and its facts are under `proposal/`; dated reports under `reports/`.
 
 ## Two machines
 
@@ -26,7 +28,7 @@ run (kept current by `scripts/eval/write_status.py`). The proposal and its facts
    and put the numbers next to the untrained 3B rows in the README. Noise floor: 1 point on big subsets, 4 on
    design/traffic.
 5. Then the variants in the README "Next" (append-scored reward, dropped-term penalty, length cap), then the 7B.
-6. **Sol:** README "Running on ASU Sol" has the transfer (`scripts/grpo/sol_pack.sh`), the full-fine-tune config
+6. **Sol:** `docs/sol.md` has the transfer (`scripts/grpo/sol_pack.sh`), the full-fine-tune config
    (`configs/grpo_sol.yaml`, fp32 master weights, no LoRA) and the job script (`scripts/grpo/sol_train.sbatch`).
    Untested on Sol as of Oct 12, 2026: expect to adjust the partition/QOS/module lines and maybe the torch CUDA build.
 
@@ -43,4 +45,6 @@ run (kept current by `scripts/eval/write_status.py`). The proposal and its facts
 - Branch `prompt-ablation` is data collection only; never merge it.
 - The proposal's LaTeX mirrors Overleaf; teammates edit Overleaf. Check both are unchanged before touching either.
 - Commits: `<area>: <what changed>` (areas: index, rewrite, eval, train, proposal, ablation), no attribution lines.
-- Run `uv run pytest` before committing. Keep README results tables in sync with `results/`.
+- Run `uv run pytest` before committing. Keep the README and `docs/results.md` tables in sync with `results/`
+  (`write_status.py` does it); a new GRPO run gets a section in `docs/grpo_runs.md` and a row in the README's
+  "Runs so far" table.

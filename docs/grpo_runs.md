@@ -1,0 +1,118 @@
+# GRPO runs on the desktop (box 2, step 2)
+
+What each training run changed, what the dev reward did, and what it scored on MRMR. The how-to (commands, what to
+watch in the log, memory settings) is in the README section "GRPO training of the rewriter"; the full result tables
+with every run as a row are in [results.md](results.md); each run's own report with curves and before/after dev
+rewrites is `results/grpo/<run>/report.md`.
+
+| run | change | dev reward | knowledge | design |
+|--------------|----------------------------------------|-----------:|----------:|-------:|
+| untrained 3B | the prompted baseline | | 64.4 | 15.2 |
+| 1 `3b_first` | RQR's learning rate 1e-6, LoRA | -0.062 | 63.4 | 19.7 |
+| 2 `3b_lr2e-5` | learning rate 2e-5 | -0.045 | 66.6 | 28.6 |
+| 3 `3b_len` | plus a length penalty, 300 steps | -0.022 | **67.1** | **57.3** |
+| 4 `3b_len600` | run 3 for 600 steps, KL weight 0.02 | **-0.010** | 63.7 | 37.3 |
+| no rewrite | original query plus captions | | 63.4 | 71.3 |
+
+Dev reward is the embedding gain at the last evaluation. Knowledge and design are MRMR nDCG@10 times 100 under the
+8B retriever with the rewrite replacing the query, the paper's setting. Noise floor is about 1 point on knowledge
+and 4 on design.
+
+## Smoke run (Oct 10, 2026)
+
+3 steps x 4 rollouts x 64 tokens on 64 provisional examples: generation, reward, backward, checkpoint and merge all
+ran, 15 s of training after ~50 s of model loading; rewards were negative (-0.03 to -0.3) as expected for rewrites
+cut at 64 tokens, `reward/empty_frac` 0, `kl` ~0. Report: `results/grpo/3b_first_smoke/report.md`.
+
+## First run: `3b_first` (Oct 11-12, 2026)
+
+300 steps, 3 h 09 min of training on the 5090 (plus two crashes fixed on the way: a CUDA OOM at batch 4, now
+2 x 16 accumulation with vLLM at 0.3 of the card, and a 9.7k-token prompt over the 8,192 vLLM context, now
+12,288). Run report with curves and before/after dev rewrites: `results/grpo/3b_first/report.md`.
+
+**The policy did not move.** Dev embedding gain at steps 50 to 300: -0.062, -0.065, -0.061, -0.066, -0.061,
+-0.062 (rewrite cos 0.54 vs the caption baseline's 0.605); KL stayed near 0.001 for the whole run. On MRMR the
+merged policy lands within the noise floor of the untrained 3B on every subset (63.9 vs 64.1 on
+knowledge with 4B, replace). Read: learning rate 1e-6 is RQR's full-fine-tuning rate; a rank-16 LoRA needs
+something like 1e-5 to 1e-4 to change the policy in 300 steps. What the run did establish: the loop (vLLM
+colocate, reward cache, checkpoint resume, merge, eval) works end to end with the committed config.
+
+## Second run: `3b_lr2e-5` (Oct 12, 2026), the learning rate was the blocker
+
+Identical to `3b_first` except `grpo.learning_rate: 2.0e-5` (same seed). 300 steps, 3 h 48 min, no restarts.
+Report: `results/grpo/3b_lr2e-5/report.md`.
+
+**The policy learns.** Dev embedding gain -0.051, -0.053, -0.050, -0.049, -0.050, **-0.045** at steps 50 to 300
+(first run: flat -0.062 to -0.066); final rewrite cos 0.561 vs the caption baseline 0.608. Around step 50 the
+rollouts raced to the 500-token cap (84% clipped, so most got no gradient); by step 300 they were back to 226 tokens
+with 3% clipped, so the length pressure resolved itself, but it is the first thing to shape in the reward. KL peaked
+at 0.03.
+
+**On MRMR it beats the untrained 3B on knowledge in replace mode under every retriever, by 1.5 to 3.6 points; in
+append mode the gain is within noise.** With the 8B index: replace 66.6 vs 64.4 untrained (no-rewrite
+63.4, first run 63.4); append **69.3** vs 68.5 untrained and 66.8 first run, so append reaches the best knowledge
+number so far but only 0.8 above the untrained policy. With 4B: replace 65.6 vs 64.1, append 67.7 vs 67.2. BM25
+replace 56.2 vs 52.6. Design recovers from 19.7 to 28.6 (8B, replace) but rewriting still loses 40 points there
+against the original query, and negation, theorem and traffic are within noise. The rewrites still score *below* the captioned query on the dev
+reward (gain is negative), so the policy is learning to write a better query than it did untrained, not yet a better
+query than no rewrite at all; design is where that shows.
+
+## Third run: `3b_len` (Oct 13, 2026), length shaping fixes design
+
+`configs/grpo.yaml` as committed: the second run plus `reward.length_penalty: 0.05` (subtracted linearly from 128
+tokens to the 500-token cap) and `mask_truncated_completions: false`. Same seed and learning rate. 300 steps,
+3 h 28 min, no restarts. Report: `results/grpo/3b_len/report.md`.
+
+**The policy learns to write short queries and the reward keeps improving.** Dev gain with the penalty removed:
+-0.054, -0.049, -0.035, -0.025, -0.019, **-0.022** at steps 50 to 300 (second run: -0.051 to -0.045), while dev
+rollouts went from 341 tokens and 36% clipped to 74 to 100 tokens and none clipped. The step-50 spike of the second
+run did not happen (47% clipped at worst, against 84%). The rewrites at the end are one-paragraph restatements of the
+question's problem, the BRIGHT "draft an answer" step dropped; the policy kept shortening below the 128-token free
+zone on its own, so the penalty paid at the end was 0.001. The cost is KL: with truncated rollouts unmasked it rose
+to 0.13 by step 200 and stayed there (second run 0.02), with single-step peaks to 0.4.
+
+**On MRMR it is the first rewriter that does not collapse design, and it beats the second run on every subset in
+replace mode under the 8B index.** Replace, 8B: knowledge 67.1 (second run 66.6, untrained 64.4, no rewrite 63.4),
+design **57.3** (28.6 / 15.2 / 71.3), traffic 53.3 (50.6 / 50.1 / 56.9), negation 9.8 (8.2 / 5.3 / 11.1), theorem
+49.4 (49.6 / 49.8 / 48.2). With 4B, replace: knowledge 67.4 vs 64.1 untrained, design 52.8 vs 21.9; append design
+59.7 is within 2 points of the no-rewrite 61.9 and above the untrained 7B's 58.8. BM25 replace knowledge 54.8
+(56.2 / 52.6 / 35.4). The MRMR rewrites average 96 tokens on knowledge and 107 on design, all finished (no cap
+hits). Read: the untrained 3B's 500-token drafted answers drowned the design query's own terms, and the short
+restatement keeps them; the trained 3B now sits 2 points under the untrained 7B on knowledge with 4B (67.4 vs 69.2)
+and 6 under it on design (52.8 vs 58.8). Design still loses 14 points to the original query under 8B, so the reward
+has further to go there.
+
+## Fourth run: `3b_len600` (Oct 13 to 14, 2026), the best dev reward and the worst MRMR since the first run
+
+`configs/grpo.yaml` as committed: the third run with `max_steps: 600` and `beta: 0.02` (KL weight up from 0.008).
+Same seed, data order, reward and learning rate, so the dev points up to step 300 compare one to one with the third
+run. 7 h 20 min, no restarts. Report: `results/grpo/3b_len600/report.md`.
+
+**A higher KL weight delays the length collapse by 150 steps, then the same thing happens.** Dev gain with the
+penalty removed, steps 50 to 600: -0.058, -0.051, -0.047, -0.045, -0.042, -0.042, -0.032, -0.015, -0.012, -0.012,
+**-0.008, -0.010**. At step 300 the run sat at -0.042 with 202-token rollouts and KL 0.026, where the third run had
+-0.022, 101 tokens and KL 0.20; between steps 300 and 400 the rollouts halved to about 100 tokens, KL rose to 0.19
+and the gain jumped two and a half points. So beta 0.02 does not cap the drift, it postpones it, and the second half
+of the run then went a point past the third run's best dev number. The gain is still negative: the rewrite alone
+still embeds a little farther from the accepted answer than the captioned question does.
+
+**On MRMR it loses to the third run on nearly every cell, and on knowledge it is back at the no-rewrite number.**
+Replace, 8B: knowledge 63.7 (third run 67.1, untrained 64.4, no rewrite 63.4), design 37.3 (57.3), traffic 49.2
+(53.3), theorem 48.8 (49.4), negation 10.5 (9.8). Append, 8B: knowledge 66.9 (68.0), design 41.1 (52.2). With 4B,
+replace: knowledge 64.2 (67.4), design 39.9 (52.8). BM25 replace knowledge **47.0** (54.8, untrained 52.6). The
+rewrites are shorter again (67 words on knowledge against 77, 75 on design against 91) and three of 555 knowledge
+rewrites loop to the 500-token cap repeating "the essential problem in the query is to identify the essential
+problem" (none did in the third run). Side by side on the same query, the third run's rewrite restates the problem
+and keeps a two-sentence answer draft that carries content terms ("downy mildew is a fungal disease", "likely a
+desert climate"); the fourth run's rewrite restates the problem twice ("the user is asking about ... the user wants
+to know ...") and adds nothing. BM25 shows what that costs: 8 points of lexical overlap with the gold documents gone.
+
+**Read: past a point the dev reward and MRMR disagree, and the disagreement is the reward's fault.** The 0.6B
+embedder on StackExchange keeps paying for a paraphrase of the question that is closer to the accepted answer than
+the caption query, and the policy finds that a content-free restatement does that best. The 8B retriever on MRMR,
+and BM25 above all, want the terms a drafted answer brings. The third run stopped while it still kept the draft; the
+fourth trained long enough to drop it. For the full run on Sol this means the reward needs a term that rewards
+retrieval rather than embedding proximity (the append-scored reward, or a retrieval reward against the
+StackExchange answer pool), and that MRMR, not the dev reward, has to pick the checkpoint. The beta change by
+itself cannot be separated from the extra steps here: only the step-500, 550 and 600 checkpoints were kept
+(`save_total_limit: 3`), so the step-300 policy of this run was never scored on MRMR.
