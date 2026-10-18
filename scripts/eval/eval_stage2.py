@@ -12,7 +12,7 @@ With a stage-1 rewriter's output (results/rewrites/<model>/<subset>.jsonl from s
 either replaces the original query or is appended to it; results then go under <rewrites>/eval-<mode>/:
 
     uv run python scripts/eval/eval_stage2.py --rewrites results/rewrites/Qwen2-VL-2B-Instruct \
-        --rewrite-mode replace append --embedder Qwen/Qwen3-Embedding-4B --batch-size 8
+        --rewrite-mode replace --embedder Qwen/Qwen3-Embedding-4B --batch-size 8
 """
 
 from __future__ import annotations

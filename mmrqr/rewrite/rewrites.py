@@ -6,6 +6,9 @@ A rewrite file is JSONL with at least {"query_id", "text"}; one file per subset
     replace  the rewrite is the query (MRMR Appendix F.3 / BRIGHT: "replacing the original queries
              with MLLM-generated reasoning traces")
     append   original assembled query (text + query-image captions) + "\\n" + rewrite
+
+Only replace is reported and compared (README "Results: query rewriting"). Append is kept here because it is a
+one-line variant that may help once the rewriter is trained, but it is not scored by the eval scripts for now.
 """
 
 from __future__ import annotations

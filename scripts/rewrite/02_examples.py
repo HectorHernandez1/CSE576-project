@@ -102,8 +102,8 @@ def main() -> None:
         "there is nothing to find, which leaves an empty query; the 7B lists candidate contradictory captions "
         "(the right kind of expansion) and the 2B restates the prompt.",
         "- **Design needs the original text.** The engineering queries carry exact dimensions and member names; "
-        "every rewrite drops them for generic FSAE talk, which is why `replace` collapses design (61.9 to 21.9-58.8) "
-        "and why `append` is the mode to use there.",
+        "every rewrite drops them for generic FSAE talk, which is why rewriting collapses design (61.9 to 21.9-58.8); "
+        "a trained rewriter has to keep them.",
         "- **2B degenerates.** Its Energy rewrite repeats one sentence to the token cap (14 percent of its theorem "
         "rewrites hit the cap); it still retrieved the gold theorem because the first lines name the principle.",
         "",

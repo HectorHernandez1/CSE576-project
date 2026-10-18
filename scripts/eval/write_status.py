@@ -29,7 +29,9 @@ RW_HEAD_START, RW_HEAD_END = "<!-- rewrite-headline:start -->", "<!-- rewrite-he
 # Prompted-VLM rewriting (box 3 baseline): rows in this order, retrievers shown, and the original-query row.
 REWRITERS = ["Qwen2-VL-2B-Instruct", "Qwen2.5-VL-3B-Instruct", "Qwen2.5-VL-7B-Instruct"]
 REWRITE_RETRIEVERS = ["dense-Qwen3-Embedding-4B", "bm25"]
-REWRITE_MODES = ["replace", "append"]
+# Only replace (the paper's setting) is reported. The append mode (rewrite added to the original query) stays in
+# the code (mmrqr/rewrite/rewrites.py) but is not scored or compared; see README "Next".
+REWRITE_MODES = ["replace"]
 # The README shows only these rewriters and GRPO runs; docs/results.md shows every one found under results/.
 HEADLINE_REWRITERS = ["Qwen2.5-VL-3B-Instruct", "Qwen2.5-VL-7B-Instruct"]
 HEADLINE_GRPO_RUNS = ["3b_len"]
@@ -106,8 +108,7 @@ def rewrite_table(base: dict[str, dict[str, dict[str, dict]]], rewrites: dict, *
     `grpo_runs` when given; `paper` appends MRMR's reference rows. The README gets the headline version
     (HEADLINE_REWRITERS, HEADLINE_GRPO_RUNS, no paper rows), docs/results.md the full one."""
     lines = [f"nDCG@10 / Recall@100 (x100). Same index as above (captions from {BASE_CAPTIONER}); the stage-1 "
-             "rewrite either *replaces* the original query (the paper's setting) or is *appended* to it "
-             "(original text + query-image captions, then the rewrite). Rewriter prompt: BRIGHT's three steps "
+             "rewrite *replaces* the original query (the paper's setting). Rewriter prompt: BRIGHT's three steps "
              "(identify the problem, reason about the relevant documents, draft an answer), greedy, max 1,024 new tokens.",
              ""]
     # Retrievers: the configured ones, then any other a rewriter was scored with (the 8B index for GRPO policies).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Why prompted rewriting hurts negation: per rewriter, how many rewrites refuse ("there is nothing
 contradictory"), how long they are, and how many of the gold document's object names survive in the query,
-next to nDCG@10 for replace and append. Negation queries are image-only, so the no-rewrite query is the image
+next to nDCG@10 with the rewrite replacing the query. Negation queries are image-only, so the no-rewrite query is the image
 caption; documents are "This image includes A, B, C but no D." and the gold one names an object that is present.
 Refusals are counted by a keyword heuristic (see REFUSAL_RE). Prints a markdown table.
 
@@ -77,15 +77,15 @@ def main() -> None:
     objects = {q: gold_objects(docs[d]) for q, d in gold.items()}
     original = {str(q["id"]): query_text(q, captions, cfg["text_assembly"]["image_template"]) for q in queries}
 
-    print(f"negation, {args.tag}; nDCG@10 x100; 'gold in top 10' is for the replace column")
+    print(f"negation, {args.tag}; nDCG@10 x100, rewrite replacing the query")
     print()
-    print("| query | refusals | mean words | gold object names in query | nDCG@10 replace | nDCG@10 append | gold in top 10 |")
-    print("|---|---:|---:|---:|---:|---:|---:|")
+    print("| query | refusals | mean words | gold object names in query | nDCG@10 | gold in top 10 |")
+    print("|---|---:|---:|---:|---:|---:|")
     base = per_query_ndcg(results / CAPTIONER / SUBSET / args.tag / "metrics.json")
-    print(row("original query (caption)", original, objects, [base, None]))
+    print(row("original query (caption)", original, objects, [base]))
     for rw in REWRITERS:
         root = results / "rewrites" / rw
-        scores = [per_query_ndcg(root / f"eval-{mode}" / SUBSET / args.tag / "metrics.json") for mode in ("replace", "append")]
+        scores = [per_query_ndcg(root / "eval-replace" / SUBSET / args.tag / "metrics.json")]
         print(row(rw.removesuffix("-Instruct"), load_rewrites(root / f"{SUBSET}.jsonl"), objects, scores))
 
 

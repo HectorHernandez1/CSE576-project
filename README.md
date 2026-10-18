@@ -26,7 +26,7 @@ flowchart LR
   subgraph eval ["Query time (MRMR evaluation)"]
     q["query: text + images"] -->|"caption query images<br/>Qwen2-VL-2B"| cq["captioned query"]
     cq --> rew{"stage 1 rewriter<br/>none / prompted VLM / trained policy"}
-    rew -->|"replace or append"| sq["search query"]
+    rew -->|"replaces the query"| sq["search query"]
     sq --> ret["stage 2 retriever"]
     ret -->|"eval_stage2"| m["nDCG@10, Recall@100<br/>metrics.json + run.trec"]
   end
@@ -160,47 +160,40 @@ MM-RQR. Re-running knowledge the official way reproduces the paper (69.3 vs 70.4
 
 The paper's test-time-scaling baseline: a VLM is prompted with the query images + text to write a reasoning trace
 (BRIGHT's three steps: identify the problem, reason about the relevant documents, draft an answer; see `rewrite:` in
-`configs/index.yaml`), which becomes the search query. `replace` is the paper's setting (the trace replaces the
-query); `append` adds the trace to the original query (text + query-image captions). The GRPO row is the merged
-policy of the best training run so far, scored with the same pipeline.
+`configs/index.yaml`), which replaces the original query as the search query, the paper's setting. The GRPO row is
+the merged policy of the best training run so far, scored with the same pipeline. (An append mode, the trace added
+to the original query instead of replacing it, exists in `mmrqr/rewrite/rewrites.py` but is not reported; see
+"Next".)
 
 ```bash
 uv run python scripts/rewrite/01_prompted_vlm.py --model Qwen/Qwen2-VL-2B-Instruct --subset knowledge theorem negation design traffic
 uv run python scripts/eval/eval_stage2.py --rewrites results/rewrites/Qwen2-VL-2B-Instruct \
-    --rewrite-mode replace append --embedder Qwen/Qwen3-Embedding-4B --batch-size 8
+    --rewrite-mode replace --embedder Qwen/Qwen3-Embedding-4B --batch-size 8
 scripts/launch.sh driver_rewrite scripts/rewrite/run_prompted_vlm.sh          # all three rewriters, both modes
 ```
 
 <!-- rewrite-headline:start -->
-nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Instruct); the stage-1 rewrite either *replaces* the original query (the paper's setting) or is *appended* to it (original text + query-image captions, then the rewrite). Rewriter prompt: BRIGHT's three steps (identify the problem, reason about the relevant documents, draft an answer), greedy, max 1,024 new tokens.
+nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Instruct); the stage-1 rewrite *replaces* the original query (the paper's setting). Rewriter prompt: BRIGHT's three steps (identify the problem, reason about the relevant documents, draft an answer), greedy, max 1,024 new tokens.
 
 | Qwen3-Embedding-4B, query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
 | original query (no rewrite) | 64.8 / 91.3 | 43.5 / 77.5 | 7.4 / 50.0 | 61.9 / 100.0 | 46.6 / 93.6 |
 | Qwen2.5-VL-3B (replace) | 64.1 / 88.6 | 44.7 / 80.3 | 3.1 / 32.0 | 21.9 / 93.2 | 46.5 / 86.7 |
-| Qwen2.5-VL-3B (append) | 67.2 / 90.9 | 45.3 / 80.7 | 7.7 / 51.0 | 18.6 / 100.0 | 51.2 / 88.5 |
 | Qwen2.5-VL-7B (replace) | 69.2 / 92.5 | 46.0 / 80.9 | 6.3 / 52.5 | 58.8 / 100.0 | 52.0 / 92.4 |
-| Qwen2.5-VL-7B (append) | 70.0 / 92.8 | 46.0 / 81.0 | 7.6 / 53.5 | 47.4 / 100.0 | 52.9 / 94.8 |
 | GRPO 3b_len (replace) | 67.4 / 92.0 | 43.6 / 80.0 | 7.2 / 49.0 | 52.8 / 96.6 | 47.0 / 84.3 |
-| GRPO 3b_len (append) | 67.6 / 92.8 | 44.9 / 79.8 | 8.6 / 52.5 | 59.7 / 100.0 | 46.7 / 91.0 |
 
 | BM25 (captions), query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
 | original query (no rewrite) | 35.4 / 70.8 | 20.7 / 49.5 | 8.8 / 48.5 | 18.7 / 80.7 | 15.3 / 61.6 |
 | Qwen2.5-VL-3B (replace) | 52.6 / 79.7 | 30.2 / 63.3 | 2.7 / 24.0 | 14.6 / 56.8 | 37.4 / 79.2 |
-| Qwen2.5-VL-3B (append) | 54.2 / 83.6 | 30.2 / 63.9 | 8.0 / 49.5 | 19.7 / 83.0 | 36.6 / 78.3 |
 | Qwen2.5-VL-7B (replace) | 61.4 / 87.8 | 31.3 / 65.0 | 6.9 / 44.0 | 41.0 / 92.0 | 33.2 / 78.9 |
-| Qwen2.5-VL-7B (append) | 60.8 / 88.2 | 31.2 / 66.5 | 8.9 / 52.0 | 38.2 / 93.2 | 34.8 / 81.2 |
 | GRPO 3b_len (replace) | 54.8 / 82.6 | 29.6 / 62.8 | 8.8 / 43.5 | 24.8 / 85.2 | 37.1 / 76.8 |
-| GRPO 3b_len (append) | 50.1 / 81.8 | 27.9 / 60.8 | 9.9 / 51.5 | 24.3 / 85.2 | 28.7 / 75.6 |
 
 | Qwen3-Embedding-8B, query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
 | original query (no rewrite) | 63.4 / 91.8 | 48.2 / 83.7 | 11.1 / 53.5 | 71.3 / 100.0 | 56.9 / 93.6 |
 | Qwen2.5-VL-3B (replace) | 64.4 / 90.5 | 49.8 / 84.4 | 5.3 / 37.0 | 15.2 / 90.9 | 50.1 / 86.0 |
-| Qwen2.5-VL-3B (append) | 68.5 / 92.8 | 48.2 / 84.6 | 11.1 / 57.0 | 13.3 / 93.2 | 53.8 / 88.5 |
 | GRPO 3b_len (replace) | 67.1 / 93.2 | 49.4 / 84.7 | 9.8 / 50.5 | 57.3 / 96.6 | 53.3 / 88.1 |
-| GRPO 3b_len (append) | 68.0 / 94.0 | 49.9 / 84.5 | 10.5 / 54.5 | 52.2 / 96.6 | 53.6 / 89.8 |
 <!-- rewrite-headline:end -->
 
 **Takeaways.** A weak rewriter hurts a strong retriever in replace mode (the 2B loses on every subset with 4B), the
@@ -318,8 +311,8 @@ If it runs out of memory: lower `vllm_gpu_memory_utilization` to 0.3, set `per_d
 back to Hugging Face generation, several times slower but without the duplicate copy of the weights.
 
 **Evaluation** is the prompted-baseline pipeline with the policy as the rewriter: `03_eval_policy.sh` writes
-rewrites to `results/grpo/<run>/rewrites/merged/<subset>.jsonl` and metrics under `eval-replace/` and
-`eval-append/` there, for the 8B index (main row) and 4B (secondary). Compare to the untrained 3B rows; a gain
+rewrites to `results/grpo/<run>/rewrites/merged/<subset>.jsonl` and metrics under `eval-replace/` there, for the
+8B index (main row) and 4B (secondary). Compare to the untrained 3B rows; a gain
 smaller than the noise floor is not a result.
 
 ### Runs so far
@@ -358,9 +351,12 @@ sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1   #
 
 ## Next
 
-- Run 5: the third run's config (300 steps, beta 0.008) with `reward.score: append`, which scores what the rewrite
-  adds to the original query and cannot be satisfied by a paraphrase of it. Keep `save_total_limit` high enough to
+- Run 5: the third run's config (300 steps, beta 0.008) with `reward.score: append`, a reward setting (the reward
+  embeds original query + rewrite, so a paraphrase of the query earns nothing); evaluation stays replace. Keep `save_total_limit` high enough to
   score every 100th checkpoint on MRMR, since the dev reward alone picks the wrong one.
 - A retrieval reward: recall of the accepted answer among the site's answers under the 0.6B embedder, so that
   dropping content terms costs reward on the training data the way it does on MRMR.
 - Larger: the 7B policy once a reward variant tracks MRMR. Sol (above) for the full fine-tune.
+- Deferred, not a baseline: append mode (the rewrite added to the original query instead of replacing it). It kept
+  design's specifics for the untrained rewriters (Oct 2026 tables, now only in `reports/`) and may add a few points
+  on top of a trained policy, but every comparison here is replace, the paper's setting. Revisit after training.
