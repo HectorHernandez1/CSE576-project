@@ -50,6 +50,7 @@ This file holds the pipeline, the commands and the headline numbers. The rest li
 - [`docs/grpo_runs.md`](docs/grpo_runs.md): the four GRPO runs so far, one section each.
 - [`docs/sol.md`](docs/sol.md): training the full model on ASU Sol (transfer, config, job script).
 - [`docs/training_set.md`](docs/training_set.md): how the StackExchange build works and its history.
+- [`docs/append_mode.md`](docs/append_mode.md): archived append-mode numbers, kept for data review only.
 - `reports/`: dated progress reports and the mentor brief. `STATUS.md`: what has run and what is running.
 
 ## Layout
@@ -358,5 +359,5 @@ sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1   #
   dropping content terms costs reward on the training data the way it does on MRMR.
 - Larger: the 7B policy once a reward variant tracks MRMR. Sol (above) for the full fine-tune.
 - Deferred, not a baseline: append mode (the rewrite added to the original query instead of replacing it). It kept
-  design's specifics for the untrained rewriters (Oct 2026 tables, now only in `reports/`) and may add a few points
+  design's specifics for the untrained rewriters (archived in `docs/append_mode.md`) and may add a few points
   on top of a trained policy, but every comparison here is replace, the paper's setting. Revisit after training.

@@ -1,5 +1,7 @@
 # GRPO runs on the desktop (box 2, step 2)
 
+All MRMR numbers below are with the rewrite replacing the query, the paper's setting. The append-mode numbers these runs were also scored with are archived in [append_mode.md](append_mode.md) and are not part of the comparison.
+
 What each training run changed, what the dev reward did, and what it scored on MRMR. The how-to (commands, what to
 watch in the log, memory settings) is in the README section "GRPO training of the rewriter"; the full result tables
 with every run as a row are in [results.md](results.md); each run's own report with curves and before/after dev
@@ -48,11 +50,9 @@ rollouts raced to the 500-token cap (84% clipped, so most got no gradient); by s
 with 3% clipped, so the length pressure resolved itself, but it is the first thing to shape in the reward. KL peaked
 at 0.03.
 
-**On MRMR it beats the untrained 3B on knowledge in replace mode under every retriever, by 1.5 to 3.6 points; in
-append mode the gain is within noise.** With the 8B index: replace 66.6 vs 64.4 untrained (no-rewrite
-63.4, first run 63.4); append **69.3** vs 68.5 untrained and 66.8 first run, so append reaches the best knowledge
-number so far but only 0.8 above the untrained policy. With 4B: replace 65.6 vs 64.1, append 67.7 vs 67.2. BM25
-replace 56.2 vs 52.6. Design recovers from 19.7 to 28.6 (8B, replace) but rewriting still loses 40 points there
+**On MRMR it beats the untrained 3B on knowledge under every retriever, by 1.5 to 3.6 points.** With the 8B
+index: 66.6 vs 64.4 untrained (no-rewrite 63.4, first run 63.4). With 4B: 65.6 vs 64.1. BM25 56.2 vs 52.6. Design
+recovers from 19.7 to 28.6 (8B) but rewriting still loses 40 points there
 against the original query, and negation, theorem and traffic are within noise. The rewrites still score *below* the captioned query on the dev
 reward (gain is negative), so the policy is learning to write a better query than it did untrained, not yet a better
 query than no rewrite at all; design is where that shows.
@@ -72,10 +72,10 @@ zone on its own, so the penalty paid at the end was 0.001. The cost is KL: with 
 to 0.13 by step 200 and stayed there (second run 0.02), with single-step peaks to 0.4.
 
 **On MRMR it is the first rewriter that does not collapse design, and it beats the second run on every subset in
-replace mode under the 8B index.** Replace, 8B: knowledge 67.1 (second run 66.6, untrained 64.4, no rewrite 63.4),
+the 8B index.** 8B: knowledge 67.1 (second run 66.6, untrained 64.4, no rewrite 63.4),
 design **57.3** (28.6 / 15.2 / 71.3), traffic 53.3 (50.6 / 50.1 / 56.9), negation 9.8 (8.2 / 5.3 / 11.1), theorem
-49.4 (49.6 / 49.8 / 48.2). With 4B, replace: knowledge 67.4 vs 64.1 untrained, design 52.8 vs 21.9; append design
-59.7 is within 2 points of the no-rewrite 61.9 and above the untrained 7B's 58.8. BM25 replace knowledge 54.8
+49.4 (49.6 / 49.8 / 48.2). With 4B: knowledge 67.4 vs 64.1 untrained, design 52.8 vs 21.9 (the untrained 7B 58.8,
+no rewrite 61.9). BM25 knowledge 54.8
 (56.2 / 52.6 / 35.4). The MRMR rewrites average 96 tokens on knowledge and 107 on design, all finished (no cap
 hits). Read: the untrained 3B's 500-token drafted answers drowned the design query's own terms, and the short
 restatement keeps them; the trained 3B now sits 2 points under the untrained 7B on knowledge with 4B (67.4 vs 69.2)
@@ -97,9 +97,9 @@ of the run then went a point past the third run's best dev number. The gain is s
 still embeds a little farther from the accepted answer than the captioned question does.
 
 **On MRMR it loses to the third run on nearly every cell, and on knowledge it is back at the no-rewrite number.**
-Replace, 8B: knowledge 63.7 (third run 67.1, untrained 64.4, no rewrite 63.4), design 37.3 (57.3), traffic 49.2
-(53.3), theorem 48.8 (49.4), negation 10.5 (9.8). Append, 8B: knowledge 66.9 (68.0), design 41.1 (52.2). With 4B,
-replace: knowledge 64.2 (67.4), design 39.9 (52.8). BM25 replace knowledge **47.0** (54.8, untrained 52.6). The
+8B: knowledge 63.7 (third run 67.1, untrained 64.4, no rewrite 63.4), design 37.3 (57.3), traffic 49.2
+(53.3), theorem 48.8 (49.4), negation 10.5 (9.8). With 4B: knowledge 64.2 (67.4), design 39.9 (52.8). BM25
+knowledge **47.0** (54.8, untrained 52.6). The
 rewrites are shorter again (67 words on knowledge against 77, 75 on design against 91) and three of 555 knowledge
 rewrites loop to the 500-token cap repeating "the essential problem in the query is to identify the essential
 problem" (none did in the third run). Side by side on the same query, the third run's rewrite restates the problem

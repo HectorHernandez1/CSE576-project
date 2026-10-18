@@ -51,8 +51,8 @@ with at most 1,024 new tokens (the paper did not cap length; its 2B rewrites ave
 
 Rewrites are `results/rewrites/<model>/<subset>.jsonl` (`{"query_id", "text", "finish_reason", "n_tokens"}`),
 resumable per query. The rewrite replaces the original query, the paper's setting; the append mode (rewrite
-added to the original assembled query) was scored until Oct 17, 2026 and is no longer reported, see the README
-"Next" and the dated reports. Rewriters are
+added to the original assembled query) was scored until Oct 17, 2026 and is no longer reported; its numbers are archived
+in [append_mode.md](append_mode.md) for data review only. Rewriters are
 Qwen2-VL-2B-Instruct (the paper's weak VLM, as a sanity check), Qwen2.5-VL-3B-Instruct and
 Qwen2.5-VL-7B-Instruct (the MM-RQR policy candidates); the 72B rewriter is skipped. `GRPO <run>` rows are the
 merged policies of the training runs in [grpo_runs.md](grpo_runs.md), scored with the same pipeline
