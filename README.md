@@ -51,6 +51,7 @@ This file holds the pipeline, the commands and the headline numbers. The rest li
 - [`docs/sol.md`](docs/sol.md): training the full model on ASU Sol (transfer, config, job script).
 - [`docs/training_set.md`](docs/training_set.md): how the StackExchange build works and its history.
 - [`docs/append_mode.md`](docs/append_mode.md): archived append-mode numbers, kept for data review only.
+- [`Research_papers/`](Research_papers/README.md): the papers we build on, with links, one line each on how they relate, and the PDFs.
 - `reports/`: dated progress reports and the mentor brief. `STATUS.md`: what has run and what is running.
 
 ## Layout

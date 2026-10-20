@@ -29,3 +29,6 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
+
+# Downloaded papers stay local; the index Research_papers/README.md has the links
+Research_papers/*.pdf
