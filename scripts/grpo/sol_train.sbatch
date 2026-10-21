@@ -7,9 +7,9 @@
 # `uv sync --extra train` on a login node and `uv run pytest`.
 #
 #SBATCH --job-name=mmrqr-grpo
-#SBATCH --partition=general
-#SBATCH --qos=public
-#SBATCH --gres=gpu:a100:1            # or gpu:h100:1; one 80 GB card
+#SBATCH --partition=public           # RC-owned nodes; `general` is the privately owned nodes and rejects the public QOS
+#SBATCH --qos=public                 # course account instead: --qos=class --account=class_<course> (24 h cap, 16 GPU-hours running per user)
+#SBATCH -G a100:1                    # one 80 GB A100 (`a100` is the 80 GB card since May 2026; `a100.40gb` is the 40 GB one)
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=12:00:00              # the 5090 LoRA run took ~3.5 h for 300 steps; full FT on an A100 is slower
@@ -18,14 +18,17 @@ set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")/../..}"
 mkdir -p logs runs/grpo
 
-# Sol: compute nodes have no outbound internet; everything comes from the packed caches.
+# Sol: nothing is downloaded in the job; everything comes from the packed caches on scratch.
+export PATH="$HOME/.local/bin:$PATH"                  # the standalone uv binary (docs/sol.md)
+export UV_CACHE_DIR="${UV_CACHE_DIR:-/scratch/$USER/.uv-cache}"
+export UV_PYTHON_INSTALL_DIR="${UV_PYTHON_INSTALL_DIR:-/scratch/$USER/.uv-python}"
 export HF_HOME="${HF_HOME:-/scratch/$USER/hf}"
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 export VLLM_USE_FLASHINFER_SAMPLER=0
 export TOKENIZERS_PARALLELISM=false
-# If the node's CUDA module is needed for the vLLM/torch wheels, load it here (check `module avail cuda`):
-# module load cuda-12.6.1-gcc-12.1.0
+# No cuda module: the torch/vLLM wheels in uv.lock carry their CUDA 13 libraries and Sol's driver (615.71.09,
+# CUDA 13.4 since the Oct 15, 2026 maintenance) runs them. If a wheel still complains, `module avail cuda`.
 
 cfg=configs/grpo_sol.yaml
 run=$(uv run python -c "import sys,yaml; print(yaml.safe_load(open('$cfg'))['run_name'])")

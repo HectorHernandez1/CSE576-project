@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Copy what a GRPO run needs from the desktop to Sol (nothing is downloaded there: no outbound internet on compute
-# nodes, and the image host rate-limits anyway).
+# Copy what a GRPO run needs from the desktop to Sol (nothing is downloaded there: the image host rate-limits, and
+# the job runs offline). Run it from the desktop while on the ASU VPN; sol.asu.edu resolves only there.
 #   scripts/grpo/sol_pack.sh <user>@sol.asu.edu /scratch/<user>/CSE576-project [/scratch/<user>/hf]
 # Sends: data/stackexchange/{train,dev}.jsonl + the images they reference (not the unused ones from early builds),
 # artifacts/captions/, and the HF snapshots of the policy and the reward embedder into <hf_home>/hub.
