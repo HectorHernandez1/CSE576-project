@@ -4,13 +4,13 @@
 #   sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1      # a variant of the base config
 #   sbatch scripts/grpo/sol_train.sbatch --config configs/my_run.yaml                  # or a full config of its own
 # Resumes from the run's last checkpoint when one exists, so a requeue or a second sbatch continues the run.
-# Course account: sbatch --qos=class --account=class_<course> scripts/grpo/sol_train.sbatch ...
 # Claim the run in docs/grpo_runs.md ("Queue") before submitting; docs/team.md has the team workflow.
 # Before the first submit: docs/sol.md "First session" (uv sync, sol_fetch.sh for the weights, sol_pack.sh for the data).
 #
 #SBATCH --job-name=mmrqr-grpo
-#SBATCH --partition=public           # RC-owned nodes; `general` is the privately owned nodes and rejects the public QOS
-#SBATCH --qos=public                 # course account instead: --qos=class --account=class_<course> (24 h cap, 16 GPU-hours running per user)
+#SBATCH --partition=public           # the only partition that takes the class QOS (htc and lightwork do not)
+#SBATCH --qos=class                  # our accounts are course accounts: 24 h per job, 2 running jobs, 960 GPU-minutes running per user
+#                                    # the default account is the CSE 576 class account; if yours differs: sbatch --account=class_... 
 #SBATCH -G a100:1                    # one 80 GB A100 (`a100` is the 80 GB card since May 2026; `a100.40gb` is the 40 GB one)
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G

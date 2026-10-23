@@ -11,8 +11,8 @@ of Oct 2026, and the first session will show what else needs a fix.
 
 ```bash
 # 1. VPN on the laptop (Cisco client from sslvpn.asu.edu or MyApps; gateway sslvpn.asu.edu/2fa, ASURITE + Duo), then
-ssh <asurite>@sol.asu.edu
-myaccounts; myfairshare; myquota                       # account/QOS, priority, scratch usage
+ssh hehernan@sol.asu.edu
+myaccounts; myfairshare; myquota                       # class QOS on the CSE 576 account (seen Oct 23, 2026), priority, scratch
 # 2. uv and the repo, under scratch (home is 100 GiB)
 curl -LsSf https://astral.sh/uv/install.sh | sh
 mkdir -p /scratch/$USER && cd /scratch/$USER
@@ -24,17 +24,17 @@ uv sync --extra train && uv run pytest
 scripts/grpo/sol_fetch.sh --no-mrmr
 # 4. the training set, from a second terminal on the laptop (10 GB, one tar stream desktop -> laptop -> Sol)
 scripts/grpo/sol_pack.sh <user>@<desktop>:/path/to/CSE576-project <asurite>@sol.asu.edu /scratch/<asurite>/CSE576-project
-# 5. smoke on an interactive card (htc: 4 h cap, never preempted, short queue)
-salloc -p htc -q public -G a100:1 -c 8 --mem=64G -t 0-2
+# 5. smoke on an interactive card (public is the only partition that takes the class QOS)
+salloc -p public -q class -G a100:1 -c 8 --mem=64G -t 0-2
 . scripts/grpo/sol_env.sh
 nvidia-smi && uv run python -c "import torch, vllm; print(torch.cuda.get_device_name(), torch.version.cuda)"
 uv run python scripts/grpo/02_train.py --config configs/grpo_sol.yaml --smoke
 exit
-# 6. run 6; on a course account add --qos=class --account=class_<course>
+# 6. run 6 (the scripts default to --qos=class; add --account=class_... only if your default account is another course)
 sbatch scripts/grpo/sol_train.sbatch
 squeue --me; tail -f logs/sol_mmrqr-grpo_<jobid>.log
 # 7. while it trains: MRMR (32 GB, 1 to 4 h, CPU-bound on the knowledge images) and the indexes (~3 GPU-hours)
-salloc -p lightwork -c 4 -t 0-6; scripts/grpo/sol_fetch.sh; exit     # if downloads fail there, run it on the login node
+salloc -p public -q class -c 4 -t 0-6; scripts/grpo/sol_fetch.sh; exit   # if downloads fail there, run it on the login node
 sbatch scripts/grpo/sol_index.sbatch                  # captions, 8B and 4B indexes, then the no-rewrite row
 # 8. when the run has written runs/grpo/3b_full/merged
 sbatch scripts/grpo/sol_eval.sbatch 3b_full           # MRMR eval + report into results/grpo/3b_full/; commit it
@@ -60,11 +60,14 @@ steps, then `optim: adafactor`.
 
 ## Cluster facts the scripts rely on (docs.rc.asu.edu, Oct 2026)
 
-- **Partition and QOS.** `-p public -q public`: RC-owned nodes, 7 days. (`general` is privately owned nodes and
-  rejects the public QOS.) Eval and smoke jobs go to `htc`: 4 h cap, never preempted, short queue.
-- **Course account.** `-q class -A class_<course>`: 24 h per job, 2 running jobs, 960 GPU-minutes running per user
-  (one card for 16 h), at most 4 GPUs per job. The 12 h 3B job fits; the 7B on four cards for 10 to 15 h does not
-  and needs a sponsored research account on the public QOS. `myaccounts` shows which you have.
+- **Our accounts (Oct 23, 2026).** Hector's user has course accounts only, QOS `class`, default account the CSE 576
+  one; the team is in the same course. Limits: 24 h per job, 2 running jobs, 960 GPU-minutes running per user (one
+  card for 16 h, so a 12 h training job plus a 3 h eval fit side by side), at most 4 GPUs per job. The 7B on four
+  cards for 10 to 15 h does not fit (4 cards x 4 h is the cap) and needs a faculty-sponsored research account with
+  the public QOS. `sacctmgr -nP show assoc user=$USER format=account,qos` prints the untruncated account names.
+- **Partition.** The class QOS is accepted only on `public` (7 days for public QOS, 24 h for ours). `htc` and
+  `lightwork` take only the public QOS, so eval, smoke and download jobs all go to `public` too. `general` is
+  privately owned nodes.
 - **GPU.** `-G a100:1` is the 80 GB A100 (`a100.40gb` and `a100.20gb` are the smaller ones). A100 nodes are
   4 cards, 48 cores, 512 GiB, so the 7B's whole node is `-N 1 -G a100:4 -c 48 --mem=480G`. H100/H200 sit only in
   `general` and `htc`; the GH200 nodes are aarch64 and cannot run our wheels.
@@ -72,7 +75,7 @@ steps, then `optim: adafactor`.
   is, no cuda module.
 - **Scratch.** 100 TB per user, not backed up, files not *accessed* for 90 days are deleted (weekly emails from day
   45). The uv cache and managed Python live there too (`UV_CACHE_DIR`, `UV_PYTHON_INSTALL_DIR`). Home is 100 GiB.
-- **Idle GPUs.** Since Oct 2026 a job on the public or class QOS whose GPU sits idle is cancelled. The fp32 model
+- **Idle GPUs.** Since Oct 2026 a job on the class QOS whose GPU sits idle is cancelled. The fp32 model
   load is the only idle stretch in ours; a job that dies early with no error is this.
 - **Software.** RC ships `mamba` and discourages `pip`; we install the standalone `uv` into `~/.local/bin` (the
   sbatch scripts put it on `PATH`) and build the pinned env from `uv.lock` under scratch. Login nodes reach the

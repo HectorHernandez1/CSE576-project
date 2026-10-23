@@ -4,11 +4,11 @@
 #   sbatch scripts/grpo/sol_eval.sbatch <run_name> [subsets...]
 # Needs the MRMR data and indexes on Sol (scripts/grpo/sol_fetch.sh, then sbatch scripts/grpo/sol_index.sbatch).
 # Writes results/grpo/<run>/ (report.md, curves.png, examples.jsonl, rewrites/, eval metrics); commit the
-# metrics.json files and the report, see docs/team.md. Course account: add --qos=class --account=class_<course>.
+# metrics.json files and the report, see docs/team.md. Counts against the 960 GPU-minutes running per user (16 h x 1 card).
 #
 #SBATCH --job-name=mmrqr-eval
-#SBATCH --partition=htc              # short GPU jobs, 4 h cap, never preempted, shorter queue than `public`
-#SBATCH --qos=public
+#SBATCH --partition=public           # htc would be the natural home for a 3 h job, but it does not take the class QOS
+#SBATCH --qos=class
 #SBATCH -G a100:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G

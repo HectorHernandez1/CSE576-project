@@ -10,7 +10,7 @@ how-to is the README section "GRPO training of the rewriter".
 ```bash
 # VPN on (Cisco client from sslvpn.asu.edu or MyApps; gateway sslvpn.asu.edu/2fa, ASURITE + Duo), then
 ssh <asurite>@sol.asu.edu
-myaccounts                                             # class account -> add --qos=class --account=class_<course> to every sbatch
+myaccounts                                             # class QOS, the scripts' default; --account=class_... only if your default account is another course
 curl -LsSf https://astral.sh/uv/install.sh | sh
 mkdir -p /scratch/$USER && cd /scratch/$USER
 git clone https://github.com/HectorHernandez1/CSE576-project.git && cd CSE576-project
@@ -71,8 +71,8 @@ inside it is "no change".
 
 ## Compute etiquette
 
-- One training job per person at a time; on a course account Slurm enforces it (24 h per job, 16 GPU-hours
-  running per user). Eval jobs go to `htc` (4 h cap, short queue). Check `squeue --me` before submitting.
+- One training job per person at a time; the class QOS enforces it (24 h per job, 2 running jobs, 16 GPU-hours
+  running per user, so one 12 h training job and one 3 h eval side by side). Check `squeue --me` before submitting.
 - Login nodes are for `uv sync`, git, `write_status.py` and editing; nothing that needs a GPU or hours of CPU.
 - Since Oct 2026 a job whose GPU sits idle is cancelled; if yours dies early with no error, that is why.
 - Priority is fairshare per account (`myfairshare`); five jobs a week is fine, five jobs a day lowers everyone's.

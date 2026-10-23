@@ -4,11 +4,11 @@
 # query (question + captions) under the 8B retriever. That last table is the acceptance test: it must land within
 # noise of the desktop's no-rewrite row (knowledge 63.4, design 71.3 under the 8B) before any policy is scored here.
 #   sbatch scripts/grpo/sol_index.sbatch
-# After scripts/grpo/sol_fetch.sh. Resumable: every step skips what exists. Course account: --qos=class --account=...
+# After scripts/grpo/sol_fetch.sh. Resumable: every step skips what exists.
 #
 #SBATCH --job-name=mmrqr-index
 #SBATCH --partition=public
-#SBATCH --qos=public
+#SBATCH --qos=class
 #SBATCH -G a100:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
