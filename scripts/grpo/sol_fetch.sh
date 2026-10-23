@@ -1,20 +1,16 @@
 #!/usr/bin/env bash
 # Download on Sol what comes from the internet, into the shared copy under one person's scratch: the model weights
 # (policy, reward embedder, the 8B and 4B retrievers, the captioner) and the MRMR benchmark. Run once, from the repo
-# clone, with HF_HOME pointing at the shared hf/ directory. Try it from a lightwork session first
+# clone that is the shared copy (configs/sol.env). Try it from a lightwork session first
 # (`salloc -p lightwork -c 4 -t 0-4`): if the downloads fail there, compute nodes have no internet; run it on the
 # login node instead. About 34 GB of weights and 32 GB of MRMR (31 GB of it the knowledge images).
-#   export HF_HOME=/scratch/$USER/hf
 #   scripts/grpo/sol_fetch.sh                 # everything
 #   scripts/grpo/sol_fetch.sh --no-mrmr       # weights only
-# The training set is not downloaded here: it comes from the desktop (scripts/grpo/sol_pack.sh), see docs/sol.md.
-# Afterwards: sbatch scripts/grpo/sol_index.sbatch (captions, 8B and 4B indexes, the no-rewrite baseline row).
+# The training set is not downloaded here: scripts/grpo/sol_pack.sh streams it from the desktop via the laptop.
+# After the MRMR download: sbatch scripts/grpo/sol_index.sbatch (captions, 8B and 4B indexes, the no-rewrite row).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-export PATH="$HOME/.local/bin:$PATH"
-export HF_HOME="${HF_HOME:-/scratch/$USER/hf}"
-export UV_CACHE_DIR="${UV_CACHE_DIR:-/scratch/$USER/.uv-cache}"
-export UV_PYTHON_INSTALL_DIR="${UV_PYTHON_INSTALL_DIR:-/scratch/$USER/.uv-python}"
+. scripts/grpo/sol_env.sh                      # HF_HOME = the shared hf/ from configs/sol.env
 unset HF_HUB_OFFLINE TRANSFORMERS_OFFLINE
 mrmr=1; [[ ${1:-} == --no-mrmr ]] && mrmr=0
 
@@ -34,4 +30,4 @@ if (( mrmr )); then
   uv run python scripts/index/01_download_mrmr.py
   uv run python scripts/index/01_download_mrmr.py --subset knowledge --approve-large
 fi
-echo "done. Next: sbatch scripts/grpo/sol_index.sbatch; then scripts/grpo/sol_pack.sh --no-weights from the desktop"
+echo "done. Next: sbatch scripts/grpo/sol_index.sbatch (after the MRMR download)"

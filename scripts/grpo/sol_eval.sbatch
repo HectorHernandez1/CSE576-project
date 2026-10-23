@@ -2,7 +2,7 @@
 # MRMR evaluation of a trained policy on ASU Sol (the desktop's scripts/grpo/03_eval_policy.sh, unchanged, on an
 # A100), then the run report. From the repo root on Sol, after the training job wrote runs/grpo/<run>/merged:
 #   sbatch scripts/grpo/sol_eval.sbatch <run_name> [subsets...]
-# Needs the eval pack (scripts/grpo/sol_pack_eval.sh from the desktop: MRMR queries, indexes, embedder weights).
+# Needs the MRMR data and indexes on Sol (scripts/grpo/sol_fetch.sh, then sbatch scripts/grpo/sol_index.sbatch).
 # Writes results/grpo/<run>/ (report.md, curves.png, examples.jsonl, rewrites/, eval metrics); commit the
 # metrics.json files and the report, see docs/team.md. Course account: add --qos=class --account=class_<course>.
 #
@@ -17,16 +17,8 @@
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")/../..}"
 run=${1:?usage: sbatch scripts/grpo/sol_eval.sbatch <run_name> [subsets...]}
-mkdir -p logs
 
-export PATH="$HOME/.local/bin:$PATH"
-export UV_CACHE_DIR="${UV_CACHE_DIR:-/scratch/$USER/.uv-cache}"
-export UV_PYTHON_INSTALL_DIR="${UV_PYTHON_INSTALL_DIR:-/scratch/$USER/.uv-python}"
-export HF_HOME="${HF_HOME:-/scratch/$USER/hf}"
-export HF_HUB_OFFLINE=1
-export TRANSFORMERS_OFFLINE=1
-export VLLM_USE_FLASHINFER_SAMPLER=0
-export TOKENIZERS_PARALLELISM=false
+. scripts/grpo/sol_env.sh                            # env + links to the shared data copy (configs/sol.env)
 
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
 scripts/grpo/03_eval_policy.sh "$@"

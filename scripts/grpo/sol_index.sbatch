@@ -3,7 +3,6 @@
 # the captioned corpus with the 8B and the 4B retriever, build the FAISS and BM25 indexes, then score the original
 # query (question + captions) under the 8B retriever. That last table is the acceptance test: it must land within
 # noise of the desktop's no-rewrite row (knowledge 63.4, design 71.3 under the 8B) before any policy is scored here.
-#   export HF_HOME=/scratch/$USER/hf
 #   sbatch scripts/grpo/sol_index.sbatch
 # After scripts/grpo/sol_fetch.sh. Resumable: every step skips what exists. Course account: --qos=class --account=...
 #
@@ -17,15 +16,7 @@
 #SBATCH --output=logs/sol_%x_%j.log
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")/../..}"
-mkdir -p logs
-export PATH="$HOME/.local/bin:$PATH"
-export UV_CACHE_DIR="${UV_CACHE_DIR:-/scratch/$USER/.uv-cache}"
-export UV_PYTHON_INSTALL_DIR="${UV_PYTHON_INSTALL_DIR:-/scratch/$USER/.uv-python}"
-export HF_HOME="${HF_HOME:-/scratch/$USER/hf}"
-export HF_HUB_OFFLINE=1
-export TRANSFORMERS_OFFLINE=1
-export VLLM_USE_FLASHINFER_SAMPLER=0
-export TOKENIZERS_PARALLELISM=false
+. scripts/grpo/sol_env.sh                            # env + links to the shared data copy (configs/sol.env)
 subsets="negation design traffic theorem knowledge"
 
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader

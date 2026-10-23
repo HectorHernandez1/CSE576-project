@@ -6,8 +6,7 @@
 # Resumes from the run's last checkpoint when one exists, so a requeue or a second sbatch continues the run.
 # Course account: sbatch --qos=class --account=class_<course> scripts/grpo/sol_train.sbatch ...
 # Claim the run in docs/grpo_runs.md ("Queue") before submitting; docs/team.md has the team workflow.
-# Before the first submit: scripts/grpo/sol_pack.sh from the desktop (data, captions, weights), then on Sol
-# `uv sync --extra train` on a login node and `uv run pytest`.
+# Before the first submit: docs/sol.md "First session" (uv sync, sol_fetch.sh for the weights, sol_pack.sh for the data).
 #
 #SBATCH --job-name=mmrqr-grpo
 #SBATCH --partition=public           # RC-owned nodes; `general` is the privately owned nodes and rejects the public QOS
@@ -19,19 +18,9 @@
 #SBATCH --output=logs/sol_%x_%j.log
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")/../..}"
-mkdir -p logs runs/grpo
 
-# Sol: nothing is downloaded in the job; everything comes from the packed caches on scratch.
-export PATH="$HOME/.local/bin:$PATH"                  # the standalone uv binary (docs/sol.md)
-export UV_CACHE_DIR="${UV_CACHE_DIR:-/scratch/$USER/.uv-cache}"
-export UV_PYTHON_INSTALL_DIR="${UV_PYTHON_INSTALL_DIR:-/scratch/$USER/.uv-python}"
-export HF_HOME="${HF_HOME:-/scratch/$USER/hf}"
-export HF_HUB_OFFLINE=1
-export TRANSFORMERS_OFFLINE=1
-export VLLM_USE_FLASHINFER_SAMPLER=0
-export TOKENIZERS_PARALLELISM=false
-# No cuda module: the torch/vLLM wheels in uv.lock carry their CUDA 13 libraries and Sol's driver (615.71.09,
-# CUDA 13.4 since the Oct 15, 2026 maintenance) runs them. If a wheel still complains, `module avail cuda`.
+. scripts/grpo/sol_env.sh                            # env + links to the shared data copy (configs/sol.env)
+# No cuda module: the wheels in uv.lock carry their CUDA 13 libraries and Sol's driver (CUDA 13.4) runs them.
 
 cfg=configs/grpo_sol.yaml
 for ((i = 1; i <= $#; i++)); do [[ ${!i} == --config ]] && j=$((i + 1)) && cfg=${!j}; done

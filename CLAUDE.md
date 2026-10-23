@@ -28,13 +28,12 @@ README and `docs/results.md`). The proposal and its facts are under `proposal/`;
    and put the numbers next to the untrained 3B rows in the README. Noise floor: 1 point on big subsets, 4 on
    design/traffic.
 5. Then the variants in the README "Next" (append-scored reward, dropped-term penalty, length cap), then the 7B.
-6. **Sol:** `docs/sol.md` has access, the cluster facts, the data setup (`scripts/grpo/sol_fetch.sh` downloads weights and MRMR on Sol, `sol_index.sbatch` builds the
-   indexes there, `sol_pack.sh` brings the training set from the desktop),
-   the full-fine-tune config (`configs/grpo_sol.yaml`, fp32 master weights, no LoRA) and the job scripts
-   (`scripts/grpo/sol_train.sbatch`, `sol_eval.sbatch`). Job headers match the Oct 2026 cluster docs; nothing has run
-   there yet (Oct 22, 2026). Five people train on Sol from here: `docs/team.md` is the workflow, the Queue table in
-   `docs/grpo_runs.md` is where a run is claimed before it is submitted, and every `metrics.json` under `results/`
-   is committed so the tables rebuild anywhere.
+6. **Sol:** the plan from Oct 23, 2026 is Sol only. `docs/sol.md` is the first session step by step (VPN on the
+   laptop, `sol_fetch.sh` downloads weights and MRMR on Sol, `sol_pack.sh` streams the training set desktop -> laptop
+   -> Sol, `sol_train.sbatch`, `sol_index.sbatch`, `sol_eval.sbatch`) plus the cluster facts and the memory budget
+   of `configs/grpo_sol.yaml` (full fine-tune, fp32 master weights). Nothing has run there yet. Five people train
+   there: `docs/team.md` is the workflow, the Queue table in `docs/grpo_runs.md` is where a run is claimed before it
+   is submitted, and every `metrics.json` under `results/` is committed so the tables rebuild anywhere.
 
 ## Rules that stay
 

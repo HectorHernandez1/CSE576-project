@@ -336,24 +336,18 @@ run is read in [`docs/grpo_runs.md`](docs/grpo_runs.md); every run's MRMR rows a
 
 ## Running on ASU Sol (one 80 GB card)
 
-Sol trains the full model (no LoRA, fp32 master weights, `configs/grpo_sol.yaml`) on the training set and weights
-and scores the result on MRMR there; weights and MRMR are downloaded on Sol, only the training set comes from the desktop. Nothing has run there yet (Oct 22, 2026);
-the job scripts follow the cluster docs. Access (VPN, accounts), partitions, scratch rules, the first-session
-checklist and the memory budget are in [`docs/sol.md`](docs/sol.md); the five-person workflow and the run queue in
-[`docs/team.md`](docs/team.md) and [`docs/grpo_runs.md`](docs/grpo_runs.md).
+Sol trains all the weights of the 3B (no LoRA, fp32 master weights, `configs/grpo_sol.yaml`) and scores the result
+on MRMR there. One shared data copy in Hector's scratch, downloaded on Sol except the training set, which the laptop
+streams from the desktop. Nothing has run there yet (Oct 23, 2026). The first session, step by step, the cluster
+facts and the memory budget are in [`docs/sol.md`](docs/sol.md); the five-person workflow in
+[`docs/team.md`](docs/team.md); the run queue in [`docs/grpo_runs.md`](docs/grpo_runs.md).
 
 ```bash
-# on a Sol login node, in the repo cloned under /scratch/<asurite>
-export UV_CACHE_DIR=/scratch/$USER/.uv-cache UV_PYTHON_INSTALL_DIR=/scratch/$USER/.uv-python
-export HF_HOME=/scratch/<asurite>/hf
-uv sync --extra train && uv run pytest
-scripts/grpo/sol_fetch.sh                                              # weights + MRMR from Hugging Face, once
+scripts/grpo/sol_fetch.sh                        # on Sol: weights (and MRMR) from Hugging Face, once
+scripts/grpo/sol_pack.sh <user>@<desktop>:/repo <asurite>@sol.asu.edu /scratch/<asurite>/CSE576-project   # on the laptop: the training set, once
+sbatch scripts/grpo/sol_train.sbatch                                   # run 3b_full; variants: --run-name <n> --set key=value
 sbatch scripts/grpo/sol_index.sbatch                                   # MRMR captions and 8B/4B indexes, once
-scripts/grpo/sol_pack.sh --no-weights <asurite>@sol.asu.edu /scratch/<asurite>/CSE576-project   # from the desktop: the training set, 10 GB, once
-export HF_HUB_OFFLINE=1
-sbatch scripts/grpo/sol_train.sbatch                                   # configs/grpo_sol.yaml, run 3b_full
-sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1   # a variant; same flags as 02_train.py
-sbatch scripts/grpo/sol_eval.sbatch 3b_full                            # MRMR eval + report, results/grpo/3b_full/
+sbatch scripts/grpo/sol_eval.sbatch 3b_full                            # MRMR eval + report into results/grpo/3b_full/
 ```
 
 ## Next
