@@ -7,22 +7,26 @@ name, driver): see "Getting on Sol" below for what was checked and the first-ses
 `reports/2026-10-15-mentor-brief.pdf` lists what we asked the cluster for; most of its unknowns are answered below.
 
 ```bash
-# on the desktop (on the ASU VPN): ~19 GB total, once
-scripts/grpo/sol_pack.sh <asurite>@sol.asu.edu /scratch/<asurite>/CSE576-project /scratch/<asurite>/hf
 # on a Sol login node, in the repo cloned under /scratch/<asurite>
 export UV_CACHE_DIR=/scratch/$USER/.uv-cache UV_PYTHON_INSTALL_DIR=/scratch/$USER/.uv-python
-export HF_HOME=/scratch/$USER/hf HF_HUB_OFFLINE=1
+export HF_HOME=/scratch/$USER/hf
 uv sync --extra train && uv run pytest
+scripts/grpo/sol_fetch.sh                        # weights + MRMR from Hugging Face, ~66 GB, once (see "Getting the data")
+sbatch scripts/grpo/sol_index.sbatch             # captions, 8B/4B indexes, no-rewrite baseline, ~3 GPU-hours, once
+# from the desktop: the training set, 10 GB, once (Globus or rsync on the VPN)
+scripts/grpo/sol_pack.sh --no-weights <asurite>@sol.asu.edu /scratch/<asurite>/CSE576-project
+export HF_HUB_OFFLINE=1
 sbatch scripts/grpo/sol_train.sbatch                                   # configs/grpo_sol.yaml, run 3b_full
 sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1   # a variant; same flags as 02_train.py
 ```
 
-What goes over (measured Oct 12, 2026): the 103,472 images that `train.jsonl`/`dev.jsonl` reference (9.7 GB; the
-images folder on the desktop holds 13 GB because early uncapped builds left unused files), the two jsonl files
-(175 MB), `artifacts/captions/` (94 MB), and the Hugging Face snapshots of Qwen2.5-VL-3B-Instruct (7.1 GB) and
-Qwen3-Embedding-0.6B (1.2 GB) into `HF_HOME/hub`. MRMR evaluation runs on Sol as well once `sol_pack_eval.sh` has sent
-the queries, indexes and embedders (about 30 GB, see below); the desktop route, copying `runs/grpo/<run>/merged` back
-(7 GB) and running `03_eval_policy.sh` there, still works.
+What comes from the desktop (measured Oct 12, 2026): the 103,472 images that `train.jsonl`/`dev.jsonl` reference
+(9.7 GB; the images folder on the desktop holds 13 GB because early uncapped builds left unused files), the two jsonl
+files (175 MB) and `artifacts/captions/` (94 MB). Without `--no-weights` the pack script also sends the Hugging Face
+snapshots of Qwen2.5-VL-3B-Instruct (7.1 GB) and Qwen3-Embedding-0.6B (1.2 GB), which `sol_fetch.sh` otherwise
+downloads on Sol. MRMR evaluation runs on Sol as well once `sol_index.sbatch` has built
+the indexes there (see "Getting the data onto Sol"); the desktop route, copying `runs/grpo/<run>/merged` back (7 GB)
+and running `03_eval_policy.sh` there, still works.
 
 `configs/grpo_sol.yaml` differs from `grpo.yaml` in three places, each marked "Sol:" in the file: `policy.lora: null`
 (full fine-tuning), fp32 master weights (`model_init_kwargs: {dtype: float32}`; at learning rate 1e-6 a bf16 weight
@@ -74,8 +78,11 @@ mkdir -p /scratch/$USER && cd /scratch/$USER
 git clone https://github.com/HectorHernandez1/CSE576-project.git && cd CSE576-project
 export UV_CACHE_DIR=/scratch/$USER/.uv-cache UV_PYTHON_INSTALL_DIR=/scratch/$USER/.uv-python
 uv sync --extra train && uv run pytest                 # pure-Python tests; vLLM/torch import on the GPU node
-# 3. from the desktop (on the VPN), ~19 GB
-scripts/grpo/sol_pack.sh <asurite>@sol.asu.edu /scratch/<asurite>/CSE576-project /scratch/<asurite>/hf
+# 3. the data: weights and MRMR downloaded here, the training set from the desktop ("Getting the data" below)
+salloc -p lightwork -c 4 -t 0-4                       # if downloads fail here, compute nodes have no internet: use the login node
+export HF_HOME=/scratch/$USER/hf; scripts/grpo/sol_fetch.sh; exit
+sbatch scripts/grpo/sol_index.sbatch                  # ~3 GPU-hours; check the no-rewrite row in its log
+scripts/grpo/sol_pack.sh --no-weights <asurite>@sol.asu.edu /scratch/<asurite>/CSE576-project   # from the desktop
 # 4. smoke on an interactive card first (htc: 4 h cap, never preempted, short queue)
 salloc -p htc -q public -G a100:1 -c 8 --mem=64G -t 0-2
 export HF_HOME=/scratch/$USER/hf HF_HUB_OFFLINE=1 VLLM_USE_FLASHINFER_SAMPLER=0
@@ -87,20 +94,35 @@ sbatch scripts/grpo/sol_train.sbatch
 squeue --me; tail -f logs/sol_mmrqr-grpo_<jobid>.log
 ```
 
-**Five people on one copy.** The pack goes to Hector's scratch once; the others symlink `data/stackexchange`,
-`artifacts/captions`, `data/mrmr` and `artifacts/index` from their own clone and point `HF_HOME` at the shared
-`hf/`. The copy must be readable: `chmod o+x /scratch/<hector> /scratch/<hector>/CSE576-project` and
-`chmod -R o+rX` on the four directories and `hf/` (or `setfacl -R -m u:<asurite>:rX ...` per person if scratch
-honours ACLs). Runs stay in each owner's scratch. The workflow, the run queue and who runs what are in
+**Getting the data onto Sol: one shared copy in Hector's scratch, downloaded there where possible.** The desktop
+is not on the VPN, so as little as possible comes from it. Three groups:
+
+| what | size | source | how it gets to Sol |
+|---|---|---|---|
+| model weights: the 3B policy, the 0.6B reward embedder, the 8B and 4B retrievers, the 2B captioner | 34 GB | Hugging Face | downloaded on Sol by `scripts/grpo/sol_fetch.sh` into the shared `hf/` |
+| MRMR: five subsets, corpus and query text, images | 32 GB (31 GB knowledge images) | Hugging Face | same script (`01_download_mrmr.py`); then `sbatch scripts/grpo/sol_index.sbatch` captions the images, embeds the corpus with the 8B and the 4B and builds the indexes, about 3 GPU-hours once, and scores the original query under the 8B as the acceptance test (must be within noise of knowledge 63.4 / design 71.3) |
+| the training set: `train.jsonl`, `dev.jsonl`, 103,472 images, and their captions | 10 GB | the desktop only | `scripts/grpo/sol_pack.sh --no-weights` from the desktop. It cannot be re-downloaded the same: the builder fetches images from sstatic.net at 8 requests/s with 429 pauses (hours, on a login node), and any image gone since Oct 11 changes the set, so Sol runs would no longer train on the data runs 1 to 4 trained on |
+
+Moving the 10 GB without the VPN on the desktop: Globus Connect Personal on the desktop to the ASURC Sol
+collection (RC's recommended route for large transfers; the docs tie the VPN to ssh, scp and rsync, not to Globus),
+or the Cisco Linux client or `openconnect sslvpn.asu.edu` on the desktop and then the pack script as written.
+Rebuilding the training set on Sol (`scripts/train/01_build_stackexchange.py` from a lightwork session) is the
+fallback if neither works, with a new per-site table in the README and the caveat above. `sol_pack_eval.sh` (the desktop's
+indexes and embedders, 30 GB, bit-identical to the desktop's) is the fallback if `sol_index.sbatch` cannot reproduce the
+no-rewrite row.
+
+**Five people on one copy.** Everything above lands in `/scratch/<hector>/CSE576-project` and `/scratch/<hector>/hf`.
+The others symlink `data/stackexchange`, `data/mrmr`, `artifacts/captions`, `artifacts/embeddings` and
+`artifacts/index` from their own clone and point `HF_HOME` at the shared `hf/`; nobody writes into the shared copy.
+It must be readable: `chmod o+x /scratch/<hector> /scratch/<hector>/CSE576-project` and `chmod -R o+rX` on `data`,
+`artifacts` and `hf` (or `setfacl -R -m u:<asurite>:rX ...` per person if scratch honours ACLs). Reads refresh the
+90-day purge clock. Runs stay in each owner's scratch. The workflow, the run queue and who runs what are in
 [team.md](team.md).
 
-**Evaluation on Sol too.** `scripts/grpo/sol_pack_eval.sh` sends, once, what `03_eval_policy.sh` reads: the MRMR
-queries, qrels and corpus text, only the images the queries reference (the 31 GB of knowledge corpus images are not
-needed, the indexes are prebuilt), `artifacts/index/`, and the 8B and 4B embedders, about 30 GB. Then
-`sbatch scripts/grpo/sol_eval.sbatch <run>` scores a finished run on an `htc` A100 and writes its report, and the
-numbers are committed from Sol. The merged weights never have to travel. The first eval on Sol should re-score run 3
-(`3b_len`, copy its `merged/` over) and land within noise of 67.1 knowledge / 57.3 design before anyone trusts a new
-number from there.
+**Evaluation on Sol too.** With the indexes built on Sol, `sbatch scripts/grpo/sol_eval.sbatch <run>` scores a
+finished run on an `htc` A100 and writes its report, and the numbers are committed from Sol. The merged weights
+never travel. The first policy eval on Sol should re-score run 3 (`3b_len`, copy its `merged/` over, 7 GB) and land
+within noise of 67.1 knowledge / 57.3 design before anyone trusts a new number from there.
 
 Optional: Voyager's MCP server (`https://voyager.rc.asu.edu/api/mcp`, token from Voyager > Keys > New agent
 connection, VPN required) lets Claude Code on the Mac read the queue, accounts and scratch usage without a shell.

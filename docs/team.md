@@ -9,18 +9,20 @@ how-to is the README section "GRPO training of the rewriter".
 
 - **Code:** this repo, `main`. Each person clones it under their own scratch, `/scratch/<asurite>/CSE576-project`,
   and keeps it on `main` except while a change is on a branch. `uv sync --extra train` there (sol.md step 2).
-- **Training data, captions, policy weights:** one shared copy under Hector's scratch, packed once by
-  `scripts/grpo/sol_pack.sh` from the desktop. Everyone else symlinks instead of copying 19 GB five times:
+- **Data, weights, indexes:** one shared copy under Hector's scratch. Hector downloads the weights and MRMR there
+  (`scripts/grpo/sol_fetch.sh`), builds the MRMR indexes there (`sol_index.sbatch`), and brings the training set
+  over from the desktop once, the one thing that cannot be re-downloaded (sol.md, "Getting the data onto Sol").
+  Everyone else symlinks instead of copying 80 GB five times:
   ```bash
-  cd /scratch/$USER/CSE576-project
-  ln -s /scratch/<hector>/CSE576-project/data/stackexchange data/stackexchange
-  ln -s /scratch/<hector>/CSE576-project/artifacts/captions artifacts/captions
+  cd /scratch/$USER/CSE576-project && mkdir -p data artifacts
+  for d in data/stackexchange data/mrmr artifacts/captions artifacts/embeddings artifacts/index; do
+    ln -s /scratch/<hector>/CSE576-project/$d $d
+  done
   export HF_HOME=/scratch/<hector>/hf          # also in ~/.bashrc; the sbatch scripts default to your own scratch
   ```
-  Nobody writes into the shared copy. It is readable because Hector opened it (`chmod -R o+rX` on the three
-  directories and `o+x` on the parents, or `setfacl` if scratch allows it). Reads refresh the 90-day purge clock.
-- **MRMR evaluation:** also on Sol, from the same shared copy (`scripts/grpo/sol_pack_eval.sh` once from the
-  desktop: query images, indexes, the 8B and 4B embedders). Symlink `data/mrmr` and `artifacts/index` the same way.
+  Nobody writes into the shared copy. It is readable because Hector opened it (`chmod -R o+rX` on `data`,
+  `artifacts` and `hf`, `o+x` on the parents, or `setfacl` if scratch allows it). Reads refresh the 90-day purge
+  clock. A copy instead of a symlink is fine too (100 TB quota each), it just has its own purge clock.
 - **Runs:** `runs/grpo/<run>/` in the owner's own scratch (checkpoints, ~36 GB each, `save_total_limit: 3`).
   Not shared, not in git. After the run is recorded, delete `checkpoints/`; keep `merged/` (7 GB) until the
   report and the eval are committed, then it can go too. Scratch deletes files unread for 90 days anyway.
