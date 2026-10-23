@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Download on Sol what comes from the internet, into the shared copy under one person's scratch: the model weights
 # (policy, reward embedder, the 8B and 4B retrievers, the captioner) and the MRMR benchmark. Run once, from the repo
-# clone that is the shared copy (configs/sol.env). Try it from a CPU-only class job first
-# (`salloc -p public -q class -c 4 -t 0-6`): if the downloads fail there, compute nodes have no internet; run it on
-# the login node instead. About 34 GB of weights and 32 GB of MRMR (31 GB of it the knowledge images).
+# clone that is the shared copy (configs/sol.env), inside a CPU-only job: `salloc -p public -q class -c 4 --mem=16G
+# -t 0-6`. Compute nodes reach the internet; the login node kills the downloader after ~1 GB (exit 137). About 34 GB of weights and 32 GB of MRMR (31 GB of it the knowledge images).
 #   scripts/grpo/sol_fetch.sh                 # everything
 #   scripts/grpo/sol_fetch.sh --no-mrmr       # weights only
 # The training set is not downloaded here: scripts/grpo/sol_pack.sh streams it from the desktop via the laptop.

@@ -76,6 +76,7 @@ inside it is "no change".
 - One training job per person at a time; the class QOS enforces it (24 h per job, 2 running jobs, 16 GPU-hours
   running per user, so one 12 h training job and one 3 h eval side by side). Check `squeue --me` before submitting.
 - Login nodes are for `uv sync`, git, `write_status.py` and editing; nothing that needs a GPU or hours of CPU.
+  They kill heavy processes (the Hugging Face downloader dies at ~1 GB): downloads go in a `salloc` job.
 - Since Oct 2026 a job whose GPU sits idle is cancelled; if yours dies early with no error, that is why.
 - Priority is fairshare per account (`myfairshare`); five jobs a week is fine, five jobs a day lowers everyone's.
 

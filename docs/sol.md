@@ -21,8 +21,9 @@ git clone git@github.com:HectorHernandez1/CSE576-project.git && cd CSE576-projec
 export UV_CACHE_DIR=/scratch/$USER/.uv-cache UV_PYTHON_INSTALL_DIR=/scratch/$USER/.uv-python
 uv sync --extra train && uv run pytest
 # configs/sol.env already names the shared copy (/scratch/hehernan); nothing to fill in
-# 3. weights from Hugging Face (34 GB, 10 to 30 min); MRMR can wait until step 7
-scripts/grpo/sol_fetch.sh --no-mrmr
+# 3. weights from Hugging Face (34 GB, ~200 MB/s). Always inside a job: the login node kills the downloader (exit 137)
+salloc -p public -q class -c 4 --mem=16G -t 0-4        # compute nodes reach the internet (checked Oct 23, 2026)
+scripts/grpo/sol_fetch.sh --no-mrmr; exit              # MRMR can wait until step 7
 # 4. the training set, from a second terminal on the laptop (10 GB, one tar stream desktop -> laptop -> Sol)
 scripts/grpo/sol_pack.sh <user>@<desktop>:/path/to/CSE576-project <asurite>@sol.asu.edu /scratch/<asurite>/CSE576-project
 # 5. smoke on an interactive card (public is the only partition that takes the class QOS)
@@ -35,7 +36,7 @@ exit
 sbatch scripts/grpo/sol_train.sbatch
 squeue --me; tail -f logs/sol_mmrqr-grpo_<jobid>.log
 # 7. while it trains: MRMR (32 GB, 1 to 4 h, CPU-bound on the knowledge images) and the indexes (~3 GPU-hours)
-salloc -p public -q class -c 4 -t 0-6; scripts/grpo/sol_fetch.sh; exit   # if downloads fail there, run it on the login node
+salloc -p public -q class -c 4 --mem=16G -t 0-6; scripts/grpo/sol_fetch.sh; exit
 sbatch scripts/grpo/sol_index.sbatch                  # captions, 8B and 4B indexes, then the no-rewrite row
 # 8. when the run has written runs/grpo/3b_full/merged
 sbatch scripts/grpo/sol_eval.sbatch 3b_full           # MRMR eval + report into results/grpo/3b_full/; commit it
@@ -80,7 +81,9 @@ steps, then `optim: adafactor`.
   load is the only idle stretch in ours; a job that dies early with no error is this.
 - **Software.** RC ships `mamba` and discourages `pip`; we install the standalone `uv` into `~/.local/bin` (the
   sbatch scripts put it on `PATH`) and build the pinned env from `uv.lock` under scratch. Login nodes reach the
-  internet; whether compute nodes do is settled by step 7.
+  internet and so do compute nodes (checked Oct 23, 2026). Downloads run inside a job: the login node kills the
+  Hugging Face downloader (exit 137). `uv run pytest` on a login node takes ~20 min the first time (importing torch
+  and vLLM off the shared filesystem), 30 s on the desktop; run it once per clone.
 - **Priority.** Nothing to request on the public QOS; it is fairshare (`myfairshare`).
 
 ## Sharing the copy
