@@ -12,8 +12,10 @@ how-to is the README section "GRPO training of the rewriter".
 ssh <asurite>@sol.asu.edu
 myaccounts                                             # class QOS, the scripts' default; --account=class_... only if your default account is another course
 curl -LsSf https://astral.sh/uv/install.sh | sh
+ssh-keygen -t ed25519 -C "$USER@sol" -f ~/.ssh/id_ed25519 -N "" && cat ~/.ssh/id_ed25519.pub   # the repo is private: paste this key at github.com/settings/ssh/new
+ssh -T git@github.com                                  # "Hi <you>!" means the key works
 mkdir -p /scratch/$USER && cd /scratch/$USER
-git clone https://github.com/HectorHernandez1/CSE576-project.git && cd CSE576-project
+git clone git@github.com:HectorHernandez1/CSE576-project.git && cd CSE576-project
 echo 'export UV_CACHE_DIR=/scratch/$USER/.uv-cache UV_PYTHON_INSTALL_DIR=/scratch/$USER/.uv-python' >> ~/.bashrc && . ~/.bashrc
 uv sync --extra train && uv run pytest
 sbatch scripts/grpo/sol_train.sbatch --run-name <your row's run> --set key=value    # after claiming the row below

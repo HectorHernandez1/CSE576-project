@@ -15,8 +15,9 @@ ssh hehernan@sol.asu.edu
 myaccounts; myfairshare; myquota                       # class QOS on the CSE 576 account (seen Oct 23, 2026), priority, scratch
 # 2. uv and the repo, under scratch (home is 100 GiB)
 curl -LsSf https://astral.sh/uv/install.sh | sh
+ssh-keygen -t ed25519 -C "$USER@sol" -f ~/.ssh/id_ed25519 -N "" && cat ~/.ssh/id_ed25519.pub   # private repo: add the key at github.com/settings/ssh/new
 mkdir -p /scratch/$USER && cd /scratch/$USER
-git clone https://github.com/HectorHernandez1/CSE576-project.git && cd CSE576-project
+git clone git@github.com:HectorHernandez1/CSE576-project.git && cd CSE576-project
 export UV_CACHE_DIR=/scratch/$USER/.uv-cache UV_PYTHON_INSTALL_DIR=/scratch/$USER/.uv-python
 uv sync --extra train && uv run pytest
 # configs/sol.env already names the shared copy (/scratch/hehernan); nothing to fill in
