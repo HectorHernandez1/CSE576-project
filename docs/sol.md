@@ -19,7 +19,7 @@ mkdir -p /scratch/$USER && cd /scratch/$USER
 git clone https://github.com/HectorHernandez1/CSE576-project.git && cd CSE576-project
 export UV_CACHE_DIR=/scratch/$USER/.uv-cache UV_PYTHON_INSTALL_DIR=/scratch/$USER/.uv-python
 uv sync --extra train && uv run pytest
-sed -i "s|<asurite>|$USER|g" configs/sol.env && git commit -am "train: Sol shared copy lives in $USER's scratch"   # once, Hector only
+# configs/sol.env already names the shared copy (/scratch/hehernan); nothing to fill in
 # 3. weights from Hugging Face (34 GB, 10 to 30 min); MRMR can wait until step 7
 scripts/grpo/sol_fetch.sh --no-mrmr
 # 4. the training set, from a second terminal on the laptop (10 GB, one tar stream desktop -> laptop -> Sol)
