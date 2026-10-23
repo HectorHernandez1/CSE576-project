@@ -2,14 +2,12 @@
 data/
 artifacts/
 runs/
-results/*
-!results/rewrites/
-results/rewrites/*
+# results/: git keeps every metrics.json (the numbers write_status.py renders; kilobytes each) and each GRPO run's
+# report, curves and examples. Rewrites, run.trec files and anything else under results/ stay local.
+results/**
+!results/**/
+!results/**/metrics.json
 !results/rewrites/examples.md
-!results/grpo/
-results/grpo/*
-!results/grpo/*/
-results/grpo/*/*
 !results/grpo/*/report.md
 !results/grpo/*/curves.png
 !results/grpo/*/examples.jsonl

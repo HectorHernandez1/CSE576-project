@@ -1,0 +1,86 @@
+# Working as a team on Sol (five people, from Oct 22, 2026)
+
+Until now one machine, the desktop, trained every run, scored it on MRMR and rendered the tables. Sol lets five
+people train at once, so this page says where things live, how a run is claimed, run, scored and recorded, and
+who does what. The cluster facts (VPN, accounts, partitions, scratch) are in [sol.md](sol.md); the training
+how-to is the README section "GRPO training of the rewriter".
+
+## Where things live
+
+- **Code:** this repo, `main`. Each person clones it under their own scratch, `/scratch/<asurite>/CSE576-project`,
+  and keeps it on `main` except while a change is on a branch. `uv sync --extra train` there (sol.md step 2).
+- **Training data, captions, policy weights:** one shared copy under Hector's scratch, packed once by
+  `scripts/grpo/sol_pack.sh` from the desktop. Everyone else symlinks instead of copying 19 GB five times:
+  ```bash
+  cd /scratch/$USER/CSE576-project
+  ln -s /scratch/<hector>/CSE576-project/data/stackexchange data/stackexchange
+  ln -s /scratch/<hector>/CSE576-project/artifacts/captions artifacts/captions
+  export HF_HOME=/scratch/<hector>/hf          # also in ~/.bashrc; the sbatch scripts default to your own scratch
+  ```
+  Nobody writes into the shared copy. It is readable because Hector opened it (`chmod -R o+rX` on the three
+  directories and `o+x` on the parents, or `setfacl` if scratch allows it). Reads refresh the 90-day purge clock.
+- **MRMR evaluation:** also on Sol, from the same shared copy (`scripts/grpo/sol_pack_eval.sh` once from the
+  desktop: query images, indexes, the 8B and 4B embedders). Symlink `data/mrmr` and `artifacts/index` the same way.
+- **Runs:** `runs/grpo/<run>/` in the owner's own scratch (checkpoints, ~36 GB each, `save_total_limit: 3`).
+  Not shared, not in git. After the run is recorded, delete `checkpoints/`; keep `merged/` (7 GB) until the
+  report and the eval are committed, then it can go too. Scratch deletes files unread for 90 days anyway.
+- **Numbers:** in git. `results/grpo/<run>/` holds the report, curves, examples and every `metrics.json`
+  (a few KB each; `.gitignore` keeps them, the rewrites and `run.trec` files stay local). `write_status.py`
+  rebuilds the README and `docs/results.md` tables from whatever `results/` a checkout has, so after pulling
+  everyone's results the tables are complete on any machine.
+
+## One run, start to finish
+
+1. **Claim it.** Add a row to the Queue table in [grpo_runs.md](grpo_runs.md): number, run name, your name,
+   the hypothesis in one line, the exact `sbatch` command, status `claimed`. Commit that one line straight to
+   `main` and push before you submit. The run name is the row's and is never reused; take the next number.
+2. **Submit** the command in the row from your clone on a login node. A variant of the Sol config is
+   `--run-name <name> --set key=value ...`; a run that needs more is its own yaml, committed, passed with
+   `--config`. Watch `logs/sol_mmrqr-grpo_<jobid>.log` for what the README says to watch (reward drifting up from
+   about -0.1, `reward_std` well above 0, `kl` well below 1, mean completion length coming off the 500-token cap
+   within 100 steps). A job that dies resumes from its last checkpoint with the same command.
+3. **Score it.** `sbatch scripts/grpo/sol_eval.sbatch <run>` when `runs/grpo/<run>/merged` exists. It rewrites
+   every MRMR query with the policy, scores replace mode under the 8B and 4B retrievers, and writes the report.
+4. **Record it.** `uv run python scripts/eval/write_status.py` (CPU, login node is fine), add a section to
+   `grpo_runs.md` in the style of the earlier runs (what changed, what the dev reward did, the MRMR row, what it
+   taught us), set the Queue row to `done` with knowledge and design, and commit `results/grpo/<run>/`, the two
+   docs and the README tables in one commit: `train: run <n> <name>, <one-line result>`. Push.
+5. **Say what you learned** in the team channel in two lines: the number that moved and what you would try next.
+   The next claim should follow from it.
+
+Compare against the right baseline: Sol runs (full weights) compare to run 6 `3b_full`, desktop runs (LoRA) to
+run 3 `3b_len`. The noise floor is 1 point on knowledge, theorem and negation, 4 on design and traffic; a change
+inside it is "no change".
+
+## Code changes
+
+- A change to `mmrqr/`, `scripts/` or `configs/` goes on a branch and a PR; `uv run pytest` green; Hector merges.
+  Results-only commits (step 4) go straight to `main`.
+- Whoever hits a Sol-specific failure first (OOM, a TRL or vLLM quirk, a wheel) fixes it in the repo with a test
+  where one is possible, so the next person does not hit it. Note it in `sol.md`.
+- Keep the rules in `CLAUDE.md`: `configs/*.yaml` are the only place for models, prompts and paths; `train` and
+  `rewrite` import `common` only; commits are `<area>: <what changed>`.
+
+## Compute etiquette
+
+- One training job per person at a time; on a course account Slurm enforces it (24 h per job, 16 GPU-hours
+  running per user). Eval jobs go to `htc` (4 h cap, short queue). Check `squeue --me` before submitting.
+- Login nodes are for `uv sync`, git, `write_status.py` and editing; nothing that needs a GPU or hours of CPU.
+- Since Oct 2026 a job whose GPU sits idle is cancelled; if yours dies early with no error, that is why.
+- Priority is fairshare per account (`myfairshare`); five jobs a week is fine, five jobs a day lowers everyone's.
+
+## Who does what (first round)
+
+The Queue in `grpo_runs.md` is the live version; this is the split agreed on Oct 22, 2026.
+
+| person | first run | why it is theirs |
+|---|---|---|
+| Hector | run 5 `3b_append` on the desktop, then run 6 `3b_full` on Sol | the Sol baseline; proves the Sol path end to end before anyone else submits |
+| member 2 | run 7 `3b_full_append`: run 6 with `reward.score=append` | the reward change run 4 asked for, now on full weights |
+| member 3 | run 8 `3b_full_s1`: run 6 with `grpo.seed=1` | how much of a 2-point move is seed noise; every later comparison needs this |
+| member 4 | the dropped-term penalty in `mmrqr/train/grpo/reward.py` (PR), then run 9 | code first: a term that pays for keeping the question's identifying words |
+| member 5 | the retrieval reward on the StackExchange answer pool (PR), then run 10 | the reward that tracks MRMR instead of embedding proximity; the biggest change |
+| whoever has a research account | run 11, the 7B on four A100s with DeepSpeed ZeRO | needs `-q public` (7 days, 4 cards); the ZeRO config is not written yet |
+
+Members 2 and 3 can submit the day run 6 starts, since their commands are one `--set` away. Members 4 and 5 start
+with the code and a smoke run (`--smoke`), and their runs follow once run 6 has shown the full-weight baseline.

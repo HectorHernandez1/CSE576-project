@@ -20,8 +20,9 @@ sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1   #
 What goes over (measured Oct 12, 2026): the 103,472 images that `train.jsonl`/`dev.jsonl` reference (9.7 GB; the
 images folder on the desktop holds 13 GB because early uncapped builds left unused files), the two jsonl files
 (175 MB), `artifacts/captions/` (94 MB), and the Hugging Face snapshots of Qwen2.5-VL-3B-Instruct (7.1 GB) and
-Qwen3-Embedding-0.6B (1.2 GB) into `HF_HOME/hub`. MRMR evaluation stays on the desktop (its `artifacts/` are 2.6 GB
-plus 31 GB of knowledge images); copy `runs/grpo/<run>/merged` back (7 GB) and run `03_eval_policy.sh`.
+Qwen3-Embedding-0.6B (1.2 GB) into `HF_HOME/hub`. MRMR evaluation runs on Sol as well once `sol_pack_eval.sh` has sent
+the queries, indexes and embedders (about 30 GB, see below); the desktop route, copying `runs/grpo/<run>/merged` back
+(7 GB) and running `03_eval_policy.sh` there, still works.
 
 `configs/grpo_sol.yaml` differs from `grpo.yaml` in three places, each marked "Sol:" in the file: `policy.lora: null`
 (full fine-tuning), fp32 master weights (`model_init_kwargs: {dtype: float32}`; at learning rate 1e-6 a bf16 weight
@@ -85,6 +86,21 @@ exit
 sbatch scripts/grpo/sol_train.sbatch
 squeue --me; tail -f logs/sol_mmrqr-grpo_<jobid>.log
 ```
+
+**Five people on one copy.** The pack goes to Hector's scratch once; the others symlink `data/stackexchange`,
+`artifacts/captions`, `data/mrmr` and `artifacts/index` from their own clone and point `HF_HOME` at the shared
+`hf/`. The copy must be readable: `chmod o+x /scratch/<hector> /scratch/<hector>/CSE576-project` and
+`chmod -R o+rX` on the four directories and `hf/` (or `setfacl -R -m u:<asurite>:rX ...` per person if scratch
+honours ACLs). Runs stay in each owner's scratch. The workflow, the run queue and who runs what are in
+[team.md](team.md).
+
+**Evaluation on Sol too.** `scripts/grpo/sol_pack_eval.sh` sends, once, what `03_eval_policy.sh` reads: the MRMR
+queries, qrels and corpus text, only the images the queries reference (the 31 GB of knowledge corpus images are not
+needed, the indexes are prebuilt), `artifacts/index/`, and the 8B and 4B embedders, about 30 GB. Then
+`sbatch scripts/grpo/sol_eval.sbatch <run>` scores a finished run on an `htc` A100 and writes its report, and the
+numbers are committed from Sol. The merged weights never have to travel. The first eval on Sol should re-score run 3
+(`3b_len`, copy its `merged/` over) and land within noise of 67.1 knowledge / 57.3 design before anyone trusts a new
+number from there.
 
 Optional: Voyager's MCP server (`https://voyager.rc.asu.edu/api/mcp`, token from Voyager > Keys > New agent
 connection, VPN required) lets Claude Code on the Mac read the queue, accounts and scratch usage without a shell.

@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # GRPO on ASU Sol. From the repo root on Sol:
 #   sbatch scripts/grpo/sol_train.sbatch                       # configs/grpo_sol.yaml, run_name 3b_full
-#   sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_b --set grpo.seed=1
+#   sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1      # a variant of the base config
+#   sbatch scripts/grpo/sol_train.sbatch --config configs/my_run.yaml                  # or a full config of its own
 # Resumes from the run's last checkpoint when one exists, so a requeue or a second sbatch continues the run.
+# Course account: sbatch --qos=class --account=class_<course> scripts/grpo/sol_train.sbatch ...
+# Claim the run in docs/grpo_runs.md ("Queue") before submitting; docs/team.md has the team workflow.
 # Before the first submit: scripts/grpo/sol_pack.sh from the desktop (data, captions, weights), then on Sol
 # `uv sync --extra train` on a login node and `uv run pytest`.
 #
@@ -31,6 +34,7 @@ export TOKENIZERS_PARALLELISM=false
 # CUDA 13.4 since the Oct 15, 2026 maintenance) runs them. If a wheel still complains, `module avail cuda`.
 
 cfg=configs/grpo_sol.yaml
+for ((i = 1; i <= $#; i++)); do [[ ${!i} == --config ]] && j=$((i + 1)) && cfg=${!j}; done
 run=$(uv run python -c "import sys,yaml; print(yaml.safe_load(open('$cfg'))['run_name'])")
 for ((i = 1; i <= $#; i++)); do [[ ${!i} == --run-name ]] && j=$((i + 1)) && run=${!j}; done
 resume=()
