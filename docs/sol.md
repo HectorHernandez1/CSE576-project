@@ -103,11 +103,15 @@ is not on the VPN, so as little as possible comes from it. Three groups:
 | MRMR: five subsets, corpus and query text, images | 32 GB (31 GB knowledge images) | Hugging Face | same script (`01_download_mrmr.py`); then `sbatch scripts/grpo/sol_index.sbatch` captions the images, embeds the corpus with the 8B and the 4B and builds the indexes, about 3 GPU-hours once, and scores the original query under the 8B as the acceptance test (must be within noise of knowledge 63.4 / design 71.3) |
 | the training set: `train.jsonl`, `dev.jsonl`, 103,472 images, and their captions | 10 GB | the desktop only | `scripts/grpo/sol_pack.sh --no-weights` from the desktop. It cannot be re-downloaded the same: the builder fetches images from sstatic.net at 8 requests/s with 429 pauses (hours, on a login node), and any image gone since Oct 11 changes the set, so Sol runs would no longer train on the data runs 1 to 4 trained on |
 
-Moving the 10 GB without the VPN on the desktop: Globus Connect Personal on the desktop to the ASURC Sol
-collection (RC's recommended route for large transfers; the docs tie the VPN to ssh, scp and rsync, not to Globus),
-or the Cisco Linux client or `openconnect sslvpn.asu.edu` on the desktop and then the pack script as written.
-Rebuilding the training set on Sol (`scripts/train/01_build_stackexchange.py` from a lightwork session) is the
-fallback if neither works, with a new per-site table in the README and the caveat above. `sol_pack_eval.sh` (the desktop's
+Moving the 10 GB when the desktop cannot join the VPN (it cannot, Oct 2026): from the laptop,
+`scripts/grpo/sol_pack.sh --via <user>@<desktop>:/path/to/CSE576-project <asurite>@sol.asu.edu /scratch/<asurite>/CSE576-project`
+streams desktop to laptop to Sol as one tar stream, nothing stored on the laptop, which also sidesteps the per-file
+cost of 103k small files. It needs the laptop to reach the desktop while the VPN is connected: ping the desktop
+after connecting; if a full-tunnel VPN cuts the LAN off, fall back to two hops with a disk in between (rsync the
+file list from the desktop to the laptop, then run the pack script from a laptop clone that has `data/stackexchange`
+and `artifacts/captions` in place), or to Globus Connect Personal on the desktop, which does not go through the VPN.
+Rebuilding the training set on Sol (`scripts/train/01_build_stackexchange.py` from a lightwork session) is the last
+resort, with a new per-site table in the README and the caveat above. `sol_pack_eval.sh` (the desktop's
 indexes and embedders, 30 GB, bit-identical to the desktop's) is the fallback if `sol_index.sbatch` cannot reproduce the
 no-rewrite row.
 
