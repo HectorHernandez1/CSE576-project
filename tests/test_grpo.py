@@ -163,7 +163,12 @@ def test_grpo_yaml_matches_trl_and_peft_field_names(name):
     import re
 
     cfg = load_config(REPO_ROOT / "configs" / name)
-    args = trl.GRPOConfig(output_dir="/tmp/x", **cfg["grpo"])
+    # On a machine without a GPU (a Sol login node) the validator rejects bf16 unless told the run is on CPU;
+    # the field-name check is the same either way.
+    import torch
+
+    no_gpu = {} if torch.cuda.is_available() else {"use_cpu": True}
+    args = trl.GRPOConfig(output_dir="/tmp/x", **cfg["grpo"], **no_gpu)
     assert args.num_generations == 16 and args.max_completion_length == 500
     assert args.beta == cfg["grpo"]["beta"] > 0  # the KL weight is tuned per run; it must still reach GRPOConfig
     assert "dtype" in args.model_init_kwargs  # TRL loads a model given by name in fp32 otherwise
