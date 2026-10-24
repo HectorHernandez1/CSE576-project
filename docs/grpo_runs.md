@@ -29,7 +29,7 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | # | run | owner | hypothesis | command | status |
 |---|---|---|---|---|---|
 | 5 | `3b_append` | Hector (desktop) | run 3's config with `reward.score=append`: a paraphrase of the query earns nothing, so the drift of run 4 should not happen | `scripts/launch.sh grpo_3b_append uv run python scripts/grpo/02_train.py --run-name 3b_append --set reward.score=append` | claimed |
-| 6 | `3b_full` | Hector (Sol) | run 3's config on all the weights, fp32 master, lr 1e-6: the Sol baseline | `sbatch scripts/grpo/sol_train.sbatch` | claimed |
+| 6 | `3b_full` | Hector (Sol) | run 3's config on all the weights, fp32 master, lr 1e-6: the Sol baseline | `sbatch scripts/grpo/sol_train.sbatch` | running since Oct 24, 2026 (job 66510556) |
 | 7 | `3b_full_append` | open | run 6 with the append-scored reward | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_append --set reward.score=append` | open |
 | 8 | `3b_full_s1` | open | run 6 with seed 1: the size of seed noise on full weights | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1` | open |
 | 9 | `3b_full_dropped` | open | a penalty for dropping the question's identifying terms (needs `reward.py`, PR first) | after the PR | open |
