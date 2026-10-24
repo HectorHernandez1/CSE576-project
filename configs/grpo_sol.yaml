@@ -2,10 +2,13 @@
 # grpo.yaml (the 5090 / LoRA config); everything that differs is marked "Sol:". Submit with
 # scripts/grpo/sol_train.sbatch, which passes --config configs/grpo_sol.yaml.
 #
-# Memory on an 80 GB card (3B policy): fp32 master weights 12 GB + fp32 grads 12 GB + Adam states 24 GB = 48 GB,
-# activations at batch 2 with gradient checkpointing a few GB, vLLM at 0.2 of the card = 16 GB (7.5 GB bf16
-# weights + KV cache). About 70 GB. If it OOMs: per_device_train_batch_size 1 with gradient_accumulation_steps 32
-# and steps_per_generation 32, then optim: adafactor (no Adam states).
+# Memory on an 80 GB card (3B policy): fp32 master weights 12 GB + fp32 grads 12 GB + the frozen reference model
+# that the KL term needs (beta > 0; a separate 12 GB fp32 copy under full fine-tuning, whereas the LoRA run reuses the
+# base with adapters off) + vLLM at 0.2 of the card = 16 GB (7.5 GB bf16 weights + KV cache) + activations at batch 2
+# with gradient checkpointing. The first smoke run on Sol (Oct 24, 2026) OOMed at the first optimizer step with 78 GB
+# in use while Adam allocated its 24 GB of states, so the optimizer is Adafactor (factored second moments, no first
+# moment: well under 1 GB of state). If it still OOMs: per_device_train_batch_size 1 with gradient_accumulation_steps
+# 32 and steps_per_generation 32, then a bf16 reference model.
 #
 # Why fp32 weights (not bf16 as on the 5090): a weight update of lr x grad ~ 1e-6 is below bf16's resolution
 # (~4e-3 relative), so a pure-bf16 full fine-tune at 1e-6 would silently not train. bf16 autocast (grpo.bf16)
@@ -41,6 +44,7 @@ reward:
 grpo:
   model_init_kwargs: {dtype: float32}   # Sol: fp32 master weights (see the note above); grpo.yaml uses bfloat16
   learning_rate: 1.0e-6                 # RQR's rate, which is right for full fine-tuning (too small for a LoRA)
+  optim: adafactor                      # Sol: no Adam states (see the memory note above); the rate is used as given
   beta: 0.008
   num_generations: 16
   max_completion_length: 500

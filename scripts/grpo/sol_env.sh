@@ -15,6 +15,7 @@ export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 export VLLM_USE_FLASHINFER_SAMPLER=0
 export TOKENIZERS_PARALLELISM=false
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # less fragmentation on a card we fill to the brim
 mkdir -p logs runs/grpo data artifacts
 if [[ $(realpath .) != $(realpath "$MMRQR_SHARED") ]]; then
   for d in data/stackexchange data/mrmr artifacts/captions artifacts/embeddings artifacts/index; do
