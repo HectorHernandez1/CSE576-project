@@ -16,6 +16,11 @@ export TRANSFORMERS_OFFLINE=1
 export VLLM_USE_FLASHINFER_SAMPLER=0
 export TOKENIZERS_PARALLELISM=false
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # less fragmentation on a card we fill to the brim
+# torch.compile / vLLM caches on scratch, shared by every node: the default /tmp is per node, so a job on a new node
+# finds the cache index (in home) pointing at kernels that are not there and recompiles with a page of warnings.
+export TORCHINDUCTOR_CACHE_DIR="/scratch/$USER/.torchinductor"
+export TRITON_CACHE_DIR="/scratch/$USER/.triton"
+export VLLM_CACHE_ROOT="/scratch/$USER/.vllm"
 mkdir -p logs runs/grpo data artifacts
 if [[ $(realpath .) != $(realpath "$MMRQR_SHARED") ]]; then
   for d in data/stackexchange data/mrmr artifacts/captions artifacts/embeddings artifacts/index; do
