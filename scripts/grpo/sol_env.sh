@@ -18,6 +18,10 @@ export HF_HOME="$MMRQR_SHARED_HF"
 export UV_PROJECT_ENVIRONMENT="${MMRQR_SHARED_VENV:?set in configs/sol.env}"
 export UV_LINK_MODE=copy
 export UV_NO_SYNC=1
+# The shared env has `mmrqr` installed (editable) from the shared copy's clone. PYTHONPATH puts *this* clone first on
+# sys.path, so a branch clone runs its own code against the shared env (the retrieval-reward smoke imported main's
+# reward from the shared copy without this, Oct 25, 2026).
+export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 export VLLM_USE_FLASHINFER_SAMPLER=0
