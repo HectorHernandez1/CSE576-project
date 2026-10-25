@@ -14,6 +14,7 @@ rewrites is `results/grpo/<run>/report.md`.
 | 2 `3b_lr2e-5` | learning rate 2e-5 | -0.045 | 66.6 | 28.6 |
 | 3 `3b_len` | plus a length penalty, 300 steps | -0.022 | **67.1** | **57.3** |
 | 4 `3b_len600` | run 3 for 600 steps, KL weight 0.02 | **-0.010** | 63.7 | 37.3 |
+| 6 `3b_full` (Sol) | RQR's recipe on all the weights: lr 1e-6, fp32, Adafactor, no length shaping | -0.044 | **67.7** | 41.5 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation. Knowledge and design are MRMR nDCG@10 times 100 under the
@@ -29,7 +30,7 @@ has to beat the holder by more than the noise floor (1 point on knowledge, 4 on 
 | what | holder | knowledge | design | note |
 |---|---|---|---|---|
 | best trained rewriter | run 3 `3b_len` (desktop, LoRA, lr 2e-5, length penalty) | **67.1** | 57.3 | the policy every new run has to beat |
-| best full-weight run on Sol | none scored yet | | | run 6 `3b_full` trains on Oct 24, 2026 |
+| best full-weight run on Sol | run 6 `3b_full` (RQR's recipe, lr 1e-6, Adafactor, no length shaping) | 67.7 | 41.5 | knowledge within noise of run 3, design 16 under it: full-weight training alone lifts design from 15 to 42 without ever shortening the rewrites |
 | reference, no rewrite | original query + captions | 63.4 | **71.3** | design's ceiling: a rewrite can only keep or lose its terms |
 | best dev reward (not a criterion) | run 4 `3b_len600` | 63.7 | 37.3 | -0.010 dev reward, the worst MRMR since run 1 |
 
@@ -42,7 +43,7 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | # | run | owner | hypothesis | command | status |
 |---|---|---|---|---|---|
 | 5 | `3b_append` | Hector (desktop) | run 3's config with `reward.score=append`: a paraphrase of the query earns nothing, so the drift of run 4 should not happen | `scripts/launch.sh grpo_3b_append uv run python scripts/grpo/02_train.py --run-name 3b_append --set reward.score=append` | claimed |
-| 6 | `3b_full` | Hector (Sol) | RQR's recipe on all the weights: lr 1e-6, fp32 master, Adafactor, no length shaping (the Sol config lacked run 3's length penalty and unmasked truncation until Oct 24; what full-weight training alone buys) | `sbatch scripts/grpo/sol_train.sbatch` | trained Oct 24, 2026 (job 66510556, 4 h 40 min, final dev -0.044, len 385); MRMR eval job 66545109 |
+| 6 | `3b_full` | Hector (Sol) | RQR's recipe on all the weights: lr 1e-6, fp32 master, Adafactor, no length shaping (the Sol config lacked run 3's length penalty and unmasked truncation until Oct 24; what full-weight training alone buys) | `sbatch scripts/grpo/sol_train.sbatch` | done Oct 25, 2026: 8B knowledge 67.7, design 41.5 (job 66510556, 4 h 40 min; eval job 66545109) |
 | 7 | `3b_full_len` | Hector (Sol) | run 3's recipe on all the weights: length penalty 0.05 from 128 tokens, truncated rollouts unmasked, KL 0.008, lr 1e-6; isolates the shaping | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len` | running since Oct 24, 23:05 (job 66526218) |
 | 8 | `3b_full_len_lr5e-6` | Hector (Sol) | run 7 at five times the learning rate; isolates the rate | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len_lr5e-6 --set grpo.learning_rate=5e-6` | queued behind run 7 (Oct 24) |
 | 9 | `3b_full_append` | open | the better of runs 7 and 8 with the append-scored reward | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_append --set reward.score=append [--set grpo.learning_rate=...]` | open |
@@ -50,6 +51,30 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 11 | `3b_full_dropped` | open | a penalty for dropping the question's identifying terms (needs `reward.py`, PR first) | after the PR | open |
 | 12 | `3b_full_retr` | open | retrieval reward: recall of the accepted answer among the site's answers under the 0.6B embedder (PR first) | after the PR | open |
 | 13 | `7b_full` | open | the 7B on four A100s, DeepSpeed ZeRO, research account | not written yet | blocked until the 3B full-weight runs (6 to 12) score at or above run 3 on MRMR (Hector, Oct 24, 2026) |
+
+## Sixth run: `3b_full` (Oct 24 to 25, 2026, Sol), the first full-weight run, RQR's recipe without shaping
+
+The first GRPO run on Sol: one A100 80 GB, every weight of the 3B trained (`configs/grpo_sol.yaml`: `policy.lora: null`,
+fp32 master weights, Adafactor because Adam's states did not fit next to the frozen reference model, RQR's learning
+rate 1e-6, KL weight 0.008), 300 steps in 4 h 40 min at 50 s a step, no restarts. By mistake this run has neither
+of run 3's changes: the Sol config was written the day before run 3 and never picked up `reward.length_penalty`
+nor `mask_truncated_completions: false` (a test now guards the two configs against drifting apart). So run 6 is
+RQR's own recipe on full weights, and the measurement of what full-weight training alone buys. Job 66510556; eval
+job 66545109; `results/grpo/3b_full/`.
+
+**It learns slowly and never gets short.** Dev gain at steps 100 to 300: -0.055, -0.050, -0.046, -0.042, -0.044
+(run 1, the LoRA at this rate, ended at -0.062 and was untrained; run 3 ended at -0.022). KL stayed under 0.015 the
+whole run. Dev rollouts went from 458 tokens and 57% at the 500 cap to 385 tokens at the end; training rollouts were
+at the cap 56 to 74% of the time throughout. The last 25 training steps had the best mean reward of the run, -0.044.
+
+**On MRMR it has the best knowledge score so far and a design score halfway between the untrained 3B and run 3.**
+8B: knowledge **67.7** (run 3 67.1, untrained 64.4, no rewrite 63.4), theorem 48.5 (49.4 / 49.8 / 48.2), negation
+7.0 (9.8 / 5.3 / 11.1), design 41.5 (57.3 / 15.2 / 71.3), traffic 48.7 (53.3 / 50.1 / 56.9). 4B: knowledge 67.4,
+theorem 44.7, negation 5.1, design 42.7, traffic 44.4. Read: knowledge is within the 1-point noise floor of run 3,
+so full weights at 1e-6 match the LoRA at 2e-5 there. Design went from 15 to 42 even though the rewrites stayed
+long, so part of run 3's design gain was never about length; the remaining 16 points to run 3 are what the length
+shaping is worth, which run 7 (the same recipe plus run 3's shaping) measures directly. Traffic and negation are
+under run 3 and within noise of the untrained model. Run 3 keeps the board; run 6 holds the full-weight row.
 
 ## Smoke run (Oct 10, 2026)
 
