@@ -18,9 +18,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 ssh-keygen -t ed25519 -C "$USER@sol" -f ~/.ssh/id_ed25519 -N "" && cat ~/.ssh/id_ed25519.pub   # private repo: add the key at github.com/settings/ssh/new
 mkdir -p /scratch/$USER && cd /scratch/$USER
 git clone git@github.com:HectorHernandez1/CSE576-project.git && cd CSE576-project
-export UV_CACHE_DIR=/scratch/$USER/.uv-cache UV_PYTHON_INSTALL_DIR=/scratch/$USER/.uv-python
-uv sync --extra train && uv run pytest
-# configs/sol.env already names the shared copy (/scratch/hehernan); nothing to fill in
+# configs/sol.env names the shared copy and the shared Python env; nothing to fill in, no uv sync
+scripts/grpo/sol_check.sh && . scripts/grpo/sol_env.sh && uv run pytest -q   # first pytest ~20 min on a login node
 # 3. weights from Hugging Face (34 GB, ~200 MB/s). Always inside a job: the login node kills the downloader (exit 137)
 salloc -p public -q class -c 4 --mem=16G -t 0-4        # compute nodes reach the internet (checked Oct 23, 2026)
 scripts/grpo/sol_fetch.sh --no-mrmr; exit              # MRMR can wait until step 7

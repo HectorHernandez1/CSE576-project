@@ -18,6 +18,7 @@ mkdir -p /scratch/$USER && cd /scratch/$USER
 git clone git@github.com:HectorHernandez1/CSE576-project.git && cd CSE576-project
 echo 'export UV_CACHE_DIR=/scratch/$USER/.uv-cache UV_PYTHON_INSTALL_DIR=/scratch/$USER/.uv-python' >> ~/.bashrc && . ~/.bashrc
 scripts/grpo/sol_check.sh                              # pre-flight: account, uv, the shared copy, links, imports; prints the next command
+. scripts/grpo/sol_env.sh                              # in every login shell before a `uv run` (jobs do it themselves): makes uv run THIS clone's code
 sbatch scripts/grpo/sol_train.sbatch --run-name <your row's run> --set key=value    # after claiming the row below
 ```
 
@@ -30,7 +31,7 @@ sbatch scripts/grpo/sol_train.sbatch --run-name <your row's run> --set key=value
   the first session in [sol.md](sol.md). Nobody else copies or links anything by hand: every job script sources
   `scripts/grpo/sol_env.sh`, which points `HF_HOME` at the shared `hf/` and links `data/stackexchange`,
   `data/mrmr` and `artifacts/{captions,embeddings,index}` from your clone into the shared copy on the first run.
-  So joining is: clone, `uv sync --extra train`, `sbatch`. Nobody writes into the shared copy; reads refresh its
+  So joining is: clone, check, `sbatch`; no `uv sync`. Nobody writes into the shared copy; reads refresh its
   90-day purge clock.
 - **Runs:** `runs/grpo/<run>/` in the owner's own scratch (checkpoints, 15 GB each, `save_total_limit: 3`, plus
   `keep/checkpoint-100` and `-200`, which the job script moves out of the rotation so every 100th checkpoint can be
@@ -49,15 +50,17 @@ sbatch scripts/grpo/sol_train.sbatch --run-name <your row's run> --set key=value
    `main` and push before you submit. The run name is the row's and is never reused; take the next number.
 2. **Submit** the command in the row from your clone on a login node. A variant of the Sol config is
    `--run-name <name> --set key=value ...`; a run that needs more is its own yaml, committed, passed with
-   `--config`. Watch `logs/sol_mmrqr-grpo_<jobid>.log` for what the README says to watch (reward drifting up from
+   `--config`. A `--set` on a *resumed* run is refused unless it only changes `grpo.max_steps`: use a new run name.
+   Watch `logs/sol_mmrqr-grpo_<jobid>.log` for what the README says to watch (reward drifting up from
    about -0.1, `reward_std` well above 0, `kl` well below 1, mean completion length coming off the 500-token cap
    within 100 steps). A job that dies or runs into its time limit resubmits itself and continues from the last
    checkpoint (every 50 steps), up to 4 restarts; after that, look at the log before resubmitting by hand.
 3. **Score it.** Automatic: a training job that finishes cleanly submits `sol_eval.sbatch <run>` itself (about
    45 min on an A100). It rewrites every MRMR query with the policy, scores replace mode under the 8B and 4B
    retrievers, and writes the report. By hand only if it did not happen: `sbatch scripts/grpo/sol_eval.sbatch <run>`.
-4. **Record it.** `git pull` first, then `uv run python scripts/eval/write_status.py` (CPU, login node is fine; it
-   rebuilds the tables from every `metrics.json` in the checkout, so pull before running it), add a section to
+4. **Record it.** `git pull` first, then `. scripts/grpo/sol_env.sh && uv run python scripts/eval/write_status.py`
+   (CPU, login node is fine; it rebuilds the tables from every `metrics.json` in the checkout, so pull before running
+   it, and source `sol_env.sh` so it runs on *your* clone), add a section to
    `grpo_runs.md` in the style of the earlier runs (what changed, what the dev reward did, the MRMR row, what it
    taught us), set the Queue row to `done` with knowledge and design, and commit `results/grpo/<run>/`, the two
    docs and the README tables in one commit: `train: run <n> <name>, <one-line result>`. Push.
@@ -81,7 +84,7 @@ inside it is "no change".
 
 - One training job per person at a time; the class QOS enforces it (24 h per job, 2 running jobs, 16 GPU-hours
   running per user, so one 12 h training job and one 3 h eval side by side). Check `squeue --me` before submitting.
-- Login nodes are for `uv sync`, git, `write_status.py` and editing; nothing that needs a GPU or hours of CPU.
+- Login nodes are for git, `write_status.py`, `sol_status.sh` and editing; nothing that needs a GPU or hours of CPU.
   They kill heavy processes (the Hugging Face downloader dies at ~1 GB): downloads go in a `salloc` job.
 - Since Oct 2026 a job whose GPU sits idle is cancelled; if yours dies early with no error, that is why.
 - Priority is fairshare per account (`myfairshare`); five jobs a week is fine, five jobs a day lowers everyone's.
