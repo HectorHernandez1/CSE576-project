@@ -1,5 +1,5 @@
-# GRPO on ASU Sol: one 80 GB card (A100/H100), full fine-tuning, RQR's own optimizer settings. Same layout as
-# grpo.yaml (the 5090 / LoRA config); everything that differs is marked "Sol:". Submit with
+# GRPO on ASU Sol: one 80 GB A100, full fine-tuning at RQR's learning rate, with run 3's length shaping and KL
+# weight. Same layout as grpo.yaml (the 5090 / LoRA config); everything that differs is marked "Sol:". Submit with
 # scripts/grpo/sol_train.sbatch, which passes --config configs/grpo_sol.yaml.
 #
 # Memory on an 80 GB card (3B policy): fp32 master weights 12 GB + fp32 grads 12 GB + the frozen reference model
@@ -40,6 +40,11 @@ reward:
   max_length: 2048
   batch_size: 32
   empty_completion_reward: -1.0
+  # Run 3's length shaping (the fix for design): up to length_penalty is subtracted from a rollout that fills the
+  # 500-token budget, linearly from length_free_tokens. Missing from this file until Oct 24, 2026: the first Sol run
+  # (3b_full, job 66510556) trained without it and its rollouts stayed at the cap.
+  length_penalty: 0.05
+  length_free_tokens: 128
 
 grpo:
   model_init_kwargs: {dtype: float32}   # Sol: fp32 master weights (see the note above); grpo.yaml uses bfloat16
@@ -64,7 +69,7 @@ grpo:
   eval_steps: 50
   per_device_eval_batch_size: 16
   num_generations_eval: 4
-  mask_truncated_completions: true
+  mask_truncated_completions: false   # run 3: a capped rollout keeps its gradient and carries the strongest "shorter" signal
   log_completions: true
   num_completions_to_print: 2
   report_to: none

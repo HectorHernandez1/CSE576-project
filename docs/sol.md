@@ -54,8 +54,9 @@ last checkpoint, so at most 50 steps are lost; `squeue --me` shows the follow-up
 
 ## Config and memory
 
-`configs/grpo_sol.yaml` differs from `grpo.yaml` in three places, each marked "Sol:" in the file: `policy.lora: null`
-(full fine-tuning), fp32 master weights (`model_init_kwargs: {dtype: float32}`; at learning rate 1e-6 a bf16 weight
+`configs/grpo_sol.yaml` is run 3's recipe (length penalty 0.05 from 128 tokens, truncated rollouts unmasked, KL weight
+0.008) and differs from `grpo.yaml` in the places marked "Sol:" in the file: `policy.lora: null`
+(full fine-tuning), RQR's learning rate 1e-6, Adafactor, fp32 master weights (`model_init_kwargs: {dtype: float32}`; at learning rate 1e-6 a bf16 weight
 cannot represent the update, so a pure-bf16 full fine-tune silently does not train), and vLLM at 0.2 of the card.
 Budget on 80 GB: 48 GB of weights, gradients and Adam states, a few GB of activations at batch 2 with gradient
 checkpointing, 16 GB for vLLM, plus the frozen reference model the KL term needs. That sum did not fit with Adam
