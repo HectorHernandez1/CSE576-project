@@ -17,7 +17,7 @@ ssh -T git@github.com                                  # "Hi <you>!" means the k
 mkdir -p /scratch/$USER && cd /scratch/$USER
 git clone git@github.com:HectorHernandez1/CSE576-project.git && cd CSE576-project
 echo 'export UV_CACHE_DIR=/scratch/$USER/.uv-cache UV_PYTHON_INSTALL_DIR=/scratch/$USER/.uv-python' >> ~/.bashrc && . ~/.bashrc
-. scripts/grpo/sol_env.sh && uv run pytest -q    # the shared Python env from configs/sol.env; no uv sync needed (first pytest ~20 min)
+scripts/grpo/sol_check.sh                              # pre-flight: account, uv, the shared copy, links, imports; prints the next command
 sbatch scripts/grpo/sol_train.sbatch --run-name <your row's run> --set key=value    # after claiming the row below
 ```
 

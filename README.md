@@ -185,6 +185,7 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_len (replace) | 67.4 / 92.0 | 43.6 / 80.0 | 7.2 / 49.0 | 52.8 / 96.6 | 47.0 / 84.3 |
 | GRPO 3b_full (replace) | 67.4 / 92.1 | 44.7 / 81.2 | 5.1 / 41.5 | 42.7 / 94.3 | 44.4 / 89.6 |
 | GRPO 3b_full_len (replace) | 65.2 / 90.5 | 43.3 / 77.6 | 5.2 / 40.0 | 42.1 / 89.8 | 46.0 / 86.5 |
+| GRPO 3b_full_len_lr5e-6 (replace) | 61.5 / 88.7 | 43.4 / 77.3 | 6.4 / 51.5 | 62.2 / 100.0 | 42.4 / 86.6 |
 
 | BM25 (captions), query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
@@ -194,6 +195,7 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_len (replace) | 54.8 / 82.6 | 29.6 / 62.8 | 8.8 / 43.5 | 24.8 / 85.2 | 37.1 / 76.8 |
 | GRPO 3b_full (replace) | 58.6 / 84.9 | 28.9 / 63.6 | 5.8 / 31.5 | 26.6 / 83.0 | 31.4 / 74.5 |
 | GRPO 3b_full_len (replace) | 52.1 / 79.6 | 31.0 / 61.7 | 5.4 / 32.5 | 25.2 / 69.3 | 33.7 / 75.7 |
+| GRPO 3b_full_len_lr5e-6 (replace) | 45.9 / 74.0 | 25.2 / 55.0 | 6.4 / 43.0 | 47.7 / 97.7 | 34.7 / 79.3 |
 
 | Qwen3-Embedding-8B, query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
@@ -202,6 +204,7 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_len (replace) | 67.1 / 93.2 | 49.4 / 84.7 | 9.8 / 50.5 | 57.3 / 96.6 | 53.3 / 88.1 |
 | GRPO 3b_full (replace) | 67.7 / 92.7 | 48.5 / 85.1 | 7.0 / 44.0 | 41.5 / 93.2 | 48.7 / 89.4 |
 | GRPO 3b_full_len (replace) | 65.2 / 92.0 | 47.6 / 82.6 | 9.6 / 43.0 | 44.6 / 93.2 | 48.7 / 87.7 |
+| GRPO 3b_full_len_lr5e-6 (replace) | 62.2 / 89.9 | 47.7 / 83.9 | 8.9 / 51.5 | 63.4 / 100.0 | 50.0 / 88.1 |
 <!-- rewrite-headline:end -->
 
 **Takeaways.** A weak rewriter hurts a strong retriever in replace mode (the 2B loses on every subset with 4B), the

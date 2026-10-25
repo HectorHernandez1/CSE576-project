@@ -16,6 +16,7 @@ rewrites is `results/grpo/<run>/report.md`.
 | 4 `3b_len600` | run 3 for 600 steps, KL weight 0.02 | **-0.010** | 63.7 | 37.3 |
 | 6 `3b_full` (Sol) | RQR's recipe on all the weights: lr 1e-6, fp32, Adafactor, no length shaping | -0.044 | **67.7** | 41.5 |
 | 7 `3b_full_len` (Sol) | run 6 plus run 3's length shaping | -0.020 | 65.2 | 44.6 |
+| 8 `3b_full_len_lr5e-6` (Sol) | run 7 at five times the rate | -0.000 | 62.2 | 63.4 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation. Knowledge and design are MRMR nDCG@10 times 100 under the
@@ -34,6 +35,7 @@ has to beat the holder by more than the noise floor (1 point on knowledge, 4 on 
 | best full-weight run on Sol | run 6 `3b_full` (RQR's recipe, lr 1e-6, Adafactor, no length shaping) | 67.7 | 41.5 | knowledge within noise of run 3, design 16 under it: full-weight training alone lifts design from 15 to 42 without ever shortening the rewrites |
 | reference, no rewrite | original query + captions | 63.4 | **71.3** | design's ceiling: a rewrite can only keep or lose its terms |
 | best dev reward (not a criterion) | run 4 `3b_len600` | 63.7 | 37.3 | -0.010 dev reward, the worst MRMR since run 1 |
+| highest design of a trained rewriter (not a winner) | run 8 `3b_full_len_lr5e-6` | 62.2 | 63.4 | 65-token restatements of the question: design nears the no-rewrite ceiling, knowledge falls below the untrained model; dev gain 0.000 with KL spikes to 14 |
 
 ## Queue (claim a row before you submit; see [team.md](team.md))
 
@@ -46,7 +48,7 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 5 | `3b_append` | Hector (desktop) | run 3's config with `reward.score=append`: a paraphrase of the query earns nothing, so the drift of run 4 should not happen | `scripts/launch.sh grpo_3b_append uv run python scripts/grpo/02_train.py --run-name 3b_append --set reward.score=append` | claimed |
 | 6 | `3b_full` | Hector (Sol) | RQR's recipe on all the weights: lr 1e-6, fp32 master, Adafactor, no length shaping (the Sol config lacked run 3's length penalty and unmasked truncation until Oct 24; what full-weight training alone buys) | `sbatch scripts/grpo/sol_train.sbatch` | done Oct 25, 2026: 8B knowledge 67.7, design 41.5 (job 66510556, 4 h 40 min; eval job 66545109) |
 | 7 | `3b_full_len` | Hector (Sol) | run 3's recipe on all the weights: length penalty 0.05 from 128 tokens, truncated rollouts unmasked, KL 0.008, lr 1e-6; isolates the shaping | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len` | done Oct 25, 2026: 8B knowledge 65.2, design 44.6 (job 66526218, 5 h 45 min; eval job 66526223); best dev gain of any run, -0.020, and worse MRMR than run 6 |
-| 8 | `3b_full_len_lr5e-6` | Hector (Sol) | run 7 at five times the learning rate; isolates the rate | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len_lr5e-6 --set grpo.learning_rate=5e-6` | first job 66526220 crashed at step 1 (`5e-6` parsed as a string, fixed Oct 25); running since Oct 25, 05:40 (job 66560142) |
+| 8 | `3b_full_len_lr5e-6` | Hector (Sol) | run 7 at five times the learning rate; isolates the rate | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len_lr5e-6 --set grpo.learning_rate=5e-6` | done Oct 25, 2026: 8B knowledge 62.2, design 63.4 (job 66560142, 4 h 51 min; scored on the 5090); KL blew up to 14, dev gain 0, the policy repeats the question |
 | 9 | `3b_full_len200` | Hector (Sol) | run 6's recipe with the length penalty starting at 200 free tokens instead of 128, so rewrites land near run 3's ~100 tokens instead of run 7's 72 | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len200 --set reward.length_free_tokens=200` | queued behind run 8 (job 66585425, Oct 25) |
 | 10 | `3b_full_append` | open | run 6's recipe with the append-scored reward | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_append --set reward.score=append` | open |
 | 11 | `3b_full_s1` | open | run 6's recipe with seed 1: the size of seed noise on full weights | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1` | open |
@@ -101,6 +103,29 @@ worse policy (-0.020 against run 6's -0.044). Two conclusions: on full weights t
 floor than 128 tokens or a smaller weight, and the comparison baseline on Sol stays run 6. Run 8 (the same recipe
 at 5e-6) will tell whether the rate changes the picture; the natural next variant is run 7 with
 `length_free_tokens` at 200 or `length_penalty` at 0.02.
+
+## Eighth run: `3b_full_len_lr5e-6` (Oct 25, 2026, Sol), five times the rate: the policy learns to repeat the question
+
+Run 7 with `grpo.learning_rate=5e-6`. 300 steps in 4 h 51 min (after a first job that crashed at step 1 on a
+string learning rate, `--set` now parses `5e-6` as a float). Job 66560142; scored on the desktop with
+`scripts/grpo/sol_pull.sh` + `03_eval_policy.sh` while Sol's queue was slow; `results/grpo/3b_full_len_lr5e-6/`.
+
+**Everything run 7 did in 300 steps happens in 80, then the leash breaks.** Dev rollouts: 85, 82, 85, 62, 70, 68
+tokens at steps 50 to 300; dev gain -0.033, -0.009, -0.001, -0.006, -0.006, **-0.000**, the highest dev reward of
+the project (run 4 -0.010). KL 0.16 at step 80, 0.42 at step 130, a spike to a window mean of 14 around step 225,
+0.46 at the end; the reward std halved to 0.05. The rollouts converged on one style: a two-sentence restatement of
+the question.
+
+**On MRMR that style is the no-rewrite query in disguise.** 8B: knowledge 62.2 (untrained 64.4, no rewrite 63.6),
+theorem 47.7, negation 8.9, **design 63.4** (the highest of any trained rewriter; run 3 57.3, no rewrite 71.7),
+traffic 50.0. 4B: 61.5 / 43.4 / 6.4 / 62.2 / 42.4. BM25 knowledge 45.9, the lowest of any run (untrained 52.6).
+Read: a rewrite that repeats the question keeps design's specifics, so design climbs toward the original query's
+71.7, and adds none of the answer terms knowledge needs, so knowledge falls to the no-rewrite level and below the
+untrained model. Run 8 is the "repeat the question" end of the bracket whose other end is run 6 (385-token drafted
+answers: knowledge 67.7, design 41.5); run 3's ~100 tokens sat between them with the best of both. Not a winner by
+the board's rule (knowledge first), but the clearest statement yet of what the length axis trades: answer terms
+against question terms. The fix has to pay for both at once, which is the retrieval reward (row 13), and the cheap
+check is run 9 (the penalty's free zone at 200 tokens).
 
 ## Smoke run (Oct 10, 2026)
 

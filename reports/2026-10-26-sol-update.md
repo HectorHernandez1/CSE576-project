@@ -1,0 +1,99 @@
+---
+title: "MM-RQR update: the first full-weight runs on Sol"
+subtitle: "CSE 576, Team 2. Three GRPO runs with every weight of the 3B trained, October 26, 2026"
+geometry: margin=2.2cm
+fontsize: 10pt
+colorlinks: true
+---
+
+# Summary
+
+The GRPO pipeline now runs on ASU's Sol cluster, where one A100 80 GB trains **all 3.75 billion weights** of the
+Qwen2.5-VL-3B rewriter, RQR's own setting, instead of the rank-16 LoRA the RTX 5090 could fit. Since Friday,
+October 24, three full-weight runs have trained and been scored on MRMR with the same captioned index and the same
+retrievers as every earlier number, and the team of five can submit runs from their own accounts with one command.
+
+Three results, all under the Qwen3-Embedding-8B retriever with the rewrite replacing the query, the paper's setting:
+
+1. **The best knowledge score of the project: 67.7 nDCG@10** (run 6, RQR's recipe on full weights), against 67.1
+   for the best 5090 run and 63.6 for the original query. Under the 4B retriever 67.4, also the best.
+2. **A lexical gain the LoRA never had.** Under BM25, run 6 scores 58.6 on knowledge against 54.8 for the best 5090
+   run and 52.6 untrained: the full-weight rewriter keeps the content terms a word-matching retriever needs, where the
+   LoRA runs dropped them. Nearly four points, well outside the one-point noise floor.
+3. **A clean separation of two effects the 5090 could not separate.** With no length shaping at all, full-weight
+   training lifts design from 15.2 (untrained) to 41.5; run 3's length shaping on the 5090 reached 57.3. So most of the
+   design recovery comes from training itself, and the shaping is worth the remaining 16 points, which is what runs 7
+   to 9 measure.
+
+The open gap is design: 41.5 against 57.3. The two runs that added run 3's length shaping on full weights (runs 7 and
+8) show *why* it is hard, which is the section "What the runs taught" below, and run 9 (queued, results expected
+Monday) is the direct attempt to close it. RUN9_PLACEHOLDER
+
+# The Sol setup, in brief
+
+One A100 80 GB on the `public` partition with the class QOS (24 h per job). Full fine-tuning in fp32 master weights
+(a learning rate of 1e-6 is below bf16's resolution), Adafactor (Adam's states did not fit next to the frozen
+reference model the KL term needs), vLLM colocated on the same card for sampling, checkpoints every 50 steps with
+automatic resume and resubmission. A 300-step run takes 4 h 40 min at 50 s a step; the MRMR evaluation 45 min. The
+MRMR index was rebuilt on Sol from the same captions and reproduced the desktop's no-rewrite row within noise on every
+subset (knowledge 63.6 / 63.4, design 71.7 / 71.3), so Sol and 5090 numbers are comparable. Data, weights, indexes and
+the Python environment live in one shared copy; a teammate's whole setup is clone, submit.
+
+# Results on MRMR
+
+nDCG@10 x100, Qwen3-Embedding-8B retriever, rewrite replacing the query. Bold is the best trained number per column.
+Noise floor: 1 point on knowledge, theorem and negation; 4 on design and traffic.
+
+| | knowledge | theorem | negation | design | traffic | rewrite length (tokens) |
+|---|---|---|---|---|---|---|
+| original query, question + captions | 63.6 | 48.2 | 11.1 | 71.7 | 57.0 | |
+| untrained 3B | 64.4 | 49.8 | 5.3 | 15.2 | 50.1 | ~500 (cap) |
+| run 3, 5090, LoRA 2e-5 + length shaping | 67.1 | 49.4 | 9.8 | **57.3** | **53.3** | ~100 |
+| run 6, Sol, full weights 1e-6, no shaping | **67.7** | 48.5 | 7.0 | 41.5 | 48.7 | 385 |
+| run 7, Sol, run 6 + run 3's shaping | 65.2 | 47.6 | 9.6 | 44.6 | 48.7 | 72 |
+| run 8, Sol, run 7 at 5e-6 | 62.2 | 47.7 | 8.9 | 63.4 | 50.0 | 65 |
+| run 9, Sol, run 6 + shaping from 200 tokens | RUN9_ROW |
+
+Under BM25, knowledge: untrained 52.6, run 3 54.8, **run 6 58.6**, run 7 52.1, run 8 45.9. Under the 4B retriever, knowledge:
+run 3 67.4, run 6 67.4, run 7 65.2. Full tables with recall@100 for every run and retriever are in `docs/results.md`.
+
+![Run 6 training curves: reward, KL and completion length](../results/grpo/3b_full/curves.png){width=100%}
+
+# What the runs taught
+
+**Full weights at RQR's rate match the LoRA at twenty times the rate on knowledge, and keep more of the question.**
+Run 6 moves slowly (KL under 0.015 for the whole run, dev gain from -0.055 to -0.044) and never shortens its rewrites,
+yet it ties the best 5090 run under the dense retrievers and beats it clearly under BM25. Long rewrites that keep
+the question's terms are not the problem the 5090 runs suggested; dropping terms is.
+
+**The dev reward and MRMR disagree, and more optimisation makes it worse.** Run 7 added run 3's length shaping and
+reached the best honest dev gain of the project, -0.020 at 72-token rewrites, and lost 2.5 knowledge points to run 6
+while its BM25 knowledge fell to the untrained level. Run 8, the same at five times the rate, reached a dev gain of
+zero with its KL exploding past 10. Together with run 4 on the 5090 (best dev reward, worst MRMR), three runs now show
+the embedding reward paying for rewrites that sit *near* the answer without the terms that *distinguish* it from the
+site's other answers. This is the central finding of the week, and the reason the next reward ranks instead of
+measuring closeness.
+
+**Length trades answer terms against question terms.** Run 6's 385-token drafted answers score best on
+knowledge (67.7) and poorly on design (41.5); run 8's 65-token restatements of the question score best on design
+of any trained rewriter (63.4, near the original query's 71.7) and below the untrained model on knowledge (62.2).
+Run 3's ~100 tokens sat between the two with the best of both, by luck of the LoRA's dynamics. On full weights
+the shaping overshoots, so run 9 raises the penalty's free zone from 128 to 200 tokens to land near 100, and the
+retrieval reward pays for both kinds of term at once instead of steering through length.
+
+**Rates.** 1e-6 is stable on full weights; 5e-6 collapses. Both ends are now measured.
+
+# Next
+
+- **Run 9** (queued): run 6's recipe with the length penalty from 200 free tokens. Expected: run 6's knowledge with
+  run 3's design, which would make the full-weight model equal or better than the 5090 on every subset.
+- **The retrieval reward** (implemented on a branch, pull request open, smoke run queued): reward = reciprocal rank
+  of the accepted answer among all accepted answers of the same StackExchange site under the 0.6B embedder, as a gain
+  over the original query. It pays for exactly the discriminating terms MRMR measures. Design note:
+  `docs/retrieval_reward.md`.
+- **Team runs** on run 6's recipe: the append-scored reward and a second seed, from teammates' own accounts.
+- **The 7B** on four cards stays on hold until a 3B recipe beats run 3 on MRMR; it also needs a research account,
+  since the class account cannot reach the multi-GPU nodes for more than four hours.
+
+The run notes with every number and the reasoning per run are `docs/grpo_runs.md`; the board of best runs is at
+its top.
