@@ -19,8 +19,10 @@ for d in data/stackexchange data/mrmr artifacts/captions artifacts/index; do [ -
 echo "== python imports from the shared env (slow the first time, a few minutes)"
 if uv run python -c "import torch, trl, vllm, mmrqr.train.grpo.run" 2>/dev/null; then pass "torch, trl, vllm, mmrqr import"; else fail "imports failed: run 'uv run python -c \"import torch, trl, vllm\"' to see why"; fi
 echo
+mkdir -p logs runs
 if (( ok )); then
-  echo "all good. Claim a Queue row in docs/grpo_runs.md, then from this directory:"
+  echo "all good. Before any 'uv run' in a login shell: '. scripts/grpo/sol_env.sh' (jobs do it themselves)."
+  echo "Claim a Queue row in docs/grpo_runs.md, then from this directory:"
   echo "  sbatch scripts/grpo/sol_train.sbatch --run-name <row's run name> --set <row's settings>"
   echo "  squeue --me; tail -f logs/sol_mmrqr-grpo_<jobid>.log; scripts/grpo/sol_status.sh"
 else

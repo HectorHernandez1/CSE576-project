@@ -35,6 +35,7 @@ export VLLM_CACHE_ROOT="/scratch/$USER/.vllm"
 mkdir -p logs runs/grpo data artifacts
 if [[ $(realpath .) != $(realpath "$MMRQR_SHARED") ]]; then
   for d in data/stackexchange data/mrmr artifacts/captions artifacts/embeddings artifacts/index; do
+    [[ -L $d && ! -e $d ]] && rm -f "$d"   # a link left over from an older shared-copy location
     if [[ ! -e $d && -d $MMRQR_SHARED/$d ]]; then ln -s "$MMRQR_SHARED/$d" "$d"; echo "linked $d -> $MMRQR_SHARED/$d"; fi
   done
 fi

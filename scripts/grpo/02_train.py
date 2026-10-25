@@ -12,6 +12,7 @@ Needs the train extra installed (`uv sync --extra train`) and the training set b
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 import logging
 
 from mmrqr.common.config import REPO_ROOT, load_config
@@ -28,10 +29,44 @@ def parse_override_value(raw: str):
 
     import yaml
 
+    if raw.strip().lower() in {"yes", "no", "on", "off"}:  # YAML 1.1 booleans; here they are strings ("eval_strategy=no")
+        return raw.strip()
     value = yaml.safe_load(raw)
+    if isinstance(value, (dict, list)):  # "Task: a=b" would become a dict; a --set value is always a scalar
+        return raw
     if isinstance(value, str) and re.fullmatch(r"[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)", value.strip()):
         return float(value)
     return value
+
+
+RESUME_MAY_CHANGE = {("grpo", "max_steps")}
+
+
+def refuse_changed_settings_on_resume(cfg: dict, resolved: Path) -> None:
+    """A resumed run restores the optimizer and scheduler from the checkpoint and reuses its reward targets, so a
+    `--set` that changes anything but the step budget would be half-applied and misrecorded. Compare against the
+    run's own resolved config and stop if they differ."""
+    import json
+
+    if not resolved.exists():
+        return
+    old = json.load(open(resolved))
+
+    def flat(d, prefix=()):
+        for k, v in d.items():
+            if k.startswith("_"):
+                continue
+            if isinstance(v, dict):
+                yield from flat(v, prefix + (k,))
+            else:
+                yield prefix + (k,), v
+
+    a, b = dict(flat(old)), dict(flat({k: v for k, v in cfg.items() if k != "paths"}))
+    a = {k: v for k, v in a.items() if k[0] != "paths"}
+    changed = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k) and k not in RESUME_MAY_CHANGE)
+    if changed:
+        raise SystemExit("--resume with changed settings (the checkpoint's optimizer state and reward targets would not "
+                         f"match): {['.'.join(k) for k in changed]}. Use a new --run-name, or drop the --set.")
 
 
 def apply_overrides(cfg: dict, items: list[str]) -> None:
@@ -45,6 +80,7 @@ def apply_overrides(cfg: dict, items: list[str]) -> None:
         if parts[-1] not in node:
             raise SystemExit(f"unknown config key {key!r}")
         node[parts[-1]] = parse_override_value(raw)
+        cfg.setdefault("_set_keys", {}).setdefault(parts[0], []).append(parts[-1])  # run.py: smoke keeps these
 
 
 def main() -> None:
@@ -67,6 +103,8 @@ def main() -> None:
     apply_overrides(cfg, args.set)
     index_cfg = load_config(args.index_config)
     log.info("run %s -> %s", cfg["run_name"], run_dir_for(cfg))
+    if args.resume:
+        refuse_changed_settings_on_resume(cfg, run_dir_for(cfg) / "config.resolved.json")
     merged = train(cfg, index_cfg, smoke=args.smoke, resume=args.resume)
     print(f"\nmerged policy: {merged}\nnext: scripts/grpo/03_eval_policy.sh {cfg['run_name']}")
 
