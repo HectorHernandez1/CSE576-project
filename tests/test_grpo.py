@@ -7,7 +7,7 @@ from PIL import Image
 
 from mmrqr.common.config import REPO_ROOT, load_config
 from mmrqr.train.grpo.data import load_examples, make_example, to_dataset
-from mmrqr.train.grpo.reward import EmbeddingReward, completion_text
+from mmrqr.train.grpo.reward import EmbeddingReward, completion_text, rank_score
 
 CAPS = {"aaa": "a raft under a print", "bbb": "a thin brim"}
 REC = {
@@ -49,7 +49,7 @@ def test_load_examples_filters_and_dataset_decodes_images(tmp_path):
     row = ds[0]
     assert isinstance(row["images"][0], Image.Image) and row["images"][0].size == (64, 48)
     assert row["prompt"][0]["content"][1]["type"] == "image"
-    assert set(ds.column_names) == {"prompt", "images", "example_id", "original_query", "answer"}
+    assert set(ds.column_names) == {"prompt", "images", "example_id", "original_query", "answer", "site"}
 
 
 class FakeEmbedder:
@@ -101,6 +101,7 @@ def test_cache_reads_each_array_once(tmp_path, monkeypatch):
 
     class Counting:
         def __init__(self, z): self.z = z
+        files = property(lambda self: self.z.files)
         def __getitem__(self, k):
             reads[k] = reads.get(k, 0) + 1
             return self.z[k]
@@ -279,3 +280,87 @@ def test_set_override_exponent_numbers_are_floats():
     cfg = {"grpo": {"learning_rate": 1e-6, "seed": 0}}
     mod.apply_overrides(cfg, ["grpo.learning_rate=5e-6", "grpo.seed=1"])
     assert cfg["grpo"] == {"learning_rate": 5e-6, "seed": 1}
+
+
+# ----------------------------------------------------------------- retrieval reward (docs/retrieval_reward.md)
+
+def test_rank_score_functions():
+    assert rank_score(1, "mrr") == 1.0 and rank_score(4, "mrr") == 0.25
+    assert rank_score(1, "ndcg10") == 1.0 and rank_score(3, "ndcg10") == pytest.approx(0.5)
+    assert rank_score(10, "ndcg10") > 0 and rank_score(11, "ndcg10") == 0.0
+    assert rank_score(5, "recall@5") == 1.0 and rank_score(6, "recall@5") == 0.0
+    with pytest.raises(ValueError):
+        rank_score(1, "mean")
+
+
+def _pool_examples():
+    """Three 3dprinting questions with distinct answers and one cooking question: the cooking answer must never
+    be in a 3dprinting pool."""
+    return [
+        {"example_id": "p1", "site": "3dprinting", "original_query": "raft brim print", "answer": "raft adhesion brim layer"},
+        {"example_id": "p2", "site": "3dprinting", "original_query": "thin layer print", "answer": "thin layer layer"},
+        {"example_id": "p3", "site": "3dprinting", "original_query": "print adhesion", "answer": "adhesion adhesion print"},
+        {"example_id": "c1", "site": "cooking", "original_query": "raft", "answer": "raft raft raft"},
+    ]
+
+
+def test_retrieval_reward_ranks_the_answer_among_the_sites_answers(tmp_path):
+    emb = FakeEmbedder()
+    reward = EmbeddingReward(emb, "inst", score="retrieval", rank_fn="mrr")
+    ex = _pool_examples()
+    reward.precompute(ex, cache=tmp_path / "targets.npz")
+    ids, matrix = reward.pool("3dprinting")
+    assert sorted(ids) == ["p1", "p2", "p3"] and matrix.shape == (3, len(FakeEmbedder.vocab))
+    assert reward.pool("cooking")[0] == ["c1"]
+    # the base score is f(rank(original query)) within the site pool
+    assert reward.base_cos["c1"] == 1.0                    # alone in its pool: rank 1
+    assert 0 < reward.base_cos["p1"] <= 1.0
+
+    # a rewrite equal to its own answer ranks first -> reward = 1 - base; a rewrite that is another site answer ranks it below
+    r = reward(["raft adhesion brim layer", "thin layer layer", "   "], example_id=["p1"] * 3,
+               original_query=["raft brim print"] * 3, answer=["raft adhesion brim layer"] * 3, site=["3dprinting"] * 3)
+    assert r[0] == pytest.approx(1.0 - reward.base_cos["p1"])
+    assert reward.rank_of("p1", emb._vec("thin layer layer")) >= 2 and r[1] < r[0]
+    assert r[2] == -1.0                                      # empty keeps the fixed penalty
+
+    # cache round trip keeps sites and the mode; a cosine reward refuses the retrieval cache
+    reward2 = EmbeddingReward(emb, "inst", score="retrieval")
+    assert reward2.precompute(ex, cache=tmp_path / "targets.npz") == 0
+    assert reward2.site_of["p1"] == "3dprinting" and reward2.base_cos["p1"] == pytest.approx(reward.base_cos["p1"])
+    with pytest.raises(ValueError):
+        EmbeddingReward(emb, "inst").precompute(ex, cache=tmp_path / "targets.npz")
+
+
+def test_retrieval_reward_gain_is_zero_for_the_original_query_and_logs_ranks():
+    emb = FakeEmbedder()
+    reward = EmbeddingReward(emb, "inst", score="retrieval", rank_fn="ndcg10")
+    ex = _pool_examples()
+    reward.precompute(ex)
+    logged = {}
+    r = reward([e["original_query"] for e in ex], example_id=[e["example_id"] for e in ex],
+               original_query=[e["original_query"] for e in ex], answer=[e["answer"] for e in ex],
+               site=[e["site"] for e in ex], log_metric=lambda k, v: logged.__setitem__(k, v))
+    assert all(abs(x) < 1e-9 for x in r)                     # rewrite == original query: no gain, no loss
+    assert {"reward/base_rank_score", "reward/rewrite_rank_score", "reward/rewrite_rank", "reward/rewrite_top1"} <= set(logged)
+
+
+def test_retrieval_reward_without_a_site_ranks_against_all_answers_with_a_warning(caplog):
+    """An example with no site (an old jsonl, or a hand-made dev example) is ranked in the global pool, which is
+    easier than its own site's, so it is logged. A new site becomes its own pool as soon as its first answer is in."""
+    emb = FakeEmbedder()
+    reward = EmbeddingReward(emb, "inst", score="retrieval")
+    reward.precompute(_pool_examples())
+    with caplog.at_level("WARNING"):
+        r = reward(["adhesion adhesion print"], example_id=["new"], original_query=["print adhesion"],
+                   answer=["adhesion adhesion print"], site=[""])
+    ids, _ = reward.pool("")
+    assert len(ids) == 5 and "no answer pool" in caplog.text   # all four plus the new example
+    assert r[0] >= 0
+    reward(["raft"], example_id=["q9"], original_query=["raft"], answer=["raft raft"], site=["quilting"])
+    assert reward.pool("quilting")[0] == ["q9"]                  # a site of one: rank is always 1, zero signal
+
+
+def test_examples_carry_the_site(tmp_path):
+    from mmrqr.train.grpo.data import make_example
+    rec = {"id": "x-1", "site": "x.stackexchange.com", "text": "q", "images": [], "answer": {"text": "a"}}
+    assert make_example(rec, tmp_path, {}, "inst")["site"] == "x.stackexchange.com"

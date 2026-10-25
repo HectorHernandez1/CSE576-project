@@ -7,6 +7,7 @@ Each example carries what TRL's GRPOTrainer needs plus what the reward needs:
     example_id      record id, the key for the cached reward targets
     original_query  question text with image captions substituted: our no-rewrite query, the reward baseline
     answer          the accepted answer, the reward's positive document
+    site            the StackExchange site, the answer pool the retrieval reward ranks in
 
 The prompt is the v0 baseline prompt (BRIGHT's three steps under a task line), built with the same
 `build_content` as the prompted rewriter so training and evaluation see identical inputs.
@@ -41,6 +42,7 @@ def make_example(
         "example_id": rec["id"],
         "original_query": query_text(rec, captions, image_template),
         "answer": rec["answer"]["text"],
+        "site": rec.get("site", ""),
     }
 
 

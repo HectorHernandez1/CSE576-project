@@ -40,6 +40,7 @@ reward:
   embedder: Qwen/Qwen3-Embedding-0.6B
   instruction: "Retrieve relevant documents that help answer the question."   # query side, as at eval time
   score: rewrite                      # rewrite: embed the rewrite alone (proposal); append: original + rewrite
+  rank_fn: mrr                        # retrieval mode only: mrr | ndcg10 | recall@<k> (docs/retrieval_reward.md)
   max_length: 2048
   batch_size: 32
   empty_completion_reward: -1.0

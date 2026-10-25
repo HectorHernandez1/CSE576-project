@@ -1,6 +1,6 @@
 # The retrieval reward (Queue row 13): pay for what MRMR measures
 
-Written Oct 25, 2026 after runs 4, 7 and 8. Status: design, not implemented. Owner: open (see team.md).
+Written Oct 25, 2026 after runs 4, 7 and 8. Status: implemented on branch `retrieval-reward` (PR open), smoke run on Sol pending.
 
 ## Why
 
@@ -36,30 +36,29 @@ The pool is the site's own answers because that is the hard negative set: same v
 image habits, so only the question-specific terms separate d+ from the rest. A global pool would be too easy (any
 3D-printing word beats every cooking answer).
 
-## How
+## How (as implemented)
 
-1. **Pool embeddings, once.** `scripts/grpo/00_embed_answer_pools.py`: group `data/stackexchange/train.jsonl` by
-   site, embed every accepted answer with the 0.6B (`encode_docs`), store per site under
-   `artifacts/reward_pools/<embedder>/<site>.npz` (ids, matrix). 70k answers x 1,024 dims in fp16 = 140 MB; the
-   desktop embedded 26k MRMR docs in 228 s with this model, so ~10 min on an A100. Dev answers join the pool of
-   their site too (they are legitimate negatives for train questions; a dev question's own answer is in the pool by
-   construction, which is what we want).
-2. **`RetrievalReward` in `mmrqr/train/grpo/reward.py`**, same interface as `EmbeddingReward` (callable with
-   `completions, example_id, original_query, answer, completion_ids`), selected by `reward.score: retrieval` plus
-   `reward.rank_fn: mrr | ndcg10 | recall@k`. Per step: embed the rollouts (as now), then for each rollout one
-   matrix product against its site's pool (<= 1,500 x 1,024, microseconds) and a count. `precompute` stores
-   `f(rank(q))` per example instead of `base_cos`, in the same `targets.npz` shape. The length penalty, the empty
-   reward and the metrics logging are shared with `EmbeddingReward` (pull them into a base class).
-3. **Records need the site.** `mmrqr/train/grpo/data.py` keeps `site` on each example (the jsonl has it per record;
-   if not, the per-site file name is the site).
-4. **Tests** (`tests/test_grpo.py`): rank arithmetic on a toy pool (gold first -> mrr 1, gold third -> 1/3), the gain
-   is 0 when rewrite == original, ndcg10 is 0 past rank 10, a question whose site has no pool falls back to the
-   global sample with a warning, and the config-drift test gains `reward.rank_fn`.
-5. **Smoke, then run 13 on Sol**: `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_retr --set reward.score=retrieval`
-   on run 6's recipe (lr 1e-6, Adafactor, the shaping as run 9 settles it). Watch `reward/base_rank` and
-   `reward/rewrite_rank` in the log, not the cosine metrics. Acceptance: MRMR knowledge >= 67 and design above run 6's
-   41.5 with BM25 knowledge not below run 6's 58.6, i.e. the first run where a better dev number comes with a
-   better MRMR number.
+- **No separate pool step.** `EmbeddingReward.precompute` already embeds every accepted answer of the training and
+  dev sets; in `score: retrieval` mode those embeddings, grouped by the example's `site`, *are* the pools
+  (`EmbeddingReward.pool(site)`, built lazily, 700 to 1,500 answers per site). The cache `targets.npz` gains a
+  `site` column and a `score` tag, and a cosine-mode reward refuses a retrieval cache (use another run name).
+- **The base score** is f(rank(original query)) per example, computed in `precompute` after all answers of the
+  run are embedded, in the slot `base_cos` used for the cosine baseline. Per training step: embed the rollouts as
+  before, then one matrix product per rollout against its site's pool and a count (`rank_of`).
+- **Config:** `reward.score: retrieval` and `reward.rank_fn: mrr | ndcg10 | recall@<k>` (`rank_fn` sits in both
+  yaml files, unused outside retrieval mode). `data.make_example` carries `site`, which TRL passes to the reward
+  as a dataset column like `example_id`.
+- **Metrics in the log:** `reward/base_rank_score`, `reward/rewrite_rank_score`, `reward/rewrite_rank` (mean rank
+  of the rollouts' answers in their pools), `reward/rewrite_top1`. Watch these, not the cosine metrics.
+- **Edge cases:** an example with no site is ranked against all answers, with a warning; a site with a single
+  answer always ranks 1 and gives zero signal (fine, rare: sites have 300 to 1,500 answers).
+- **Tests:** `tests/test_grpo.py` from `test_rank_score_functions` on: rank functions, site pools and cache round
+  trip, zero gain for the original query, the no-site fallback, the `site` column.
+- **Runs:** smoke first, `sbatch --time=01:00:00 --job-name=mmrqr-smoke-retr scripts/grpo/sol_train.sbatch --smoke --set reward.score=retrieval`,
+  then run 13: `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_retr --set reward.score=retrieval` on run 6's
+  recipe (lr 1e-6, Adafactor, the shaping as run 9 settles it). Acceptance: MRMR knowledge >= 67 and design above
+  run 6's 41.5 with BM25 knowledge not below run 6's 58.6, i.e. the first run where a better dev number comes
+  with a better MRMR number.
 
 ## What it does not fix
 

@@ -15,6 +15,8 @@ import os
 import time
 from pathlib import Path
 
+import numpy as np
+
 from ...common.config import REPO_ROOT, model_slug
 from .data import load_examples, to_dataset
 from .reward import EmbeddingReward
@@ -137,11 +139,15 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
     reward = EmbeddingReward(embedder, r["instruction"], r["score"], r["empty_completion_reward"],
                              length_penalty=r.get("length_penalty", 0.0),
                              length_free_tokens=r.get("length_free_tokens", 0),
-                             max_completion_tokens=grpo["max_completion_length"])
+                             max_completion_tokens=grpo["max_completion_length"],
+                             rank_fn=r.get("rank_fn", "mrr"))
     t0 = time.time()
     n = reward.precompute(train_ex + dev_ex, cache=run_dir / "targets.npz")
-    log.info("reward targets ready (%d computed, %.0f s); mean base cos %.3f", n, time.time() - t0,
-             sum(reward.base_cos.values()) / len(reward.base_cos))
+    log.info("reward targets ready (%d computed, %.0f s); mean base %s %.3f", n, time.time() - t0,
+             "rank score" if r["score"] == "retrieval" else "cos", sum(reward.base_cos.values()) / len(reward.base_cos))
+    if r["score"] == "retrieval":
+        sizes = [len(reward.pool(s)[0]) for s in set(reward.site_of.values()) if s]
+        log.info("retrieval reward: %d site pools, %d to %d answers each (median %d)", len(sizes), min(sizes), max(sizes), int(np.median(sizes)))
 
     args = GRPOConfig(output_dir=str(run_dir / "checkpoints"), run_name=cfg["run_name"], **grpo)
     policy = cfg["policy"]
