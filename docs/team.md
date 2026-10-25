@@ -48,7 +48,8 @@ sbatch scripts/grpo/sol_train.sbatch --run-name <your row's run> --set key=value
    `--run-name <name> --set key=value ...`; a run that needs more is its own yaml, committed, passed with
    `--config`. Watch `logs/sol_mmrqr-grpo_<jobid>.log` for what the README says to watch (reward drifting up from
    about -0.1, `reward_std` well above 0, `kl` well below 1, mean completion length coming off the 500-token cap
-   within 100 steps). A job that dies resumes from its last checkpoint with the same command.
+   within 100 steps). A job that dies or runs into its time limit resubmits itself and continues from the last
+   checkpoint (every 50 steps), up to 4 restarts; after that, look at the log before resubmitting by hand.
 3. **Score it.** `sbatch scripts/grpo/sol_eval.sbatch <run>` when `runs/grpo/<run>/merged` exists. It rewrites
    every MRMR query with the policy, scores replace mode under the 8B and 4B retrievers, and writes the report.
 4. **Record it.** `uv run python scripts/eval/write_status.py` (CPU, login node is fine), add a section to

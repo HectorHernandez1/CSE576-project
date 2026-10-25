@@ -59,7 +59,7 @@ grpo:
   max_steps: 300
   logging_steps: 1
   save_steps: 50
-  save_total_limit: 3                 # Sol: a full-weight checkpoint is ~36 GB (weights + Adam), 3 of them ~110 GB of scratch
+  save_total_limit: 3                 # Sol: a full-weight checkpoint is 15 GB (fp32 weights, Adafactor state is small), 3 kept
   eval_strategy: steps
   eval_steps: 50
   per_device_eval_batch_size: 16

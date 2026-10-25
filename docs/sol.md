@@ -49,7 +49,8 @@ Noise is 1 point on knowledge, theorem and negation, 4 on design and traffic.
 
 What to watch in the training log, from the README: `reward` drifting up from about -0.1, `reward_std` well above
 0, `kl` well below 1, `completions/mean_length` off the 500-token cap within 100 steps. A flat dev reward at step
-100 means the learning rate, first. A job that dies resumes from its last checkpoint with the same `sbatch`.
+100 means the learning rate, first. A job that dies or hits its time limit resubmits itself (up to 4 times) and the next job resumes from the
+last checkpoint, so at most 50 steps are lost; `squeue --me` shows the follow-up job.
 
 ## Config and memory
 
@@ -57,8 +58,9 @@ What to watch in the training log, from the README: `reward` drifting up from ab
 (full fine-tuning), fp32 master weights (`model_init_kwargs: {dtype: float32}`; at learning rate 1e-6 a bf16 weight
 cannot represent the update, so a pure-bf16 full fine-tune silently does not train), and vLLM at 0.2 of the card.
 Budget on 80 GB: 48 GB of weights, gradients and Adam states, a few GB of activations at batch 2 with gradient
-checkpointing, 16 GB for vLLM. A checkpoint is ~36 GB, `save_total_limit: 3`. On OOM: batch 1 with 32 accumulation
-steps, then `optim: adafactor`.
+checkpointing, 16 GB for vLLM, plus the frozen reference model the KL term needs. That sum did not fit with Adam
+(the first smoke run OOMed allocating its states), so the optimizer is Adafactor; a checkpoint is then 15 GB,
+`save_total_limit: 3`, one every 50 steps. On OOM: batch 1 with 32 accumulation steps, then a bf16 reference model.
 
 ## Cluster facts the scripts rely on (docs.rc.asu.edu, Oct 2026)
 
