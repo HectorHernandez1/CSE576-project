@@ -213,7 +213,7 @@ def render_report(
     s = summary(train, evals)
     lines = [f"# GRPO run `{run_name}`", ""]
     lines += [
-        f"Policy {p.get('model')} with LoRA r={p.get('lora', {}).get('r')} on the language layers; reward = cosine gain over the "
+        f"Policy {p.get('model')} {'with LoRA r=' + str(p['lora'].get('r')) + ' on the language layers' if p.get('lora') else 'with all weights trained (full fine-tuning, ' + str(g.get('optim') or 'adamw') + ')'}; reward = cosine gain over the "
         f"caption query under {r.get('embedder')} ({r.get('score')} mode); {g.get('num_generations')} rollouts per question, "
         f"lr {g.get('learning_rate')}, KL beta {g.get('beta')}, {g.get('max_completion_length')} completion tokens, "
         f"{g.get('max_steps')} steps of {g.get('per_device_train_batch_size', 0) * g.get('steps_per_generation', 0)} rollouts.",

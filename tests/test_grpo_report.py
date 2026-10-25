@@ -106,3 +106,12 @@ def test_logged_completions_best_and_worst_of_first_and_last_step(tmp_path):
     assert ex[0]["question"] == "[image]Why?"
     assert question_of("no markers") == "no markers"
     assert completion_examples([]) == []
+
+
+def test_render_report_full_fine_tuning_has_no_lora_to_mention():
+    """A Sol run has policy.lora: null; the header must say so instead of crashing on None.get (eval of run 6, Oct 25, 2026)."""
+    from mmrqr.train.grpo.report import render_report
+
+    cfg = {"grpo": {"optim": "adafactor", "learning_rate": 1e-6}, "policy": {"model": "Qwen/Qwen2.5-VL-3B-Instruct", "lora": None}, "reward": {}}
+    text = render_report("3b_full", cfg, [], [], None, [], [])
+    assert "all weights trained" in text and "adafactor" in text and "LoRA" not in text.split("\n")[2]
