@@ -20,6 +20,19 @@ Dev reward is the embedding gain at the last evaluation. Knowledge and design ar
 8B retriever with the rewrite replacing the query, the paper's setting. Noise floor is about 1 point on knowledge
 and 4 on design.
 
+## Best so far (updated as runs are scored)
+
+Ranked by MRMR nDCG@10 under the 8B retriever, rewrite replacing the query, knowledge first and design as the
+do-no-harm check; the dev reward never picks a winner (run 4 had the best dev reward and the worst MRMR). A run
+has to beat the holder by more than the noise floor (1 point on knowledge, 4 on design) to take a row.
+
+| what | holder | knowledge | design | note |
+|---|---|---|---|---|
+| best trained rewriter | run 3 `3b_len` (desktop, LoRA, lr 2e-5, length penalty) | **67.1** | 57.3 | the policy every new run has to beat |
+| best full-weight run on Sol | none scored yet | | | run 6 `3b_full` trains on Oct 24, 2026 |
+| reference, no rewrite | original query + captions | 63.4 | **71.3** | design's ceiling: a rewrite can only keep or lose its terms |
+| best dev reward (not a criterion) | run 4 `3b_len600` | 63.7 | 37.3 | -0.010 dev reward, the worst MRMR since run 1 |
+
 ## Queue (claim a row before you submit; see [team.md](team.md))
 
 Runs 1 to 4 trained on the desktop (LoRA, `configs/grpo.yaml`); from run 6 on, Sol trains all the weights
