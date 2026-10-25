@@ -155,6 +155,39 @@ def test_completion_text_shapes():
     assert completion_text([{"role": "assistant", "content": [{"type": "text", "text": "b"}]}]) == "b"
 
 
+# Everything the Sol config may legitimately set differently from the desktop config. Anything else that differs is
+# recipe drift: on Oct 24, 2026 the first Sol run trained without run 3's length shaping because grpo_sol.yaml
+# predated run 3 and nobody diffed the two files.
+SOL_DIFFERENCES = {
+    ("run_name",),
+    ("policy", "lora"),                          # full fine-tuning
+    ("grpo", "model_init_kwargs"),               # fp32 master weights
+    ("grpo", "learning_rate"),                   # RQR's rate for full weights
+    ("grpo", "optim"),                           # Adafactor: no Adam states next to the reference model
+    ("grpo", "beta"),                            # the KL weight is tuned per run
+    ("grpo", "max_steps"),
+    ("grpo", "vllm_gpu_memory_utilization"),     # share of an 80 GB card
+}
+
+
+def test_sol_config_only_differs_from_the_desktop_config_where_documented():
+    """The Sol config is the desktop recipe plus the documented Sol differences; any other difference is drift."""
+    desktop = load_config(REPO_ROOT / "configs" / "grpo.yaml")
+    sol = load_config(REPO_ROOT / "configs" / "grpo_sol.yaml")
+
+    def flatten(d, prefix=()):
+        for k, v in d.items():
+            if isinstance(v, dict) and k != "model_init_kwargs":
+                yield from flatten(v, prefix + (k,))
+            else:
+                yield prefix + (k,), v
+
+    a, b = dict(flatten(desktop)), dict(flatten(sol))
+    allowed = lambda k: any(k[: len(d)] == d for d in SOL_DIFFERENCES)   # a documented key or anything under it (lora.*)
+    drift = {k for k in a.keys() | b.keys() if a.get(k) != b.get(k) and not allowed(k)}
+    assert not drift, f"grpo_sol.yaml differs from grpo.yaml outside SOL_DIFFERENCES: {sorted(drift)}"
+
+
 @pytest.mark.parametrize("name", ["grpo.yaml", "grpo_sol.yaml"])
 def test_grpo_yaml_matches_trl_and_peft_field_names(name):
     """Every key under grpo: must be a real GRPOConfig field; the LoRA regex must compile."""
