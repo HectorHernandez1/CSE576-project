@@ -17,8 +17,6 @@ TRAIN_COLUMNS = [
     ("reward_std", "reward_std", "{:.4f}"),
     ("reward/base_cos", "base_cos", "{:.3f}"),
     ("reward/rewrite_cos", "rewrite_cos", "{:.3f}"),
-    ("reward/base_rank_score", "base_rank", "{:.3f}"),       # retrieval mode logs these instead of the cos pair
-    ("reward/rewrite_rank_score", "rewrite_rank", "{:.3f}"),
     ("reward/empty_frac", "empty", "{:.2f}"),
     ("completions/mean_length", "len", "{:.0f}"),
     ("completions/clipped_ratio", "clipped", "{:.2f}"),
@@ -54,10 +52,14 @@ def load_history(run_dir: Path) -> tuple[list[dict], list[dict]]:
     return [h for h in history if "reward" in h], [h for h in history if "eval_reward" in h]
 
 
-def present(columns, rows: list[dict]):
-    """The columns whose metric appears in at least one row (cosine runs log base_cos, retrieval runs base_rank_score)."""
-    keys = {k for r in rows for k in r}
-    return [c for c in columns if c[0] in keys or c[0] in ("step", "reward", "reward_std")]
+# Retrieval-mode runs log a rank score where cosine runs log a cosine; same table, two columns renamed.
+_RANK_FOR_COS = {"reward/base_cos": ("reward/base_rank_score", "base_rank", "{:.3f}"),
+                 "reward/rewrite_cos": ("reward/rewrite_rank_score", "rewrite_rank", "{:.3f}")}
+TRAIN_COLUMNS_RETRIEVAL = [_RANK_FOR_COS.get(c[0], c) for c in TRAIN_COLUMNS]
+
+
+def train_columns(rows: list[dict]):
+    return TRAIN_COLUMNS_RETRIEVAL if any("reward/base_rank_score" in r for r in rows) else TRAIN_COLUMNS
 
 
 def pick_rows(rows: list[dict], every: int) -> list[dict]:
@@ -243,7 +245,7 @@ def render_report(
     if curves_png:
         lines += ["## Curves", "", f"![curves]({curves_png})", ""]
     if train:
-        lines += ["## Training metrics (first steps, every %d, last)" % every, "", markdown_table(pick_rows(train, every), present(TRAIN_COLUMNS, train)), ""]
+        lines += ["## Training metrics (first steps, every %d, last)" % every, "", markdown_table(pick_rows(train, every), train_columns(train)), ""]
     if evals:
         lines += ["## Dev evaluation (reward on held-out questions)", "", markdown_table(evals, EVAL_COLUMNS), ""]
     if paired_examples:
