@@ -51,10 +51,10 @@ Noise floor: 1 point on knowledge, theorem and negation; 4 on design and traffic
 | run 3, 5090, LoRA 2e-5 + length shaping | 67.1 | 49.4 | 9.8 | **57.3** | **53.3** | ~100 |
 | run 6, Sol, full weights 1e-6, no shaping | **67.7** | 48.5 | 7.0 | 41.5 | 48.7 | 385 |
 | run 7, Sol, run 6 + run 3's shaping | 65.2 | 47.6 | 9.6 | 44.6 | 48.7 | 72 |
-| run 8, Sol, run 7 at 5e-6 | RUN8_ROW |
+| run 8, Sol, run 7 at 5e-6 | 62.2 | 47.7 | 8.9 | 63.4 | 50.0 | 65 |
 | run 9, Sol, run 6 + shaping from 200 tokens | RUN9_ROW |
 
-Under BM25, knowledge: untrained 52.6, run 3 54.8, **run 6 58.6**, run 7 52.1. Under the 4B retriever, knowledge:
+Under BM25, knowledge: untrained 52.6, run 3 54.8, **run 6 58.6**, run 7 52.1, run 8 45.9. Under the 4B retriever, knowledge:
 run 3 67.4, run 6 67.4, run 7 65.2. Full tables with recall@100 for every run and retriever are in `docs/results.md`.
 
 ![Run 6 training curves: reward, KL and completion length](../results/grpo/3b_full/curves.png){width=100%}
@@ -74,9 +74,12 @@ the embedding reward paying for rewrites that sit *near* the answer without the 
 site's other answers. This is the central finding of the week, and the reason the next reward ranks instead of
 measuring closeness.
 
-**Length is a proxy.** 500-token drafted answers drown the question's terms (untrained: design 15); 72-token
-restatements drop them (run 7); run 3's ~100 tokens kept them, by luck of the LoRA's dynamics. On full weights the
-same shaping overshoots, so run 9 raises the penalty's free zone from 128 to 200 tokens to land near 100.
+**Length trades answer terms against question terms.** Run 6's 385-token drafted answers score best on
+knowledge (67.7) and poorly on design (41.5); run 8's 65-token restatements of the question score best on design
+of any trained rewriter (63.4, near the original query's 71.7) and below the untrained model on knowledge (62.2).
+Run 3's ~100 tokens sat between the two with the best of both, by luck of the LoRA's dynamics. On full weights
+the shaping overshoots, so run 9 raises the penalty's free zone from 128 to 200 tokens to land near 100, and the
+retrieval reward pays for both kinds of term at once instead of steering through length.
 
 **Rates.** 1e-6 is stable on full weights; 5e-6 collapses. Both ends are now measured.
 
