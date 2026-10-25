@@ -41,7 +41,10 @@ sbatch scripts/grpo/sol_train.sbatch --run-name <your row's run> --set key=value
 - **Numbers:** in git. `results/grpo/<run>/` holds the report, curves, examples and every `metrics.json`
   (a few KB each; `.gitignore` keeps them, the rewrites and `run.trec` files stay local). `write_status.py`
   rebuilds the README and `docs/results.md` tables from whatever `results/` a checkout has, so after pulling
-  everyone's results the tables are complete on any machine.
+  everyone's results the tables are complete on any machine. Two caveats: the README's headline table lists
+  only the runs named in `HEADLINE_GRPO_RUNS` in `scripts/eval/write_status.py` (add yours in the results PR;
+  `docs/results.md` shows every run), and `STATUS.md`'s running/done list comes from the clone that last ran
+  `write_status.py`, so do not worry when it looks stale.
 
 ## One run, start to finish
 

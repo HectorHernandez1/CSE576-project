@@ -106,6 +106,9 @@ new row *and* a new guard before anyone depends on it.
 | Oct 25 | the shared copy was readable only in part | `chmod` was run on `hf/` alone | `chmod -R o+rX` on data, artifacts, configs, scripts, hf, venv; `sol_check.sh` checks each path |
 | Oct 25 | desktop eval failed at vLLM start-up | another process held 4 GB of the 5090 | `nvidia-smi` before a desktop eval; whisper-server off while evals run |
 | Oct 24 | the index job rewrote the README tables from a partial `results/` | `write_status.py` renders whatever a checkout has | removed from the job; the record step pulls first |
+| Oct 25 | retrieval smoke died constructing the reward | `--smoke` shrinks the budget to 64 tokens while `length_free_tokens` is 128, which the reward rejects; no smoke had run since the shaping was added | `run.py` scales the free zone to the smoke budget; `test_smoke_budget_is_compatible_with_the_length_penalty` |
+| Oct 25 | a crashed job resubmitted itself four times | the wrapper resubmitted on any non-zero exit | resubmission only after a checkpoint exists or on the time-limit signal; never for a smoke |
+| Oct 25 | independent review of the pipeline found 17 latent faults of the same classes | nobody but the owner had run anything; every seam was untested | fixed in commits e36604d, 00cc96f, 960c954 (wrapper carries account/time/name, finished-run guard, `--run-name=`, stale links, `--set` surprises, `--resume` guard, pytest path, retrieval cache tag, report); the review is the model for the next one |
 
 **Before a new kind of job is submitted** (new script, new branch, new account, new machine): run it as a smoke
 first (`--smoke`), from the clone and account it will really run from, and read the first 50 lines of its log.
