@@ -89,6 +89,29 @@ checkpointing, 16 GB for vLLM, plus the frozen reference model the KL term needs
   and vLLM off the shared filesystem), 30 s on the desktop; run it once per clone.
 - **Priority.** Nothing to request on the public QOS; it is fairshare (`myfairshare`).
 
+## Failures so far, and what now catches each
+
+Every one of these was a seam between two environments (desktop and Sol, main and a branch, the owner's account and
+a teammate's) that nobody checked before relying on it. Each row names the guard that exists now; a new seam gets a
+new row *and* a new guard before anyone depends on it.
+
+| date | what failed | why | guard now |
+|---|---|---|---|
+| Oct 24 | run 6 trained without run 3's length shaping | `grpo_sol.yaml` predated run 3 and nobody diffed the two configs | `test_sol_config_only_differs_from_the_desktop_config_where_documented` |
+| Oct 24 | first smoke OOM at the first optimizer step | Adam's states next to the fp32 reference model do not fit in 80 GB | Adafactor in `grpo_sol.yaml`; the memory note there |
+| Oct 25 | eval of run 6 died at import on the compute node | uv's hardlinked venv showed different file listings on different BeeGFS nodes | one shared venv built with `UV_LINK_MODE=copy`, never synced in a job (`sol_env.sh`) |
+| Oct 25 | eval of run 8 never ran | `--dependency=afterok:<job>` on a training job that resubmits itself under a new id | the training job submits its own eval at a clean finish; no dependency chains |
+| Oct 25 | run 8 crashed at step 1 | `--set grpo.learning_rate=5e-6`: PyYAML reads an exponent without a dot as a string | `parse_override_value` + `test_set_override_exponent_numbers_are_floats` |
+| Oct 25 | report crashed for every Sol run | `p.get("lora", {}).get("r")` with `lora: null` | `test_render_report_full_fine_tuning_has_no_lora_to_mention` |
+| Oct 25 | retrieval smoke imported the wrong code | the shared venv's editable `mmrqr` points at the owner's clone; a branch clone ran main's reward | `sol_env.sh` puts the submitting clone first on `PYTHONPATH`; `sol_check.sh` prints which `mmrqr` imports |
+| Oct 25 | the shared copy was readable only in part | `chmod` was run on `hf/` alone | `chmod -R o+rX` on data, artifacts, configs, scripts, hf, venv; `sol_check.sh` checks each path |
+| Oct 25 | desktop eval failed at vLLM start-up | another process held 4 GB of the 5090 | `nvidia-smi` before a desktop eval; whisper-server off while evals run |
+| Oct 24 | the index job rewrote the README tables from a partial `results/` | `write_status.py` renders whatever a checkout has | removed from the job; the record step pulls first |
+
+**Before a new kind of job is submitted** (new script, new branch, new account, new machine): run it as a smoke
+first (`--smoke`), from the clone and account it will really run from, and read the first 50 lines of its log.
+`scripts/grpo/sol_check.sh` for a new clone; `uv run pytest` for new code; the drift test for a new config.
+
 ## Sharing the copy
 
 Everything above lands in the two paths in `configs/sol.env`, Hector's `/scratch/<asurite>/CSE576-project` and
