@@ -74,7 +74,9 @@ theorem 44.7, negation 5.1, design 42.7, traffic 44.4. Read: knowledge is within
 so full weights at 1e-6 match the LoRA at 2e-5 there. Design went from 15 to 42 even though the rewrites stayed
 long, so part of run 3's design gain was never about length; the remaining 16 points to run 3 are what the length
 shaping is worth, which run 7 (the same recipe plus run 3's shaping) measures directly. Traffic and negation are
-under run 3 and within noise of the untrained model. Run 3 keeps the board; run 6 holds the full-weight row.
+under run 3 and within noise of the untrained model. Under BM25, knowledge is 58.6 against run 3's 54.8 and the
+untrained 52.6: the long rewrites keep content terms the lexical retriever can use, the opposite of run 4's drift.
+Run 3 keeps the board; run 6 holds the full-weight row.
 
 ## Smoke run (Oct 10, 2026)
 

@@ -34,7 +34,7 @@ REWRITE_RETRIEVERS = ["dense-Qwen3-Embedding-4B", "bm25"]
 REWRITE_MODES = ["replace"]
 # The README shows only these rewriters and GRPO runs; docs/results.md shows every one found under results/.
 HEADLINE_REWRITERS = ["Qwen2.5-VL-3B-Instruct", "Qwen2.5-VL-7B-Instruct"]
-HEADLINE_GRPO_RUNS = ["3b_len"]
+HEADLINE_GRPO_RUNS = ["3b_len", "3b_full", "3b_full_len", "3b_full_len_lr5e-6"]   # the desktop holder and the Sol full-weight runs
 BASE_CAPTIONER = "Qwen2-VL-2B-Instruct"
 # MRMR Appendix F.3, Tables 9 and 10 (nDCG@10 of two *multimodal* retrievers on raw images, no captions);
 # knowledge/theorem are means of the four category groups printed there. Only those two subsets were run.
