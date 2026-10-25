@@ -1,0 +1,2316 @@
+{
+  "subset": "knowledge",
+  "retriever": "dense-Qwen3-Embedding-8B",
+  "k": 100,
+  "rewrite_mode": "replace",
+  "rewrites": "/home/hector-hernandez/repo/CSE576-project/results/rewrites_ablation/v2_no_guessing/Qwen2.5-VL-3B-Instruct",
+  "by_category": {
+    "all": {
+      "ndcg_cut_10": 0.6482349425584237,
+      "recall_100": 0.9155555555555556,
+      "n_queries": 555
+    },
+    "History": {
+      "ndcg_cut_10": 0.7624064478206247,
+      "recall_100": 0.8564814814814814,
+      "n_queries": 36
+    },
+    "Clinical_Medicine": {
+      "ndcg_cut_10": 0.49523834637576364,
+      "recall_100": 0.8616071428571429,
+      "n_queries": 56
+    },
+    "Diagnostics_and_Laboratory_Medicine": {
+      "ndcg_cut_10": 0.3803656772221916,
+      "recall_100": 0.6755555555555556,
+      "n_queries": 45
+    },
+    "Agriculture": {
+      "ndcg_cut_10": 0.6665062664113626,
+      "recall_100": 0.9888888888888889,
+      "n_queries": 45
+    },
+    "Geography": {
+      "ndcg_cut_10": 0.6831402062772387,
+      "recall_100": 0.9365079365079365,
+      "n_queries": 21
+    },
+    "Art_Theory": {
+      "ndcg_cut_10": 0.6135250602046143,
+      "recall_100": 0.9285714285714286,
+      "n_queries": 42
+    },
+    "Chemistry": {
+      "ndcg_cut_10": 0.8246508661611409,
+      "recall_100": 1.0,
+      "n_queries": 35
+    },
+    "Basic_Medical_Science": {
+      "ndcg_cut_10": 0.6551149358069877,
+      "recall_100": 0.9329365079365078,
+      "n_queries": 42
+    },
+    "Music": {
+      "ndcg_cut_10": 0.6525030874619179,
+      "recall_100": 1.0,
+      "n_queries": 36
+    },
+    "Biology": {
+      "ndcg_cut_10": 0.6893494207673542,
+      "recall_100": 1.0,
+      "n_queries": 36
+    },
+    "Sociology": {
+      "ndcg_cut_10": 0.7927995769621297,
+      "recall_100": 0.9520000000000001,
+      "n_queries": 25
+    },
+    "Psychology": {
+      "ndcg_cut_10": 0.6352857882524737,
+      "recall_100": 0.9195402298850575,
+      "n_queries": 29
+    },
+    "Design": {
+      "ndcg_cut_10": 0.5330295815085802,
+      "recall_100": 0.875,
+      "n_queries": 40
+    },
+    "Art": {
+      "ndcg_cut_10": 0.7507135005496893,
+      "recall_100": 0.9273504273504273,
+      "n_queries": 39
+    },
+    "Literature": {
+      "ndcg_cut_10": 0.7609656263645524,
+      "recall_100": 1.0,
+      "n_queries": 4
+    },
+    "Pharmacy": {
+      "ndcg_cut_10": 0.8665304912921954,
+      "recall_100": 0.9861111111111112,
+      "n_queries": 24
+    }
+  },
+  "per_query": {
+    "test_History_1": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "validation_Clinical_Medicine_23": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3333333333333333
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_154": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.21840743681816419
+    },
+    "validation_Agriculture_9": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Geography_61": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Clinical_Medicine_20": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.2640681225725909
+    },
+    "validation_History_17": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8529278650606567
+    },
+    "test_Art_Theory_26": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Chemistry_40": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8486987932505933
+    },
+    "test_Agriculture_192": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "test_Agriculture_269": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Agriculture_145": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7653606369886217
+    },
+    "test_Basic_Medical_Science_261": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Music_42": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Biology_60": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Sociology_125": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Biology_11": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_Theory_256": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Psychology_12": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Music_7": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Design_11": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Basic_Medical_Science_270": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9674679834891693
+    },
+    "validation_Art_Theory_9": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9060254355346823
+    },
+    "validation_Clinical_Medicine_16": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Basic_Medical_Science_30": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5028746730079328
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_1": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Agriculture_15": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.17723928678404774
+    },
+    "test_Art_Theory_273": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Psychology_21": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Music_116": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Clinical_Medicine_235": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Biology_24": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Music_27": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "validation_Design_14": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Design_2": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Agriculture_157": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_133": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Design_8": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Clinical_Medicine_298": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_History_217": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Art_6": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Music_20": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Agriculture_29": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Art_Theory_3": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Agriculture_123": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8175295903539445
+    },
+    "test_Clinical_Medicine_173": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Basic_Medical_Science_218": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Geography_19": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_History_272": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9217868789962071
+    },
+    "test_History_14": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.2640681225725909
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_144": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Biology_28": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Clinical_Medicine_172": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6105456988825855
+    },
+    "test_Art_Theory_24": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Literature_27": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7903864795495061
+    },
+    "validation_Art_Theory_17": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Chemistry_471": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Design_66": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Sociology_26": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Music_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Clinical_Medicine_283": {
+      "recall_100": 0.3333333333333333,
+      "ndcg_cut_10": 0.1480409554829326
+    },
+    "test_Psychology_44": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7039180890341347
+    },
+    "test_Art_184": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Design_82": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_76": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3010299956639812
+    },
+    "validation_Art_16": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Music_327": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_History_74": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_9": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Biology_157": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Psychology_223": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Sociology_214": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_History_124": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Basic_Medical_Science_230": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Clinical_Medicine_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Music_105": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.2890648263178879
+    },
+    "test_Pharmacy_78": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_58": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Geography_42": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.15642624200758548
+    },
+    "test_Agriculture_139": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Clinical_Medicine_33": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3333333333333333
+    },
+    "validation_Agriculture_10": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6394562303262419
+    },
+    "test_Basic_Medical_Science_219": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9060254355346823
+    },
+    "test_History_222": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8772153153380493
+    },
+    "test_Art_41": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Art_Theory_19": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Chemistry_354": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Clinical_Medicine_1": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Psychology_225": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8854598815714874
+    },
+    "validation_Art_Theory_28": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Design_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7720911544214064
+    },
+    "test_Clinical_Medicine_133": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Psychology_285": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5706417189553201
+    },
+    "test_Sociology_180": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Basic_Medical_Science_18": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Sociology_219": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "validation_Basic_Medical_Science_13": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6934264036172708
+    },
+    "test_History_138": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Design_162": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3889580943680543
+    },
+    "validation_Pharmacy_14": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3333333333333333
+    },
+    "test_Art_130": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Chemistry_314": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Art_Theory_25": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Agriculture_262": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_18": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.17723928678404774
+    },
+    "validation_Chemistry_21": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Geography_114": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "test_Art_81": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Agriculture_13": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Basic_Medical_Science_98": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9709286432396583
+    },
+    "test_Basic_Medical_Science_41": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Biology_146": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "validation_Psychology_3": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_16": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Design_69": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Basic_Medical_Science_177": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Art_Theory_403": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "validation_Music_24": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_Theory_168": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Clinical_Medicine_206": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5437713091520254
+    },
+    "test_History_80": {
+      "recall_100": 0.3333333333333333,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Clinical_Medicine_18": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.45749452618986164
+    },
+    "validation_Art_Theory_4": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_32": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5706417189553201
+    },
+    "test_History_220": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Basic_Medical_Science_11": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Chemistry_8": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Art_Theory_29": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_Theory_266": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.19342640361727081
+    },
+    "validation_Design_12": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Basic_Medical_Science_267": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Chemistry_193": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_208": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Chemistry_560": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_13": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "test_Pharmacy_83": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.23719771276929622
+    },
+    "test_Art_Theory_246": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Agriculture_8": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Music_310": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Basic_Medical_Science_24": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6039071644781281
+    },
+    "test_Design_95": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7122630665145961
+    },
+    "test_Biology_12": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Pharmacy_393": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Psychology_201": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6934264036172708
+    },
+    "test_Psychology_106": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_Theory_156": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8315546295836225
+    },
+    "test_Sociology_93": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Clinical_Medicine_118": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Chemistry_345": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Music_210": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Clinical_Medicine_316": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6509209298071326
+    },
+    "test_Chemistry_481": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_History_27": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Agriculture_270": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6934264036172708
+    },
+    "test_Art_67": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Basic_Medical_Science_222": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "test_Design_8": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_109": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3562071871080222
+    },
+    "test_Design_112": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5204732013389002
+    },
+    "test_Music_322": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3333333333333333
+    },
+    "validation_Art_Theory_7": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5706417189553201
+    },
+    "test_Clinical_Medicine_108": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_21": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_104": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Art_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Psychology_258": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6934264036172708
+    },
+    "test_Design_144": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Music_70": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Sociology_25": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_79": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Geography_90": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Sociology_168": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6934264036172708
+    },
+    "validation_Chemistry_9": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Agriculture_23": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.36926780146674987
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_68": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9558295932317544
+    },
+    "test_Music_133": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_History_180": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9178287402913377
+    },
+    "test_Clinical_Medicine_128": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_History_16": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_3": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Clinical_Medicine_153": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_Theory_131": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Pharmacy_254": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Chemistry_22": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_History_46": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_24": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Pharmacy_210": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Sociology_177": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "validation_Psychology_15": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "validation_Agriculture_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Chemistry_362": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_117": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Sociology_213": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6447841584694202
+    },
+    "test_Clinical_Medicine_115": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Chemistry_546": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Pharmacy_141": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Psychology_15": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9674679834891693
+    },
+    "test_Art_12": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_28": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Basic_Medical_Science_291": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9674679834891693
+    },
+    "test_Basic_Medical_Science_46": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Music_30": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Art_Theory_52": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_Theory_419": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Psychology_17": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Agriculture_117": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Design_24": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Clinical_Medicine_73": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.41183384043543503
+    },
+    "validation_Art_13": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Psychology_111": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Agriculture_187": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Clinical_Medicine_9": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Pharmacy_415": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Biology_295": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Geography_11": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.4441228664487979
+    },
+    "validation_Art_26": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_History_117": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Clinical_Medicine_8": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Music_2": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_93": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Basic_Medical_Science_233": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Clinical_Medicine_302": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Pharmacy_96": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Clinical_Medicine_25": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.34870224750355494
+    },
+    "test_Basic_Medical_Science_179": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6934264036172708
+    },
+    "validation_Pharmacy_8": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Biology_79": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Clinical_Medicine_1": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Psychology_16": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Psychology_151": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Music_25": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Biology_285": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_History_44": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6182885020492784
+    },
+    "test_Sociology_102": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Music_219": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Basic_Medical_Science_181": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Sociology_30": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_30": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Basic_Medical_Science_148": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.13565197343244778
+    },
+    "validation_Clinical_Medicine_13": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Agriculture_17": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "validation_Agriculture_27": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8179809735263114
+    },
+    "test_Art_94": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_History_56": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6934264036172708
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_159": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Art_Theory_11": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Pharmacy_230": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9828920819566879
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_131": {
+      "recall_100": 0.4,
+      "ndcg_cut_10": 0.10699313236726378
+    },
+    "test_Biology_267": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "validation_Psychology_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3228087653971817
+    },
+    "test_History_168": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Basic_Medical_Science_247": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5012658353418871
+    },
+    "test_Music_324": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Design_80": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.20438239758848611
+    },
+    "test_Design_60": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "validation_Basic_Medical_Science_28": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Basic_Medical_Science_1": {
+      "recall_100": 0.3333333333333333,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Basic_Medical_Science_158": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_113": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Agriculture_93": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8451850618939637
+    },
+    "test_Chemistry_233": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "validation_Music_15": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6934264036172708
+    },
+    "validation_Pharmacy_17": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.23463936301137822
+    },
+    "test_History_170": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_History_216": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Literature_40": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3065735963827292
+    },
+    "test_Biology_231": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5437713091520254
+    },
+    "test_Art_224": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.49818925746641285
+    },
+    "test_Clinical_Medicine_126": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Pharmacy_89": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Psychology_35": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.14126697285982898
+    },
+    "test_History_106": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Agriculture_22": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6934264036172708
+    },
+    "validation_Music_9": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8772153153380493
+    },
+    "test_Music_247": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Music_60": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8772153153380493
+    },
+    "test_Clinical_Medicine_127": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Geography_74": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_History_24": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_Theory_45": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5437713091520254
+    },
+    "test_Psychology_159": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_62": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9325210919548239
+    },
+    "test_Geography_241": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Pharmacy_4": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Clinical_Medicine_3": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.45749452618986164
+    },
+    "test_Biology_328": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Biology_1": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_History_157": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Basic_Medical_Science_269": {
+      "recall_100": 0.6,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Art_231": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "validation_Art_Theory_16": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Design_18": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Geography_521": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5706417189553201
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_15": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Music_127": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_52": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Art_15": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "test_Chemistry_185": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Chemistry_43": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Design_87": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Pharmacy_234": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Music_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_78": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9438661545147249
+    },
+    "test_Art_84": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Geography_9": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Agriculture_18": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Biology_153": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3010299956639812
+    },
+    "validation_Sociology_29": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "test_Art_Theory_39": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Chemistry_94": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "test_Sociology_155": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Geography_144": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Basic_Medical_Science_221": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Clinical_Medicine_69": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6340499455108034
+    },
+    "test_Pharmacy_34": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9828920819566879
+    },
+    "test_Sociology_40": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Art_Theory_162": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Design_62": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "validation_Art_Theory_6": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Music_123": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_147": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3333333333333333
+    },
+    "test_Basic_Medical_Science_106": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9828920819566879
+    },
+    "test_Clinical_Medicine_45": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5801011487023698
+    },
+    "validation_Sociology_4": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Basic_Medical_Science_262": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Design_148": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "validation_Art_Theory_10": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Basic_Medical_Science_12": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Sociology_77": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Art_Theory_27": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Biology_175": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "test_Psychology_103": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Chemistry_353": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Music_11": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Agriculture_183": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Basic_Medical_Science_100": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Clinical_Medicine_232": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Geography_276": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "validation_Psychology_21": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Biology_341": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Chemistry_61": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6509209298071326
+    },
+    "test_History_26": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Design_135": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Clinical_Medicine_91": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Sociology_83": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9674679834891693
+    },
+    "test_Art_87": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "test_Design_25": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3010299956639812
+    },
+    "test_Psychology_85": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Agriculture_3": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.4632423659320675
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_143": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3010299956639812
+    },
+    "test_Design_168": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8315546295836225
+    },
+    "validation_Agriculture_4": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Geography_298": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Art_10": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Chemistry_2": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_History_2": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Chemistry_216": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Sociology_122": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_124": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.23463936301137822
+    },
+    "validation_Clinical_Medicine_22": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6934264036172708
+    },
+    "test_Design_91": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Art_25": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Music_1": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Design_20": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Psychology_6": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Basic_Medical_Science_209": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8503449055347546
+    },
+    "test_Clinical_Medicine_95": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Geography_14": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Biology_195": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_26": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.09803928583135704
+    },
+    "test_Pharmacy_427": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Design_125": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_14": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Biology_4": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Biology_334": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Chemistry_21": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Clinical_Medicine_11": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Agriculture_207": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8065735963827293
+    },
+    "validation_Agriculture_6": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Basic_Medical_Science_313": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6713860725233041
+    },
+    "validation_Psychology_4": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_Theory_208": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Agriculture_146": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.13565197343244778
+    },
+    "test_Biology_316": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3562071871080222
+    },
+    "validation_Design_1": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Sociology_90": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Design_27": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Design_143": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Art_Theory_22": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Geography_555": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Agriculture_217": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_139": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Pharmacy_35": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9828920819566879
+    },
+    "test_Clinical_Medicine_148": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Agriculture_234": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "validation_Art_3": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Chemistry_6": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_19": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Basic_Medical_Science_283": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Psychology_270": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "validation_Chemistry_1": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Art_Theory_30": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Art_Theory_23": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3010299956639812
+    },
+    "validation_Clinical_Medicine_24": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Art_107": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Geography_213": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Clinical_Medicine_165": {
+      "recall_100": 0.2,
+      "ndcg_cut_10": 0.09803928583135704
+    },
+    "test_Clinical_Medicine_147": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "validation_Chemistry_26": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_147": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Basic_Medical_Science_107": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Agriculture_21": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6934264036172708
+    },
+    "test_Agriculture_278": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.2960819109658652
+    },
+    "test_Basic_Medical_Science_216": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Biology_8": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8927537907700456
+    },
+    "test_Clinical_Medicine_214": {
+      "recall_100": 0.8,
+      "ndcg_cut_10": 0.615733440277688
+    },
+    "validation_Biology_27": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5249810332008933
+    },
+    "test_Biology_307": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.46845052016107697
+    },
+    "test_Clinical_Medicine_312": {
+      "recall_100": 0.75,
+      "ndcg_cut_10": 0.36331756126716835
+    },
+    "test_Chemistry_447": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_Theory_25": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Agriculture_42": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_Theory_420": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8503449055347546
+    },
+    "test_Pharmacy_242": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Music_244": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.31546487678572877
+    },
+    "test_Psychology_155": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_History_208": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Psychology_196": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Clinical_Medicine_100": {
+      "recall_100": 0.3333333333333333,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Basic_Medical_Science_240": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Chemistry_11": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Basic_Medical_Science_35": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.1480409554829326
+    },
+    "test_Agriculture_169": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Agriculture_105": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.46437288783752695
+    },
+    "validation_Basic_Medical_Science_3": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Biology_160": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Design_72": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9828920819566879
+    },
+    "test_Music_222": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Art_Theory_199": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Biology_259": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.45749452618986164
+    },
+    "validation_Agriculture_20": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_22": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Basic_Medical_Science_27": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Chemistry_541": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Pharmacy_10": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.35853358850813305
+    },
+    "test_Design_96": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Chemistry_147": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Art_14": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Clinical_Medicine_314": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.2960819109658652
+    },
+    "test_Geography_150": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Sociology_8": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_History_254": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Chemistry_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Biology_88": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Music_22": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3010299956639812
+    },
+    "validation_Music_19": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Art_2": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Music_134": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_History_12": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9438661545147249
+    },
+    "test_Biology_249": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Agriculture_271": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8854598815714874
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_116": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.18154179253735267
+    },
+    "test_Biology_19": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7653606369886217
+    },
+    "test_Pharmacy_140": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Music_18": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Literature_23": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Art_Theory_20": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3065735963827292
+    },
+    "test_Geography_160": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Art_Theory_14": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_History_7": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_2": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Biology_30": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_63": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Music_74": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6934264036172708
+    },
+    "test_History_87": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_History_38": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "validation_Art_25": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Art_18": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "test_Art_176": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.31546487678572877
+    },
+    "test_Agriculture_195": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.558226059985166
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_18": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Psychology_128": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "test_Biology_132": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Clinical_Medicine_92": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_Theory_19": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Clinical_Medicine_2": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.15642624200758548
+    },
+    "validation_Agriculture_8": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_2": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Sociology_145": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_14": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Biology_59": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3333333333333333
+    },
+    "test_Agriculture_165": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_12": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_93": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_History_209": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Design_48": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Clinical_Medicine_15": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8756458727267334
+    },
+    "validation_Geography_7": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Clinical_Medicine_114": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_101": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Clinical_Medicine_131": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7606395682357036
+    },
+    "test_Clinical_Medicine_164": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Chemistry_326": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "validation_Agriculture_1": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Clinical_Medicine_28": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.47084972088011423
+    },
+    "test_Design_4": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Agriculture_102": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_History_134": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Pharmacy_28": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6843515475204855
+    },
+    "validation_Clinical_Medicine_14": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Pharmacy_170": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_3": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Design_79": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3562071871080222
+    },
+    "validation_Diagnostics_and_Laboratory_Medicine_20": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Design_25": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8772153153380493
+    },
+    "test_Chemistry_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Art_29": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Design_146": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_History_15": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "validation_Sociology_11": {
+      "recall_100": 0.8,
+      "ndcg_cut_10": 0.6511857558395008
+    },
+    "test_History_16": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Art_30": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Design_53": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Clinical_Medicine_68": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Clinical_Medicine_55": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.31834121936641585
+    },
+    "test_Psychology_105": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "test_Biology_33": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Biology_310": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.4776237035032179
+    },
+    "validation_Sociology_1": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Pharmacy_21": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Art_Theory_21": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9828920819566879
+    },
+    "test_Clinical_Medicine_260": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.16716045496620227
+    },
+    "test_Chemistry_537": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_50": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Agriculture_248": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.23463936301137822
+    },
+    "validation_Art_Theory_15": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Geography_26": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Basic_Medical_Science_6": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Chemistry_12": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Geography_462": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Art_Theory_259": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3333333333333333
+    },
+    "test_Sociology_63": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8927537907700456
+    },
+    "test_Biology_142": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.46927872602275644
+    },
+    "validation_Design_29": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "validation_Basic_Medical_Science_23": {
+      "recall_100": 0.75,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Biology_29": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Literature_11": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9469024295259745
+    },
+    "test_Agriculture_178": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9217868789962071
+    },
+    "test_Design_27": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "validation_Art_12": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Art_7": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Music_6": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Diagnostics_and_Laboratory_Medicine_140": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    }
+  }
+}
