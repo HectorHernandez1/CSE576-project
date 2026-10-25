@@ -6,6 +6,7 @@
 # Resumes from the run's last checkpoint when one exists (configs/grpo_sol.yaml saves one every 50 steps, keeps 3),
 # and resubmits itself when it dies or runs into its time limit (up to 4 restarts), so a failed job costs at most
 # the steps since the last checkpoint, never the run. The mentor's rule: never start from the beginning.
+# A clean finish submits the run's MRMR evaluation (sol_eval.sbatch); MMRQR_NO_EVAL=1 in the environment skips that.
 # Claim the run in docs/grpo_runs.md ("Queue") before submitting; docs/team.md has the team workflow.
 # Before the first submit: docs/sol.md "First session" (uv sync, sol_fetch.sh for the weights, sol_pack.sh for the data).
 #
@@ -57,4 +58,10 @@ wait $child; status=$?
 while kill -0 $child 2>/dev/null; do wait $child; status=$?; done   # wait again if a trapped signal interrupted it
 echo "trainer exited with status $status"
 (( status != 0 )) && resubmit "trainer exited with status $status"
+# A clean finish submits the run's MRMR evaluation itself (docs/team.md step 3). A dependency chain submitted up front
+# (afterok on this job id) breaks whenever this job resubmits itself, since the new job has another id.
+if (( status == 0 )) && [[ -d runs/grpo/$run/merged && -z ${MMRQR_NO_EVAL:-} ]]; then
+  echo "submitting the MRMR evaluation of $run"
+  sbatch scripts/grpo/sol_eval.sbatch "$run"
+fi
 exit $status

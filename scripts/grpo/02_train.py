@@ -20,10 +20,22 @@ from mmrqr.train.grpo.run import run_dir_for, train
 log = logging.getLogger("grpo")
 
 
-def apply_overrides(cfg: dict, items: list[str]) -> None:
-    """`a.b.c=value` overrides; values are parsed as YAML scalars (so 600 is an int, 1e-6 a float, null None)."""
+def parse_override_value(raw: str):
+    """A `--set` value as a YAML scalar (600 -> int, null -> None, true -> bool), with one repair: PyYAML reads
+    exponents without a dot, `5e-6` or `1e-6`, as *strings*, and a string learning rate crashes the optimizer at
+    step 1 (run 8 on Sol, Oct 25, 2026: `--set grpo.learning_rate=5e-6`). Such strings become floats here."""
+    import re
+
     import yaml
 
+    value = yaml.safe_load(raw)
+    if isinstance(value, str) and re.fullmatch(r"[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)", value.strip()):
+        return float(value)
+    return value
+
+
+def apply_overrides(cfg: dict, items: list[str]) -> None:
+    """`a.b.c=value` overrides; values are parsed with parse_override_value (600 an int, 1e-6 a float, null None)."""
     for item in items:
         key, _, raw = item.partition("=")
         node = cfg
@@ -32,7 +44,7 @@ def apply_overrides(cfg: dict, items: list[str]) -> None:
             node = node[part]
         if parts[-1] not in node:
             raise SystemExit(f"unknown config key {key!r}")
-        node[parts[-1]] = yaml.safe_load(raw)
+        node[parts[-1]] = parse_override_value(raw)
 
 
 def main() -> None:

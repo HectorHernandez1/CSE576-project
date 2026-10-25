@@ -51,8 +51,9 @@ sbatch scripts/grpo/sol_train.sbatch --run-name <your row's run> --set key=value
    about -0.1, `reward_std` well above 0, `kl` well below 1, mean completion length coming off the 500-token cap
    within 100 steps). A job that dies or runs into its time limit resubmits itself and continues from the last
    checkpoint (every 50 steps), up to 4 restarts; after that, look at the log before resubmitting by hand.
-3. **Score it.** `sbatch scripts/grpo/sol_eval.sbatch <run>` when `runs/grpo/<run>/merged` exists. It rewrites
-   every MRMR query with the policy, scores replace mode under the 8B and 4B retrievers, and writes the report.
+3. **Score it.** Automatic: a training job that finishes cleanly submits `sol_eval.sbatch <run>` itself (about
+   45 min on an A100). It rewrites every MRMR query with the policy, scores replace mode under the 8B and 4B
+   retrievers, and writes the report. By hand only if it did not happen: `sbatch scripts/grpo/sol_eval.sbatch <run>`.
 4. **Record it.** `git pull` first, then `uv run python scripts/eval/write_status.py` (CPU, login node is fine; it
    rebuilds the tables from every `metrics.json` in the checkout, so pull before running it), add a section to
    `grpo_runs.md` in the style of the earlier runs (what changed, what the dev reward did, the MRMR row, what it

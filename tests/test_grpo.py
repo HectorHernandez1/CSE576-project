@@ -264,3 +264,18 @@ def test_policy_processor_pads_on_the_left_like_the_trainer():
     proc = load_processor(AutoProcessor, {"model": "m", "max_pixels": 1000})
     assert calls == [("m", {"max_pixels": 1000, "padding_side": "left", "truncation_side": "left"})]
     assert proc.tokenizer.padding_side == "left"
+
+
+def test_set_override_exponent_numbers_are_floats():
+    """`--set grpo.learning_rate=5e-6` must give a float: PyYAML alone reads `5e-6` as a string (run 8, Oct 25, 2026)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("train02", REPO_ROOT / "scripts" / "grpo" / "02_train.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    assert mod.parse_override_value("5e-6") == 5e-6 and isinstance(mod.parse_override_value("5e-6"), float)
+    assert mod.parse_override_value("1e-6") == 1e-6 and mod.parse_override_value("2.0e-5") == 2e-5
+    assert mod.parse_override_value("600") == 600 and isinstance(mod.parse_override_value("600"), int)
+    assert mod.parse_override_value("null") is None and mod.parse_override_value("append") == "append"
+    assert mod.parse_override_value("true") is True
+    cfg = {"grpo": {"learning_rate": 1e-6, "seed": 0}}
+    mod.apply_overrides(cfg, ["grpo.learning_rate=5e-6", "grpo.seed=1"])
+    assert cfg["grpo"] == {"learning_rate": 5e-6, "seed": 1}
