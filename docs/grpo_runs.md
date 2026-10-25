@@ -36,18 +36,20 @@ has to beat the holder by more than the noise floor (1 point on knowledge, 4 on 
 ## Queue (claim a row before you submit; see [team.md](team.md))
 
 Runs 1 to 4 trained on the desktop (LoRA, `configs/grpo.yaml`); from run 6 on, Sol trains all the weights
-(`configs/grpo_sol.yaml`), so Sol runs compare to run 6 and desktop runs to run 3. A row is claimed by committing
+(`configs/grpo_sol.yaml`). Sol variants compare to the better of runs 7 and 8 (run 3's recipe on full weights), desktop runs to run 3. A row is claimed by committing
 it with your name and status `claimed`; `done` rows carry knowledge and design under the 8B retriever.
 
 | # | run | owner | hypothesis | command | status |
 |---|---|---|---|---|---|
 | 5 | `3b_append` | Hector (desktop) | run 3's config with `reward.score=append`: a paraphrase of the query earns nothing, so the drift of run 4 should not happen | `scripts/launch.sh grpo_3b_append uv run python scripts/grpo/02_train.py --run-name 3b_append --set reward.score=append` | claimed |
-| 6 | `3b_full` | Hector (Sol) | run 3's config on all the weights, fp32 master, lr 1e-6: the Sol baseline | `sbatch scripts/grpo/sol_train.sbatch` | running since Oct 24, 2026 (job 66510556) |
-| 7 | `3b_full_append` | open | run 6 with the append-scored reward | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_append --set reward.score=append` | open |
-| 8 | `3b_full_s1` | open | run 6 with seed 1: the size of seed noise on full weights | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1` | open |
-| 9 | `3b_full_dropped` | open | a penalty for dropping the question's identifying terms (needs `reward.py`, PR first) | after the PR | open |
-| 10 | `3b_full_retr` | open | retrieval reward: recall of the accepted answer among the site's answers under the 0.6B embedder (PR first) | after the PR | open |
-| 11 | `7b_full` | open | the 7B on four A100s, DeepSpeed ZeRO, research account | not written yet | blocked until the 3B full-weight runs (6 to 10) score at or above run 3 on MRMR (Hector, Oct 24, 2026) |
+| 6 | `3b_full` | Hector (Sol) | RQR's recipe on all the weights: lr 1e-6, fp32 master, Adafactor, no length shaping (the Sol config lacked run 3's length penalty and unmasked truncation until Oct 24; what full-weight training alone buys) | `sbatch scripts/grpo/sol_train.sbatch` | running since Oct 24, 2026 (job 66510556) |
+| 7 | `3b_full_len` | Hector (Sol) | run 3's recipe on all the weights: length penalty 0.05 from 128 tokens, truncated rollouts unmasked, KL 0.008, lr 1e-6; isolates the shaping | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len` | queued behind run 6 (Oct 24) |
+| 8 | `3b_full_len_lr5e-6` | Hector (Sol) | run 7 at five times the learning rate; isolates the rate | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len_lr5e-6 --set grpo.learning_rate=5e-6` | queued behind run 7 (Oct 24) |
+| 9 | `3b_full_append` | open | the better of runs 7 and 8 with the append-scored reward | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_append --set reward.score=append [--set grpo.learning_rate=...]` | open |
+| 10 | `3b_full_s1` | open | the better of runs 7 and 8 with seed 1: the size of seed noise on full weights | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1 [--set grpo.learning_rate=...]` | open |
+| 11 | `3b_full_dropped` | open | a penalty for dropping the question's identifying terms (needs `reward.py`, PR first) | after the PR | open |
+| 12 | `3b_full_retr` | open | retrieval reward: recall of the accepted answer among the site's answers under the 0.6B embedder (PR first) | after the PR | open |
+| 13 | `7b_full` | open | the 7B on four A100s, DeepSpeed ZeRO, research account | not written yet | blocked until the 3B full-weight runs (6 to 12) score at or above run 3 on MRMR (Hector, Oct 24, 2026) |
 
 ## Smoke run (Oct 10, 2026)
 

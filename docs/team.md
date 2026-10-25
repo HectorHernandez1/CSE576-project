@@ -59,8 +59,8 @@ sbatch scripts/grpo/sol_train.sbatch --run-name <your row's run> --set key=value
 5. **Say what you learned** in the team channel in two lines: the number that moved and what you would try next.
    The next claim should follow from it.
 
-Compare against the right baseline: Sol runs (full weights) compare to run 6 `3b_full`, desktop runs (LoRA) to
-run 3 `3b_len`. The noise floor is 1 point on knowledge, theorem and negation, 4 on design and traffic; a change
+Compare against the right baseline: Sol runs (full weights) compare to the better of runs 7 and 8 (run 3's recipe
+on full weights), desktop runs (LoRA) to run 3 `3b_len`. The noise floor is 1 point on knowledge, theorem and negation, 4 on design and traffic; a change
 inside it is "no change".
 
 ## Code changes
@@ -88,11 +88,11 @@ The Queue in `grpo_runs.md` is the live version; this is the split agreed on Oct
 | person | first run | why it is theirs |
 |---|---|---|
 | Hector | run 5 `3b_append` on the desktop, then run 6 `3b_full` on Sol | the Sol baseline; proves the Sol path end to end before anyone else submits |
-| member 2 | run 7 `3b_full_append`: run 6 with `reward.score=append` | the reward change run 4 asked for, now on full weights |
-| member 3 | run 8 `3b_full_s1`: run 6 with `grpo.seed=1` | how much of a 2-point move is seed noise; every later comparison needs this |
-| member 4 | the dropped-term penalty in `mmrqr/train/grpo/reward.py` (PR), then run 9 | code first: a term that pays for keeping the question's identifying words |
-| member 5 | the retrieval reward on the StackExchange answer pool (PR), then run 10 | the reward that tracks MRMR instead of embedding proximity; the biggest change |
-| whoever has a research account | run 11, the 7B on four A100s with DeepSpeed ZeRO | needs `-q public` (7 days, 4 cards); the ZeRO config is not written yet |
+| member 2 | run 9 `3b_full_append`: the Sol baseline with `reward.score=append` | the reward change run 4 asked for, now on full weights |
+| member 3 | run 10 `3b_full_s1`: the Sol baseline with `grpo.seed=1` | how much of a 2-point move is seed noise; every later comparison needs this |
+| member 4 | the dropped-term penalty in `mmrqr/train/grpo/reward.py` (PR), then run 11 | code first: a term that pays for keeping the question's identifying words |
+| member 5 | the retrieval reward on the StackExchange answer pool (PR), then run 12 | the reward that tracks MRMR instead of embedding proximity; the biggest change |
+| whoever has a research account | run 13, the 7B on four A100s with DeepSpeed ZeRO | needs `-q public` (7 days, 4 cards); the ZeRO config is not written yet; blocked until the 3B runs are good |
 
-Members 2 and 3 can submit the day run 6 starts, since their commands are one `--set` away. Members 4 and 5 start
+Members 2 and 3 submit once runs 7 and 8 have been scored and the Sol baseline is known, since their commands are one `--set` away from it. Members 4 and 5 start
 with the code and a smoke run (`--smoke`), and their runs follow once run 6 has shown the full-weight baseline.
