@@ -30,5 +30,6 @@ for emb in Qwen/Qwen3-Embedding-8B Qwen/Qwen3-Embedding-4B; do
 done
 echo "== no-rewrite baseline under the 8B (compare with the README's original-query row)"
 uv run python scripts/eval/eval_stage2.py --subset $subsets --embedder Qwen/Qwen3-Embedding-8B --retriever dense --batch-size 4
-uv run python scripts/eval/write_status.py
+# (no write_status.py here: it rewrites README/STATUS/docs tables from whatever results/ this clone has; run it only
+#  in a checkout that has pulled everyone's results, see docs/team.md)
 echo "done: artifacts/{captions,embeddings,index}; results/Qwen2-VL-2B-Instruct/<subset>/dense-Qwen3-Embedding-8B/metrics.json"

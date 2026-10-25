@@ -52,7 +52,8 @@ sbatch scripts/grpo/sol_train.sbatch --run-name <your row's run> --set key=value
    checkpoint (every 50 steps), up to 4 restarts; after that, look at the log before resubmitting by hand.
 3. **Score it.** `sbatch scripts/grpo/sol_eval.sbatch <run>` when `runs/grpo/<run>/merged` exists. It rewrites
    every MRMR query with the policy, scores replace mode under the 8B and 4B retrievers, and writes the report.
-4. **Record it.** `uv run python scripts/eval/write_status.py` (CPU, login node is fine), add a section to
+4. **Record it.** `git pull` first, then `uv run python scripts/eval/write_status.py` (CPU, login node is fine; it
+   rebuilds the tables from every `metrics.json` in the checkout, so pull before running it), add a section to
    `grpo_runs.md` in the style of the earlier runs (what changed, what the dev reward did, the MRMR row, what it
    taught us), set the Queue row to `done` with knowledge and design, and commit `results/grpo/<run>/`, the two
    docs and the README tables in one commit: `train: run <n> <name>, <one-line result>`. Push.
