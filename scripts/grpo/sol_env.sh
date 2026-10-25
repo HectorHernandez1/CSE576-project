@@ -11,6 +11,13 @@ export PATH="$HOME/.local/bin:$PATH"                  # the standalone uv binary
 export UV_CACHE_DIR="${UV_CACHE_DIR:-/scratch/$USER/.uv-cache}"
 export UV_PYTHON_INSTALL_DIR="${UV_PYTHON_INSTALL_DIR:-/scratch/$USER/.uv-python}"
 export HF_HOME="$MMRQR_SHARED_HF"
+# One shared Python environment, used as is: jobs never sync it (two jobs syncing at once, or a sync on a compute
+# node, is how the first eval job died on a half-visible transformers package), and it is built with copied files,
+# not hardlinks, because BeeGFS showed different directory listings for hardlinked files on different nodes.
+# Rebuild it on a login node with: UV_PROJECT_ENVIRONMENT=$MMRQR_SHARED_VENV UV_LINK_MODE=copy uv sync --extra train
+export UV_PROJECT_ENVIRONMENT="${MMRQR_SHARED_VENV:?set in configs/sol.env}"
+export UV_LINK_MODE=copy
+export UV_NO_SYNC=1
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 export VLLM_USE_FLASHINFER_SAMPLER=0

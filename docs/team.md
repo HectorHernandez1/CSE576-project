@@ -17,14 +17,15 @@ ssh -T git@github.com                                  # "Hi <you>!" means the k
 mkdir -p /scratch/$USER && cd /scratch/$USER
 git clone git@github.com:HectorHernandez1/CSE576-project.git && cd CSE576-project
 echo 'export UV_CACHE_DIR=/scratch/$USER/.uv-cache UV_PYTHON_INSTALL_DIR=/scratch/$USER/.uv-python' >> ~/.bashrc && . ~/.bashrc
-uv sync --extra train && uv run pytest
+. scripts/grpo/sol_env.sh && uv run pytest -q    # the shared Python env from configs/sol.env; no uv sync needed (first pytest ~20 min)
 sbatch scripts/grpo/sol_train.sbatch --run-name <your row's run> --set key=value    # after claiming the row below
 ```
 
 ## Where things live
 
 - **Code:** this repo, `main`. Each person clones it under their own scratch, `/scratch/<asurite>/CSE576-project`,
-  and keeps it on `main` except while a change is on a branch. `uv sync --extra train` there (sol.md step 2).
+  and keeps it on `main` except while a change is on a branch. The Python environment is shared too (`MMRQR_SHARED_VENV`
+  in `configs/sol.env`, built once with copied files); jobs use it as is and never sync it.
 - **Data, weights, indexes:** one shared copy under Hector's scratch, named in `configs/sol.env` and set up once by
   the first session in [sol.md](sol.md). Nobody else copies or links anything by hand: every job script sources
   `scripts/grpo/sol_env.sh`, which points `HF_HOME` at the shared `hf/` and links `data/stackexchange`,
