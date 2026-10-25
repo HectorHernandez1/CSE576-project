@@ -17,6 +17,8 @@ TRAIN_COLUMNS = [
     ("reward_std", "reward_std", "{:.4f}"),
     ("reward/base_cos", "base_cos", "{:.3f}"),
     ("reward/rewrite_cos", "rewrite_cos", "{:.3f}"),
+    ("reward/base_rank_score", "base_rank", "{:.3f}"),       # retrieval mode logs these instead of the cos pair
+    ("reward/rewrite_rank_score", "rewrite_rank", "{:.3f}"),
     ("reward/empty_frac", "empty", "{:.2f}"),
     ("completions/mean_length", "len", "{:.0f}"),
     ("completions/clipped_ratio", "clipped", "{:.2f}"),
@@ -50,6 +52,12 @@ def load_history(run_dir: Path) -> tuple[list[dict], list[dict]]:
         return [], []
     history = json.loads(state.read_text())["log_history"]
     return [h for h in history if "reward" in h], [h for h in history if "eval_reward" in h]
+
+
+def present(columns, rows: list[dict]):
+    """The columns whose metric appears in at least one row (cosine runs log base_cos, retrieval runs base_rank_score)."""
+    keys = {k for r in rows for k in r}
+    return [c for c in columns if c[0] in keys or c[0] in ("step", "reward", "reward_std")]
 
 
 def pick_rows(rows: list[dict], every: int) -> list[dict]:
@@ -117,8 +125,12 @@ def plot_curves(train: list[dict], evals: list[dict], out_png: Path) -> None:
     ax.legend(fontsize=8)
 
     ax = axes[0, 1]
-    ax.plot(steps, series("reward/base_cos"), label="base_cos (caption query)")
-    ax.plot(steps, series("reward/rewrite_cos"), label="rewrite_cos (mean)")
+    if any("reward/base_rank_score" in r for r in train):
+        ax.plot(steps, series("reward/base_rank_score"), label="base rank score (caption query)")
+        ax.plot(steps, series("reward/rewrite_rank_score"), label="rewrite rank score (mean)")
+    else:
+        ax.plot(steps, series("reward/base_cos"), label="base_cos (caption query)")
+        ax.plot(steps, series("reward/rewrite_cos"), label="rewrite_cos (mean)")
     ax.set_title("cosine to the accepted answer")
     ax.legend(fontsize=8)
 
@@ -213,7 +225,7 @@ def render_report(
     s = summary(train, evals)
     lines = [f"# GRPO run `{run_name}`", ""]
     lines += [
-        f"Policy {p.get('model')} {'with LoRA r=' + str(p['lora'].get('r')) + ' on the language layers' if p.get('lora') else 'with all weights trained (full fine-tuning, ' + str(g.get('optim') or 'adamw') + ')'}; reward = cosine gain over the "
+        f"Policy {p.get('model')} {'with LoRA r=' + str(p['lora'].get('r')) + ' on the language layers' if p.get('lora') else 'with all weights trained (full fine-tuning, ' + str(g.get('optim') or 'adamw') + ')'}; reward = {'rank-score (' + str(r.get('rank_fn', 'mrr')) + ') gain' if r.get('score') == 'retrieval' else 'cosine gain'} over the "
         f"caption query under {r.get('embedder')} ({r.get('score')} mode); {g.get('num_generations')} rollouts per question, "
         f"lr {g.get('learning_rate')}, KL beta {g.get('beta')}, {g.get('max_completion_length')} completion tokens, "
         f"{g.get('max_steps')} steps of {g.get('per_device_train_batch_size', 0) * g.get('steps_per_generation', 0)} rollouts.",
@@ -231,7 +243,7 @@ def render_report(
     if curves_png:
         lines += ["## Curves", "", f"![curves]({curves_png})", ""]
     if train:
-        lines += ["## Training metrics (first steps, every %d, last)" % every, "", markdown_table(pick_rows(train, every), TRAIN_COLUMNS), ""]
+        lines += ["## Training metrics (first steps, every %d, last)" % every, "", markdown_table(pick_rows(train, every), present(TRAIN_COLUMNS, train)), ""]
     if evals:
         lines += ["## Dev evaluation (reward on held-out questions)", "", markdown_table(evals, EVAL_COLUMNS), ""]
     if paired_examples:

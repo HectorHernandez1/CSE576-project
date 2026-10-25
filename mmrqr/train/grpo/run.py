@@ -29,12 +29,16 @@ def run_dir_for(cfg: dict) -> Path:
     return (runs if runs.is_absolute() else REPO_ROOT / runs) / cfg["run_name"]
 
 
-def smoke_overrides(grpo: dict) -> dict:
-    """A few tiny steps that exercise every stage: generation, reward, backward, checkpoint, merge."""
+SMOKE_OVERRIDES = dict(num_generations=4, per_device_train_batch_size=4, gradient_accumulation_steps=1,
+                       steps_per_generation=1, max_steps=3, save_steps=2, eval_strategy="no", logging_steps=1,
+                       max_completion_length=64, num_completions_to_print=1)
+
+
+def smoke_overrides(grpo: dict, keep: set[str] | frozenset[str] = frozenset()) -> dict:
+    """A few tiny steps that exercise every stage: generation, reward, backward, checkpoint, merge. Keys in `keep`
+    (the ones a `--set` named explicitly) are left as the caller set them."""
     g = dict(grpo)
-    g.update(num_generations=4, per_device_train_batch_size=4, gradient_accumulation_steps=1,
-             steps_per_generation=1, max_steps=3, save_steps=2, eval_strategy="no", logging_steps=1,
-             max_completion_length=64, num_completions_to_print=1)
+    g.update({k: v for k, v in SMOKE_OVERRIDES.items() if k not in keep})
     return g
 
 
@@ -133,12 +137,17 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
     if not train_ex:
         raise SystemExit(f"no training examples under {data_dir}; run scripts/train/01_build_stackexchange.py")
 
-    grpo = smoke_overrides(cfg["grpo"]) if smoke else cfg["grpo"]
+    grpo = smoke_overrides(cfg["grpo"], keep=set(cfg.get("_set_keys", {}).get("grpo", ()))) if smoke else cfg["grpo"]
     r = cfg["reward"]
     embedder = Qwen3Embedder(r["embedder"], max_length=r["max_length"], batch_size=r["batch_size"])
+    free_tokens = r.get("length_free_tokens", 0)
+    if free_tokens >= grpo["max_completion_length"]:  # smoke shrinks the budget to 64; keep the penalty's shape, scaled
+        free_tokens = grpo["max_completion_length"] // 4
+        log.info("length_free_tokens %s >= max_completion_length %s: using %s for this (smoke) run",
+                 r.get("length_free_tokens"), grpo["max_completion_length"], free_tokens)
     reward = EmbeddingReward(embedder, r["instruction"], r["score"], r["empty_completion_reward"],
                              length_penalty=r.get("length_penalty", 0.0),
-                             length_free_tokens=r.get("length_free_tokens", 0),
+                             length_free_tokens=free_tokens,
                              max_completion_tokens=grpo["max_completion_length"],
                              rank_fn=r.get("rank_fn", "mrr"))
     t0 = time.time()

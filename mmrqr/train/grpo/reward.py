@@ -112,8 +112,11 @@ class EmbeddingReward:
                 ids, answer_emb, base_cos = z["ids"], z["answer_emb"], z["base_cos"]
                 sites = z["site"] if "site" in z.files else None
                 cached_mode = str(z["score"]) if "score" in z.files else "cosine"
+                cached_rank_fn = str(z["rank_fn"]) if "rank_fn" in z.files else None
             if (cached_mode == "retrieval") != (self.score == "retrieval"):
                 raise ValueError(f"{cache} holds {cached_mode} targets but the reward is {self.score}: use another run name")
+            if self.score == "retrieval" and cached_rank_fn not in (None, self.rank_fn):
+                raise ValueError(f"{cache} holds base scores for rank_fn={cached_rank_fn!r} but the reward uses {self.rank_fn!r}: use another run name")
             for i, (eid, a, c) in enumerate(zip(ids, answer_emb, base_cos)):
                 self.answer_emb[str(eid)] = a
                 self.base_cos[str(eid)] = float(c)
@@ -130,7 +133,19 @@ class EmbeddingReward:
                 self.site_of[e["example_id"]] = str(e.get("site") or "")
             self._pools.clear()
             if self.score == "retrieval":
-                # ranks need every answer of the site in place, so the base scores come after the loop above
+                self._query_emb = getattr(self, "_query_emb", {})
+                for e, o in zip(examples, originals):
+                    self._query_emb[e["example_id"]] = o
+                # pools grew: every earlier example of a grown site is re-ranked (its query embedding was kept)
+                grown = {str(e.get("site") or "") for e in examples}
+                new_ids = {e["example_id"] for e in examples}
+                for i, s_ in self.site_of.items():
+                    if s_ in grown and i not in new_ids and i in self._query_emb:
+                        self.base_cos[i] = self.rank_score_of(i, self._query_emb[i])
+            if self.score == "retrieval":
+                # ranks need every answer of the site in place, so the base scores come after the loop above; and the
+                # pools of the sites that just grew changed the ranks of the examples already scored, so those are
+                # recomputed too (one query embedding each; cheap next to the answer embeddings)
                 for e, o in zip(examples, originals):
                     self.base_cos[e["example_id"]] = self.rank_score_of(e["example_id"], o)
             else:
@@ -142,7 +157,8 @@ class EmbeddingReward:
                 np.savez(cache, ids=np.array(ids), answer_emb=np.stack([self.answer_emb[i] for i in ids]),
                          base_cos=np.array([self.base_cos[i] for i in ids], dtype=np.float32),
                          site=np.array([self.site_of.get(i, "") for i in ids]),
-                         score=np.array("retrieval" if self.score == "retrieval" else "cosine"))
+                         score=np.array("retrieval" if self.score == "retrieval" else "cosine"),
+                         rank_fn=np.array(self.rank_fn))
         return len(examples)
 
     # ----------------------------------------------------------------- retrieval: site pools and ranks

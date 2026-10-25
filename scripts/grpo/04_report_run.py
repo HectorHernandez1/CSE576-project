@@ -85,10 +85,13 @@ def paired_examples(cfg: dict, index_cfg: dict, run_dir: Path, out_dir: Path, n:
 
     r = cfg["reward"]
     embedder = Qwen3Embedder(r["embedder"], max_length=r["max_length"], batch_size=r["batch_size"])
-    reward = EmbeddingReward(embedder, r["instruction"], r["score"], r["empty_completion_reward"])
+    reward = EmbeddingReward(embedder, r["instruction"], r["score"], r["empty_completion_reward"],
+                             length_penalty=r.get("length_penalty", 0.0), length_free_tokens=r.get("length_free_tokens", 0),
+                             max_completion_tokens=cfg["grpo"].get("max_completion_length", 500), rank_fn=r.get("rank_fn", "mrr"))
     reward.precompute(examples, cache=run_dir / "targets.npz")
     ids = [e["example_id"] for e in examples]
-    cols = {"example_id": ids, "original_query": [e["original_query"] for e in examples], "answer": [e["answer"] for e in examples]}
+    cols = {"example_id": ids, "original_query": [e["original_query"] for e in examples], "answer": [e["answer"] for e in examples],
+            "site": [e.get("site", "") for e in examples]}
     base_r = reward([rewrites["base"][i] for i in ids], **cols)
     pol_r = reward([rewrites["policy"][i] for i in ids], **cols)
     out = [{"example_id": i, "question": e["original_query"], "base_cos": reward.base_cos[i],

@@ -186,6 +186,7 @@ def test_sol_config_only_differs_from_the_desktop_config_where_documented():
     a, b = dict(flatten(desktop)), dict(flatten(sol))
     allowed = lambda k: any(k[: len(d)] == d for d in SOL_DIFFERENCES)   # a documented key or anything under it (lora.*)
     drift = {k for k in a.keys() | b.keys() if a.get(k) != b.get(k) and not allowed(k)}
+    drift |= {k for k in a.keys() ^ b.keys() if not allowed(k)}   # a key present in one file only, even if null
     assert not drift, f"grpo_sol.yaml differs from grpo.yaml outside SOL_DIFFERENCES: {sorted(drift)}"
 
 
@@ -364,3 +365,51 @@ def test_examples_carry_the_site(tmp_path):
     from mmrqr.train.grpo.data import make_example
     rec = {"id": "x-1", "site": "x.stackexchange.com", "text": "q", "images": [], "answer": {"text": "a"}}
     assert make_example(rec, tmp_path, {}, "inst")["site"] == "x.stackexchange.com"
+@pytest.mark.parametrize("name", ["grpo.yaml", "grpo_sol.yaml"])
+def test_smoke_budget_is_compatible_with_the_length_penalty(name):
+    """`--smoke` shrinks max_completion_length to 64 while the configs set length_free_tokens 128; the reward refuses
+    free >= budget, so run.py scales the free zone down (the retrieval smoke on Sol died on this, Oct 25, 2026)."""
+    from mmrqr.train.grpo.run import smoke_overrides
+
+    cfg = load_config(REPO_ROOT / "configs" / name)
+    g = smoke_overrides(cfg["grpo"])
+    free = cfg["reward"].get("length_free_tokens", 0)
+    if free >= g["max_completion_length"]:
+        free = g["max_completion_length"] // 4
+    EmbeddingReward(FakeEmbedder(), "inst", length_penalty=cfg["reward"].get("length_penalty", 0.0),
+                    length_free_tokens=free, max_completion_tokens=g["max_completion_length"])  # must not raise
+
+
+def test_smoke_overrides_keep_explicitly_set_keys():
+    from mmrqr.train.grpo.run import smoke_overrides
+
+    g = smoke_overrides({"max_steps": 300, "num_generations": 16, "beta": 0.008}, keep={"max_steps"})
+    assert g["max_steps"] == 300 and g["num_generations"] == 4 and g["beta"] == 0.008
+
+
+def test_set_override_keeps_yaml_surprises_as_strings():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("train02b", REPO_ROOT / "scripts" / "grpo" / "02_train.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    assert mod.parse_override_value("no") == "no" and mod.parse_override_value("off") == "off"   # eval_strategy=no
+    assert mod.parse_override_value("Task: a=b") == "Task: a=b"                                   # not a dict
+    assert mod.parse_override_value("true") is True and mod.parse_override_value("false") is False
+    assert mod.parse_override_value("recall@5") == "recall@5"
+    cfg = {"grpo": {"max_steps": 300}}
+    mod.apply_overrides(cfg, ["grpo.max_steps=10"])
+    assert cfg["_set_keys"] == {"grpo": ["max_steps"]}
+
+
+def test_resume_refuses_changed_settings(tmp_path):
+    import importlib.util, json
+    spec = importlib.util.spec_from_file_location("train02c", REPO_ROOT / "scripts" / "grpo" / "02_train.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    resolved = tmp_path / "config.resolved.json"
+    cfg = {"run_name": "r", "paths": {"x": "/a"}, "grpo": {"learning_rate": 1e-6, "max_steps": 300}, "reward": {"score": "rewrite"}}
+    resolved.write_text(json.dumps(cfg))
+    mod.refuse_changed_settings_on_resume(dict(cfg, paths={"x": "/elsewhere"}), resolved)          # paths may differ
+    mod.refuse_changed_settings_on_resume({**cfg, "grpo": {"learning_rate": 1e-6, "max_steps": 600}}, resolved)  # allowed
+    with pytest.raises(SystemExit):
+        mod.refuse_changed_settings_on_resume({**cfg, "grpo": {"learning_rate": 5e-6, "max_steps": 300}}, resolved)
+    with pytest.raises(SystemExit):
+        mod.refuse_changed_settings_on_resume({**cfg, "reward": {"score": "append"}}, resolved)

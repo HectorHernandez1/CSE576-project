@@ -47,3 +47,4 @@ packages = ["mmrqr"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]   # the checkout under test, ahead of any installed copy of mmrqr (the shared Sol venv has one)
