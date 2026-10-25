@@ -38,7 +38,7 @@ has to beat the holder by more than the noise floor (1 point on knowledge, 4 on 
 ## Queue (claim a row before you submit; see [team.md](team.md))
 
 Runs 1 to 4 trained on the desktop (LoRA, `configs/grpo.yaml`); from run 6 on, Sol trains all the weights
-(`configs/grpo_sol.yaml`). Sol variants compare to the better of runs 7 and 8 (run 3's recipe on full weights), desktop runs to run 3. A row is claimed by committing
+(`configs/grpo_sol.yaml`). Sol variants compare to run 6 (RQR's recipe on full weights, the Sol baseline chosen Oct 25), desktop runs to run 3. A row is claimed by committing
 it with your name and status `claimed`; `done` rows carry knowledge and design under the 8B retriever.
 
 | # | run | owner | hypothesis | command | status |
@@ -47,11 +47,12 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 6 | `3b_full` | Hector (Sol) | RQR's recipe on all the weights: lr 1e-6, fp32 master, Adafactor, no length shaping (the Sol config lacked run 3's length penalty and unmasked truncation until Oct 24; what full-weight training alone buys) | `sbatch scripts/grpo/sol_train.sbatch` | done Oct 25, 2026: 8B knowledge 67.7, design 41.5 (job 66510556, 4 h 40 min; eval job 66545109) |
 | 7 | `3b_full_len` | Hector (Sol) | run 3's recipe on all the weights: length penalty 0.05 from 128 tokens, truncated rollouts unmasked, KL 0.008, lr 1e-6; isolates the shaping | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len` | done Oct 25, 2026: 8B knowledge 65.2, design 44.6 (job 66526218, 5 h 45 min; eval job 66526223); best dev gain of any run, -0.020, and worse MRMR than run 6 |
 | 8 | `3b_full_len_lr5e-6` | Hector (Sol) | run 7 at five times the learning rate; isolates the rate | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len_lr5e-6 --set grpo.learning_rate=5e-6` | first job 66526220 crashed at step 1 (`5e-6` parsed as a string, fixed Oct 25); running since Oct 25, 05:40 (job 66560142) |
-| 9 | `3b_full_append` | open | the better of runs 7 and 8 with the append-scored reward | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_append --set reward.score=append [--set grpo.learning_rate=...]` | open |
-| 10 | `3b_full_s1` | open | the better of runs 7 and 8 with seed 1: the size of seed noise on full weights | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1 [--set grpo.learning_rate=...]` | open |
-| 11 | `3b_full_dropped` | open | a penalty for dropping the question's identifying terms (needs `reward.py`, PR first) | after the PR | open |
-| 12 | `3b_full_retr` | open | retrieval reward: recall of the accepted answer among the site's answers under the 0.6B embedder (PR first) | after the PR | open |
-| 13 | `7b_full` | open | the 7B on four A100s, DeepSpeed ZeRO, research account | not written yet | blocked until the 3B full-weight runs (6 to 12) score at or above run 3 on MRMR (Hector, Oct 24, 2026) |
+| 9 | `3b_full_len200` | Hector (Sol) | run 6's recipe with the length penalty starting at 200 free tokens instead of 128, so rewrites land near run 3's ~100 tokens instead of run 7's 72 | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len200 --set reward.length_free_tokens=200` | queued behind run 8 (job 66585425, Oct 25) |
+| 10 | `3b_full_append` | open | run 6's recipe with the append-scored reward | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_append --set reward.score=append` | open |
+| 11 | `3b_full_s1` | open | run 6's recipe with seed 1: the size of seed noise on full weights | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1` | open |
+| 12 | `3b_full_dropped` | open | a penalty for dropping the question's identifying terms (needs `reward.py`, PR first); the cheap proxy for row 13 | after the PR | open |
+| 13 | `3b_full_retr` | open | the retrieval reward: rank of the accepted answer among the site's answers under the 0.6B ([retrieval_reward.md](retrieval_reward.md)); the fix for the reward diverging from MRMR | after the PR: `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_retr --set reward.score=retrieval` | open, the priority |
+| 14 | `7b_full` | open | the 7B on four A100s, DeepSpeed ZeRO, research account | not written yet | blocked until the 3B full-weight runs score at or above run 3 on MRMR (Hector, Oct 24, 2026) |
 
 ## Sixth run: `3b_full` (Oct 24 to 25, 2026, Sol), the first full-weight run, RQR's recipe without shaping
 
