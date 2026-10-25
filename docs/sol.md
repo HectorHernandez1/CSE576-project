@@ -93,7 +93,8 @@ checkpointing, 16 GB for vLLM, plus the frozen reference model the KL term needs
 
 Everything above lands in the two paths in `configs/sol.env`, Hector's `/scratch/<asurite>/CSE576-project` and
 `/scratch/<asurite>/hf`. Open them once: `chmod o+x /scratch/<asurite> /scratch/<asurite>/CSE576-project` and
-`chmod -R o+rX` on `data`, `artifacts` and `hf`. From then on `scripts/grpo/sol_env.sh`, sourced by every job
+`chmod -R o+rX` on `data`, `artifacts`, `configs`, `scripts`, `hf` and the shared venv (done Oct 25, 2026).
+From then on `scripts/grpo/sol_env.sh`, sourced by every job
 script, links the five data directories into the submitting clone and sets `HF_HOME`; a teammate never copies or
 links by hand. Nobody writes into the shared copy; reads refresh its 90-day clock. Runs, results and logs stay in
 each owner's clone.
