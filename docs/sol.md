@@ -42,10 +42,10 @@ sbatch scripts/grpo/sol_index.sbatch                  # captions, 8B and 4B inde
 sbatch scripts/grpo/sol_eval.sbatch 3b_full           # MRMR eval + report into results/grpo/3b_full/; commit it
 ```
 
-Two acceptance checks before anyone trusts a Sol number: the no-rewrite row at the end of the index job's log must
-be within noise of the desktop's (knowledge 63.4, design 71.3 under the 8B), and the first policy eval should
-re-score run 3 (`3b_len`: copy its `merged/`, 7 GB, from the desktop the same way) and land near 67.1 / 57.3.
-Noise is 1 point on knowledge, theorem and negation, 4 on design and traffic.
+Acceptance check, passed Oct 24, 2026: the no-rewrite row from Sol's own captions and indexes is knowledge 63.6,
+theorem 48.2, negation 11.1, design 71.7, traffic 57.0 under the 8B, against the desktop's 63.4 / 48.2 / 11.1 /
+71.3 / 56.9: within noise everywhere (1 point on knowledge, theorem and negation, 4 on design and traffic). The
+second check, re-scoring run 3's `merged/` on Sol, is still open and worth doing once a card is free.
 
 What to watch in the training log, from the README: `reward` drifting up from about -0.1, `reward_std` well above
 0, `kl` well below 1, `completions/mean_length` off the 500-token cap within 100 steps. A flat dev reward at step
