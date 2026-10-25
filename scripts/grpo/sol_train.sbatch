@@ -54,6 +54,19 @@ echo "run=$run resume=${resume[*]:-no} restarts=$restarts args=${args[*]-}"
 set +e
 uv run python scripts/grpo/02_train.py --config "$cfg" ${resume[@]+"${resume[@]}"} ${args[@]+"${args[@]}"} &
 child=$!
+# Keep every 100th checkpoint (the mentor's rule: score checkpoints on MRMR, the dev reward picks the wrong one).
+# save_total_limit keeps only the last 3, so checkpoint-100 would be deleted at step 250: move 100 and 200 into
+# keep/ as they appear (a rename on the same filesystem; the trainer resumes from checkpoints/ and never looks there).
+( while kill -0 $child 2>/dev/null; do
+    for c in 100 200; do
+      d="runs/grpo/$run/checkpoints/checkpoint-$c"
+      if [[ -d $d && -f $d/trainer_state.json && ! -e runs/grpo/$run/keep/checkpoint-$c ]]; then
+        sleep 120   # let the save finish
+        mkdir -p "runs/grpo/$run/keep" && mv "$d" "runs/grpo/$run/keep/checkpoint-$c" && echo "kept checkpoint-$c in runs/grpo/$run/keep/"
+      fi
+    done
+    sleep 300
+  done ) &
 wait $child; status=$?
 while kill -0 $child 2>/dev/null; do wait $child; status=$?; done   # wait again if a trapped signal interrupted it
 echo "trainer exited with status $status"

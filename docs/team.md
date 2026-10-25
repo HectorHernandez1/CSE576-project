@@ -32,9 +32,11 @@ sbatch scripts/grpo/sol_train.sbatch --run-name <your row's run> --set key=value
   `data/mrmr` and `artifacts/{captions,embeddings,index}` from your clone into the shared copy on the first run.
   So joining is: clone, `uv sync --extra train`, `sbatch`. Nobody writes into the shared copy; reads refresh its
   90-day purge clock.
-- **Runs:** `runs/grpo/<run>/` in the owner's own scratch (checkpoints, ~36 GB each, `save_total_limit: 3`).
-  Not shared, not in git. After the run is recorded, delete `checkpoints/`; keep `merged/` (7 GB) until the
-  report and the eval are committed, then it can go too. Scratch deletes files unread for 90 days anyway.
+- **Runs:** `runs/grpo/<run>/` in the owner's own scratch (checkpoints, 15 GB each, `save_total_limit: 3`, plus
+  `keep/checkpoint-100` and `-200`, which the job script moves out of the rotation so every 100th checkpoint can be
+  scored on MRMR; the dev reward picks the wrong one). Not shared, not in git. After the run is recorded, delete
+  `checkpoints/`; keep `merged/` (7 GB) and `keep/` until the run's question is settled. Scratch deletes files
+  unread for 90 days anyway.
 - **Numbers:** in git. `results/grpo/<run>/` holds the report, curves, examples and every `metrics.json`
   (a few KB each; `.gitignore` keeps them, the rewrites and `run.trec` files stay local). `write_status.py`
   rebuilds the README and `docs/results.md` tables from whatever `results/` a checkout has, so after pulling
