@@ -34,7 +34,7 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 8 | `3b_full_s1` | open | run 6 with seed 1: the size of seed noise on full weights | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1` | open |
 | 9 | `3b_full_dropped` | open | a penalty for dropping the question's identifying terms (needs `reward.py`, PR first) | after the PR | open |
 | 10 | `3b_full_retr` | open | retrieval reward: recall of the accepted answer among the site's answers under the 0.6B embedder (PR first) | after the PR | open |
-| 11 | `7b_full` | open | the 7B on four A100s, DeepSpeed ZeRO, research account | not written yet | open |
+| 11 | `7b_full` | open | the 7B on four A100s, DeepSpeed ZeRO, research account | not written yet | blocked until the 3B full-weight runs (6 to 10) score at or above run 3 on MRMR (Hector, Oct 24, 2026) |
 
 ## Smoke run (Oct 10, 2026)
 
