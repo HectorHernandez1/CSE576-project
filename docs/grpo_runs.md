@@ -17,6 +17,7 @@ rewrites is `results/grpo/<run>/report.md`.
 | 6 `3b_full` (Sol) | RQR's recipe on all the weights: lr 1e-6, fp32, Adafactor, no length shaping | -0.044 | **67.7** | 41.5 |
 | 7 `3b_full_len` (Sol) | run 6 plus run 3's length shaping | -0.020 | 65.2 | 44.6 |
 | 8 `3b_full_len_lr5e-6` (Sol) | run 7 at five times the rate | -0.000 | 62.2 | 63.4 |
+| 9 `3b_full_len200` (Sol) | run 6 plus the shaping from 200 free tokens | -0.028 | 64.7 | 52.0 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation. Knowledge and design are MRMR nDCG@10 times 100 under the
@@ -49,7 +50,7 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 6 | `3b_full` | Hector (Sol) | RQR's recipe on all the weights: lr 1e-6, fp32 master, Adafactor, no length shaping (the Sol config lacked run 3's length penalty and unmasked truncation until Oct 24; what full-weight training alone buys) | `sbatch scripts/grpo/sol_train.sbatch` | done Oct 25, 2026: 8B knowledge 67.7, design 41.5 (job 66510556, 4 h 40 min; eval job 66545109) |
 | 7 | `3b_full_len` | Hector (Sol) | run 3's recipe on all the weights: length penalty 0.05 from 128 tokens, truncated rollouts unmasked, KL 0.008, lr 1e-6; isolates the shaping | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len` | done Oct 25, 2026: 8B knowledge 65.2, design 44.6 (job 66526218, 5 h 45 min; eval job 66526223); best dev gain of any run, -0.020, and worse MRMR than run 6 |
 | 8 | `3b_full_len_lr5e-6` | Hector (Sol) | run 7 at five times the learning rate; isolates the rate | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len_lr5e-6 --set grpo.learning_rate=5e-6` | done Oct 25, 2026: 8B knowledge 62.2, design 63.4 (job 66560142, 4 h 51 min; scored on the 5090); KL blew up to 14, dev gain 0, the policy repeats the question |
-| 9 | `3b_full_len200` | Hector (Sol) | run 6's recipe with the length penalty starting at 200 free tokens instead of 128, so rewrites land near run 3's ~100 tokens instead of run 7's 72 | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len200 --set reward.length_free_tokens=200` | trained Oct 25, 2026 (job 66585425, 5 h 41 min; dev gain@len at steps 50..300: -0.079@343tok, -0.071@297tok, -0.063@304tok, -0.052@208tok, -0.041@149tok, -0.028@104tok); MRMR eval job 66603027 |
+| 9 | `3b_full_len200` | Hector (Sol) | run 6's recipe with the length penalty starting at 200 free tokens instead of 128, so rewrites land near run 3's ~100 tokens instead of run 7's 72 | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len200 --set reward.length_free_tokens=200` | done Oct 25, 2026: 8B knowledge 64.7, design 52.0 (job 66585425, 5 h 41 min; eval job 66603027); rewrites landed at 104 tokens as planned, knowledge fell to the untrained level anyway |
 | 10 | `3b_full_append` | open | run 6's recipe with the append-scored reward | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_append --set reward.score=append` | open |
 | 11 | `3b_full_s1` | open | run 6's recipe with seed 1: the size of seed noise on full weights | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1` | open |
 | 12 | `3b_full_dropped` | open | a penalty for dropping the question's identifying terms (needs `reward.py`, PR first); the cheap proxy for row 13 | after the PR | open |
@@ -126,6 +127,27 @@ answers: knowledge 67.7, design 41.5); run 3's ~100 tokens sat between them with
 the board's rule (knowledge first), but the clearest statement yet of what the length axis trades: answer terms
 against question terms. The fix has to pay for both at once, which is the retrieval reward (row 13), and the cheap
 check is run 9 (the penalty's free zone at 200 tokens).
+
+## Ninth run: `3b_full_len200` (Oct 25, 2026, Sol), run 3's length reached on purpose, run 3's scores not reached
+
+Run 6's recipe with `reward.length_free_tokens: 200` (penalty 0.05 from 200 tokens to the cap), lr 1e-6. 300 steps in
+5 h 41 min (each of the six dev evaluations takes 13 min, a quarter of the run). Job 66585425; eval job 66603027;
+`results/grpo/3b_full_len200/`.
+
+**The length landed where we aimed.** Dev rollouts 343, 297, 304, 208, 149, **104** tokens at steps 50 to 300; the
+descent slowed to 15 tokens per 25 steps below the floor instead of run 7's 70, and ended in run 3's zone (74 to
+100). Dev gain -0.079, -0.071, -0.063, -0.052, -0.041, **-0.028** (the first three include the penalty), against run
+3's -0.022. KL 0.10 at the end, run 3's 0.13. By every training-side measure this is run 3 on full weights.
+
+**On MRMR it is not.** 8B: knowledge 64.7 (run 6 67.7, run 3 67.1, untrained 64.4), theorem 48.6, negation 8.1,
+design 52.0 (run 6 41.5, run 7 44.6, run 3 57.3), traffic 45.9 (the lowest of any run). 4B: 65.1 / 43.7 / 5.6 /
+48.4 / 43.3. BM25 knowledge 53.0 (run 6 58.6, run 3 54.8, untrained 52.6). Read: design recovered half of the gap
+to run 3, and knowledge gave back the three points full-weight training had won. Across runs 7, 8 and 9 every
+full-weight run that shortened its rewrites lost knowledge, at 72, 65 and 104 tokens alike, while run 3's LoRA kept
+knowledge and design together at ~100 tokens. Length was never the mechanism. The LoRA's limited capacity kept the
+drafted-answer content while trimming words; the full model, told to be shorter, drops the answer terms the
+knowledge queries need. Run 6 keeps the full-weight row of the board. The next lever is the reward, not the length:
+run 13 (the retrieval reward, same shaping as this run) pays for the terms that rank the answer, whatever the length.
 
 ## Smoke run (Oct 10, 2026)
 

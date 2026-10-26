@@ -25,9 +25,12 @@ Three results, all under the Qwen3-Embedding-8B retriever with the rewrite repla
    design recovery comes from training itself, and the shaping is worth the remaining 16 points, which is what runs 7
    to 9 measure.
 
-The open gap is design: 41.5 against 57.3. The two runs that added run 3's length shaping on full weights (runs 7 and
-8) show *why* it is hard, which is the section "What the runs taught" below, and run 9 (queued, results expected
-Monday) is the direct attempt to close it. RUN9_PLACEHOLDER
+The open gap is design: 41.5 against 57.3. Three runs added run 3's length shaping on full weights (runs 7, 8 and 9,
+the last with the penalty retuned so that rewrites land at run 3's ~100 tokens, which they did). All three recovered
+part of design and all three gave back the knowledge gain, so the shaping does not transfer: on full weights, shorter
+rewrites drop the answer terms knowledge needs, where run 3's LoRA kept them. That is the negative result of the week
+and the reason the next reward ranks instead of measuring closeness (section "What the runs taught"). The first run
+with that reward, run 13, is training as this is written; its result will be sent as a follow-up.
 
 # The Sol setup, in brief
 
@@ -52,9 +55,9 @@ Noise floor: 1 point on knowledge, theorem and negation; 4 on design and traffic
 | run 6, Sol, full weights 1e-6, no shaping | **67.7** | 48.5 | 7.0 | 41.5 | 48.7 | 385 |
 | run 7, Sol, run 6 + run 3's shaping | 65.2 | 47.6 | 9.6 | 44.6 | 48.7 | 72 |
 | run 8, Sol, run 7 at 5e-6 | 62.2 | 47.7 | 8.9 | 63.4 | 50.0 | 65 |
-| run 9, Sol, run 6 + shaping from 200 tokens | RUN9_ROW |
+| run 9, Sol, run 6 + shaping from 200 tokens | 64.7 | 48.6 | 8.1 | 52.0 | 45.9 | 104 |
 
-Under BM25, knowledge: untrained 52.6, run 3 54.8, **run 6 58.6**, run 7 52.1, run 8 45.9. Under the 4B retriever, knowledge:
+Under BM25, knowledge: untrained 52.6, run 3 54.8, **run 6 58.6**, run 7 52.1, run 8 45.9, run 9 53.0. Under the 4B retriever, knowledge:
 run 3 67.4, run 6 67.4, run 7 65.2. Full tables with recall@100 for every run and retriever are in `docs/results.md`.
 
 ![Run 6 training curves: reward, KL and completion length](../results/grpo/3b_full/curves.png){width=100%}
@@ -74,20 +77,20 @@ the embedding reward paying for rewrites that sit *near* the answer without the 
 site's other answers. This is the central finding of the week, and the reason the next reward ranks instead of
 measuring closeness.
 
-**Length trades answer terms against question terms.** Run 6's 385-token drafted answers score best on
-knowledge (67.7) and poorly on design (41.5); run 8's 65-token restatements of the question score best on design
-of any trained rewriter (63.4, near the original query's 71.7) and below the untrained model on knowledge (62.2).
-Run 3's ~100 tokens sat between the two with the best of both, by luck of the LoRA's dynamics. On full weights
-the shaping overshoots, so run 9 raises the penalty's free zone from 128 to 200 tokens to land near 100, and the
-retrieval reward pays for both kinds of term at once instead of steering through length.
+**Length trades answer terms against question terms, and on full weights the trade cannot be tuned away.** Run 6's
+385-token drafted answers score best on knowledge (67.7) and poorly on design (41.5); run 8's 65-token restatements of
+the question score best on design of any trained rewriter (63.4, near the original query's 71.7) and below the
+untrained model on knowledge (62.2). Run 9 was the direct test: the penalty retuned to land at run 3's ~100 tokens,
+and it did (104), with run 3's dev curve (final gain -0.028 against -0.022), and still knowledge fell to the untrained
+level (64.7) while design reached only 52.0. The LoRA in run 3 kept the drafted-answer content while trimming words;
+the full model, told to be shorter, drops the answer terms. So the length penalty is retired as a lever on full
+weights, and the retrieval reward pays for both kinds of term at once instead of steering through length.
 
 **Rates.** 1e-6 is stable on full weights; 5e-6 collapses. Both ends are now measured.
 
 # Next
 
-- **Run 9** (queued): run 6's recipe with the length penalty from 200 free tokens. Expected: run 6's knowledge with
-  run 3's design, which would make the full-weight model equal or better than the 5090 on every subset.
-- **The retrieval reward** (implemented on a branch, pull request open, smoke run queued): reward = reciprocal rank
+- **The retrieval reward** (implemented, tested, smoke run passed; run 13 training on Sol as this is written): reward = reciprocal rank
   of the accepted answer among all accepted answers of the same StackExchange site under the 0.6B embedder, as a gain
   over the original query. It pays for exactly the discriminating terms MRMR measures. Design note:
   `docs/retrieval_reward.md`.
