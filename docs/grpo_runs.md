@@ -86,6 +86,12 @@ under run 3 and within noise of the untrained model. Under BM25, knowledge is 58
 untrained 52.6: the long rewrites keep content terms the lexical retriever can use, the opposite of run 4's drift.
 Run 3 keeps the board; run 6 holds the full-weight row.
 
+**Re-scored on the 5090 (Oct 26, same weights, the desktop's index), the same-card reference for later runs.** 8B knowledge
+68.0, theorem 49.4, negation 7.4, design 35.7, traffic 51.9; 4B 68.3 / 45.2 / 4.3 / 44.1 / 43.2; BM25 knowledge 58.6. Knowledge
+and BM25 agree with Sol's numbers within 0.3; design (35.7 vs 41.5) and traffic (51.9 vs 48.7) move several points, as
+they did for run 13: on the two small subsets greedy decoding diverges between the cards. `results/grpo/3b_full_5090/`
+(desktop, untracked). From run 15 on, Sol runs are scored on the 5090 and compared with this row.
+
 ## Seventh run: `3b_full_len` (Oct 24 to 25, 2026, Sol), run 3's recipe on full weights: the best dev gain, worse MRMR
 
 Run 6 plus the two things it was missing: `reward.length_penalty: 0.05` from 128 tokens and
