@@ -330,3 +330,43 @@ def test_resume_refuses_changed_settings(tmp_path):
         mod.refuse_changed_settings_on_resume({**cfg, "grpo": {"learning_rate": 5e-6, "max_steps": 300}}, resolved)
     with pytest.raises(SystemExit):
         mod.refuse_changed_settings_on_resume({**cfg, "reward": {"score": "append"}}, resolved)
+
+
+def test_train_sample_is_a_fixed_subset_regardless_of_input_order():
+    from mmrqr.train.grpo.data import sample_examples
+
+    ex = [{"example_id": f"e{i:03d}", "answer": "a", "original_query": "q"} for i in range(50)]
+    a = sample_examples(ex, 10, seed=0)
+    b = sample_examples(list(reversed(ex)), 10, seed=0)          # file order differs between machines: same sample
+    assert [e["example_id"] for e in a] == [e["example_id"] for e in b]
+    assert len(a) == 10 and len({e["example_id"] for e in a}) == 10
+    assert sample_examples(ex, None) is ex and sample_examples(ex, 500) is ex   # no cap, or a cap above the pool
+    assert [e["example_id"] for e in sample_examples(ex, 10, seed=1)] != [e["example_id"] for e in a]
+
+
+def test_targets_cache_is_per_run_unless_shared(tmp_path):
+    from mmrqr.train.grpo.run import targets_cache_path
+
+    assert targets_cache_path({}, tmp_path / "run") == tmp_path / "run" / "targets.npz"
+    assert targets_cache_path({"targets_cache": None}, tmp_path / "run") == tmp_path / "run" / "targets.npz"
+    assert targets_cache_path({"targets_cache": "artifacts/reward_targets/x.npz"}, tmp_path) == REPO_ROOT / "artifacts/reward_targets/x.npz"
+    assert targets_cache_path({"targets_cache": str(tmp_path / "x.npz")}, tmp_path / "run") == tmp_path / "x.npz"
+
+
+def test_targets_cache_refuses_another_embedders_vectors(tmp_path):
+    ex = [{"example_id": "e1", "original_query": "raft brim print", "answer": "raft adhesion brim layer"}]
+    cache = tmp_path / "targets.npz"
+    EmbeddingReward(FakeEmbedder(), "inst").precompute(ex, cache=cache, tag="Qwen/Qwen3-Embedding-0.6B")
+    with np.load(cache) as z:
+        assert str(z["embedder"]) == "Qwen/Qwen3-Embedding-0.6B"
+    same = EmbeddingReward(FakeEmbedder(), "inst")
+    assert same.precompute(ex, cache=cache, tag="Qwen/Qwen3-Embedding-0.6B") == 0   # loaded, nothing computed
+    with pytest.raises(ValueError, match="Qwen3-Embedding-0.6B"):
+        EmbeddingReward(FakeEmbedder(), "inst").precompute(ex, cache=cache, tag="Qwen/Qwen3-Embedding-8B")
+    assert EmbeddingReward(FakeEmbedder(), "inst").precompute(ex, cache=cache) == 0  # untagged readers still load it
+
+
+def test_both_configs_declare_the_shared_reward_keys():
+    for name in ("grpo.yaml", "grpo_sol.yaml"):
+        cfg = load_config(REPO_ROOT / "configs" / name)
+        assert cfg["data"]["train_sample"] is None and cfg["reward"]["device"] is None and cfg["reward"]["targets_cache"] is None

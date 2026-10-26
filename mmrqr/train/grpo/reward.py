@@ -78,10 +78,18 @@ class EmbeddingReward:
 
     # ----------------------------------------------------------------- targets
 
-    def precompute(self, examples: Iterable[dict], cache: Path | None = None) -> int:
-        """Embed each example's answer and original query once; cache to an .npz keyed by example_id."""
+    def precompute(self, examples: Iterable[dict], cache: Path | None = None, tag: str | None = None) -> int:
+        """Embed each example's answer and original query once; cache to an .npz keyed by example_id.
+
+        `tag` names the embedder the targets came from; a cache written under another tag is refused (an 8B cache
+        read by a 0.6B run, or the other way round, would score every rollout against the wrong vectors).
+        """
         examples = [e for e in examples if e["example_id"] not in self.answer_emb]
         if cache and cache.exists():
+            with np.load(cache, allow_pickle=False) as z:
+                cached_tag = str(z["embedder"]) if "embedder" in z else None
+            if tag is not None and cached_tag is not None and cached_tag != tag:
+                raise ValueError(f"{cache} holds targets from {cached_tag}, this run's reward embedder is {tag}")
             # Read each array once: an NpzFile re-reads the whole array on every `z[key]`, and a row view keeps
             # that copy alive, so indexing inside the loop grew by ~150 MB per example and OOM-killed the run.
             with np.load(cache, allow_pickle=False) as z:
@@ -101,7 +109,8 @@ class EmbeddingReward:
                 cache.parent.mkdir(parents=True, exist_ok=True)
                 ids = list(self.answer_emb)
                 np.savez(cache, ids=np.array(ids), answer_emb=np.stack([self.answer_emb[i] for i in ids]),
-                         base_cos=np.array([self.base_cos[i] for i in ids], dtype=np.float32))
+                         base_cos=np.array([self.base_cos[i] for i in ids], dtype=np.float32),
+                         embedder=np.array(tag or ""))
         return len(examples)
 
     # ----------------------------------------------------------------- reward

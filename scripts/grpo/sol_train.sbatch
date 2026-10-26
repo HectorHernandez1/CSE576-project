@@ -3,6 +3,8 @@
 #   sbatch scripts/grpo/sol_train.sbatch                       # configs/grpo_sol.yaml, run_name 3b_full
 #   sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1      # a variant of the base config
 #   sbatch scripts/grpo/sol_train.sbatch --config configs/my_run.yaml                  # or a full config of its own
+#   sbatch -G a100:2 -t 7:00:00 scripts/grpo/sol_train.sbatch --run-name 3b_full_r8b \
+#       --set reward.embedder=Qwen/Qwen3-Embedding-8B reward.device=cuda:1 ...      # a big reward embedder on a second card
 # Resumes from the run's last checkpoint when one exists (configs/grpo_sol.yaml saves one every 50 steps, keeps 3),
 # and resubmits itself when it dies or runs into its time limit (up to 4 restarts), so a failed job costs at most
 # the steps since the last checkpoint, never the run. The mentor's rule: never start from the beginning.
@@ -47,6 +49,7 @@ if ls "runs/grpo/$run/checkpoints/checkpoint-"* >/dev/null 2>&1; then resume=(--
 # the submitter's account, time limit and job name carry over to the jobs this one submits (a teammate whose default
 # account is another course would otherwise lose the run after its first job)
 own=(--account="${SLURM_JOB_ACCOUNT:-}" --job-name="${SLURM_JOB_NAME:-mmrqr-grpo}")
+[[ -n ${SLURM_GPUS_ON_NODE:-} ]] && own+=(-G "a100:${SLURM_GPUS_ON_NODE}")   # a 2-GPU job resubmits as a 2-GPU job
 limit=$(squeue -h -j "${SLURM_JOB_ID:-0}" -o %l 2>/dev/null); [[ -n $limit ]] && own+=(--time="$limit")
 
 # Self-resubmission: when the trainer dies (crash, OOM, node failure) or Slurm signals the time limit, submit the same

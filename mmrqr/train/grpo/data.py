@@ -72,6 +72,20 @@ def load_examples(
     return out
 
 
+def sample_examples(examples: list[dict], n: int | None, seed: int = 0) -> list[dict]:
+    """A fixed random sample of n examples (by example_id, so the same set on every machine), or all of them.
+
+    A 300-step run consumes 600 questions; embedding all 70k answers for the reward costs 19 min with the 0.6B and
+    hours with the 8B, so `data.train_sample` caps the pool at a few thousand while keeping every site represented.
+    """
+    if n is None or n >= len(examples):
+        return examples
+    import random
+
+    order = sorted(examples, key=lambda e: e["example_id"])
+    return random.Random(seed).sample(order, n)
+
+
 def to_dataset(examples: list[dict]):
     """A `datasets.Dataset` whose `images` column decodes to PIL images on access."""
     from datasets import Dataset, Image, Sequence

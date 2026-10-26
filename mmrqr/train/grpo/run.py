@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 from ...common.config import REPO_ROOT, model_slug
-from .data import load_examples, to_dataset
+from .data import load_examples, sample_examples, to_dataset
 from .reward import EmbeddingReward
 
 log = logging.getLogger(__name__)
@@ -118,12 +118,8 @@ def train(cfg: dict, index_cfg: dict, smoke: bool = False, resume: bool = False)
     return _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer, Qwen3Embedder)
 
 
-def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer, Qwen3Embedder) -> Path:
-    run_dir = run_dir_for(cfg)
-    run_dir.mkdir(parents=True, exist_ok=True)
-    data_dir = Path(cfg["paths"]["train_data"])
-    if not data_dir.is_absolute():
-        data_dir = REPO_ROOT / data_dir
+def load_training_examples(cfg: dict, index_cfg: dict, data_dir: Path, smoke: bool) -> tuple[list[dict], list[dict]]:
+    """The train and dev examples of a run: captions in, prompts built, `data.max_*` and `data.train_sample` applied."""
     captions = load_captions(index_cfg)
     instruction = index_cfg["rewrite"]["prompt_template"].format(task=cfg["prompt"]["task"]).strip()
     template = index_cfg["text_assembly"]["image_template"]
@@ -134,10 +130,36 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
     dev_ex = load_examples(data_dir, "dev", captions, instruction, template, d.get("max_images"), limit_dev)
     if not train_ex:
         raise SystemExit(f"no training examples under {data_dir}; run scripts/train/01_build_stackexchange.py")
+    if not smoke and d.get("train_sample"):
+        train_ex = sample_examples(train_ex, int(d["train_sample"]), seed=int(d.get("sample_seed", 0)))
+        log.info("train pool: a fixed sample of %d questions (data.train_sample, seed %s)", len(train_ex), d.get("sample_seed", 0))
+    return train_ex, dev_ex
+
+
+def make_embedder(r: dict, Qwen3Embedder):
+    """The frozen reward embedder; `reward.device` puts it on its own card (cuda:1 in a two-GPU job) when set."""
+    return Qwen3Embedder(r["embedder"], max_length=r["max_length"], batch_size=r["batch_size"], device=r.get("device"))
+
+
+def targets_cache_path(r: dict, run_dir: Path) -> Path:
+    """Where the reward targets live: `reward.targets_cache` (shared between runs of the same embedder) or the run's own."""
+    if r.get("targets_cache"):
+        p = Path(r["targets_cache"])
+        return p if p.is_absolute() else REPO_ROOT / p
+    return run_dir / "targets.npz"
+
+
+def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer, Qwen3Embedder) -> Path:
+    run_dir = run_dir_for(cfg)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    data_dir = Path(cfg["paths"]["train_data"])
+    if not data_dir.is_absolute():
+        data_dir = REPO_ROOT / data_dir
+    train_ex, dev_ex = load_training_examples(cfg, index_cfg, data_dir, smoke)
 
     grpo = smoke_overrides(cfg["grpo"], keep=set(cfg.get("_set_keys", {}).get("grpo", ()))) if smoke else cfg["grpo"]
     r = cfg["reward"]
-    embedder = Qwen3Embedder(r["embedder"], max_length=r["max_length"], batch_size=r["batch_size"])
+    embedder = make_embedder(r, Qwen3Embedder)
     free_tokens = r.get("length_free_tokens", 0)
     if free_tokens >= grpo["max_completion_length"]:  # smoke shrinks the budget to 64; keep the penalty's shape, scaled
         free_tokens = grpo["max_completion_length"] // 4
@@ -148,7 +170,7 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
                              length_free_tokens=free_tokens,
                              max_completion_tokens=grpo["max_completion_length"])
     t0 = time.time()
-    n = reward.precompute(train_ex + dev_ex, cache=run_dir / "targets.npz")
+    n = reward.precompute(train_ex + dev_ex, cache=targets_cache_path(r, run_dir), tag=r["embedder"])
     log.info("reward targets ready (%d computed, %.0f s); mean base cos %.3f", n, time.time() - t0,
              sum(reward.base_cos.values()) / len(reward.base_cos))
 
