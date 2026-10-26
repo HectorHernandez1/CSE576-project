@@ -40,6 +40,28 @@ has to beat the holder by more than the noise floor (1 point on knowledge, 4 on 
 | highest design of a trained rewriter (not a winner) | run 8 `3b_full_len_lr5e-6` | 62.2 | 63.4 | 65-token restatements of the question: design nears the no-rewrite ceiling, knowledge falls below the untrained model; dev gain 0.000 with KL spikes to 14 |
 | first ranking reward (not a winner) | run 13 `3b_full_retr` | 62.8 | 31.7 | the rank score never rose above the question's own in 300 steps, so the length penalty did the steering and the rewrites became term-free templates; a reward is tested offline against MRMR before the next run trains on it |
 
+## Reward check (Oct 26, 2026): does the reward embedder agree with MRMR?
+
+`scripts/eval/reward_vs_mrmr.py` pays the trainer's reward, the cosine gain of a rewrite over the original query
+towards the gold documents, for the MRMR rewrites of every scored run, and compares it with the nDCG@10 those
+rewrites earned under the 8B retriever (`results/reward_check/<embedder>.json`, computed on the 5090).
+
+| embedder as reward | knowledge: Spearman per query (median over runs) | knowledge: orders the 8 runs | design: per query | design: orders the runs |
+|---|---|---|---|---|
+| Qwen3-Embedding-0.6B (runs 1 to 13) | 0.38 | 0.71 | 0.59 | 0.79 |
+| Qwen3-Embedding-8B (run 15) | **0.55** | 0.62 | 0.52 | 0.69 |
+
+Read. Per query, the 8B knows which knowledge rewrites helped much better than the 0.6B (0.55 against 0.38, sign
+agreement 0.78 against 0.70), and it puts run 6 first, then runs 3 and 2, then the untrained model: the order MRMR
+gives. Both embedders over-pay one run: run 8's 65-token restatements of the question get a better cosine gain than
+the untrained model under both while scoring the worst nDCG, which is why the across-run correlation is not higher
+and why no cosine reward will separate restating from answering by itself. On design, both embedders pay a positive
+gain only to the two runs that kept the question's terms (runs 3 and 8) and a negative one to the rest, and the
+per-query correlation for those two is low (0.07 to 0.4): design is decided by terms, not by closeness. Every
+knowledge gain is negative in absolute terms, even for runs whose nDCG rose, so the reward's sign means nothing and
+only its order does. Conclusion: the 8B is the better proxy and run 15 is worth its two cards; a reward that pays for
+keeping the question's identifying terms (row 12) is still needed next to it.
+
 ## Queue (claim a row before you submit; see [team.md](team.md))
 
 Runs 1 to 4 trained on the desktop (LoRA, `configs/grpo.yaml`); from run 6 on, Sol trains all the weights
@@ -57,7 +79,7 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 11 | `3b_full_s1` | open | run 6's recipe with seed 1: the size of seed noise on full weights | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1` | open |
 | 12 | `3b_full_dropped` | open | a penalty for dropping the question's identifying terms (needs `reward.py`, PR first): the direct version of what run 13's rewrites lost; no length penalty | after the PR | open |
 | 13 | `3b_full_retr` | Hector (Sol, branch `retrieval-reward`, PR #2) | the retrieval reward: reciprocal rank of the accepted answer among the site's answers under the 0.6B ([retrieval_reward.md](retrieval_reward.md)), run 9's shaping (free zone 200), lr 1e-6; the fix for the reward diverging from MRMR | from the branch clone: `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_retr --set reward.score=retrieval reward.length_free_tokens=200` | done Oct 26, 2026: 8B knowledge 62.8, design 31.7 (job 66597129, 5 h 55 min; eval job 66608395, also scored on the 5090); the dev rank score stayed at 0.52 against the question's 0.58 for the whole run, the length penalty did the steering, rewrites became term-free templates |
-| 15 | `3b_full_r8b` | Hector (Sol) | run 6's recipe with the MRMR retriever itself as the reward embedder (Qwen3-Embedding-8B instead of the 0.6B): removes the proxy-embedder gap that every failed run optimised against; no length penalty; the 8B on a second A100; a fixed pool of 8,000 questions so the targets embed in minutes (a 300-step run sees 600) | `sbatch -G a100:2 -t 7:00:00 scripts/grpo/sol_train.sbatch --run-name 3b_full_r8b --set reward.embedder=Qwen/Qwen3-Embedding-8B reward.batch_size=8 reward.device=cuda:1 reward.targets_cache=artifacts/reward_targets/Qwen3-Embedding-8B.npz data.train_sample=8000` | claimed Oct 26, 2026 |
+| 15 | `3b_full_r8b` | Hector (Sol) | run 6's recipe with the MRMR retriever itself as the reward embedder (Qwen3-Embedding-8B instead of the 0.6B): removes the proxy-embedder gap that every failed run optimised against; no length penalty; the 8B on a second A100; a fixed pool of 8,000 questions so the targets embed in minutes (a 300-step run sees 600) | `sbatch -G a100:2 -t 7:00:00 scripts/grpo/sol_train.sbatch --run-name 3b_full_r8b --set reward.embedder=Qwen/Qwen3-Embedding-8B reward.batch_size=8 reward.device=cuda:1 reward.targets_cache=artifacts/reward_targets/Qwen3-Embedding-8B.npz data.train_sample=8000` | running since Oct 26, 06:19 (job 66618217; the first attempt, 66617964, got one card on each of two nodes and died at start-up); targets for the 8,256-question pool embedded in 10 min, mean base cos 0.644; the offline reward check favours the 8B (section above) |
 | 14 | `7b_full` | open | the 7B on four A100s, DeepSpeed ZeRO, research account | not written yet | blocked until the 3B full-weight runs score at or above run 3 on MRMR (Hector, Oct 24, 2026) |
 
 ## Sixth run: `3b_full` (Oct 24 to 25, 2026, Sol), the first full-weight run, RQR's recipe without shaping

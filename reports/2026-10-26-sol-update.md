@@ -102,6 +102,12 @@ rewrites of runs 3, 6 and 9 and must order them as MRMR does, and no length pena
 
 # Next
 
+- **The reward embedder is now the retriever itself (run 15, training Monday).** An offline check on the MRMR
+  rewrites of the eight scored runs shows why: per query, the 8B's cosine gain tracks the knowledge nDCG at a
+  Spearman of 0.55 against 0.38 for the 0.6B every earlier run optimised, and it orders runs 6, 3, 2 and the
+  untrained model as MRMR does. Run 15 is run 6's recipe with that reward, no length penalty, the 8B on a second
+  A100. The check also shows what no cosine reward fixes: it pays run 8's restatements of the question more than the
+  untrained model, so a term-keeping penalty remains on the list.
 - **A reward that is checked before it trains.** The next reward candidates (a penalty for dropping the question's
   identifying terms; a denser ranking signal, nDCG@10 or recall@k over a small pool of hard negatives) are scored
   offline on the MRMR rewrites of runs 3, 6 and 9 first; only one that orders those runs as MRMR does gets a training

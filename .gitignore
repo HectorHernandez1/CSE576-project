@@ -11,6 +11,7 @@ results/**
 !results/grpo/*/report.md
 !results/grpo/*/curves.png
 !results/grpo/*/examples.jsonl
+!results/reward_check/*.json
 logs/
 
 # python / uv
