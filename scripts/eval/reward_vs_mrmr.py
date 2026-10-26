@@ -128,7 +128,7 @@ def main() -> None:
             vecs = emb.encode_queries([rw[q] for q in use], args.instruction)
             gain = [gold_cos(q, v) - base_cos[q] for q, v in zip(use, vecs)]
             dn = [ndcg[q] - base_ndcg.get(q, 0.0) for q in use]
-            rows[name] = {"n": len(use), "reward_gain": float(np.mean(gain)), "ndcg10": float(np.mean(ndcg[q] for q in use)),
+            rows[name] = {"n": len(use), "reward_gain": float(np.mean(gain)), "ndcg10": float(np.mean([ndcg[q] for q in use])),
                           "ndcg10_gain": float(np.mean(dn)), "spearman_per_query": spearman(gain, dn),
                           "sign_agreement": float(np.mean([(g > 0) == (x > 0) for g, x in zip(gain, dn) if x != 0] or [float("nan")]))}
         names = list(rows)
