@@ -17,6 +17,7 @@
 #SBATCH --qos=class                  # our accounts are course accounts: 24 h per job, 2 running jobs, 960 GPU-minutes running per user
 #                                    # the default account is the CSE 576 class account; if yours differs: sbatch --account=class_... 
 #SBATCH -G a100:1                    # one 80 GB A100 (`a100` is the 80 GB card since May 2026; `a100.40gb` is the 40 GB one)
+#SBATCH --nodes=1                    # one process: with -G a100:2 Slurm otherwise hands out one card on each of two nodes
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=12:00:00              # the 5090 LoRA run took ~3.5 h for 300 steps; full FT on an A100 is slower
