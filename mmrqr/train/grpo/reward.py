@@ -86,14 +86,16 @@ class EmbeddingReward:
         """
         examples = [e for e in examples if e["example_id"] not in self.answer_emb]
         if cache and cache.exists():
-            with np.load(cache, allow_pickle=False) as z:
-                cached_tag = str(z["embedder"]) if "embedder" in z else None
-            if tag is not None and cached_tag is not None and cached_tag != tag:
-                raise ValueError(f"{cache} holds targets from {cached_tag}, this run's reward embedder is {tag}")
             # Read each array once: an NpzFile re-reads the whole array on every `z[key]`, and a row view keeps
             # that copy alive, so indexing inside the loop grew by ~150 MB per example and OOM-killed the run.
             with np.load(cache, allow_pickle=False) as z:
                 ids, answer_emb, base_cos = z["ids"], z["answer_emb"], z["base_cos"]
+                try:
+                    cached_tag = str(z["embedder"]) or None
+                except KeyError:          # a cache written before targets were tagged
+                    cached_tag = None
+            if tag is not None and cached_tag is not None and cached_tag != tag:
+                raise ValueError(f"{cache} holds targets from {cached_tag}, this run's reward embedder is {tag}")
             for eid, a, c in zip(ids, answer_emb, base_cos):
                 self.answer_emb[str(eid)] = a
                 self.base_cos[str(eid)] = float(c)
