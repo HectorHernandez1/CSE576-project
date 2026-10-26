@@ -61,6 +61,15 @@ image habits, so only the question-specific terms separate d+ from the rest. A g
    41.5 with BM25 knowledge not below run 6's 58.6, i.e. the first run where a better dev number comes with a
    better MRMR number.
 
+## Outcome of the first run (run 13, Oct 26, 2026)
+
+It did not work as a training signal in this form. Over 300 steps the dev rank score stayed at 0.52 against the
+question's own 0.58, top-1 at 45 percent; the length penalty that rode along did the steering and the rewrites
+shrank into term-free templates (8B knowledge 62.8, design 31.7; the section in `grpo_runs.md`). Reciprocal rank
+over pools of ~150 answers is flat where the policy lives (mean rank 100), so within-group differences are noise.
+Before this reward trains again: score the MRMR rewrites of runs 3, 6 and 9 under it offline and check it orders
+them as MRMR does; drop the length penalty; and use a denser signal (nDCG@10 or recall@k over hard negatives).
+
 ## What it does not fix
 
 Design, traffic and negation under the original query (71.7 / 57.0 / 11.1) stay the ceiling for a replace-mode

@@ -18,6 +18,7 @@ rewrites is `results/grpo/<run>/report.md`.
 | 7 `3b_full_len` (Sol) | run 6 plus run 3's length shaping | -0.020 | 65.2 | 44.6 |
 | 8 `3b_full_len_lr5e-6` (Sol) | run 7 at five times the rate | -0.000 | 62.2 | 63.4 |
 | 9 `3b_full_len200` (Sol) | run 6 plus the shaping from 200 free tokens | -0.028 | 64.7 | 52.0 |
+| 13 `3b_full_retr` (Sol) | run 6 plus the retrieval (rank) reward and run 9's shaping | -0.065 | 62.8 | 31.7 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation. Knowledge and design are MRMR nDCG@10 times 100 under the
@@ -37,6 +38,7 @@ has to beat the holder by more than the noise floor (1 point on knowledge, 4 on 
 | reference, no rewrite | original query + captions | 63.4 | **71.3** | design's ceiling: a rewrite can only keep or lose its terms |
 | best dev reward (not a criterion) | run 4 `3b_len600` | 63.7 | 37.3 | -0.010 dev reward, the worst MRMR since run 1 |
 | highest design of a trained rewriter (not a winner) | run 8 `3b_full_len_lr5e-6` | 62.2 | 63.4 | 65-token restatements of the question: design nears the no-rewrite ceiling, knowledge falls below the untrained model; dev gain 0.000 with KL spikes to 14 |
+| first ranking reward (not a winner) | run 13 `3b_full_retr` | 62.8 | 31.7 | the rank score never rose above the question's own in 300 steps, so the length penalty did the steering and the rewrites became term-free templates; a reward is tested offline against MRMR before the next run trains on it |
 
 ## Queue (claim a row before you submit; see [team.md](team.md))
 
@@ -53,8 +55,8 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 9 | `3b_full_len200` | Hector (Sol) | run 6's recipe with the length penalty starting at 200 free tokens instead of 128, so rewrites land near run 3's ~100 tokens instead of run 7's 72 | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len200 --set reward.length_free_tokens=200` | done Oct 25, 2026: 8B knowledge 64.7, design 52.0 (job 66585425, 5 h 41 min; eval job 66603027); rewrites landed at 104 tokens as planned, knowledge fell to the untrained level anyway |
 | 10 | `3b_full_append` | open | run 6's recipe with the append-scored reward | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_append --set reward.score=append` | open |
 | 11 | `3b_full_s1` | open | run 6's recipe with seed 1: the size of seed noise on full weights | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1` | open |
-| 12 | `3b_full_dropped` | open | a penalty for dropping the question's identifying terms (needs `reward.py`, PR first); the cheap proxy for row 13 | after the PR | open |
-| 13 | `3b_full_retr` | Hector (Sol, branch `retrieval-reward`, PR #2) | the retrieval reward: reciprocal rank of the accepted answer among the site's answers under the 0.6B ([retrieval_reward.md](retrieval_reward.md)), run 9's shaping (free zone 200), lr 1e-6; the fix for the reward diverging from MRMR | from the branch clone: `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_retr --set reward.score=retrieval reward.length_free_tokens=200` | smoke passed Oct 25 (3 steps, pools and ranks sane); running since Oct 25, 18:25 (job 66597129) |
+| 12 | `3b_full_dropped` | open | a penalty for dropping the question's identifying terms (needs `reward.py`, PR first): the direct version of what run 13's rewrites lost; no length penalty | after the PR | open |
+| 13 | `3b_full_retr` | Hector (Sol, branch `retrieval-reward`, PR #2) | the retrieval reward: reciprocal rank of the accepted answer among the site's answers under the 0.6B ([retrieval_reward.md](retrieval_reward.md)), run 9's shaping (free zone 200), lr 1e-6; the fix for the reward diverging from MRMR | from the branch clone: `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_retr --set reward.score=retrieval reward.length_free_tokens=200` | done Oct 26, 2026: 8B knowledge 62.8, design 31.7 (job 66597129, 5 h 55 min; eval job 66608395, also scored on the 5090); the dev rank score stayed at 0.52 against the question's 0.58 for the whole run, the length penalty did the steering, rewrites became term-free templates |
 | 14 | `7b_full` | open | the 7B on four A100s, DeepSpeed ZeRO, research account | not written yet | blocked until the 3B full-weight runs score at or above run 3 on MRMR (Hector, Oct 24, 2026) |
 
 ## Sixth run: `3b_full` (Oct 24 to 25, 2026, Sol), the first full-weight run, RQR's recipe without shaping
@@ -148,6 +150,47 @@ knowledge and design together at ~100 tokens. Length was never the mechanism. Th
 drafted-answer content while trimming words; the full model, told to be shorter, drops the answer terms the
 knowledge queries need. Run 6 keeps the full-weight row of the board. The next lever is the reward, not the length:
 run 13 (the retrieval reward, same shaping as this run) pays for the terms that rank the answer, whatever the length.
+
+## Thirteenth run: `3b_full_retr` (Oct 25 to 26, 2026, Sol, branch `retrieval-reward`), the ranking signal never moved and the length penalty steered
+
+Run 6's recipe with `reward.score: retrieval` (`rank_fn: mrr`): the reward is the reciprocal rank of the accepted
+answer among the accepted answers of the same StackExchange site under the 0.6B embedder, as a gain over the
+original question ([retrieval_reward.md](retrieval_reward.md)), plus run 9's length shaping (penalty 0.05 from 200
+free tokens), lr 1e-6. 171 site pools, median 153 answers. 300 steps in 5 h 55 min. Job 66597129; eval job
+66608395 (the 5090 scored the same weights as a cross-check); `results/grpo/3b_full_retr/`. Code on PR #2, not merged.
+
+**The ranking signal never moved.** On the dev set the rewrite's rank score was 0.535, 0.518, 0.513, 0.530, 0.516,
+0.517 at steps 50 to 300, against 0.579 for the original question; top-1 rate 46, 45, 44, 45, 44, 45 percent; the
+answer's mean rank 100 to 106 in pools of ~150. Dev gain -0.077, -0.084, -0.081, -0.058, -0.066, **-0.065** (the
+first three include a length penalty of 0.034 to 0.016). Training windows swung between -0.17 and -0.03 with a
+reward std of 0.23 to 0.29 around a mean near -0.07; the share of groups with zero reward spread rose from 5 to 14
+percent. KL 0.004 to 0.047. What did move was length: 390, 314, 259, 211, 168, 152 tokens as the penalty fell from
+0.034 to 0.003. The one reward term the policy could reduce reliably was the penalty, and GRPO's per-group
+normalisation turned that into the gradient.
+
+**On MRMR.** 8B: knowledge 62.8 (run 6 67.7, run 3 67.1, untrained 64.4), theorem 47.6, negation 8.0, design 31.7
+(run 6 41.5, run 9 52.0, run 3 57.3), traffic 51.4. 4B: 63.1 / 43.7 / 4.5 / 28.1 / 46.8. BM25 knowledge 51.5 (run 6
+58.6, untrained 52.6). The lowest design of any Sol run and knowledge under the untrained model, like run 8. The
+rewrites on MRMR knowledge average 97 tokens, longer than run 9's 59 (run 6: 224), so this is not the length story
+of runs 7 to 9: they read as templates ("the relevant documents would include ..., the answer would involve ...")
+with the question's specific terms gone, which is why design and BM25 fell with knowledge.
+
+**Cross-check on the 5090 (same weights, greedy decoding, the desktop's own index).** 8B knowledge 62.2, theorem 47.3,
+negation 8.1, design **22.8**, traffic 48.1; 4B 62.7 / 43.5 / 4.1 / 21.1 / 46.4; BM25 knowledge 50.8. Knowledge agrees
+within 0.6 and design differs by 9 points on 88 queries. Only 7 of the 88 design rewrites are identical on the two
+cards; the texts share a median 119 characters and then diverge, so bf16 kernel differences between an A100 and a
+5090 flip greedy decoding, and for a template-writing policy that flips the few content terms design depends on. The
+no-rewrite index reproduced within 0.4 on both machines, so the index is not the cause. Design under this policy is
+fragile beyond the 4-point noise floor; the board keeps Sol's 31.7 as the run's number, with this caveat.
+
+**Read.** A reciprocal-rank reward over pools of ~150 answers is flat where the policy lives: most rewrites of a
+group land far from the top (mean rank 100), so their rewards differ by noise, and the deterministic penalty wins.
+Three lessons, in force for every run after this one. (1) A reward is tested offline before anything trains on it:
+score the MRMR rewrites of runs 3, 6 and 9 under the candidate reward and check it orders them the way MRMR does;
+the smoke run only checked that pools and ranks were sane. (2) No length penalty in a reward experiment on full
+weights; it has decided the outcome of four runs now. (3) If a ranking reward is tried again it needs a denser
+signal, nDCG@10 or recall@k over a small pool of hard negatives, so that most groups see a difference. Run 6 keeps
+the full-weight row of the board; run 3 keeps the top.
 
 ## Smoke run (Oct 10, 2026)
 

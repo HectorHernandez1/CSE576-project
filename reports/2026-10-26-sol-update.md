@@ -1,6 +1,6 @@
 ---
 title: "MM-RQR update: the first full-weight runs on Sol"
-subtitle: "CSE 576, Team 2. Three GRPO runs with every weight of the 3B trained, October 26, 2026"
+subtitle: "CSE 576, Team 2. Five GRPO runs with every weight of the 3B trained, October 26, 2026"
 geometry: margin=2.2cm
 fontsize: 10pt
 colorlinks: true
@@ -10,7 +10,7 @@ colorlinks: true
 
 The GRPO pipeline now runs on ASU's Sol cluster, where one A100 80 GB trains **all 3.75 billion weights** of the
 Qwen2.5-VL-3B rewriter, RQR's own setting, instead of the rank-16 LoRA the RTX 5090 could fit. Since Friday,
-October 24, three full-weight runs have trained and been scored on MRMR with the same captioned index and the same
+October 24, five full-weight runs have trained and been scored on MRMR with the same captioned index and the same
 retrievers as every earlier number, and the team of five can submit runs from their own accounts with one command.
 
 Three results, all under the Qwen3-Embedding-8B retriever with the rewrite replacing the query, the paper's setting:
@@ -30,7 +30,9 @@ the last with the penalty retuned so that rewrites land at run 3's ~100 tokens, 
 part of design and all three gave back the knowledge gain, so the shaping does not transfer: on full weights, shorter
 rewrites drop the answer terms knowledge needs, where run 3's LoRA kept them. That is the negative result of the week
 and the reason the next reward ranks instead of measuring closeness (section "What the runs taught"). The first run
-with that reward, run 13, is training as this is written; its result will be sent as a follow-up.
+with that reward, run 13, finished Sunday night and missed (knowledge 62.8, design 31.7): the ranking signal was
+flat and the length penalty took over again. Its reading, and what changes before the next reward trains, close the
+section.
 
 # The Sol setup, in brief
 
@@ -56,8 +58,9 @@ Noise floor: 1 point on knowledge, theorem and negation; 4 on design and traffic
 | run 7, Sol, run 6 + run 3's shaping | 65.2 | 47.6 | 9.6 | 44.6 | 48.7 | 72 |
 | run 8, Sol, run 7 at 5e-6 | 62.2 | 47.7 | 8.9 | 63.4 | 50.0 | 65 |
 | run 9, Sol, run 6 + shaping from 200 tokens | 64.7 | 48.6 | 8.1 | 52.0 | 45.9 | 104 |
+| run 13, Sol, run 6 + ranking reward + run 9's shaping | 62.8 | 47.6 | 8.0 | 31.7 | 51.4 | 152 |
 
-Under BM25, knowledge: untrained 52.6, run 3 54.8, **run 6 58.6**, run 7 52.1, run 8 45.9, run 9 53.0. Under the 4B retriever, knowledge:
+Under BM25, knowledge: untrained 52.6, run 3 54.8, **run 6 58.6**, run 7 52.1, run 8 45.9, run 9 53.0, run 13 51.5. Under the 4B retriever, knowledge:
 run 3 67.4, run 6 67.4, run 7 65.2. Full tables with recall@100 for every run and retriever are in `docs/results.md`.
 
 ![Run 6 training curves: reward, KL and completion length](../results/grpo/3b_full/curves.png){width=100%}
@@ -88,11 +91,21 @@ weights, and the retrieval reward pays for both kinds of term at once instead of
 
 **Rates.** 1e-6 is stable on full weights; 5e-6 collapses. Both ends are now measured.
 
+**The first ranking reward was flat, and a flat reward hands the run to whatever else is in it.** Run 13 paid the
+reciprocal rank of the accepted answer among the ~150 accepted answers of the same site, as a gain over the original
+question, with run 9's length shaping alongside. Over 300 steps the rewrite's rank score on the dev set never left
+0.52 (the question's own: 0.58) and the top-1 rate never left 45 percent; the rewards within a group differed by
+noise. The length penalty did not, so the policy shortened from 390 to 152 tokens and the rewrites became
+templates with the question's terms gone: knowledge 62.8, design 31.7, BM25 knowledge at the untrained level.
+Two rules follow for every reward experiment from here: a candidate reward is first scored offline on the MRMR
+rewrites of runs 3, 6 and 9 and must order them as MRMR does, and no length penalty rides along with it.
+
 # Next
 
-- **The retrieval reward** (implemented, tested, smoke run passed; run 13 training on Sol as this is written): reward = reciprocal rank
-  of the accepted answer among all accepted answers of the same StackExchange site under the 0.6B embedder, as a gain
-  over the original query. It pays for exactly the discriminating terms MRMR measures. Design note:
+- **A reward that is checked before it trains.** The next reward candidates (a penalty for dropping the question's
+  identifying terms; a denser ranking signal, nDCG@10 or recall@k over a small pool of hard negatives) are scored
+  offline on the MRMR rewrites of runs 3, 6 and 9 first; only one that orders those runs as MRMR does gets a training
+  run, on run 6's recipe with no length penalty. Design note of the ranking reward and run 13's outcome:
   `docs/retrieval_reward.md`.
 - **Team runs** on run 6's recipe: the append-scored reward and a second seed, from teammates' own accounts.
 - **The 7B** on four cards stays on hold until a 3B recipe beats run 3 on MRMR; it also needs a research account,
