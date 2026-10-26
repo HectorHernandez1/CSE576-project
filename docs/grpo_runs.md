@@ -206,7 +206,8 @@ one window at 0.10. No collapse, no repetition, no templates.
 **On MRMR, worse than run 6 on every subset but theorem** (same card, the 5090). 8B: knowledge 65.4 (run 6 68.0,
 run 3 67.1, untrained 64.4), theorem 49.2 (49.4), negation 7.4 (7.4), design **20.4** (35.7; untrained 15.2), traffic
 51.1 (51.9). 4B: 65.2 / 45.0 / 4.8 / 20.6 / 46.3. BM25 knowledge 52.2 (run 6 58.6; untrained 52.6). Rewrites on
-MRMR knowledge average 112 tokens (run 6: 224). They are not templates: they commit to an answer ("The correct
+MRMR knowledge average 112 tokens (run 6: 224). Sol's own A100 scoring agrees this time on every subset: 8B 66.3 /
+48.3 / 7.1 / 19.4 / 48.4, BM25 knowledge 52.7 (eval job 66629178). They are not templates: they commit to an answer ("The correct
 statement about the tumor in the figure is: the tumor is a benign tumor"; "The liver appears abnormally large")
 where run 6 drafts the reasoning and the candidate terms. Design falls because that commitment replaces the
 question's own wording.
