@@ -25,7 +25,7 @@ Three results, all under the Qwen3-Embedding-8B retriever with the rewrite repla
    design recovery comes from training itself, and the shaping is worth the remaining 16 points, which is what runs 7
    to 9 measure.
 
-The open gap is design: 41.5 against 57.3. Three runs added run 3's length shaping on full weights (runs 7, 8 and 9,
+The open gap is design: 41.5 against 57.3 (a fifth run, run 15, is in "Next"). Three runs added run 3's length shaping on full weights (runs 7, 8 and 9,
 the last with the penalty retuned so that rewrites land at run 3's ~100 tokens, which they did). All three recovered
 part of design and all three gave back the knowledge gain, so the shaping does not transfer: on full weights, shorter
 rewrites drop the answer terms knowledge needs, where run 3's LoRA kept them. That is the negative result of the week
@@ -102,12 +102,16 @@ rewrites of runs 3, 6 and 9 and must order them as MRMR does, and no length pena
 
 # Next
 
-- **The reward embedder is now the retriever itself (run 15, training Monday).** An offline check on the MRMR
-  rewrites of the eight scored runs shows why: per query, the 8B's cosine gain tracks the knowledge nDCG at a
-  Spearman of 0.55 against 0.38 for the 0.6B every earlier run optimised, and it orders runs 6, 3, 2 and the
-  untrained model as MRMR does. Run 15 is run 6's recipe with that reward, no length penalty, the 8B on a second
-  A100. The check also shows what no cosine reward fixes: it pays run 8's restatements of the question more than the
-  untrained model, so a term-keeping penalty remains on the list.
+- **Run 15 (Monday): the retriever itself as the reward, and the cleanest negative result so far.** An offline
+  check on the MRMR rewrites of the eight scored runs favoured it: per query, the 8B's cosine gain tracks the
+  knowledge nDCG at a Spearman of 0.55 against 0.38 for the 0.6B. Trained with that reward on two A100s, the dev
+  reward improved at all six evaluations, and MRMR fell below run 6 on every subset (knowledge 65.4 against 68.0,
+  design 20.4 against 35.7, same card). Under the 8B, run 15's MRMR rewrites score lower than run 6's, so the reward
+  agrees with the metric on the benchmark; what improved was the reward on StackExchange, whose targets are accepted
+  answers. The policy learned to commit to a short answer; MRMR wants an explanatory document. The gap is the training
+  targets, not the embedder, the length or the rate. The next change is to the data: targets that look like the
+  benchmark's documents (BRIGHT's construction, the documents an answer links to), or a dev set drawn from MRMR-like
+  corpora.
 - **A reward that is checked before it trains.** The next reward candidates (a penalty for dropping the question's
   identifying terms; a denser ranking signal, nDCG@10 or recall@k over a small pool of hard negatives) are scored
   offline on the MRMR rewrites of runs 3, 6 and 9 first; only one that orders those runs as MRMR does gets a training
