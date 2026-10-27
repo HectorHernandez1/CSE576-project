@@ -25,7 +25,7 @@ Three results, all under the Qwen3-Embedding-8B retriever with the rewrite repla
    design recovery comes from training itself, and the shaping is worth the remaining 16 points, which is what runs 7
    to 9 measure.
 
-The open gap is design: 41.5 against 57.3 (a fifth run, run 15, is in "Next"). Three runs added run 3's length shaping on full weights (runs 7, 8 and 9,
+The open gap is design: 41.5 against 57.3. The fifth run, run 15, is the cleanest negative result so far and has its own section below. Three runs added run 3's length shaping on full weights (runs 7, 8 and 9,
 the last with the penalty retuned so that rewrites land at run 3's ~100 tokens, which they did). All three recovered
 part of design and all three gave back the knowledge gain, so the shaping does not transfer: on full weights, shorter
 rewrites drop the answer terms knowledge needs, where run 3's LoRA kept them. That is the negative result of the week
@@ -59,9 +59,18 @@ Noise floor: 1 point on knowledge, theorem and negation; 4 on design and traffic
 | run 8, Sol, run 7 at 5e-6 | 62.2 | 47.7 | 8.9 | 63.4 | 50.0 | 65 |
 | run 9, Sol, run 6 + shaping from 200 tokens | 64.7 | 48.6 | 8.1 | 52.0 | 45.9 | 104 |
 | run 13, Sol, run 6 + ranking reward + run 9's shaping | 62.8 | 47.6 | 8.0 | 31.7 | 51.4 | 152 |
+| run 15, Sol, run 6 + the 8B retriever as the reward (scored on the 5090) | 65.4 | 49.2 | 7.4 | 20.4 | 51.1 | 112 |
 
-Under BM25, knowledge: untrained 52.6, run 3 54.8, **run 6 58.6**, run 7 52.1, run 8 45.9, run 9 53.0, run 13 51.5. Under the 4B retriever, knowledge:
+Under BM25, knowledge: untrained 52.6, run 3 54.8, **run 6 58.6**, run 7 52.1, run 8 45.9, run 9 53.0, run 13 51.5, run 15 52.2. Under the 4B retriever, knowledge:
 run 3 67.4, run 6 67.4, run 7 65.2. Full tables with recall@100 for every run and retriever are in `docs/results.md`.
+
+**The three runs that matter, on one card.** Run 3 was always a 5090 number. Run 6's weights were re-scored on the 5090 with the desktop's index (knowledge and BM25 agree with Sol within 0.3; design and traffic move several points, because greedy decoding diverges between the cards on the two small subsets), and run 15 was scored there. Same card, same index, same retrievers:
+
+| 5090, 8B retriever | knowledge | theorem | negation | design | traffic | BM25 knowledge | length |
+|---|---|---|---|---|---|---|---|
+| run 3, LoRA 2e-5 + length shaping | 67.1 | 49.4 | 9.8 | **57.3** | **53.3** | 54.8 | ~100 |
+| run 6, full weights, no shaping | **68.0** | 49.4 | 7.4 | 35.7 | 51.9 | **58.6** | 385 |
+| run 15, run 6 + the retriever as the reward | 65.4 | 49.2 | 7.4 | 20.4 | 51.1 | 52.2 | 112 |
 
 ![Run 6 training curves: reward, KL and completion length](../results/grpo/3b_full/curves.png){width=100%}
 
@@ -100,18 +109,47 @@ templates with the question's terms gone: knowledge 62.8, design 31.7, BM25 know
 Two rules follow for every reward experiment from here: a candidate reward is first scored offline on the MRMR
 rewrites of runs 3, 6 and 9 and must order them as MRMR does, and no length penalty rides along with it.
 
+# Run 15: the retriever itself as the reward
+
+Every failed run optimised a proxy (the 0.6B embedder) against a metric computed by the 8B retriever. Run 15 removed
+that gap: run 6's recipe, no length penalty, with the Qwen3-Embedding-8B itself as the reward embedder on a second
+A100. An offline check favoured it first: on the MRMR rewrites of the eight scored runs, the 8B's cosine gain tracks
+the knowledge nDCG per query at a Spearman of 0.55 against 0.38 for the 0.6B, and it orders the runs as MRMR does.
+
+![Run 15 training curves: the dev reward rises at all six evaluations](../results/grpo/3b_full_r8b/curves.png){width=100%}
+
+The dev reward rose at every evaluation (-0.079 to -0.041), the completion length fell from about 400 to 250 tokens
+with no length term in the reward, and MRMR fell below run 6 on every subset but theorem (table above). The reward is not the contradiction: under the 8B, run 15's MRMR rewrites earn a *lower* gain than
+run 6's (-0.014 against -0.001), so on the benchmark the reward ranks the two runs correctly. What improved was the
+reward on the StackExchange dev set, whose targets are accepted answers: short, specific, one claim. The policy
+learned to commit to one short answer, and MRMR's gold documents are explanations. The same dev question through
+the three runs (full rewrites in `results/grpo/<run>/examples.jsonl`):
+
+> *Question (3dprinting-2931):* extruder calibrated to 50/100 mm, replaced, still severely under-extruding; 0.4 mm
+> nozzle; Slic3r and Marlin settings listed (layer height, filament diameter 2.94, 184 °C, steps per unit 1450, ...).
+>
+> *Run 3:* "...severe under-extrusion with their new extruder, despite calibrating it to extrude exactly 50/100 mm.
+> The user has tried various settings in Slic3r and Marlin, but the issue persists..." (63 words: the question's terms, kept)
+>
+> *Run 6:* "...The nozzle is a 0.4 mm, and the filament diameter is 2.94 mm... the relevant documents would include:
+> Slic3r settings: the layer height, first layer height, filament diameter, extruder temperature, and extrusion
+> multiplier. Marlin settings: the steps per unit, default acceleration, default retract acceleration..." (271 words:
+> every setting named, a drafted answer)
+>
+> *Run 15:* "(1) The essential problem is that the extruder is not extruding the filament correctly, resulting in a
+> messy print. (2) The relevant documents should include information on how to calibrate the extruder, check the
+> filament diameter, and adjust the extrusion settings in Slic3r and Marlin. (3) The answer should include
+> instructions on how to calibrate the extruder..." (70 words: a template, the numbers and settings gone)
+
+So the embedder, the length rules and the learning rate are not the lever; after five runs that each changed one of
+them, all below run 6, the training targets are. Full notes: `docs/grpo_runs.md`, "Fifteenth run" and "Reward check".
+
 # Next
 
-- **Run 15 (Monday): the retriever itself as the reward, and the cleanest negative result so far.** An offline
-  check on the MRMR rewrites of the eight scored runs favoured it: per query, the 8B's cosine gain tracks the
-  knowledge nDCG at a Spearman of 0.55 against 0.38 for the 0.6B. Trained with that reward on two A100s, the dev
-  reward improved at all six evaluations, and MRMR fell below run 6 on every subset (knowledge 65.4 against 68.0,
-  design 20.4 against 35.7, same card). Under the 8B, run 15's MRMR rewrites score lower than run 6's, so the reward
-  agrees with the metric on the benchmark; what improved was the reward on StackExchange, whose targets are accepted
-  answers. The policy learned to commit to a short answer; MRMR wants an explanatory document. The gap is the training
-  targets, not the embedder, the length or the rate. The next change is to the data: targets that look like the
-  benchmark's documents (BRIGHT's construction, the documents an answer links to), or a dev set drawn from MRMR-like
-  corpora.
+- **The data.** Run 15 says the training targets are the gap. The next change is to them: targets that look like
+  the benchmark's documents (BRIGHT's construction, the documents an accepted answer links to, from the same
+  StackExchange dump), and a dev set drawn from MRMR-like corpora so a run that drifts away from the benchmark shows
+  it at the first evaluation, not after six hours. Planned, not started.
 - **A reward that is checked before it trains.** The next reward candidates (a penalty for dropping the question's
   identifying terms; a denser ranking signal, nDCG@10 or recall@k over a small pool of hard negatives) are scored
   offline on the MRMR rewrites of runs 3, 6 and 9 first; only one that orders those runs as MRMR does gets a training
