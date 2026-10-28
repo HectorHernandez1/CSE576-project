@@ -218,6 +218,11 @@ query asks for the causes of the overall trend shown in the graph"). That is run
 rate and the opposite of run 6's. The 0.6B reward preferred it (dev reward -0.008 against -0.022), MRMR did not: the
 fourth time the dev reward and the benchmark disagree (runs 4, 7, 15, 16).
 
+**Cross-check on Sol (eval job 66777778, A100, 26 min).** 8B knowledge 63.0, theorem 48.4, negation 9.3, design 29.1,
+traffic 49.7; 4B knowledge 62.3; BM25 knowledge 44.3. Knowledge within 0.6 of the 5090 and BM25 identical; design and
+traffic within their 4-point floor. The miss holds on both cards. Sol's eval supplies `report.md`, `curves.png` and
+`examples.jsonl` in `results/grpo/3b_len_sol/`; the committed `metrics.json` files are the 5090's.
+
 Two things follow. First, run 3's number is a trajectory, not a recipe: the same config and seed, with vLLM sampling
 on a different card and driver, lands at half the length and 5 knowledge points lower, so the 67.1 / 57.3 row is
 one draw of a process whose spread we now know is at least that wide. Any claim built on run 3 needs a second seed on
