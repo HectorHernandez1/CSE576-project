@@ -20,6 +20,7 @@ rewrites is `results/grpo/<run>/report.md`.
 | 9 `3b_full_len200` (Sol) | run 6 plus the shaping from 200 free tokens | -0.028 | 64.7 | 52.0 |
 | 13 `3b_full_retr` (Sol) | run 6 plus the retrieval (rank) reward and run 9's shaping | -0.065 | 62.8 | 31.7 |
 | 15 `3b_full_r8b` (Sol, scored on the 5090) | run 6 plus the 8B retriever as the reward embedder, two cards | -0.041 (8B scale) | 65.4 | 20.4 |
+| 16 `3b_len_sol` (Sol, scored on the 5090) | run 3's recipe unchanged on an A100 (LoRA 2e-5, length shaping): the reproduction | **-0.008** | 62.4 | 31.3 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation. Knowledge and design are MRMR nDCG@10 times 100 under the
@@ -40,6 +41,7 @@ has to beat the holder by more than the noise floor (1 point on knowledge, 4 on 
 | best dev reward (not a criterion) | run 4 `3b_len600` | 63.7 | 37.3 | -0.010 dev reward, the worst MRMR since run 1 |
 | highest design of a trained rewriter (not a winner) | run 8 `3b_full_len_lr5e-6` | 62.2 | 63.4 | 65-token restatements of the question: design nears the no-rewrite ceiling, knowledge falls below the untrained model; dev gain 0.000 with KL spikes to 14 |
 | the retriever as the reward (not a winner) | run 15 `3b_full_r8b` | 65.4 | 20.4 | the dev reward rose at all six evals while MRMR fell below run 6 on every subset: the training targets (StackExchange accepted answers) are the gap, not the embedder; the policy learned to commit to a short answer |
+| run 3's recipe replayed on Sol (not a winner) | run 16 `3b_len_sol` | 62.4 | 31.3 | the same LoRA recipe and seed on an A100 shortened twice as far (45-token restatements against run 3's 96) and lost the drafted-answer content: knowledge and BM25 below the untrained model, the best dev reward of any length-shaped run; run 3's result is a trajectory, not a recipe |
 | first ranking reward (not a winner) | run 13 `3b_full_retr` | 62.8 | 31.7 | the rank score never rose above the question's own in 300 steps, so the length penalty did the steering and the rewrites became term-free templates; a reward is tested offline against MRMR before the next run trains on it |
 
 ## Reward check (Oct 26, 2026): does the reward embedder agree with MRMR?
@@ -87,7 +89,7 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 12 | `3b_full_dropped` | open | a penalty for dropping the question's identifying terms (needs `reward.py`, PR first): the direct version of what run 13's rewrites lost; no length penalty | after the PR | open |
 | 13 | `3b_full_retr` | Hector (Sol, branch `retrieval-reward`, PR #2) | the retrieval reward: reciprocal rank of the accepted answer among the site's answers under the 0.6B ([retrieval_reward.md](retrieval_reward.md)), run 9's shaping (free zone 200), lr 1e-6; the fix for the reward diverging from MRMR | from the branch clone: `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_retr --set reward.score=retrieval reward.length_free_tokens=200` | done Oct 26, 2026: 8B knowledge 62.8, design 31.7 (job 66597129, 5 h 55 min; eval job 66608395, also scored on the 5090); the dev rank score stayed at 0.52 against the question's 0.58 for the whole run, the length penalty did the steering, rewrites became term-free templates |
 | 15 | `3b_full_r8b` | Hector (Sol) | run 6's recipe with the MRMR retriever itself as the reward embedder (Qwen3-Embedding-8B instead of the 0.6B): removes the proxy-embedder gap that every failed run optimised against; no length penalty; the 8B on a second A100; a fixed pool of 8,000 questions so the targets embed in minutes (a 300-step run sees 600) | `sbatch -G a100:2 -t 7:00:00 scripts/grpo/sol_train.sbatch --run-name 3b_full_r8b --set reward.embedder=Qwen/Qwen3-Embedding-8B reward.batch_size=8 reward.device=cuda:1 reward.targets_cache=artifacts/reward_targets/Qwen3-Embedding-8B.npz data.train_sample=8000` | running since Oct 26, 06:19 (job 66618217; the first attempt, 66617964, got one card on each of two nodes and died at start-up); targets for the 8,256-question pool embedded in 10 min, mean base cos 0.644; the offline reward check favours the 8B (section above); done Oct 26, 2026: 5 h 53 min on two A100s (sg008), scored on the 5090 at 12:53: 8B knowledge 65.4, design 20.4, BM25 knowledge 52.2 (run 6 on the same card 68.0 / 35.7 / 58.6); dev reward -0.079 -> -0.041 at every eval while MRMR fell |
-| 16 | `3b_len_sol` | Hector (Sol) | the professor's ask (Oct 27, 2026): run 3's recipe unchanged on an A100, so the project's best run is reproduced card for card before its recipe is changed again. LoRA r=16 at 2e-5, bf16, AdamW, run 3's length shaping (0.05 from 128 tokens), KL weight 0.008, 300 steps, seed 0: `configs/grpo.yaml` is run 4's file (600 steps, KL 0.02), so those two keys are set back; the three keys added since (`train_sample`, `device`, `targets_cache`) are null and change nothing. Scored on Sol by the eval job and on the 5090, where run 3 was scored | `sbatch scripts/grpo/sol_train.sbatch --config configs/grpo.yaml --run-name 3b_len_sol --set grpo.beta=0.008 grpo.max_steps=300` | submitted Oct 27, 2026 (job 66751909, pending on priority; fairshare 0.144) |
+| 16 | `3b_len_sol` | Hector (Sol) | the professor's ask (Oct 27, 2026): run 3's recipe unchanged on an A100, so the project's best run is reproduced card for card before its recipe is changed again. LoRA r=16 at 2e-5, bf16, AdamW, run 3's length shaping (0.05 from 128 tokens), KL weight 0.008, 300 steps, seed 0: `configs/grpo.yaml` is run 4's file (600 steps, KL 0.02), so those two keys are set back; the three keys added since (`train_sample`, `device`, `targets_cache`) are null and change nothing. Scored on Sol by the eval job and on the 5090, where run 3 was scored | `sbatch scripts/grpo/sol_train.sbatch --config configs/grpo.yaml --run-name 3b_len_sol --set grpo.beta=0.008 grpo.max_steps=300` | done Oct 28, 2026: job 66751909 on sg239, 5 h 48 min (19 min of it embedding the 70k targets), no restarts; scored on the 5090 at 04:51: 8B knowledge 62.4, design 31.3, BM25 knowledge 44.3 (run 3 on the same card 67.1 / 57.3 / 54.8); dev reward -0.083 -> -0.008, run 3's -0.084 -> -0.022; MRMR rewrites 45 tokens on knowledge against run 3's 96 |
 | 14 | `7b_full` | open | the 7B on four A100s, DeepSpeed ZeRO, research account | not written yet | blocked until the 3B full-weight runs score at or above run 3 on MRMR (Hector, Oct 24, 2026) |
 
 ## Sixth run: `3b_full` (Oct 24 to 25, 2026, Sol), the first full-weight run, RQR's recipe without shaping
@@ -187,6 +189,41 @@ knowledge and design together at ~100 tokens. Length was never the mechanism. Th
 drafted-answer content while trimming words; the full model, told to be shorter, drops the answer terms the
 knowledge queries need. Run 6 keeps the full-weight row of the board. The next lever is the reward, not the length:
 run 13 (the retrieval reward, same shaping as this run) pays for the terms that rank the answer, whatever the length.
+
+## Sixteenth run: `3b_len_sol` (Oct 27-28, 2026, Sol), run 3's recipe replayed on an A100: the same reward curve, half the words, and MRMR below untrained
+
+The professor's ask: run 3 unchanged on Sol, so that the project's best run is reproduced card for card before its
+recipe is changed again. `configs/grpo.yaml` (run 4's file) with `grpo.beta=0.008 grpo.max_steps=300` set back:
+LoRA r=16 on the language layers, lr 2e-5, bf16, AdamW, the 0.6B reward, run 3's length penalty (0.05 from 128
+tokens), seed 0, every one of the 70,548 training questions (the targets took 19 min to embed). Job 66751909 on
+sg239, 5 h 48 min, no restarts (about 50 s a step plus six 8-minute evaluations; the 5090 took 3 h 28 min). Scored
+on the 5090 at 04:51, `results/grpo/3b_len_sol/`, the card run 3 was scored on; Sol's own eval job 66777778
+supplies the report.
+
+**The dev curve is run 3's, then better.** Dev reward at steps 50 to 300: -0.083, -0.078, -0.051, -0.028, -0.019,
+**-0.008** (run 3: -0.084, about -0.06, -0.035, -0.026, -0.020, -0.023). The first evaluation agrees to the third
+decimal and the last beats run 3's best by 0.011, the best final dev reward of any length-shaped run. Dev rewrite
+length at the same points: 342, 289, 167, 83, 46, 75 tokens (run 3 ended at 101); KL 0.31 at the end (run 3: 1.7).
+
+**On MRMR it is not run 3.** 8B: knowledge **62.4** (run 3 67.1, untrained 64.4), theorem 48.3 (49.4), negation 9.8
+(9.8), design **31.3** (57.3), traffic 52.5 (53.3); 4B knowledge 62.1 (67.4); BM25 knowledge **44.3** (54.8,
+untrained 52.6). Every number but negation is below run 3, knowledge and BM25 are below the untrained model, and design
+gives back 26 of the 42 points run 3 had recovered.
+
+**Read: the same recipe shortened twice as far, and the drafted-answer content went with the words.** Run 16's MRMR
+rewrites average 45 tokens on knowledge, 64 on design and 48 on traffic (run 3: 96 / 107 / 68), with nothing at the
+cap. Run 3's rewrites state the problem and then draft what the documents should contain (the History query: the
+trend, then "historical events, political changes, economic conditions"); run 16's stop after the statement ("the
+query asks for the causes of the overall trend shown in the graph"). That is run 8's shape at a different learning
+rate and the opposite of run 6's. The 0.6B reward preferred it (dev reward -0.008 against -0.022), MRMR did not: the
+fourth time the dev reward and the benchmark disagree (runs 4, 7, 15, 16).
+
+Two things follow. First, run 3's number is a trajectory, not a recipe: the same config and seed, with vLLM sampling
+on a different card and driver, lands at half the length and 5 knowledge points lower, so the 67.1 / 57.3 row is
+one draw of a process whose spread we now know is at least that wide. Any claim built on run 3 needs a second seed on
+the same card before it is a claim. Second, the length penalty is a cliff, not a dial: 96 tokens kept the drafted
+answer, 45 did not, and nothing in the reward tells the two apart. The dev reward cannot be the stopping criterion for
+a length-shaped run; MRMR at each checkpoint would have to be.
 
 ## Fifteenth run: `3b_full_r8b` (Oct 26, 2026, Sol, two A100s), the retriever as the reward: the dev reward rose all run, MRMR fell
 
