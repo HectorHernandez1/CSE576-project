@@ -348,6 +348,7 @@ smaller than the noise floor is not a result.
 | 13 `3b_full_retr` (Sol) | run 6 plus the retrieval (rank) reward and run 9's shaping | -0.065 | 62.8 | 31.7 |
 | 15 `3b_full_r8b` (Sol, scored on the 5090) | run 6 plus the 8B retriever as the reward embedder | -0.041 (8B scale) | 65.4 | 20.4 |
 | 16 `3b_len_sol` (Sol, scored on the 5090) | run 3's recipe unchanged on an A100: the reproduction | **-0.008** | 62.4 | 31.3 |
+| 17 `3b_len_seed1` | run 3's recipe on run 3's card, seed 1 instead of 0 | -0.008 | 63.5 | 37.9 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation; knowledge and design are MRMR nDCG@10 (x100) under the 8B

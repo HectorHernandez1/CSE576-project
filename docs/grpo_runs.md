@@ -21,6 +21,7 @@ rewrites is `results/grpo/<run>/report.md`.
 | 13 `3b_full_retr` (Sol) | run 6 plus the retrieval (rank) reward and run 9's shaping | -0.065 | 62.8 | 31.7 |
 | 15 `3b_full_r8b` (Sol, scored on the 5090) | run 6 plus the 8B retriever as the reward embedder, two cards | -0.041 (8B scale) | 65.4 | 20.4 |
 | 16 `3b_len_sol` (Sol, scored on the 5090) | run 3's recipe unchanged on an A100 (LoRA 2e-5, length shaping): the reproduction | **-0.008** | 62.4 | 31.3 |
+| 17 `3b_len_seed1` | run 3's recipe on run 3's card, seed 1 instead of 0 | -0.008 | 63.5 | 37.9 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation. Knowledge and design are MRMR nDCG@10 times 100 under the
@@ -42,6 +43,7 @@ has to beat the holder by more than the noise floor (1 point on knowledge, 4 on 
 | highest design of a trained rewriter (not a winner) | run 8 `3b_full_len_lr5e-6` | 62.2 | 63.4 | 65-token restatements of the question: design nears the no-rewrite ceiling, knowledge falls below the untrained model; dev gain 0.000 with KL spikes to 14 |
 | the retriever as the reward (not a winner) | run 15 `3b_full_r8b` | 65.4 | 20.4 | the dev reward rose at all six evals while MRMR fell below run 6 on every subset: the training targets (StackExchange accepted answers) are the gap, not the embedder; the policy learned to commit to a short answer |
 | run 3's recipe replayed on Sol (not a winner) | run 16 `3b_len_sol` | 62.4 | 31.3 | the same LoRA recipe and seed on an A100 shortened twice as far (45-token restatements against run 3's 96) and lost the drafted-answer content: knowledge and BM25 below the untrained model, the best dev reward of any length-shaped run; run 3's result is a trajectory, not a recipe |
+| run 3's recipe, second seed on the 5090 (not a winner) | run 17 `3b_len_seed1` | 63.5 | 37.9 | the same card, config and data as run 3 with seed 1: knowledge within noise of untrained, design 19 under run 3, rewrites 63 tokens on knowledge against run 3's 95; with run 16 it puts run 3 as the high draw, not the expected result, of this recipe |
 | first ranking reward (not a winner) | run 13 `3b_full_retr` | 62.8 | 31.7 | the rank score never rose above the question's own in 300 steps, so the length penalty did the steering and the rewrites became term-free templates; a reward is tested offline against MRMR before the next run trains on it |
 
 ## Reward check (Oct 26, 2026): does the reward embedder agree with MRMR?
@@ -90,7 +92,7 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 13 | `3b_full_retr` | Hector (Sol, branch `retrieval-reward`, PR #2) | the retrieval reward: reciprocal rank of the accepted answer among the site's answers under the 0.6B ([retrieval_reward.md](retrieval_reward.md)), run 9's shaping (free zone 200), lr 1e-6; the fix for the reward diverging from MRMR | from the branch clone: `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_retr --set reward.score=retrieval reward.length_free_tokens=200` | done Oct 26, 2026: 8B knowledge 62.8, design 31.7 (job 66597129, 5 h 55 min; eval job 66608395, also scored on the 5090); the dev rank score stayed at 0.52 against the question's 0.58 for the whole run, the length penalty did the steering, rewrites became term-free templates |
 | 15 | `3b_full_r8b` | Hector (Sol) | run 6's recipe with the MRMR retriever itself as the reward embedder (Qwen3-Embedding-8B instead of the 0.6B): removes the proxy-embedder gap that every failed run optimised against; no length penalty; the 8B on a second A100; a fixed pool of 8,000 questions so the targets embed in minutes (a 300-step run sees 600) | `sbatch -G a100:2 -t 7:00:00 scripts/grpo/sol_train.sbatch --run-name 3b_full_r8b --set reward.embedder=Qwen/Qwen3-Embedding-8B reward.batch_size=8 reward.device=cuda:1 reward.targets_cache=artifacts/reward_targets/Qwen3-Embedding-8B.npz data.train_sample=8000` | running since Oct 26, 06:19 (job 66618217; the first attempt, 66617964, got one card on each of two nodes and died at start-up); targets for the 8,256-question pool embedded in 10 min, mean base cos 0.644; the offline reward check favours the 8B (section above); done Oct 26, 2026: 5 h 53 min on two A100s (sg008), scored on the 5090 at 12:53: 8B knowledge 65.4, design 20.4, BM25 knowledge 52.2 (run 6 on the same card 68.0 / 35.7 / 58.6); dev reward -0.079 -> -0.041 at every eval while MRMR fell |
 | 16 | `3b_len_sol` | Hector (Sol) | the professor's ask (Oct 27, 2026): run 3's recipe unchanged on an A100, so the project's best run is reproduced card for card before its recipe is changed again. LoRA r=16 at 2e-5, bf16, AdamW, run 3's length shaping (0.05 from 128 tokens), KL weight 0.008, 300 steps, seed 0: `configs/grpo.yaml` is run 4's file (600 steps, KL 0.02), so those two keys are set back; the three keys added since (`train_sample`, `device`, `targets_cache`) are null and change nothing. Scored on Sol by the eval job and on the 5090, where run 3 was scored | `sbatch scripts/grpo/sol_train.sbatch --config configs/grpo.yaml --run-name 3b_len_sol --set grpo.beta=0.008 grpo.max_steps=300` | done Oct 28, 2026: job 66751909 on sg239, 5 h 48 min (19 min of it embedding the 70k targets), no restarts; scored on the 5090 at 04:51: 8B knowledge 62.4, design 31.3, BM25 knowledge 44.3 (run 3 on the same card 67.1 / 57.3 / 54.8); dev reward -0.083 -> -0.008, run 3's -0.084 -> -0.022; MRMR rewrites 45 tokens on knowledge against run 3's 96 |
-| 17 | `3b_len_seed1` | Hector (5090) | run 16 showed run 3's recipe does not reproduce on an A100; this asks whether run 3 itself was one lucky draw: run 3's recipe on run 3's card, only the seed changed (0 -> 1). Same keys set back as run 16 (`grpo.beta=0.008`, `grpo.max_steps=300`); whisper-server (4 GB) stays resident | `scripts/launch.sh train_3b_len_seed1 uv run python scripts/grpo/02_train.py --run-name 3b_len_seed1 --set grpo.beta=0.008 grpo.max_steps=300 grpo.seed=1` | started Oct 29, 2026 |
+| 17 | `3b_len_seed1` | Hector (5090) | run 16 showed run 3's recipe does not reproduce on an A100; this asks whether run 3 itself was one lucky draw: run 3's recipe on run 3's card, only the seed changed (0 -> 1). Same keys set back as run 16 (`grpo.beta=0.008`, `grpo.max_steps=300`); whisper-server (4 GB) stays resident | `scripts/launch.sh train_3b_len_seed1 uv run python scripts/grpo/02_train.py --run-name 3b_len_seed1 --set grpo.beta=0.008 grpo.max_steps=300 grpo.seed=1` | done Oct 29, 2026: 3 h 34 min on the 5090, no restarts; scored on the 5090 at 09:10: 8B knowledge 63.5, design 37.9, BM25 knowledge 50.8 (run 3: 67.1 / 57.3 / 54.8); dev reward -0.090 -> -0.008, the same final value as run 16 |
 | 14 | `7b_full` | open | the 7B on four A100s, DeepSpeed ZeRO, research account | not written yet | blocked until the 3B full-weight runs score at or above run 3 on MRMR (Hector, Oct 24, 2026) |
 
 ## Sixth run: `3b_full` (Oct 24 to 25, 2026, Sol), the first full-weight run, RQR's recipe without shaping
@@ -190,6 +192,45 @@ knowledge and design together at ~100 tokens. Length was never the mechanism. Th
 drafted-answer content while trimming words; the full model, told to be shorter, drops the answer terms the
 knowledge queries need. Run 6 keeps the full-weight row of the board. The next lever is the reward, not the length:
 run 13 (the retrieval reward, same shaping as this run) pays for the terms that rank the answer, whatever the length.
+
+## Seventeenth run: `3b_len_seed1` (Oct 29, 2026, 5090), run 3's recipe with a second seed on run 3's own card: between runs 16 and 3, closer to 16
+
+Run 16 left one question open: did run 3's recipe fail to reproduce because of the A100, or was run 3 itself a lucky
+draw? This run removes the card from the question. Same 5090, same `configs/grpo.yaml` with `grpo.beta=0.008
+grpo.max_steps=300` set back (byte-identical to run 3's file at 84af5bd apart from the seed), same 70,548 questions
+and cached targets; only `grpo.seed=1` (run 3: 0). 3 h 34 min, no restarts, whisper-server (4 GB) resident throughout
+(peak 24.5 GB of 32). Scored on the 5090 at 09:10, `results/grpo/3b_len_seed1/`.
+
+**The dev curve is run 3's, then run 16's.** Dev reward at steps 50 to 300: -0.090, -0.070, -0.040, -0.028, -0.021,
+**-0.008** (run 3: -0.084, -0.071, -0.044, -0.026, -0.020, -0.023; run 16: ..., -0.019, -0.008). Within 0.006 of run 3
+at every evaluation up to step 250, then the same last step as run 16. Dev rewrite length 229, 232, 115, 103, 100, 79
+tokens (run 3: 341, 283, 165, 81, 74, 101); KL 0.32 at the end (run 16 0.31, run 3 1.7).
+
+**MRMR (8B, replace)** with run 3 / run 16 / untrained alongside:
+
+| | knowledge | theorem | negation | design | traffic |
+|---|---:|---:|---:|---:|---:|
+| run 3 `3b_len` (seed 0, 5090) | **67.1** | 49.4 | 9.8 | **57.3** | 53.3 |
+| run 16 `3b_len_sol` (seed 0, A100) | 62.4 | 48.3 | 9.8 | 31.3 | 52.5 |
+| run 17 `3b_len_seed1` (seed 1, 5090) | 63.5 | 47.9 | 10.1 | 37.9 | 50.8 |
+| untrained 3B | 64.4 | 49.8 | 5.3 | 15.2 | 50.1 |
+
+4B: knowledge 64.1 (run 3 67.4), design 37.0 (52.8). BM25: knowledge 50.8 (run 3 54.8, run 16 44.3, untrained 52.6),
+design 31.0 (24.8). Knowledge is within the 1-point floor of the untrained model; design keeps 23 of the 42 points run 3
+recovered over untrained; negation's gain over untrained (5 points) holds in all three runs.
+
+**Read: run 3 is the high draw.** MRMR rewrites average 63 tokens on knowledge, 72 on design, 52 on traffic (run 3:
+95 / 106 / 67; run 16: 44 / 63 / 47), measured with the policy's tokenizer. On the History query run 17 describes the
+graph line by line (peaks, lows, which line is which) and stops; run 3 describes it and then drafts what the documents
+should discuss ("historical events, political changes, economic conditions"); run 16 states the question in one
+sentence. Of three runs of one recipe, one drafted answer content and two did not, and the one that did is the only
+one above the untrained model on knowledge. With the card held fixed the spread is still 3.6 knowledge points and
+19 design points, so the A100 is not the explanation for run 16; the seed alone moves the result that far.
+
+What changes. Run 3's row stays on the board as what was measured, but the recipe's expected result is nearer
+63-64 / 31-38 than 67 / 57, and a claim that GRPO with this reward beats the untrained 3B on knowledge does not hold
+across seeds. No recipe has yet beaten the untrained model on knowledge on two draws; run 6 (67.7 / 41.5), the other run above
+it, has only one. The dev reward again ranked the runs wrongly: runs 16 and 17 end at -0.008, run 3 at -0.023.
 
 ## Sixteenth run: `3b_len_sol` (Oct 27-28, 2026, Sol), run 3's recipe replayed on an A100: the same reward curve, half the words, and MRMR below untrained
 
