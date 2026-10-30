@@ -48,6 +48,7 @@ This file holds the pipeline, the commands and the headline numbers. The rest li
 - [`docs/results.md`](docs/results.md): every result table in full (all rewriters, all GRPO runs, all three
   retrievers), the paper's reference rows, and the commentary on each table.
 - [`docs/grpo_runs.md`](docs/grpo_runs.md): the four GRPO runs so far, one section each.
+- [`docs/vgpo.md`](docs/vgpo.md): separate TRL and VERL VGPO adapters, compatibility notes, and the ablation matrix.
 - [`docs/sol.md`](docs/sol.md): training the full model on ASU Sol (transfer, config, job script).
 - [`docs/training_set.md`](docs/training_set.md): how the StackExchange build works and its history.
 - [`docs/append_mode.md`](docs/append_mode.md): archived append-mode numbers, kept for data review only.
@@ -65,7 +66,8 @@ scripts/index/   01_download_mrmr, 02_caption_images, 03_embed_corpus, 04_build_
 scripts/rewrite/ 01_prompted_vlm (row 2 baseline), run_prompted_vlm.sh (driver), 02_examples, 03_negation_refusals
 scripts/train/   01_build_stackexchange (training set: questions with images + accepted answer)
 scripts/grpo/    01_caption_train_images, 02_train (configs/grpo.yaml -> runs/grpo/<run>/), 03_eval_policy.sh, 04_report_run
-configs/         index.yaml (pipeline, prompts, paths); grpo.yaml (one training run); grpo_sol.yaml (full fine-tune on Sol)
+scripts/vgpo_trl/ 02_train, 03_eval_policy, Sol train/eval sbatch wrappers
+configs/         index.yaml (pipeline, prompts, paths); GRPO configs plus TRL VGPO configs for desktop and Sol
 scripts/eval/    eval_stage2 (original or rewritten queries), crosscheck_mteb, write_status
 docs/            full results, run notes, Sol, training-set history
 ```
@@ -374,6 +376,10 @@ sbatch scripts/grpo/sol_eval.sbatch 3b_full                            # MRMR ev
 ```
 
 ## Next
+
+- VGPO adaptation: see [`docs/vgpo.md`](docs/vgpo.md). VGPO adds visual-focus-based token and trajectory advantage
+  reweighting on top of a group-relative policy objective. The TRL backend is wired; the separate VERL adapter still
+  needs its actor hidden-state export and MM-RQR reward/data bridge before it can train end to end.
 
 - Run 5: the third run's config (300 steps, beta 0.008) with `reward.score: append`, a reward setting (the reward
   embeds original query + rewrite, so a paraphrase of the query earns nothing); evaluation stays replace. Keep `save_total_limit` high enough to

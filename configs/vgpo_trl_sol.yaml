@@ -1,0 +1,94 @@
+# TRL VGPO on ASU Sol: one 80 GB A100, full fine-tuning at the Sol baseline's learning rate,
+# with run 3's length shaping and KL weight. Submit with scripts/vgpo_trl/sol_train.sbatch.
+#
+# Memory on an 80 GB card (3B policy): fp32 master weights 12 GB + fp32 grads 12 GB + the frozen reference model
+# that the KL term needs (beta > 0; a separate 12 GB fp32 copy under full fine-tuning, whereas the LoRA run reuses the
+# base with adapters off) + vLLM at 0.2 of the card = 16 GB (7.5 GB bf16 weights + KV cache) + activations at batch 2
+# with gradient checkpointing. The first smoke run on Sol (Oct 24, 2026) OOMed at the first optimizer step with 78 GB
+# in use while Adam allocated its 24 GB of states, so the optimizer is Adafactor (factored second moments, no first
+# moment: well under 1 GB of state). If it still OOMs: per_device_train_batch_size 1 with gradient_accumulation_steps
+# 32 and steps_per_generation 32, then a bf16 reference model.
+#
+# Why fp32 weights (not bf16 as on the 5090): a weight update of lr x grad ~ 1e-6 is below bf16's resolution
+# (~4e-3 relative), so a pure-bf16 full fine-tune at 1e-6 would silently not train. bf16 autocast (grpo.bf16)
+# keeps the matmuls fast; the master copy stays fp32. The LoRA on the 5090 is unaffected (PEFT keeps adapters fp32).
+
+run_name: vgpo_trl_sol_full
+
+paths:
+  train_data: data/stackexchange      # rsync'd from the desktop (scripts/grpo/sol_pack.sh); nothing is downloaded on Sol
+  runs_dir: runs/vgpo/trl
+
+policy:
+  model: Qwen/Qwen2.5-VL-3B-Instruct
+  max_pixels: 1003520
+  lora: null                          # Sol: full fine-tuning (every parameter, RQR's setup); grpo.yaml trains a rank-16 LoRA
+
+prompt:
+  task: "Task: retrieve relevant documents that help answer the question."
+
+data:
+  max_images: 4
+  max_train: null
+  max_dev: 256
+  train_sample: null                  # null = train on every question; N = a fixed random sample of N (same on every machine),
+                                      # so a big reward embedder's targets stay cheap (a 300-step run sees 600 questions)
+
+reward:
+  embedder: Qwen/Qwen3-Embedding-0.6B
+  instruction: "Retrieve relevant documents that help answer the question."
+  score: rewrite
+  max_length: 2048
+  batch_size: 32
+  device: null                        # null = the trainer's card; cuda:1 puts the embedder on the second card of a 2-GPU job
+  targets_cache: null                 # null = this run's targets.npz; a path shares targets across runs
+  empty_completion_reward: -1.0
+  # Run 3's length shaping (the fix for design): up to length_penalty is subtracted from a rollout that fills the
+  # 500-token budget, linearly from length_free_tokens. Missing from this file until Oct 24, 2026: the first Sol run
+  # (3b_full, job 66510556) trained without it and its rollouts stayed at the cap.
+  length_penalty: 0.05
+  length_free_tokens: 128
+
+grpo:
+  model_init_kwargs: {dtype: float32}   # Sol: fp32 master weights (see the note above); grpo.yaml uses bfloat16
+  learning_rate: 1.0e-6                 # RQR's rate, which is right for full fine-tuning (too small for a LoRA)
+  optim: adafactor                      # Sol: no Adam states (see the memory note above); the rate is used as given
+  beta: 0.008
+  num_generations: 16
+  max_completion_length: 500
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 16
+  steps_per_generation: 16
+  temperature: 1.0
+  bf16: true
+  gradient_checkpointing: true
+  lr_scheduler_type: constant
+  warmup_steps: 0
+  max_steps: 300
+  logging_steps: 1
+  save_steps: 50
+  save_total_limit: 3                 # Sol: a full-weight checkpoint is 15 GB (fp32 weights, Adafactor state is small), 3 kept
+  eval_strategy: steps
+  eval_steps: 50
+  per_device_eval_batch_size: 16
+  num_generations_eval: 4
+  mask_truncated_completions: false   # run 3: a capped rollout keeps its gradient and carries the strongest "shorter" signal
+  log_completions: true
+  num_completions_to_print: 2
+  report_to: none
+  seed: 0
+  use_vllm: true
+  vllm_mode: colocate
+  vllm_gpu_memory_utilization: 0.2    # Sol: 16 GB of an 80 GB card is plenty for the 3B weights + KV cache
+  vllm_max_model_length: 12288
+  vllm_importance_sampling_correction: true
+  torch_empty_cache_steps: 1
+
+vgpo:
+  use_intra: true
+  use_inter: true
+  use_compensation: true
+  use_gate: true
+  late_start: 0.5
+  compensation_strength: 0.3
+  focus_top_fraction: 0.2

@@ -1,0 +1,14 @@
+# Settings consumed by mmrqr.train.vgpo.verl_backend.VGPOAdvantageMixin.
+# The MM-RQR VERL launcher and actor hook are not yet wired; this is not a standalone
+# replacement for the reference repository's Hydra config.
+run_name: vgpo_verl_full
+vgpo:
+  focus_key: vgpo_focus
+  group_size: 8
+  use_intra: true
+  use_inter: true
+  use_compensation: true
+  use_gate: true
+  late_start: 0.5
+  compensation_strength: 0.3
+  focus_top_fraction: 0.2
