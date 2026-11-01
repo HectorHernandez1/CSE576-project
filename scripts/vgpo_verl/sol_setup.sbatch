@@ -14,6 +14,12 @@ set -euo pipefail
 
 cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")/../..}"
 . scripts/grpo/sol_env.sh
+module load cuda-13.0.1-gcc-12.1.0
+cuda_nvcc=$(command -v nvcc) || { echo "CUDA module did not provide nvcc" >&2; exit 1; }
+export CUDA_HOME="${CUDA_HOME:-$(dirname "$(dirname "$(readlink -f "$cuda_nvcc")")")}"
+export PATH="$CUDA_HOME/bin:$PATH"
+echo "CUDA_HOME=$CUDA_HOME"
+nvcc --version
 
 VERL_ROOT="${MMRQR_VERL_ROOT:-/scratch/$USER/src/VGPO}"
 VERL_ENV="${MMRQR_VERL_ENV:-/scratch/$USER/.venv-vgpo-verl}"
