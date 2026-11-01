@@ -23,7 +23,15 @@ if [[ ! -d "$VERL_ROOT/.git" ]]; then
 fi
 git -C "$VERL_ROOT" rev-parse HEAD | tee "$VERL_ROOT/UPSTREAM_COMMIT.txt"
 
-uv venv --python 3.10 "$VERL_ENV"
+if [[ -x "$VERL_ENV/bin/python" ]]; then
+  echo "Reusing existing VERL environment at $VERL_ENV"
+  "$VERL_ENV/bin/python" -c 'import sys; assert sys.version_info[:2] == (3, 10), sys.version'
+elif [[ -e "$VERL_ENV" ]]; then
+  echo "Existing VERL environment is incomplete: $VERL_ENV (missing bin/python)" >&2
+  exit 1
+else
+  uv venv --python 3.10 "$VERL_ENV"
+fi
 # flash-attn's setup.py imports torch while asking for build requirements, but does not declare torch
 # as a build dependency. Put torch in the target environment first, then build flash-attn without
 # isolation so its setup can see that installation.

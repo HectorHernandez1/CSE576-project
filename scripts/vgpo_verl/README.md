@@ -25,7 +25,9 @@ the resolved commit there, and installs a Python 3.10 environment under
 The setup job installs PyTorch before building `flash-attn` and disables build
 isolation for that package, because its build script imports PyTorch without
 declaring it as a build dependency. If setup fails, inspect
-`logs/sol_vgpo_verl_setup_<jobid>.log` before retrying.
+`logs/sol_vgpo_verl_setup_<jobid>.log` before retrying. A retry reuses the
+existing Python 3.10 environment if it is valid, so a failed dependency install
+can resume without deleting the environment.
 The trainer wrapper prepares `data/vgpo_verl/<run>/` and
 `runs/vgpo/verl/<run>/reward_targets.npz`, then saves VERL checkpoints under
 `runs/vgpo/verl/<run>/checkpoints/`.
