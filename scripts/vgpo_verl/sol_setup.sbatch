@@ -24,6 +24,11 @@ fi
 git -C "$VERL_ROOT" rev-parse HEAD | tee "$VERL_ROOT/UPSTREAM_COMMIT.txt"
 
 uv venv --python 3.10 "$VERL_ENV"
-uv pip install --python "$VERL_ENV/bin/python" -r "$VERL_ROOT/requirements.txt" sentence-transformers
+# flash-attn's setup.py imports torch while asking for build requirements, but does not declare torch
+# as a build dependency. Put torch in the target environment first, then build flash-attn without
+# isolation so its setup can see that installation.
+uv pip install --python "$VERL_ENV/bin/python" torch
+uv pip install --python "$VERL_ENV/bin/python" --no-build-isolation-package flash-attn \
+  -r "$VERL_ROOT/requirements.txt" sentence-transformers
 uv pip install --python "$VERL_ENV/bin/python" -e "$VERL_ROOT"
 echo "Installed paper VGPO/VERL in $VERL_ENV"

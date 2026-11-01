@@ -22,6 +22,10 @@ sbatch scripts/vgpo_verl/sol_train.sbatch
 Setup clones the paper implementation under `/scratch/$USER/src/VGPO`, records
 the resolved commit there, and installs a Python 3.10 environment under
 `/scratch/$USER/.venv-vgpo-verl`. It leaves the shared TRL environment alone.
+The setup job installs PyTorch before building `flash-attn` and disables build
+isolation for that package, because its build script imports PyTorch without
+declaring it as a build dependency. If setup fails, inspect
+`logs/sol_vgpo_verl_setup_<jobid>.log` before retrying.
 The trainer wrapper prepares `data/vgpo_verl/<run>/` and
 `runs/vgpo/verl/<run>/reward_targets.npz`, then saves VERL checkpoints under
 `runs/vgpo/verl/<run>/checkpoints/`.
