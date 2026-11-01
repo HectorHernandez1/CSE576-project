@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # Evaluate a completed TRL VGPO run on Sol. Training paths/results stay under runs/vgpo/trl and results/vgpo/trl.
 #   sbatch scripts/vgpo_trl/sol_eval.sbatch vgpo_trl_sol_full
-set -euo pipefail
-
 #SBATCH --job-name=mmrqr-vgpo-eval
 #SBATCH --partition=public
 #SBATCH --qos=class
@@ -11,6 +9,8 @@ set -euo pipefail
 #SBATCH --mem=64G
 #SBATCH --time=03:00:00
 #SBATCH --output=logs/sol_vgpo_eval_%x_%j.log
+
+set -euo pipefail
 
 cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")/../..}"
 run=${1:?usage: sbatch scripts/vgpo_trl/sol_eval.sbatch <run_name> [subsets...]}
