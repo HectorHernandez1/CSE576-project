@@ -70,8 +70,9 @@ sbatch scripts/vgpo_trl/sol_train.sbatch
 The training wrapper resumes checkpoints, preserves steps 100 and 200 for MRMR selection, and submits the VGPO
 evaluation wrapper after a clean finish. `sol_eval.sbatch` for GRPO does not handle VGPO's separate output path.
 Confirm `artifacts/captions/Qwen2-VL-2B-Instruct/captions.jsonl` includes the StackExchange image hashes; if not,
-run `scripts/grpo/01_caption_train_images.py` in an A100 allocation before the smoke. The VGPO trainer has not been
-GPU-smoked yet, so review the first job log before letting the full run proceed.
+run `scripts/grpo/01_caption_train_images.py` in an A100 allocation before training. The first VGPO smoke and full training run completed on Sol (full job 123063). After three startup failures, the
+corrected evaluation job 206168 completed in 22 minutes and wrote 15 metrics files to
+`results/vgpo/trl/vgpo_trl_sol_full/` (five subsets x 4B, 8B, and BM25). The results directory is synced into this checkout; checkpoints remain separately under `runs/vgpo/trl/`.
 
 `configs/grpo_sol.yaml` is run 3's recipe (length penalty 0.05 from 128 tokens, truncated rollouts unmasked, KL weight
 0.008) and differs from `grpo.yaml` in the places marked "Sol:" in the file: `policy.lora: null`

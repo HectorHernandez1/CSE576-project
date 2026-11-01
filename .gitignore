@@ -31,3 +31,6 @@ __pycache__/
 
 # Downloaded papers stay local; the index Research_papers/README.md has the links
 Research_papers/*.pdf
+
+# Downloaded VGPO checkpoints and tensor weights
+/vgpo/

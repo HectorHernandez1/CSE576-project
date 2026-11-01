@@ -45,9 +45,9 @@ to the facts, numbers and papers it needs.
 
 This file holds the pipeline, the commands and the headline numbers. The rest lives next to it:
 
-- [`docs/results.md`](docs/results.md): every result table in full (all rewriters, all GRPO runs, all three
+- [`docs/results.md`](docs/results.md): every result table in full (all rewriters, GRPO and VGPO runs, all three
   retrievers), the paper's reference rows, and the commentary on each table.
-- [`docs/grpo_runs.md`](docs/grpo_runs.md): the four GRPO runs so far, one section each.
+- [`docs/grpo_runs.md`](docs/grpo_runs.md): the GRPO run history and the VGPO matched-run comparison.
 - [`docs/vgpo.md`](docs/vgpo.md): separate TRL and VERL VGPO adapters, compatibility notes, and the ablation matrix.
 - [`docs/sol.md`](docs/sol.md): training the full model on ASU Sol (transfer, config, job script).
 - [`docs/training_set.md`](docs/training_set.md): how the StackExchange build works and its history.
@@ -67,6 +67,7 @@ scripts/rewrite/ 01_prompted_vlm (row 2 baseline), run_prompted_vlm.sh (driver),
 scripts/train/   01_build_stackexchange (training set: questions with images + accepted answer)
 scripts/grpo/    01_caption_train_images, 02_train (configs/grpo.yaml -> runs/grpo/<run>/), 03_eval_policy.sh, 04_report_run
 scripts/vgpo_trl/ 02_train, 03_eval_policy, Sol train/eval sbatch wrappers
+scripts/vgpo_verl/ MM-RQR data/reward bridge and separate Sol setup/train wrappers for the paper's VERL fork
 configs/         index.yaml (pipeline, prompts, paths); GRPO configs plus TRL VGPO configs for desktop and Sol
 scripts/eval/    eval_stage2 (original or rewritten queries), crosscheck_mteb, write_status
 docs/            full results, run notes, Sol, training-set history
@@ -160,14 +161,16 @@ documents and leaves the 25,230 distractors uncaptioned; captioning everything i
 MM-RQR. Re-running knowledge the official way reproduces the paper (69.3 vs 70.4 macro mean). Details in
 [`docs/results.md`](docs/results.md).
 
-## Results: query rewriting (prompted VLMs and the GRPO policy)
+## Results: query rewriting (prompted VLMs, GRPO and VGPO)
 
 The paper's test-time-scaling baseline: a VLM is prompted with the query images + text to write a reasoning trace
 (BRIGHT's three steps: identify the problem, reason about the relevant documents, draft an answer; see `rewrite:` in
 `configs/index.yaml`), which replaces the original query as the search query, the paper's setting. The GRPO row is
 the merged policy of the best training run so far, scored with the same pipeline. (An append mode, the trace added
 to the original query instead of replacing it, exists in `mmrqr/rewrite/rewrites.py` but is not reported; see
-"Next".)
+"Next".) VGPO run `vgpo_trl_sol_full` completed training on Sol (job 123063) using the same full-fine-tuning
+recipe as GRPO `3b_full_len`, with visual-focus advantage weighting as the method change. Evaluation job 206168
+completed successfully on Nov 1; its 15 metrics files are now synced here.
 
 ```bash
 uv run python scripts/rewrite/01_prompted_vlm.py --model Qwen/Qwen2-VL-2B-Instruct --subset knowledge theorem negation design traffic
@@ -187,6 +190,7 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_len (replace) | 67.4 / 92.0 | 43.6 / 80.0 | 7.2 / 49.0 | 52.8 / 96.6 | 47.0 / 84.3 |
 | GRPO 3b_full (replace) | 67.4 / 92.1 | 44.7 / 81.2 | 5.1 / 41.5 | 42.7 / 94.3 | 44.4 / 89.6 |
 | GRPO 3b_full_len (replace) | 65.2 / 90.5 | 43.3 / 77.6 | 5.2 / 40.0 | 42.1 / 89.8 | 46.0 / 86.5 |
+| VGPO TRL vgpo_trl_sol_full (replace) | 56.9 / 85.0 | 41.9 / 77.5 | 4.9 / 34.5 | 23.1 / 60.2 | 47.3 / 90.0 |
 | GRPO 3b_full_len_lr5e-6 (replace) | 61.5 / 88.7 | 43.4 / 77.3 | 6.4 / 51.5 | 62.2 / 100.0 | 42.4 / 86.6 |
 | GRPO 3b_full_len200 (replace) | 65.1 / 89.4 | 43.7 / 79.9 | 5.6 / 40.5 | 48.4 / 95.5 | 43.3 / 84.4 |
 | GRPO 3b_full_retr (replace) | 63.1 / 90.7 | 43.7 / 78.5 | 4.5 / 38.5 | 28.1 / 72.7 | 46.8 / 87.2 |
@@ -199,6 +203,7 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_len (replace) | 54.8 / 82.6 | 29.6 / 62.8 | 8.8 / 43.5 | 24.8 / 85.2 | 37.1 / 76.8 |
 | GRPO 3b_full (replace) | 58.6 / 84.9 | 28.9 / 63.6 | 5.8 / 31.5 | 26.6 / 83.0 | 31.4 / 74.5 |
 | GRPO 3b_full_len (replace) | 52.1 / 79.6 | 31.0 / 61.7 | 5.4 / 32.5 | 25.2 / 69.3 | 33.7 / 75.7 |
+| VGPO TRL vgpo_trl_sol_full (replace) | 40.8 / 66.6 | 26.4 / 56.6 | 5.6 / 28.0 | 18.2 / 33.0 | 35.1 / 73.0 |
 | GRPO 3b_full_len_lr5e-6 (replace) | 45.9 / 74.0 | 25.2 / 55.0 | 6.4 / 43.0 | 47.7 / 97.7 | 34.7 / 79.3 |
 | GRPO 3b_full_len200 (replace) | 53.0 / 81.0 | 32.7 / 64.1 | 4.9 / 31.0 | 46.4 / 87.5 | 34.2 / 75.4 |
 | GRPO 3b_full_retr (replace) | 51.5 / 79.1 | 31.8 / 64.8 | 5.5 / 31.0 | 19.5 / 50.0 | 38.6 / 79.0 |
@@ -210,6 +215,7 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_len (replace) | 67.1 / 93.2 | 49.4 / 84.7 | 9.8 / 50.5 | 57.3 / 96.6 | 53.3 / 88.1 |
 | GRPO 3b_full (replace) | 67.7 / 92.7 | 48.5 / 85.1 | 7.0 / 44.0 | 41.5 / 93.2 | 48.7 / 89.4 |
 | GRPO 3b_full_len (replace) | 65.2 / 92.0 | 47.6 / 82.6 | 9.6 / 43.0 | 44.6 / 93.2 | 48.7 / 87.7 |
+| VGPO TRL vgpo_trl_sol_full (replace) | 58.4 / 87.0 | 46.4 / 82.5 | 7.0 / 35.5 | 25.0 / 73.9 | 52.8 / 89.3 |
 | GRPO 3b_full_len_lr5e-6 (replace) | 62.2 / 89.9 | 47.7 / 83.9 | 8.9 / 51.5 | 63.4 / 100.0 | 50.0 / 88.1 |
 | GRPO 3b_full_len200 (replace) | 64.7 / 90.8 | 48.6 / 83.9 | 8.1 / 44.0 | 52.0 / 92.0 | 45.9 / 84.8 |
 | GRPO 3b_full_retr (replace) | 62.8 / 91.0 | 47.6 / 82.5 | 8.0 / 43.0 | 31.7 / 75.0 | 51.4 / 90.5 |
@@ -220,7 +226,12 @@ paper's finding; the untrained 7B beats the original query on knowledge, theorem
 every untrained rewriter because the rewrites drop the query's exact dimensions, and negation needs a contradicting
 caption, not a reasoning trace. The trained 3B (`3b_len`, 300 GRPO steps with a length penalty) is the first
 rewriter that keeps design (57.3 under 8B against 15.2 untrained) and beats the untrained 3B on knowledge under every
-retriever. Noise floor: about 1 point on knowledge, theorem and negation, 4 on design and traffic. The 2B rows, the
+retriever. The completed VGPO run is the first same-recipe comparison to full-weight GRPO. Its scores are below the matched
+GRPO run on all five subsets with the 8B retriever: knowledge 58.4 vs 65.2, theorem 46.4 vs 47.6, negation
+7.0 vs 9.6, design 25.0 vs 44.6, and traffic 52.8 vs 48.7. The traffic result is higher; the design gap is much
+larger than the observed 4-point noise floor. These are single runs, so treat this as a negative result for this
+VGPO configuration, not a general conclusion about VGPO. Noise floor: about 1 point on knowledge,
+theorem and negation, 4 on design and traffic. The 2B rows, the
 other GRPO runs, the paper's reference rows and the dated commentary are in [`docs/results.md`](docs/results.md);
 helped and hurt examples are in `results/rewrites/examples.md`.
 
@@ -351,6 +362,7 @@ smaller than the noise floor is not a result.
 | 15 `3b_full_r8b` (Sol, scored on the 5090) | run 6 plus the 8B retriever as the reward embedder | -0.041 (8B scale) | 65.4 | 20.4 |
 | 16 `3b_len_sol` (Sol, scored on the 5090) | run 3's recipe unchanged on an A100: the reproduction | **-0.008** | 62.4 | 31.3 |
 | 17 `3b_len_seed1` | run 3's recipe on run 3's card, seed 1 instead of 0 | -0.008 | 63.5 | 37.9 |
+| 18 `vgpo_trl_sol_full` | run 7's Sol recipe with VGPO visual-focus advantage weighting | | 58.4 | 25.0 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation; knowledge and design are MRMR nDCG@10 (x100) under the 8B
@@ -363,7 +375,7 @@ run is read in [`docs/grpo_runs.md`](docs/grpo_runs.md); every run's MRMR rows a
 
 Sol trains all the weights of the 3B (no LoRA, fp32 master weights, `configs/grpo_sol.yaml`) and scores the result
 on MRMR there. One shared data copy in Hector's scratch, downloaded on Sol except the training set, which the laptop
-streams from the desktop. Nothing has run there yet (Oct 23, 2026). The first session, step by step, the cluster
+streams from the desktop. GRPO runs and the first TRL VGPO run have now trained there. The first session, step by step, the cluster
 facts and the memory budget are in [`docs/sol.md`](docs/sol.md); the five-person workflow in
 [`docs/team.md`](docs/team.md); the run queue in [`docs/grpo_runs.md`](docs/grpo_runs.md).
 
@@ -378,8 +390,8 @@ sbatch scripts/grpo/sol_eval.sbatch 3b_full                            # MRMR ev
 ## Next
 
 - VGPO adaptation: see [`docs/vgpo.md`](docs/vgpo.md). VGPO adds visual-focus-based token and trajectory advantage
-  reweighting on top of a group-relative policy objective. The TRL backend is wired; the separate VERL adapter still
-  needs its actor hidden-state export and MM-RQR reward/data bridge before it can train end to end.
+  reweighting on top of a group-relative policy objective. The first TRL Sol training and MRMR evaluation are complete; this run is below matched GRPO on four of five
+  subsets under the 8B retriever. The separate VERL path remains experimental and needs an end-to-end Sol smoke.
 
 - Run 5: the third run's config (300 steps, beta 0.008) with `reward.score: append`, a reward setting (the reward
   embeds original query + rewrite, so a paraphrase of the query earns nothing); evaluation stays replace. Keep `save_total_limit` high enough to

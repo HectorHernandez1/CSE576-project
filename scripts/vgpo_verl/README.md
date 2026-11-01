@@ -1,20 +1,36 @@
-# VERL backend integration
+# VERL VGPO on Sol
 
-This backend is intentionally separate from the TRL entry point. Its framework-neutral VGPO formulas live in
-`mmrqr/train/vgpo/advantages.py`; `verl_backend.py` provides the DataProto shaping adapter and trainer mixin.
+The framework adapter in `mmrqr/train/vgpo/verl_backend.py` and the hook in
+`actor_hook.py` are the integration points for stock VERL. Stock workers do not
+return the hidden states VGPO needs, so that adapter alone is not a runnable
+trainer.
 
-For the selected VERL release, make its actor log-probability forward request `output_hidden_states=True`, then call
-`attach_visual_focus` from `actor_hook.py` with the full sequence IDs, response mask and model's image placeholder
-token ID. Preserve both added fields (`vgpo_focus`, `vgpo_has_visual`) when returning the DataProto to the driver.
-Register a trainer class with the mixin before the version's normal `RayPPOTrainer`, so `_fit_compute_advantage`
-first computes standard outcome advantages and the mixin applies VGPO before the actor update.
+The end-to-end Sol route uses the paper authors' modified VERL/EasyR1 checkout.
+Its actor already calculates visual focus and applies VGPO. This directory adds
+the MM-RQR parquet conversion, embedding-gain reward bridge, and Sol launchers.
 
-The hook must run on the same causal sequence whose response tokens are scored. It uses the hidden state immediately
-before each response token to match next-token log-probability alignment. Add the VGPO metrics returned by the mixin
-to that VERL version's metric collector. If model/response positions are not aligned or the focus field is absent,
-training should fail instead of silently using plain GRPO.
+From the repo root on Sol:
 
-`configs/vgpo_verl_adapter.yaml` contains the paper defaults. To compare backends, use the same prompt, MM-RQR
-StackExchange split, embedding reward, model, LoRA/full-tune choice, rollout group size, optimizer, seed and checkpoint
-selection as `configs/vgpo_trl.yaml`. The complete launcher still needs a VERL-compatible StackExchange converter and
-an embedding-reward bridge; those are not part of the upstream VGPO code.
+```bash
+sbatch scripts/vgpo_verl/sol_setup.sbatch
+# Wait for setup to finish successfully.
+sbatch scripts/vgpo_verl/sol_train.sbatch --smoke
+# Inspect logs/sol_vgpo_verl_*.log; run full only after the smoke succeeds.
+sbatch scripts/vgpo_verl/sol_train.sbatch
+```
+
+Setup clones the paper implementation under `/scratch/$USER/src/VGPO`, records
+the resolved commit there, and installs a Python 3.10 environment under
+`/scratch/$USER/.venv-vgpo-verl`. It leaves the shared TRL environment alone.
+The trainer wrapper prepares `data/vgpo_verl/<run>/` and
+`runs/vgpo/verl/<run>/reward_targets.npz`, then saves VERL checkpoints under
+`runs/vgpo/verl/<run>/checkpoints/`.
+
+Use `--set key=value` for method ablations, for example:
+
+```bash
+sbatch scripts/vgpo_verl/sol_train.sbatch --run-name vgpo_verl_no_intra --set algorithm.use_intra_trajectory_reweighting=false
+```
+
+This route has not yet been smoke-tested on Sol. Verify its actor-side visual-focus
+metrics and an optimizer step in the smoke log before starting a full run.

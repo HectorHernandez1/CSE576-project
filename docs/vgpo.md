@@ -60,17 +60,18 @@ scripts/launch.sh vgpo_trl_full uv run python scripts/vgpo_trl/02_train.py
 bash scripts/vgpo_trl/03_eval_policy.sh vgpo_trl_full
 ```
 
-The separate VERL adapter is [`mmrqr/train/vgpo/verl_backend.py`](../mmrqr/train/vgpo/verl_backend.py), with
-adapter settings in `configs/vgpo_verl_adapter.yaml`. It shapes VERL's existing outcome advantages after the GRPO
-advantage pass via `VGPOAdvantageMixin`. The hook in [`scripts/vgpo_verl/actor_hook.py`](../scripts/vgpo_verl/actor_hook.py)
-must be called from VERL's actor log-probability forward path, then return the extra fields to the driver. The
-actor/rollout worker must attach `DataProto.batch["vgpo_focus"]` aligned to each response token
-and may attach `DataProto.batch["vgpo_has_visual"]` to distinguish a visually conditioned rollout whose focus scores
-are all zero from a text-only rollout. Vanilla VERL does not export those hidden-state
-features, and its training data/reward interface differs from MM-RQR; therefore the adapter fails if the focus
-tensor is missing. This file is the backend integration point, not yet a standalone launcher or a fully wired
-MM-RQR VERL run. The paper's public code uses a modified VERL/EasyR1 stack, so this backend needs that actor hook
-plus an MM-RQR data/reward bridge before it can train end to end.
+The framework adapter is [`mmrqr/train/vgpo/verl_backend.py`](../mmrqr/train/vgpo/verl_backend.py), with
+settings in `configs/vgpo_verl_adapter.yaml`. It shapes VERL's outcome advantages after the GRPO advantage pass
+via `VGPOAdvantageMixin`. For stock VERL, the hook in [`scripts/vgpo_verl/actor_hook.py`](../scripts/vgpo_verl/actor_hook.py)
+must run during the actor log-probability forward and carry `vgpo_focus` back in the `DataProto`; stock workers do
+not provide those hidden-state features.
+
+The Sol launcher uses the paper authors' modified VERL/EasyR1 implementation, whose actor already computes visual
+focus and applies VGPO during its update. The MM-RQR parquet converter and embedding-reward bridge are
+[`scripts/vgpo_verl/prepare_data.py`](../scripts/vgpo_verl/prepare_data.py) and
+[`scripts/vgpo_verl/mmrqr_reward.py`](../scripts/vgpo_verl/mmrqr_reward.py). The fork is installed in a separate
+per-user Sol environment; the shared TRL environment is not modified. This keeps the paper's actor hook together
+with its trainer and connects it to MM-RQR's data and reward.
 
 ## Ablation matrix
 
@@ -115,21 +116,52 @@ strength, MRMR nDCG@10 and Recall@100 for all five subsets. Score every 100th ch
 alone has selected worse retrieval checkpoints in prior runs. Keep the no-image rollout fraction visible; those
 rows use neutral VGPO multipliers.
 
-## Current status and limits
+## First Sol result and current limits
 
-The TRL route is wired but has not been run on the GPU. It computes hidden states in additional no-gradient,
-single-example forwards, then applies group-level VGPO shaping before TRL splits the rollout batch into training
-microbatches. The `[batch, completion_tokens]` advantages then use TRL 1.14.1's token-level clipped loss. This adds
-compute; first run the smoke command on the supported GPU environment and fix any Transformers/TRL multimodal API
-mismatch before a full run.
+The TRL route has now completed its first full training run on Sol: `vgpo_trl_sol_full`, Slurm job 123063, using
+the 300-step full-fine-tune Sol config. Its matched GRPO control is run 7, `3b_full_len`; both use the same 3B
+policy, data/reward recipe, length shaping, KL coefficient, optimizer, and training budget. The intended method
+change is the VGPO visual-focus modulation of token and trajectory advantages. The run produced completion parquet
+shards, which document rollouts but are not retrieval metrics.
+
+| method | run | 8B knowledge nDCG@10 | 8B design nDCG@10 | 4B / BM25 |
+|---|---|---:|---:|---|
+| GRPO | `3b_full_len` | 65.2 | 44.6 | see [`results.md`](results.md) |
+| VGPO (TRL) | `vgpo_trl_sol_full` | 58.4 | 25.0 | see [`results.md`](results.md) |
+
+The initial evaluation attempts (jobs 203510, 204644, and 205763) failed before GPU allocation. After the wrapper
+was corrected on Sol, evaluation job 206168 completed successfully in 22 minutes. Its 15 metrics files (five
+subsets, each scored by Qwen3-Embedding-4B, Qwen3-Embedding-8B, and BM25) are synced under
+`results/vgpo/trl/vgpo_trl_sol_full/`. On the primary 8B comparison, VGPO is lower than matched GRPO on four
+subsets and higher on traffic; the 19.6-point design gap is larger than the observed 4-point noise floor. This is
+evidence against this single VGPO configuration, not a broad conclusion about the method. The rollout diagnostics
+(no-image fraction, mean focus, intra/inter multiplier strengths) still need separate reporting.
 
 For Sol, `configs/vgpo_trl_sol.yaml` matches the existing full-fine-tune Sol recipe, and
 `scripts/vgpo_trl/sol_train.sbatch` / `sol_eval.sbatch` keep checkpoints, models and results under their VGPO paths.
-After the files are committed and pulled into the Sol clone, run `scripts/grpo/sol_check.sh`, verify the training
-image captions exist in the shared cache, then submit the smoke with `sbatch scripts/vgpo_trl/sol_train.sbatch
---smoke`. Inspect `logs/sol_vgpo_<job>_<id>.log`; only after it succeeds submit
-`sbatch scripts/vgpo_trl/sol_train.sbatch`. A clean full run submits the VGPO evaluation wrapper automatically.
+The first Sol smoke and full run have completed. A clean full run submits the VGPO evaluation wrapper automatically.
+Before a manual resubmission, update the Sol clone with the current `sol_eval.sbatch`: Slurm requires all `#SBATCH`
+directives before the first executable line. Then submit `sbatch scripts/vgpo_trl/sol_eval.sbatch vgpo_trl_sol_full`
+and check the `logs/sol_vgpo_eval_*` log.
 
-The VERL DataProto adapter and shared formulas exist, but a runnable VERL route still needs the actor hidden-state
-export, MM-RQR dataset conversion, reward bridge, and the class/config wiring for the selected VERL version. Don't
-count a run as VERL VGPO until the actor actually supplies visual focus and the VGPO metrics appear in its logs.
+The VERL Sol route has a separate one-time setup job and trainer wrapper:
+
+```bash
+sbatch scripts/vgpo_verl/sol_setup.sbatch
+sbatch scripts/vgpo_verl/sol_train.sbatch --smoke
+# Inspect the smoke log; only then start the full run.
+sbatch scripts/vgpo_verl/sol_train.sbatch
+```
+
+The wrapper prepares MM-RQR parquet data and reward-target embeddings with the shared project environment, then
+invokes the paper fork in the separate environment. Checkpoints and reward targets stay under
+`runs/vgpo/verl/<run>/`. The launcher has not yet been smoke-tested; count it as an end-to-end VERL run only after
+the smoke log shows actor-side visual-focus metrics and a completed optimizer step. Setup records the resolved
+upstream fork commit in its per-user checkout.
+
+The wrapper accepts config overrides for ablations, for example:
+
+```bash
+sbatch scripts/vgpo_verl/sol_train.sbatch --run-name vgpo_verl_no_intra --set algorithm.use_intra_trajectory_reweighting=false
+sbatch scripts/vgpo_verl/sol_train.sbatch --run-name vgpo_verl_no_comp --set algorithm.use_visual_compensation=false algorithm.use_gated_visual_compensation=false
+```

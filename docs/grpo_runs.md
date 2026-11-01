@@ -94,7 +94,7 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 16 | `3b_len_sol` | Hector (Sol) | the professor's ask (Oct 27, 2026): run 3's recipe unchanged on an A100, so the project's best run is reproduced card for card before its recipe is changed again. LoRA r=16 at 2e-5, bf16, AdamW, run 3's length shaping (0.05 from 128 tokens), KL weight 0.008, 300 steps, seed 0: `configs/grpo.yaml` is run 4's file (600 steps, KL 0.02), so those two keys are set back; the three keys added since (`train_sample`, `device`, `targets_cache`) are null and change nothing. Scored on Sol by the eval job and on the 5090, where run 3 was scored | `sbatch scripts/grpo/sol_train.sbatch --config configs/grpo.yaml --run-name 3b_len_sol --set grpo.beta=0.008 grpo.max_steps=300` | done Oct 28, 2026: job 66751909 on sg239, 5 h 48 min (19 min of it embedding the 70k targets), no restarts; scored on the 5090 at 04:51: 8B knowledge 62.4, design 31.3, BM25 knowledge 44.3 (run 3 on the same card 67.1 / 57.3 / 54.8); dev reward -0.083 -> -0.008, run 3's -0.084 -> -0.022; MRMR rewrites 45 tokens on knowledge against run 3's 96 |
 | 17 | `3b_len_seed1` | Hector (5090) | run 16 showed run 3's recipe does not reproduce on an A100; this asks whether run 3 itself was one lucky draw: run 3's recipe on run 3's card, only the seed changed (0 -> 1). Same keys set back as run 16 (`grpo.beta=0.008`, `grpo.max_steps=300`); whisper-server (4 GB) stays resident | `scripts/launch.sh train_3b_len_seed1 uv run python scripts/grpo/02_train.py --run-name 3b_len_seed1 --set grpo.beta=0.008 grpo.max_steps=300 grpo.seed=1` | done Oct 29, 2026: 3 h 34 min on the 5090, no restarts; scored on the 5090 at 09:10: 8B knowledge 63.5, design 37.9, BM25 knowledge 50.8 (run 3: 67.1 / 57.3 / 54.8); dev reward -0.090 -> -0.008, the same final value as run 16 |
 | 14 | `7b_full` | open | the 7B on four A100s, DeepSpeed ZeRO, research account | not written yet | blocked until the 3B full-weight runs score at or above run 3 on MRMR (Hector, Oct 24, 2026) |
-| 18 | `vgpo_trl_sol_full` | hjuvale (Sol, `vgpo-policy`) | Main TRL VGPO run on Sol; test whether visual-focus advantage shaping improves retrieval rewrites against the full-weight GRPO baseline | `sbatch scripts/vgpo_trl/sol_train.sbatch` | claimed |
+| 18 | `vgpo_trl_sol_full` | hjuvale (Sol, `vgpo-policy`) | Main TRL VGPO run on Sol; test whether visual-focus advantage shaping improves retrieval rewrites against the full-weight GRPO baseline | `sbatch scripts/vgpo_trl/sol_train.sbatch` | training complete Oct 31 (job 123063); MRMR evaluation complete Nov 1 (job 206168), results synced |
 
 ## Sixth run: `3b_full` (Oct 24 to 25, 2026, Sol), the first full-weight run, RQR's recipe without shaping
 
@@ -232,6 +232,7 @@ What changes. Run 3's row stays on the board as what was measured, but the recip
 63-64 / 31-38 than 67 / 57, and a claim that GRPO with this reward beats the untrained 3B on knowledge does not hold
 across seeds. No recipe has yet beaten the untrained model on knowledge on two draws; run 6 (67.7 / 41.5), the other run above
 it, has only one. The dev reward again ranked the runs wrongly: runs 16 and 17 end at -0.008, run 3 at -0.023.
+
 
 ## Sixteenth run: `3b_len_sol` (Oct 27-28, 2026, Sol), run 3's recipe replayed on an A100: the same reward curve, half the words, and MRMR below untrained
 
@@ -445,3 +446,24 @@ retrieval rather than embedding proximity (the append-scored reward, or a retrie
 StackExchange answer pool), and that MRMR, not the dev reward, has to pick the checkpoint. The beta change by
 itself cannot be separated from the extra steps here: only the step-500, 550 and 600 checkpoints were kept
 (`save_total_limit: 3`), so the step-300 policy of this run was never scored on MRMR.
+
+## Run 18: `vgpo_trl_sol_full` (Oct 31, 2026, Sol), first TRL VGPO run
+
+The 300-step Sol full-fine-tune configuration completed under Slurm job 123063, as reported by the run owner. It
+uses the Qwen2.5-VL-3B policy, fp32 master weights, Adafactor, learning rate 1e-6, KL coefficient 0.008, the
+Qwen3-Embedding-0.6B rewrite-gain reward, and the same length shaping as GRPO run 7 (`3b_full_len`). VGPO adds
+intra- and inter-trajectory visual-focus advantage weighting with gated late-tail compensation. This is the
+intended controlled comparison: the reward and retrieval evaluation stay fixed while the advantage treatment
+changes.
+
+| method | run | train status | 8B knowledge nDCG@10 | 8B design nDCG@10 |
+|---|---|---|---:|---:|
+| GRPO | `3b_full_len` | complete | 65.2 | 44.6 |
+| VGPO (TRL) | `vgpo_trl_sol_full` | training and evaluation complete (eval job 206168) | 58.4 | 25.0 |
+
+The evaluation completed as Slurm job 206168 and produced 15 metrics files (five subsets x three retrievers).
+Under the 8B retriever, VGPO is lower than matched GRPO on knowledge (58.4 vs 65.2), theorem (46.4 vs 47.6),
+negation (7.0 vs 9.6), and design (25.0 vs 44.6), but higher on traffic (52.8 vs 48.7). The design difference
+exceeds the observed 4-point noise floor; the other subset differences should be interpreted against their smaller
+noise floors. Since this is one training seed, call it a negative result for this run/configuration rather than a
+general verdict on VGPO. Full nDCG@10 and Recall@100 are in `docs/results.md` and `results/vgpo/trl/vgpo_trl_sol_full/`.
