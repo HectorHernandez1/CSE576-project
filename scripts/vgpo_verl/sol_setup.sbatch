@@ -15,6 +15,16 @@ set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")/../..}"
 . scripts/grpo/sol_env.sh
 module load cuda-13.0.1-gcc-12.1.0
+module load gcc/12.5.0
+export CC="$(command -v gcc)"
+export CXX="$(command -v g++)"
+export CUDAHOSTCXX="$CXX"
+export NVCC_PREPEND_FLAGS="${NVCC_PREPEND_FLAGS:+$NVCC_PREPEND_FLAGS }-ccbin=$CC"
+export MAX_JOBS=2
+export NVCC_THREADS=2
+echo "CC=$CC CXX=$CXX MAX_JOBS=$MAX_JOBS"
+"$CC" --version
+"$CXX" --version
 cuda_nvcc=$(command -v nvcc) || { echo "CUDA module did not provide nvcc" >&2; exit 1; }
 export CUDA_HOME="${CUDA_HOME:-$(dirname "$(dirname "$(readlink -f "$cuda_nvcc")")")}"
 export PATH="$CUDA_HOME/bin:$PATH"
