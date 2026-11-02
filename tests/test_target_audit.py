@@ -143,4 +143,4 @@ def test_summary_and_markdown_keep_groups_separate():
     assert summary["stackexchange"]["pairs"] == 1
     assert summary["mrmr/knowledge"]["metrics"]["target_words"]["median"] == 5
     assert "| stackexchange |" in markdown
-    assert "| mmr/knowledge |" in markdown
+    assert "| mrmr/knowledge |" in markdown
