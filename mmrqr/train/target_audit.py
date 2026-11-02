@@ -5,9 +5,21 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Iterable
+from dataclasses import dataclass
 
 TOKEN_RE = re.compile(r"\b[\w]+(?:[.-][\w]+)*\b", re.UNICODE)
 NUMBER_RE = re.compile(r"(?<!\w)[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?!\w)")
+
+
+@dataclass(frozen=True)
+class TargetPair:
+    """One query and the document-like target that should be retrieved for it."""
+
+    pair_id: str
+    dataset: str
+    query: str
+    target: str
+    subset: str | None = None
 
 
 def tokenize(text: str) -> list[str]:
@@ -48,6 +60,24 @@ def number_retention(query: str, target: str) -> float | None:
         return None
     target_numbers = set(extract_numbers(target))
     return len(query_numbers & target_numbers) / len(query_numbers)
+
+
+def pair_metrics(pair: TargetPair) -> dict[str, str | int | float | None]:
+    """Alignment measurements for one query-target pair."""
+    query_words = word_count(pair.query)
+    target_words = word_count(pair.target)
+
+    return {
+        "id": pair.pair_id,
+        "dataset": pair.dataset,
+        "subset": pair.subset,
+        "query_words": query_words,
+        "target_words": target_words,
+        "target_query_length_ratio": target_words / query_words if query_words else None,
+        "jaccard": jaccard_similarity(pair.query, pair.target),
+        "query_token_retention": query_token_retention(pair.query, pair.target),
+        "number_retention": number_retention(pair.query, pair.target),
+    }
 
 
 def percentile(values: list[float], fraction: float) -> float:

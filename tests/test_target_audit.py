@@ -1,9 +1,11 @@
 import pytest
 
 from mmrqr.train.target_audit import (
+    TargetPair,
     extract_numbers,
     jaccard_similarity,
     number_retention,
+    pair_metrics,
     query_token_retention,
     summarize,
     tokenize,
@@ -43,3 +45,24 @@ def test_summarize():
     assert result["median"] == 3
     assert result["p10"] == pytest.approx(1.4)
     assert result["p90"] == pytest.approx(4.6)
+
+
+def test_pair_metrics():
+    pair = TargetPair(
+        pair_id="example-1",
+        dataset="test",
+        subset="knowledge",
+        query="red car voltage",
+        target="the red car uses 12 volts",
+    )
+
+    result = pair_metrics(pair)
+
+    assert result["id"] == "example-1"
+    assert result["dataset"] == "test"
+    assert result["subset"] == "knowledge"
+    assert result["query_words"] == 3
+    assert result["target_words"] == 6
+    assert result["target_query_length_ratio"] == 2
+    assert result["query_token_retention"] == pytest.approx(2 / 3)
+    assert result["number_retention"] is None
