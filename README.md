@@ -168,9 +168,8 @@ The paper's test-time-scaling baseline: a VLM is prompted with the query images 
 `configs/index.yaml`), which replaces the original query as the search query, the paper's setting. The GRPO row is
 the merged policy of the best training run so far, scored with the same pipeline. (An append mode, the trace added
 to the original query instead of replacing it, exists in `mmrqr/rewrite/rewrites.py` but is not reported; see
-"Next".) VGPO run `vgpo_trl_sol_full` completed training on Sol (job 123063) using the same full-fine-tuning
-recipe as GRPO `3b_full_len`, with visual-focus advantage weighting as the method change. Evaluation job 206168
-completed successfully on Nov 1; its 15 metrics files are now synced here.
+"Next".) The VGPO row is run 18 (`vgpo_trl_sol_full`, Haamid): run 7's full-weight recipe with VGPO's visual-focus
+advantage weighting, see [`docs/vgpo.md`](docs/vgpo.md).
 
 ```bash
 uv run python scripts/rewrite/01_prompted_vlm.py --model Qwen/Qwen2-VL-2B-Instruct --subset knowledge theorem negation design traffic
@@ -226,12 +225,9 @@ paper's finding; the untrained 7B beats the original query on knowledge, theorem
 every untrained rewriter because the rewrites drop the query's exact dimensions, and negation needs a contradicting
 caption, not a reasoning trace. The trained 3B (`3b_len`, 300 GRPO steps with a length penalty) is the first
 rewriter that keeps design (57.3 under 8B against 15.2 untrained) and beats the untrained 3B on knowledge under every
-retriever. The completed VGPO run is the first same-recipe comparison to full-weight GRPO. Its scores are below the matched
-GRPO run on all five subsets with the 8B retriever: knowledge 58.4 vs 65.2, theorem 46.4 vs 47.6, negation
-7.0 vs 9.6, design 25.0 vs 44.6, and traffic 52.8 vs 48.7. The traffic result is higher; the design gap is much
-larger than the observed 4-point noise floor. These are single runs, so treat this as a negative result for this
-VGPO configuration, not a general conclusion about VGPO. Noise floor: about 1 point on knowledge,
-theorem and negation, 4 on design and traffic. The 2B rows, the
+retriever. Run 18 (VGPO on run 7's recipe) is below run 7 on four of the five subsets under the 8B (knowledge 58.4
+against 65.2, design 25.0 against 44.6) and above it on traffic; one seed each, so a second seed is queued (row 19).
+Noise floor: about 1 point on knowledge, theorem and negation, 4 on design and traffic. The 2B rows, the
 other GRPO runs, the paper's reference rows and the dated commentary are in [`docs/results.md`](docs/results.md);
 helped and hurt examples are in `results/rewrites/examples.md`.
 
@@ -362,7 +358,7 @@ smaller than the noise floor is not a result.
 | 15 `3b_full_r8b` (Sol, scored on the 5090) | run 6 plus the 8B retriever as the reward embedder | -0.041 (8B scale) | 65.4 | 20.4 |
 | 16 `3b_len_sol` (Sol, scored on the 5090) | run 3's recipe unchanged on an A100: the reproduction | **-0.008** | 62.4 | 31.3 |
 | 17 `3b_len_seed1` | run 3's recipe on run 3's card, seed 1 instead of 0 | -0.008 | 63.5 | 37.9 |
-| 18 `vgpo_trl_sol_full` | run 7's Sol recipe with VGPO visual-focus advantage weighting | | 58.4 | 25.0 |
+| 18 `vgpo_trl_sol_full` (Sol, Haamid) | run 7's recipe with VGPO's visual-focus advantage weighting | | 58.4 | 25.0 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation; knowledge and design are MRMR nDCG@10 (x100) under the 8B
@@ -389,9 +385,8 @@ sbatch scripts/grpo/sol_eval.sbatch 3b_full                            # MRMR ev
 
 ## Next
 
-- VGPO adaptation: see [`docs/vgpo.md`](docs/vgpo.md). VGPO adds visual-focus-based token and trajectory advantage
-  reweighting on top of a group-relative policy objective. The first TRL Sol training and MRMR evaluation are complete; this run is below matched GRPO on four of five
-  subsets under the 8B retriever. The separate VERL path remains experimental and needs an end-to-end Sol smoke.
+- VGPO ([`docs/vgpo.md`](docs/vgpo.md)): run 18 is below run 7 on four of five subsets; a second seed (queue row 19)
+  says whether that is the method or the seed. The VERL path (the paper's own trainer) has not completed a Sol smoke.
 
 - Run 5: the third run's config (300 steps, beta 0.008) with `reward.score: append`, a reward setting (the reward
   embeds original query + rewrite, so a paraphrase of the query earns nothing); evaluation stays replace. Keep `save_total_limit` high enough to

@@ -36,7 +36,6 @@ REWRITE_MODES = ["replace"]
 HEADLINE_REWRITERS = ["Qwen2.5-VL-3B-Instruct", "Qwen2.5-VL-7B-Instruct"]
 HEADLINE_GRPO_RUNS = ["3b_len", "3b_full", "3b_full_len", "3b_full_len_lr5e-6", "3b_full_len200", "3b_full_retr"]   # the desktop holder and the Sol full-weight runs
 HEADLINE_VGPO_RUNS = ["vgpo_trl_sol_full"]
-VGPO_RUNS = ["vgpo_trl_sol_full"]
 BASE_CAPTIONER = "Qwen2-VL-2B-Instruct"
 # MRMR Appendix F.3, Tables 9 and 10 (nDCG@10 of two *multimodal* retrievers on raw images, no captions);
 # knowledge/theorem are means of the four category groups printed there. Only those two subsets were run.
@@ -130,9 +129,8 @@ def rewrite_table(base: dict[str, dict[str, dict[str, dict]]], rewrites: dict, *
         grpo_rows = [f"GRPO {run}" for run in grpo_runs if f"GRPO {run}" in rewrites]
     if vgpo_runs is None:
         vgpo_rows = [rw for rw in rewrites if rw.startswith("VGPO TRL ")]
-        vgpo_rows.extend(f"VGPO TRL {run}" for run in VGPO_RUNS if f"VGPO TRL {run}" not in vgpo_rows)
     else:
-        vgpo_rows = [f"VGPO TRL {run}" for run in vgpo_runs]
+        vgpo_rows = [f"VGPO TRL {run}" for run in vgpo_runs if f"VGPO TRL {run}" in rewrites]
     for tag in REWRITE_RETRIEVERS + extra_tags:
         lines.append(f"| {label(tag)}, query = | " + " | ".join(SUBSETS) + " |")
         lines.append("|---|" + "---:|" * len(SUBSETS))
@@ -141,9 +139,7 @@ def rewrite_table(base: dict[str, dict[str, dict[str, dict]]], rewrites: dict, *
         for rw in rewriters + grpo_rows + vgpo_rows:
             for mode in REWRITE_MODES:
                 per = rewrites.get(rw, {}).get(mode, {}).get(tag, {})
-                if rw.startswith("VGPO TRL ") and tag == "bm25" and not per:
-                    continue  # the current VGPO evaluation wrapper scores the 4B and 8B dense retrievers only
-                if not per and tag in extra_tags and rw in rewrites:
+                if not per and tag in extra_tags:
                     continue  # only rewriters actually scored with an extra retriever get a row there
                 if not per and rw not in rewrites:
                     lines.append(f"| {rw.removesuffix('-Instruct')} ({mode}) | " + " | ".join("pending" for _ in SUBSETS) + " |")

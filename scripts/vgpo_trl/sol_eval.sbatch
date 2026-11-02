@@ -18,4 +18,7 @@ run=${1:?usage: sbatch scripts/vgpo_trl/sol_eval.sbatch <run_name> [subsets...]}
 
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
 bash scripts/vgpo_trl/03_eval_policy.sh "$@"
-echo "VGPO evaluation complete: results/vgpo/trl/$run/"
+# The run report (curves, training table, before/after dev rewrites), as scripts/grpo/sol_eval.sbatch writes it for
+# GRPO runs; the VGPO config only supplies runs_dir, the run's own config.resolved.json is used.
+uv run python scripts/grpo/04_report_run.py "$run" --config configs/vgpo_trl_sol.yaml --out-dir "results/vgpo/trl/$run" --examples 4
+echo "done: results/vgpo/trl/$run/ (commit metrics.json, report.md, curves.png, examples.jsonl)"
