@@ -2,10 +2,18 @@
 
 from __future__ import annotations
 
+import json
 import math
+import random
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Mapping
+
+from ..common.evaluation import load_qrels
+from ..common.mrmr_data import load_subset
+from ..common.text_assembly import doc_text, query_text
 
 TOKEN_RE = re.compile(r"\b[\w]+(?:[.-][\w]+)*\b", re.UNICODE)
 NUMBER_RE = re.compile(r"(?<!\w)[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?!\w)")
@@ -20,6 +28,16 @@ class TargetPair:
     query: str
     target: str
     subset: str | None = None
+
+
+METRIC_FIELDS = (
+    "query_words",
+    "target_words",
+    "target_query_length_ratio",
+    "jaccard",
+    "query_token_retention",
+    "number_retention",
+)
 
 
 def tokenize(text: str) -> list[str]:
@@ -110,3 +128,144 @@ def summarize(values: Iterable[float | int | None]) -> dict[str, float | int]:
         "median": percentile(usable, 0.50),
         "p90": percentile(usable, 0.90),
     }
+
+
+def _sample_jsonl(path: Path, limit: int | None, seed: int) -> list[dict]:
+    """Read every record or take a deterministic, uniform reservoir sample without loading the file at once."""
+    if limit is not None and limit <= 0:
+        raise ValueError("limit must be positive")
+    rng = random.Random(seed)
+    sample: list[tuple[int, dict]] = []
+    seen = 0
+    with open(path) as f:
+        for index, line in enumerate(f):
+            if not line.strip():
+                continue
+            record = json.loads(line)
+            seen += 1
+            if limit is None or len(sample) < limit:
+                sample.append((index, record))
+                continue
+            replacement = rng.randrange(seen)
+            if replacement < limit:
+                sample[replacement] = (index, record)
+    return [record for _, record in sorted(sample)]
+
+
+def _sample_pairs(pairs: list[TargetPair], limit: int | None, seed: int) -> list[TargetPair]:
+    if limit is not None and limit <= 0:
+        raise ValueError("limit must be positive")
+    if limit is None or len(pairs) <= limit:
+        return pairs
+    indices = sorted(random.Random(seed).sample(range(len(pairs)), limit))
+    return [pairs[index] for index in indices]
+
+
+def load_stackexchange_pairs(
+    path: str | Path,
+    captions: Mapping[str, str],
+    image_template: str,
+    limit: int | None = None,
+    seed: int = 0,
+) -> list[TargetPair]:
+    """StackExchange question -> accepted-answer pairs, matching the trainer's captioned query text."""
+    records = _sample_jsonl(Path(path), limit, seed)
+    return [
+        TargetPair(
+            pair_id=str(record["id"]),
+            dataset="stackexchange",
+            query=query_text(record, captions, image_template),
+            target=str(record["answer"]["text"]),
+        )
+        for record in records
+        if str(record.get("text", "")).strip() and str(record.get("answer", {}).get("text", "")).strip()
+    ]
+
+
+def load_mrmr_pairs(
+    data_dir: str | Path,
+    subset: str,
+    captions: Mapping[str, str],
+    image_template: str,
+    limit: int | None = None,
+    seed: int = 0,
+) -> list[TargetPair]:
+    """One MRMR query -> gold-document pair for every positive qrel in a subset."""
+    corpus, queries, qrels_path = load_subset(Path(data_dir), subset)
+    corpus_by_id = {str(record["id"]): record for record in corpus}
+    queries_by_id = {str(record["id"]): record for record in queries}
+    qrels = load_qrels(qrels_path)
+    pairs: list[TargetPair] = []
+    for query_id, documents in qrels.items():
+        query = queries_by_id.get(query_id)
+        if query is None:
+            continue
+        for document_id, score in documents.items():
+            document = corpus_by_id.get(document_id)
+            if score <= 0 or document is None:
+                continue
+            pairs.append(
+                TargetPair(
+                    pair_id=f"{query_id}:{document_id}",
+                    dataset="mrmr",
+                    subset=subset,
+                    query=query_text(query, captions, image_template),
+                    target=doc_text(document, captions, image_template),
+                )
+            )
+    return _sample_pairs(pairs, limit, seed)
+
+
+def summarize_pairs(pairs: Iterable[TargetPair]) -> dict[str, dict]:
+    """Aggregate pair metrics separately for StackExchange and each MRMR subset."""
+    grouped: dict[str, list[dict]] = {}
+    for pair in pairs:
+        label = pair.dataset if pair.subset is None else f"{pair.dataset}/{pair.subset}"
+        grouped.setdefault(label, []).append(pair_metrics(pair))
+
+    report: dict[str, dict] = {}
+    for label, rows in grouped.items():
+        target_words = [int(row["target_words"]) for row in rows]
+        report[label] = {
+            "pairs": len(rows),
+            "metrics": {field: summarize(row[field] for row in rows) for field in METRIC_FIELDS},
+            "target_under_50_words": sum(n < 50 for n in target_words) / len(rows),
+            "target_under_100_words": sum(n < 100 for n in target_words) / len(rows),
+            "target_under_200_words": sum(n < 200 for n in target_words) / len(rows),
+        }
+    return report
+
+
+def render_markdown(summary: Mapping[str, dict]) -> str:
+    """Compact comparison table suitable for a checked-in experiment report."""
+
+    def median(group: Mapping, field: str) -> float:
+        return float(group["metrics"][field].get("median", float("nan")))
+
+    lines = [
+        "# Training-target alignment audit",
+        "",
+        "Each MRMR row is one query–positive-document pair; StackExchange rows pair a question with its accepted answer.",
+        "Image placeholders are replaced with the same cached captions used by the retrieval and training pipelines.",
+        "",
+        "| dataset | pairs | query words | target words | target/query | Jaccard | query terms retained | numbers retained | target <100 words |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for label, group in summary.items():
+        number_summary = group["metrics"]["number_retention"]
+        number_median = number_summary.get("median")
+        number_cell = "n/a" if number_median is None else f"{100 * float(number_median):.1f}%"
+        lines.append(
+            f"| {label} | {group['pairs']} | {median(group, 'query_words'):.1f} | "
+            f"{median(group, 'target_words'):.1f} | {median(group, 'target_query_length_ratio'):.2f} | "
+            f"{median(group, 'jaccard'):.3f} | {100 * median(group, 'query_token_retention'):.1f}% | "
+            f"{number_cell} | {100 * group['target_under_100_words']:.1f}% |"
+        )
+    lines.extend(
+        [
+            "",
+            "Values are medians except pair counts and the final percentage. Number retention excludes queries with no numbers.",
+            "",
+        ]
+    )
+    return "\n".join(lines)

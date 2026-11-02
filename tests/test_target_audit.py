@@ -1,13 +1,19 @@
+import json
+
 import pytest
 
 from mmrqr.train.target_audit import (
     TargetPair,
     extract_numbers,
     jaccard_similarity,
+    load_mrmr_pairs,
+    load_stackexchange_pairs,
     number_retention,
     pair_metrics,
     query_token_retention,
+    render_markdown,
     summarize,
+    summarize_pairs,
     tokenize,
     word_count,
 )
@@ -66,3 +72,75 @@ def test_pair_metrics():
     assert result["target_query_length_ratio"] == 2
     assert result["query_token_retention"] == pytest.approx(2 / 3)
     assert result["number_retention"] is None
+
+
+def _write_jsonl(path, records):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(record) + "\n" for record in records))
+
+
+def test_stackexchange_loader_uses_captions_and_is_deterministic(tmp_path):
+    records = [
+        {
+            "id": f"site-{index}",
+            "text": "What is shown? <image 1>",
+            "images": [{"n": 1, "sha1": "abc", "path": "images/x.png"}],
+            "answer": {"text": f"accepted answer {index}"},
+        }
+        for index in range(5)
+    ]
+    path = tmp_path / "train.jsonl"
+    _write_jsonl(path, records)
+
+    first = load_stackexchange_pairs(path, {"abc": "a red circuit"}, "[Image {n}: {caption}]", limit=2, seed=7)
+    second = load_stackexchange_pairs(path, {"abc": "a red circuit"}, "[Image {n}: {caption}]", limit=2, seed=7)
+
+    assert first == second and len(first) == 2
+    assert all("[Image 1: a red circuit]" in pair.query for pair in first)
+    assert all(pair.dataset == "stackexchange" and pair.subset is None for pair in first)
+
+
+def test_mrmr_loader_keeps_one_pair_per_positive_qrel(tmp_path):
+    subset_dir = tmp_path / "knowledge"
+    _write_jsonl(
+        subset_dir / "queries.jsonl",
+        [{"id": "q1", "text": "Question <image 1>", "images": [{"n": 1, "sha1": "q"}]}],
+    )
+    _write_jsonl(
+        subset_dir / "corpus.jsonl",
+        [
+            {"id": "d1", "text": "Gold one", "images": []},
+            {"id": "d2", "text": "Gold two <image 1>", "images": [{"n": 1, "sha1": "d"}]},
+            {"id": "d3", "text": "Not relevant", "images": []},
+        ],
+    )
+    (subset_dir / "qrels.tsv").write_text(
+        "query-id\tcorpus-id\tscore\nq1\td1\t1\nq1\td2\t1\nq1\td3\t0\n"
+    )
+
+    pairs = load_mrmr_pairs(
+        tmp_path,
+        "knowledge",
+        {"q": "query diagram", "d": "document diagram"},
+        "[Image {n}: {caption}]",
+    )
+
+    assert [pair.pair_id for pair in pairs] == ["q1:d1", "q1:d2"]
+    assert all(pair.dataset == "mrmr" and pair.subset == "knowledge" for pair in pairs)
+    assert "query diagram" in pairs[0].query
+    assert "document diagram" in pairs[1].target
+
+
+def test_summary_and_markdown_keep_groups_separate():
+    pairs = [
+        TargetPair("s1", "stackexchange", "short query", "short answer"),
+        TargetPair("q1:d1", "mrmr", "short query", "a much longer gold document", "knowledge"),
+    ]
+    summary = summarize_pairs(pairs)
+    markdown = render_markdown(summary)
+
+    assert set(summary) == {"stackexchange", "mrmr/knowledge"}
+    assert summary["stackexchange"]["pairs"] == 1
+    assert summary["mrmr/knowledge"]["metrics"]["target_words"]["median"] == 5
+    assert "| stackexchange |" in markdown
+    assert "| mmr/knowledge |" in markdown
