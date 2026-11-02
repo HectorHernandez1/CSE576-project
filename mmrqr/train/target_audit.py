@@ -17,6 +17,7 @@ from ..common.text_assembly import doc_text, query_text
 
 TOKEN_RE = re.compile(r"\b[\w]+(?:[.-][\w]+)*\b", re.UNICODE)
 NUMBER_RE = re.compile(r"(?<!\w)[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?!\w)")
+IMAGE_LABEL_NUMBER_RE = re.compile(r"(\[image\s+)\d+(:)", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -68,7 +69,10 @@ def query_token_retention(query: str, target: str) -> float:
 
 
 def extract_numbers(text: str) -> list[str]:
-    return NUMBER_RE.findall(text.lower())
+    # Image numbers are assembly metadata, not semantic quantities from the
+    # source query/document. Keep numbers that occur inside the caption itself.
+    without_image_indices = IMAGE_LABEL_NUMBER_RE.sub(r"\1\2", text)
+    return NUMBER_RE.findall(without_image_indices.lower())
 
 
 def number_retention(query: str, target: str) -> float | None:

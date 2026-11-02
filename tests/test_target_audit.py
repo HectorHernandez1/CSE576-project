@@ -40,6 +40,7 @@ def test_empty_query_metrics():
 
 def test_number_extraction_and_retention():
     assert extract_numbers("Use 12.5 volts and 3 cells") == ["12.5", "3"]
+    assert extract_numbers("[Image 1: a 12.5-volt circuit]") == ["12.5"]
     assert number_retention("Use 12.5 volts and 3 cells", "A 12.5 volt supply") == 0.5
     assert number_retention("No numeric value", "Anything") is None
 
