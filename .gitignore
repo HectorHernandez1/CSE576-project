@@ -11,6 +11,9 @@ results/**
 !results/grpo/*/report.md
 !results/grpo/*/curves.png
 !results/grpo/*/examples.jsonl
+!results/vgpo/trl/*/report.md
+!results/vgpo/trl/*/curves.png
+!results/vgpo/trl/*/examples.jsonl
 !results/reward_check/*.json
 logs/
 
