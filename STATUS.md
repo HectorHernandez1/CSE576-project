@@ -1,10 +1,9 @@
-# Status (updated 2026-11-01 after VGPO eval job 206168)
+# Status (updated 2026-11-02 21:33 MST)
 
 ## Running
 - nothing
 
 ## Finished
-- VGPO TRL training on Sol: `vgpo_trl_sol_full`, job 123063 (Oct 31); MRMR evaluation job 206168 completed (Nov 1), 15 metrics synced
 - small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
 - knowledge: download (26,223 docs, ~31 GB, shard-checkpointed) (09-29 23:48)
 - knowledge: caption doc + query images (Qwen2-VL-2B via vLLM) (09-30 00:02)
@@ -110,10 +109,6 @@ nDCG@10 / Recall@100 (x100), captions from Qwen2-VL-2B-Instruct, top-100 candida
 
 ## Results so far (query rewriting: prompted and trained policies)
 
-VGPO TRL `vgpo_trl_sol_full` training and MRMR evaluation are complete. Eval job 206168 finished successfully; its
-15 metrics files are synced. On the 8B retriever, VGPO is lower than matched GRPO on four subsets and higher on
-traffic; see the tables below and `docs/vgpo.md` for interpretation.
-
 nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Instruct); the stage-1 rewrite *replaces* the original query (the paper's setting). Rewriter prompt: BRIGHT's three steps (identify the problem, reason about the relevant documents, draft an answer), greedy, max 1,024 new tokens.
 
 | Qwen3-Embedding-4B, query = | knowledge | theorem | negation | design | traffic |
@@ -126,7 +121,6 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_full (replace) | 67.4 / 92.1 | 44.7 / 81.2 | 5.1 / 41.5 | 42.7 / 94.3 | 44.4 / 89.6 |
 | GRPO 3b_full_5090 (replace) | 68.3 / 91.5 | 45.2 / 80.4 | 4.3 / 38.5 | 44.1 / 96.6 | 43.2 / 88.8 |
 | GRPO 3b_full_len (replace) | 65.2 / 90.5 | 43.3 / 77.6 | 5.2 / 40.0 | 42.1 / 89.8 | 46.0 / 86.5 |
-| VGPO TRL vgpo_trl_sol_full (replace) | 56.9 / 85.0 | 41.9 / 77.5 | 4.9 / 34.5 | 23.1 / 60.2 | 47.3 / 90.0 |
 | GRPO 3b_full_len200 (replace) | 65.1 / 89.4 | 43.7 / 79.9 | 5.6 / 40.5 | 48.4 / 95.5 | 43.3 / 84.4 |
 | GRPO 3b_full_len_lr5e-6 (replace) | 61.5 / 88.7 | 43.4 / 77.3 | 6.4 / 51.5 | 62.2 / 100.0 | 42.4 / 86.6 |
 | GRPO 3b_full_r8b (replace) | 65.2 / 90.2 | 45.0 / 79.0 | 4.8 / 40.0 | 20.6 / 61.4 | 46.3 / 82.6 |
@@ -137,6 +131,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_len_seed1 (replace) | 64.1 / 90.5 | 42.6 / 77.9 | 6.7 / 45.5 | 37.0 / 80.7 | 46.0 / 86.1 |
 | GRPO 3b_len_sol (replace) | 62.1 / 89.1 | 42.8 / 79.7 | 5.6 / 50.5 | 25.5 / 80.7 | 47.0 / 91.5 |
 | GRPO 3b_lr2e-5 (replace) | 65.6 / 90.4 | 44.4 / 80.8 | 5.1 / 40.5 | 29.5 / 88.6 | 44.3 / 85.8 |
+| VGPO TRL vgpo_trl_sol_full (replace) | 56.9 / 85.0 | 41.9 / 77.5 | 4.9 / 34.5 | 23.1 / 60.2 | 47.3 / 90.0 |
+| VGPO TRL vgpo_trl_sol_seed1 (replace) | 58.8 / 87.1 | 42.6 / 76.8 | 6.2 / 46.0 | 24.9 / 76.1 | 45.5 / 85.6 |
 
 | BM25 (captions), query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
@@ -148,7 +144,6 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_full (replace) | 58.6 / 84.9 | 28.9 / 63.6 | 5.8 / 31.5 | 26.6 / 83.0 | 31.4 / 74.5 |
 | GRPO 3b_full_5090 (replace) | 58.6 / 85.7 | 29.0 / 62.9 | 4.3 / 30.5 | 30.8 / 77.3 | 30.7 / 82.6 |
 | GRPO 3b_full_len (replace) | 52.1 / 79.6 | 31.0 / 61.7 | 5.4 / 32.5 | 25.2 / 69.3 | 33.7 / 75.7 |
-| VGPO TRL vgpo_trl_sol_full (replace) | 40.8 / 66.6 | 26.4 / 56.6 | 5.6 / 28.0 | 18.2 / 33.0 | 35.1 / 73.0 |
 | GRPO 3b_full_len200 (replace) | 53.0 / 81.0 | 32.7 / 64.1 | 4.9 / 31.0 | 46.4 / 87.5 | 34.2 / 75.4 |
 | GRPO 3b_full_len_lr5e-6 (replace) | 45.9 / 74.0 | 25.2 / 55.0 | 6.4 / 43.0 | 47.7 / 97.7 | 34.7 / 79.3 |
 | GRPO 3b_full_r8b (replace) | 52.2 / 79.5 | 33.4 / 64.2 | 4.9 / 30.5 | 13.1 / 47.7 | 36.6 / 76.9 |
@@ -159,6 +154,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_len_seed1 (replace) | 50.8 / 80.2 | 27.7 / 59.7 | 7.5 / 39.5 | 31.0 / 63.6 | 36.1 / 77.2 |
 | GRPO 3b_len_sol (replace) | 44.3 / 72.0 | 27.4 / 57.8 | 8.1 / 41.5 | 15.8 / 46.6 | 37.0 / 79.6 |
 | GRPO 3b_lr2e-5 (replace) | 56.2 / 82.5 | 29.7 / 61.4 | 6.8 / 37.5 | 24.0 / 62.5 | 36.6 / 75.1 |
+| VGPO TRL vgpo_trl_sol_full (replace) | 40.8 / 66.6 | 26.4 / 56.6 | 5.6 / 28.0 | 18.2 / 33.0 | 35.1 / 73.0 |
+| VGPO TRL vgpo_trl_sol_seed1 (replace) | 42.4 / 69.0 | 26.2 / 55.0 | 7.4 / 36.5 | 20.7 / 54.5 | 31.5 / 76.1 |
 
 | Qwen3-Embedding-8B, query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
@@ -168,7 +165,6 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_full (replace) | 67.7 / 92.7 | 48.5 / 85.1 | 7.0 / 44.0 | 41.5 / 93.2 | 48.7 / 89.4 |
 | GRPO 3b_full_5090 (replace) | 68.0 / 92.5 | 49.4 / 84.0 | 7.4 / 41.0 | 35.7 / 95.5 | 51.9 / 86.9 |
 | GRPO 3b_full_len (replace) | 65.2 / 92.0 | 47.6 / 82.6 | 9.6 / 43.0 | 44.6 / 93.2 | 48.7 / 87.7 |
-| VGPO TRL vgpo_trl_sol_full (replace) | 58.4 / 87.0 | 46.4 / 82.5 | 7.0 / 35.5 | 25.0 / 73.9 | 52.8 / 89.3 |
 | GRPO 3b_full_len200 (replace) | 64.7 / 90.8 | 48.6 / 83.9 | 8.1 / 44.0 | 52.0 / 92.0 | 45.9 / 84.8 |
 | GRPO 3b_full_len_lr5e-6 (replace) | 62.2 / 89.9 | 47.7 / 83.9 | 8.9 / 51.5 | 63.4 / 100.0 | 50.0 / 88.1 |
 | GRPO 3b_full_r8b (replace) | 65.4 / 90.6 | 49.2 / 82.4 | 7.4 / 41.5 | 20.4 / 65.9 | 51.1 / 82.2 |
@@ -179,6 +175,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_len_seed1 (replace) | 63.5 / 91.7 | 47.9 / 83.5 | 10.1 / 49.0 | 37.9 / 81.8 | 50.8 / 86.9 |
 | GRPO 3b_len_sol (replace) | 62.4 / 90.0 | 48.3 / 83.8 | 9.8 / 52.0 | 31.3 / 78.4 | 52.5 / 87.9 |
 | GRPO 3b_lr2e-5 (replace) | 66.6 / 91.8 | 49.6 / 86.2 | 8.2 / 46.0 | 28.6 / 87.5 | 50.6 / 86.5 |
+| VGPO TRL vgpo_trl_sol_full (replace) | 58.4 / 87.0 | 46.4 / 82.5 | 7.0 / 35.5 | 25.0 / 73.9 | 52.8 / 89.3 |
+| VGPO TRL vgpo_trl_sol_seed1 (replace) | 60.3 / 88.6 | 47.0 / 83.7 | 9.2 / 49.5 | 26.5 / 71.6 | 49.6 / 85.2 |
 
 Paper reference (MRMR Appendix F.3, Tables 9-10): nDCG@10 of two multimodal retrievers over raw images (no captions), original query vs. rewrite *replacing* it; knowledge/theorem only, means of the four category groups printed there.
 
@@ -191,4 +189,4 @@ Paper reference (MRMR Appendix F.3, Tables 9-10): nDCG@10 of two multimodal retr
 | Ops-MM-Embedding / Qwen2-VL-2B | 62.0 | 35.0 |
 | Ops-MM-Embedding / Qwen2.5-VL-72B | 68.5 | 40.1 |
 
-Per-category and per-query numbers: `results/<captioner>/<subset>/<retriever>/metrics.json` and `results/rewrites/<rewriter>/eval-<mode>/<subset>/<retriever>/metrics.json`; rewrites in `results/rewrites/<rewriter>/<subset>.jsonl`. Logs: `logs/`.
+Per-category and per-query numbers: `results/<captioner>/<subset>/<retriever>/metrics.json`, `results/rewrites/<rewriter>/eval-<mode>/<subset>/<retriever>/metrics.json`, `results/grpo/<run>/rewrites/merged/eval-<mode>/<subset>/<retriever>/metrics.json`, and `results/vgpo/trl/<run>/rewrites/merged/eval-<mode>/<subset>/<retriever>/metrics.json`. Logs: `logs/`.
