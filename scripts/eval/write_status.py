@@ -35,7 +35,7 @@ REWRITE_MODES = ["replace"]
 # The README shows the main rewriters and selected GRPO/VGPO runs; docs/results.md shows all found results.
 HEADLINE_REWRITERS = ["Qwen2.5-VL-3B-Instruct", "Qwen2.5-VL-7B-Instruct"]
 HEADLINE_GRPO_RUNS = ["3b_len", "3b_full", "3b_full_len", "3b_full_len_lr5e-6", "3b_full_len200", "3b_full_retr"]   # the desktop holder and the Sol full-weight runs
-HEADLINE_VGPO_RUNS = ["vgpo_trl_sol_full"]
+HEADLINE_VGPO_RUNS = ["vgpo_trl_sol_full", "vgpo_trl_sol_seed1"]   # run 18 and its second seed
 BASE_CAPTIONER = "Qwen2-VL-2B-Instruct"
 # MRMR Appendix F.3, Tables 9 and 10 (nDCG@10 of two *multimodal* retrievers on raw images, no captions);
 # knowledge/theorem are means of the four category groups printed there. Only those two subsets were run.
