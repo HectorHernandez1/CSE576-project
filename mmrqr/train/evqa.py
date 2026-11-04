@@ -157,10 +157,13 @@ class RemoteFile(io.RawIOBase):
                     raise OSError(f"short read: {len(data)} of {length} bytes at {start}")
                 return data
             except urllib.error.HTTPError as e:
-                if e.code not in (403, 410) or attempt == self.retries:
+                if e.code not in (403, 410, 429) and e.code < 500 or attempt == self.retries:
                     raise
-                with self._lock:
-                    self._resolve()  # the signed URL expired
+                if e.code in (403, 410):
+                    with self._lock:
+                        self._resolve()  # the signed URL expired
+                else:
+                    time.sleep(5 * 2**attempt)  # the CDN is busy (429) or timed out (502/503/504): back off, retry
             except (urllib.error.URLError, TimeoutError, OSError):
                 if attempt == self.retries:
                     raise

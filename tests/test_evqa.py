@@ -143,3 +143,30 @@ def test_config_bins_are_ordered_and_disjoint():
     for a, b in zip(bins, bins[1:]):
         assert b["lo"] == a["hi"] + 1
     assert set(cfg["archives"]) == {"inat", "google-landmark"}
+
+
+def test_remote_file_retries_a_gateway_timeout(monkeypatch):
+    import urllib.error
+
+    from mmrqr.train.evqa import RemoteFile
+
+    calls = []
+
+    def urlopen(req, timeout=None):
+        calls.append(req.get_header("Range"))
+        if len(calls) == 1:
+            raise urllib.error.HTTPError(req.full_url, 504, "Gateway Time-out", {}, None)
+        return io.BytesIO(b"abcd")
+
+    monkeypatch.setattr(evqa.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(evqa.time, "sleep", lambda s: None)
+    rf = RemoteFile.__new__(RemoteFile)  # skip the HEAD resolve
+    rf.url = rf.final_url = "https://x/f.zip"
+    rf.timeout, rf.retries, rf.size, rf.pos = 1, 3, 100, 0
+    rf._lock = evqa.threading.Lock()
+    assert rf.read_range(10, 4) == b"abcd"
+    assert calls == ["bytes=10-13", "bytes=10-13"]
+    monkeypatch.setattr(evqa.urllib.request, "urlopen",
+                        lambda req, timeout=None: (_ for _ in ()).throw(urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, None)))
+    with pytest.raises(urllib.error.HTTPError):
+        rf.read_range(10, 4)  # a 404 is not retried
