@@ -48,7 +48,7 @@ This file holds the pipeline, the commands and the headline numbers. The rest li
 - [`docs/results.md`](docs/results.md): every result table in full (all rewriters, GRPO and VGPO runs, all three
   retrievers), the paper's reference rows, and the commentary on each table.
 - [`docs/grpo_runs.md`](docs/grpo_runs.md): the GRPO run history and the VGPO matched-run comparison.
-- [`docs/vgpo.md`](docs/vgpo.md): separate TRL and VERL VGPO adapters, compatibility notes, and the ablation matrix.
+- [`docs/vgpo.md`](docs/vgpo.md): the TRL VGPO implementation, compatibility notes, and the ablation matrix.
 - [`docs/sol.md`](docs/sol.md): training the full model on ASU Sol (transfer, config, job script).
 - [`docs/training_set.md`](docs/training_set.md): how the StackExchange build works and its history.
 - [`docs/append_mode.md`](docs/append_mode.md): archived append-mode numbers, kept for data review only.
@@ -67,7 +67,6 @@ scripts/rewrite/ 01_prompted_vlm (row 2 baseline), run_prompted_vlm.sh (driver),
 scripts/train/   01_build_stackexchange (training set: questions with images + accepted answer)
 scripts/grpo/    01_caption_train_images, 02_train (configs/grpo.yaml -> runs/grpo/<run>/), 03_eval_policy.sh, 04_report_run
 scripts/vgpo_trl/ 02_train, 03_eval_policy, Sol train/eval sbatch wrappers
-scripts/vgpo_verl/ MM-RQR data/reward bridge and separate Sol setup/train wrappers for the paper's VERL fork
 configs/         index.yaml (pipeline, prompts, paths); GRPO configs plus TRL VGPO configs for desktop and Sol
 scripts/eval/    eval_stage2 (original or rewritten queries), crosscheck_mteb, write_status
 docs/            full results, run notes, Sol, training-set history
@@ -391,7 +390,7 @@ sbatch scripts/grpo/sol_eval.sbatch 3b_full                            # MRMR ev
 
 - VGPO adaptation: see [`docs/vgpo.md`](docs/vgpo.md). VGPO adds visual-focus-based token and trajectory advantage
   reweighting on top of a group-relative policy objective. The first TRL Sol training and MRMR evaluation are complete; this run is below matched GRPO on four of five
-  subsets under the 8B retriever. The separate VERL path remains experimental and needs an end-to-end Sol smoke.
+  subsets under the 8B retriever.
 
 - Run 5: the third run's config (300 steps, beta 0.008) with `reward.score: append`, a reward setting (the reward
   embeds original query + rewrite, so a paraphrase of the query earns nothing); evaluation stays replace. Keep `save_total_limit` high enough to

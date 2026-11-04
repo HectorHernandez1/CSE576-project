@@ -1,6 +1,6 @@
 """VGPO visual-focus scoring and dual-grained advantage shaping.
 
-This is the framework-neutral core shared by the TRL and VERL adapters. Inputs are
+This is the advantage-shaping core used by the TRL adapter. Inputs are
 already aligned to completion tokens; model-specific hidden-state extraction belongs
 in the backend adapters.
 """

@@ -7,7 +7,7 @@ is built on a group-relative clipped policy objective. In MM-RQR, VGPO therefore
 advantage treatment*, while retaining group-relative policy optimization and the existing reward/evaluation
 pipeline.
 
-Paper: [arXiv:2604.09349](https://arxiv.org/abs/2604.09349). Reference implementation: [wzb-bupt/VGPO](https://github.com/wzb-bupt/VGPO), built on VERL/EasyR1 rather than this repository's TRL trainer.
+Paper: [arXiv:2604.09349](https://arxiv.org/abs/2604.09349). Reference implementation: [wzb-bupt/VGPO](https://github.com/wzb-bupt/VGPO), the source for this repository's TRL adaptation.
 
 ## Fit to our task
 
@@ -60,19 +60,6 @@ scripts/launch.sh vgpo_trl_full uv run python scripts/vgpo_trl/02_train.py
 bash scripts/vgpo_trl/03_eval_policy.sh vgpo_trl_full
 ```
 
-The framework adapter is [`mmrqr/train/vgpo/verl_backend.py`](../mmrqr/train/vgpo/verl_backend.py), with
-settings in `configs/vgpo_verl_adapter.yaml`. It shapes VERL's outcome advantages after the GRPO advantage pass
-via `VGPOAdvantageMixin`. For stock VERL, the hook in [`scripts/vgpo_verl/actor_hook.py`](../scripts/vgpo_verl/actor_hook.py)
-must run during the actor log-probability forward and carry `vgpo_focus` back in the `DataProto`; stock workers do
-not provide those hidden-state features.
-
-The Sol launcher uses the paper authors' modified VERL/EasyR1 implementation, whose actor already computes visual
-focus and applies VGPO during its update. The MM-RQR parquet converter and embedding-reward bridge are
-[`scripts/vgpo_verl/prepare_data.py`](../scripts/vgpo_verl/prepare_data.py) and
-[`scripts/vgpo_verl/mmrqr_reward.py`](../scripts/vgpo_verl/mmrqr_reward.py). The fork is installed in a separate
-per-user Sol environment; the shared TRL environment is not modified. This keeps the paper's actor hook together
-with its trainer and connects it to MM-RQR's data and reward.
-
 ## Ablation matrix
 
 The default `vgpo_trl.yaml` matches the 300-step `3b_len` recipe (including learning rate, KL weight, reward,
@@ -94,7 +81,6 @@ run names for every row. `--set` accepts config keys and does not edit the basel
 | `vgpo_trl_seed1` / `seed2` | TRL | seed only | Variance across seeds |
 | `vgpo_trl_append` | TRL | reward score `append` | VGPO × reward-mode interaction |
 | `vgpo_trl_no_length` | TRL | length penalty `0` | VGPO × length-shaping interaction |
-| matching `vgpo_verl_*` rows | VERL | same toggles/values | Backend replication after integration |
 
 Example ablation commands:
 
@@ -143,25 +129,3 @@ The first Sol smoke and full run have completed. A clean full run submits the VG
 Before a manual resubmission, update the Sol clone with the current `sol_eval.sbatch`: Slurm requires all `#SBATCH`
 directives before the first executable line. Then submit `sbatch scripts/vgpo_trl/sol_eval.sbatch vgpo_trl_sol_full`
 and check the `logs/sol_vgpo_eval_*` log.
-
-The VERL Sol route has a separate one-time setup job and trainer wrapper:
-
-```bash
-sbatch scripts/vgpo_verl/sol_setup.sbatch
-sbatch scripts/vgpo_verl/sol_train.sbatch --smoke
-# Inspect the smoke log; only then start the full run.
-sbatch scripts/vgpo_verl/sol_train.sbatch
-```
-
-The wrapper prepares MM-RQR parquet data and reward-target embeddings with the shared project environment, then
-invokes the paper fork in the separate environment. Checkpoints and reward targets stay under
-`runs/vgpo/verl/<run>/`. The launcher has not yet been smoke-tested; count it as an end-to-end VERL run only after
-the smoke log shows actor-side visual-focus metrics and a completed optimizer step. Setup records the resolved
-upstream fork commit in its per-user checkout.
-
-The wrapper accepts config overrides for ablations, for example:
-
-```bash
-sbatch scripts/vgpo_verl/sol_train.sbatch --run-name vgpo_verl_no_intra --set algorithm.use_intra_trajectory_reweighting=false
-sbatch scripts/vgpo_verl/sol_train.sbatch --run-name vgpo_verl_no_comp --set algorithm.use_visual_compensation=false algorithm.use_gated_visual_compensation=false
-```
