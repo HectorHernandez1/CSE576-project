@@ -223,12 +223,34 @@ class RemoteZip:
         raise OSError(f"{name}: unsupported compression {info.compress_type}")
 
 
+class _Progress(io.RawIOBase):
+    """A read-through wrapper that logs every `every` bytes, so a long silent stream shows it is moving."""
+
+    def __init__(self, raw, label: str, every: int = 256 << 20):
+        self.raw, self.label, self.every = raw, label, every
+        self.n, self.next, self.t0 = 0, every, time.time()
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, b) -> int:
+        data = self.raw.read(len(b))
+        b[:len(data)] = data
+        self.n += len(data)
+        if self.n >= self.next:
+            self.next += self.every
+            log.info("%s: %.1f GB streamed, %.0f MB/s", self.label, self.n / 1e9, self.n / 1e6 / max(time.time() - self.t0, 1e-9))
+        return len(data)
+
+
 def iter_tar_members(url: str, wanted: set[str]) -> Iterable[tuple[str, bytes]]:
     """(name, bytes) of the wanted members of a remote tar, streamed once (a tar has no index); stops early when
     every wanted member was seen."""
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     left = set(wanted)
-    with urllib.request.urlopen(req, timeout=120) as r, tarfile.open(fileobj=r, mode="r|") as tf:
+    with urllib.request.urlopen(req, timeout=120) as r:
+        stream = io.BufferedReader(_Progress(r, url.rsplit("/", 1)[-1]), buffer_size=1 << 20)
+        tf = tarfile.open(fileobj=stream, mode="r|")
         for m in tf:
             if m.isfile() and m.name in left:
                 f = tf.extractfile(m)
