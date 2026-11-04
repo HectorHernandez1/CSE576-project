@@ -111,6 +111,8 @@ new row *and* a new guard before anyone depends on it.
 | Oct 25 | independent review of the pipeline found 17 latent faults of the same classes | nobody but the owner had run anything; every seam was untested | fixed in commits e36604d, 00cc96f, 960c954 (wrapper carries account/time/name, finished-run guard, `--run-name=`, stale links, `--set` surprises, `--resume` guard, pytest path, retrieval cache tag, report); the review is the model for the next one |
 | Oct 26 | run 15's two-GPU job died at start-up: `CUDA error: invalid device ordinal` | `sbatch -G a100:2` without `--nodes=1` allocated one A100 on each of two nodes (sg003, sg004); the single process saw one card and `reward.device=cuda:1` pointed at nothing | `#SBATCH --nodes=1` in `sol_train.sbatch`; check `sacct -o AllocTRES,NodeList` when a multi-GPU job misbehaves |
 | Oct 26 | a 2-byte file named `0` (content `8`) appears untracked in the clone's root | written during the eval job's first minutes of imports (00:14 to 00:21 for job 66608395; the same at run 9's eval), before vLLM starts; the writer is not found yet | harmless; delete it, do not commit it; still open |
+| Nov 3 | the E-VQA build sat silent for many minutes on the landmarks tar, then finished in 50 s on a rerun | a slow CDN connection: the 120 s timeout fires only when *no* bytes arrive, so a trickle never ends; the stream logged nothing until done | the tar stream logs `GB streamed, MB/s` every 256 MB; Ctrl+C and rerun, fetched images are reused (`image_index.jsonl`) |
+| Nov 3 | (avoided) the captioner in a teammate's clone would append to the owner's read-only caption cache | `sol_env.sh` links `artifacts/captions` to the shared copy when the clone has none | a clone that captions new images makes its own `artifacts/captions` *before* sourcing `sol_env.sh` (next section) |
 
 **Before a new kind of job is submitted** (new script, new branch, new account, new machine): run it as a smoke
 first (`--smoke`), from the clone and account it will really run from, and read the first 50 lines of its log.
@@ -125,3 +127,39 @@ From then on `scripts/grpo/sol_env.sh`, sourced by every job
 script, links the five data directories into the submitting clone and sets `HF_HOME`; a teammate never copies or
 links by hand. Nobody writes into the shared copy; reads refresh its 90-day clock. Runs, results and logs stay in
 each owner's clone.
+
+## A teammate's own clone (Nov 2026, from building the E-VQA set)
+
+What Sai's first session added to the steps above. The E-VQA build itself is `review/SOL-build-evqa-dataset.md`.
+
+- **Cloning the private repo.** Sol's git first tries a graphical password box (`gnome-ssh-askpass ... cannot open
+  display`); harmless, `unset SSH_ASKPASS` silences it. Over HTTPS GitHub refuses the account password: use an SSH key
+  (step 2 above, `git@github.com:` URL) or a classic token with only the `repo` scope as the password. Save the token
+  once with `git config --global credential.helper store` (plain text in `~/.git-credentials`; `chmod 600` it).
+  Clone the branch you need with `-b <branch>`: a bare clone gives `main`.
+- **`artifacts/` and `data/` are not in a fresh clone** (`.gitignore`). `sol_env.sh` creates them and links the six
+  shared folders, but only the ones that do not exist yet. A clone that writes captions (any new training set) makes
+  its own cache first, so the captioner never writes into the owner's read-only copy:
+  ```bash
+  mkdir -p artifacts/captions && cp -r /scratch/hehernan/CSE576-project/artifacts/captions/* artifacts/captions/
+  . scripts/grpo/sol_env.sh && ls -la artifacts/ | grep captions   # a directory, not "captions -> ..."
+  ```
+  Already linked? `rm artifacts/captions` (no trailing slash: removes the link only), then the two lines above.
+- **Source `sol_env.sh`, do not execute it**: `. scripts/grpo/sol_env.sh`, once per new shell and inside every
+  `salloc`. It only sets variables (shared venv, `HF_HOME`, `PYTHONPATH` = this clone first, offline flags, caches)
+  and links data; `./sol_env.sh` would set them in a child shell that exits. `HF_HUB_OFFLINE=1` stops model loading
+  from the network only: the E-VQA builder downloads over plain HTTP and works under it.
+- **An `salloc` shell is a job.** The prompt changes from `sol-login05` to a node (`sc007`), and fairshare counts the
+  held CPUs/GPUs/memory for every minute until `exit`, busy or idle. Chain the exit so the node is released when the
+  work ends, or run one command as a job without an interactive shell:
+  ```bash
+  uv run python scripts/train/03_build_evqa.py pool; exit       # ; exits whether it succeeded or not
+  srun -p public -q class -c 8 --mem=32G -t 0-2 bash -c '. scripts/grpo/sol_env.sh && uv run python ...'
+  ```
+  Start long interactive work inside `tmux` on the login node (`tmux new -s evqa`; detach Ctrl+B D; `tmux attach -t
+  evqa`), so a sleeping laptop or a dropped VPN does not kill the job. GPU jobs: prefer `sbatch`, since an idle card on
+  the class QOS is cancelled. `squeue --me` lists what you hold; `myquota` shows scratch use (100 TB, 90-day purge).
+- **Is a silent job moving?** From a second terminal: `ssh sol.asu.edu`, `ssh <node>` (allowed while you have a job
+  there), then compare `grep rchar /proc/<pid>/io` ten seconds apart (`pgrep -u $USER -f <script>` gives the pid).
+  Growing by ~100 MB per 10 s is a healthy download; a few MB means a crawling connection (Ctrl+C, rerun); flat means
+  stuck.

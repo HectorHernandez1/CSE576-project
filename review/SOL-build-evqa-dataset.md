@@ -4,7 +4,14 @@ What gets built and why: `review/suggestion.md` and `docs/training_set.md` ("E-V
 `scripts/train/03_build_evqa.py`, `mmrqr/train/evqa.py` and the `evqa_data` section of `configs/index.yaml`.
 The result lands in `data/evqa/` of your clone: `train.jsonl` (~7k questions), `dev.jsonl` (256), `images/`.
 
-Nothing like this has run on Sol yet. Run the smoke first and read its output before the full build.
+The smoke ran clean on Sol on Nov 4, 2026 (300 + 32 questions, every image fetched, 49 MB/s from the landmarks tar).
+General Sol habits learned while doing this (git auth, sourcing `sol_env.sh`, `salloc` and fairshare, `; exit`,
+`tmux`, checking whether a silent job is moving) are in `docs/sol.md`, "A teammate's own clone".
+
+Start inside `tmux` on the login node (`tmux new -s evqa`) so a dropped VPN does not kill the job. End each run
+with `; exit` (`uv run ... pool; exit`) so the node is released when the work is done: an open `salloc` costs
+fairshare even when idle. The landmarks tar prints `GB streamed, MB/s` every 256 MB; if those lines stop for
+several minutes, Ctrl+C and rerun (fetched images are reused).
 
 ## Four catches
 
