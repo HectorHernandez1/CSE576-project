@@ -6,6 +6,7 @@ image sha1), so nothing is captioned twice and the training queries read exactly
 
     uv run python scripts/grpo/01_caption_train_images.py --limit 50     # smoke run
     nohup uv run python scripts/grpo/01_caption_train_images.py > logs/caption_train.log 2>&1 &
+    uv run python scripts/grpo/01_caption_train_images.py --data-dir data/evqa --files pool_train.jsonl pool_dev.jsonl
 """
 
 from __future__ import annotations
@@ -25,6 +26,8 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--config", default=None, help="index config (default: configs/index.yaml)")
     p.add_argument("--grpo-config", default=str(REPO_ROOT / "configs" / "grpo.yaml"))
+    p.add_argument("--data-dir", default=None, help="default: grpo config paths.train_data")
+    p.add_argument("--files", nargs="+", default=["train.jsonl", "dev.jsonl"], help="record files under --data-dir")
     p.add_argument("--limit", type=int, default=None, help="images to caption (smoke runs)")
     p.add_argument("--batch-size", type=int, default=64)
     p.add_argument("-v", "--verbose", action="store_true")
@@ -33,17 +36,17 @@ def main() -> None:
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s", datefmt="%H:%M:%S")
     cfg = load_config(args.config)
     gcfg = load_config(args.grpo_config)
-    data_dir = Path(gcfg["paths"]["train_data"])
+    data_dir = Path(args.data_dir or gcfg["paths"]["train_data"])
     if not data_dir.is_absolute():
         data_dir = REPO_ROOT / data_dir
     cap = cfg["captioning"]
     layout = ArtifactLayout(cfg["paths"]["artifacts_dir"], cap["model"])
 
     items: dict[str, Path] = {}
-    for split in ("train", "dev"):
-        f = data_dir / f"{split}.jsonl"
+    for name in args.files:
+        f = data_dir / name
         if not f.exists():
-            raise SystemExit(f"{f} missing; run scripts/train/01_build_stackexchange.py first")
+            raise SystemExit(f"{f} missing; build the training set first (scripts/train/01_build_stackexchange.py or 03_build_evqa.py)")
         for rec in read_jsonl(f):
             for img in rec["images"]:
                 items.setdefault(img["sha1"], data_dir / img["path"])
