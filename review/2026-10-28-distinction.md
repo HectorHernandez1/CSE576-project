@@ -343,3 +343,76 @@ WikiSeeker scores on its own benchmark.
 
 The comparison against WikiSeeker is a bonus if you can set it up fairly. The MRMR table against your own baselines,
 with confidence intervals, is what the grade and the paper depend on.
+
+---
+
+## Q9 (Nov 4, 2026). What exactly do WikiSeeker and BRIDGE/FORGE compare, and what are their baselines?
+
+Checked against the papers on Nov 4: WikiSeeker (2604.05818), BRIDGE (2604.07201), MM-BRIGHT (2601.09562).
+
+### Side by side: BRIDGE/FORGE, WikiSeeker, MM-RQR
+
+| | BRIDGE / FORGE | WikiSeeker | MM-RQR |
+|---|---|---|---|
+| no-rewrite baseline | question text + GPT-4o **caption** → LENS (27.8 nDCG@10; raw text alone 25.4) | original question **+ image** → multimodal retriever (EVA-CLIP-8B + Qwen3-Embedding-0.6B) | original question + **caption** → off-the-shelf text retriever (Qwen3-Embedding-8B) |
+| what the rewriter reads | question + caption (text-only Qwen2.5-7B; never sees the image) | question + **image** (Qwen2.5-VL-3B) | question + **image** (Qwen2.5-VL-3B) |
+| what reaches the retriever | the rewrite (text) | the rewrite **+ the image** | the rewrite (text) |
+| what's compared | RL rewriter vs raw text, caption, an SFT rewriter, GPT-4o zero-shot, HyDE, Query2Doc; plus BRIDGE vs other retrievers | full RAG system vs other RAG systems; Refiner on/off as an ablation | rewriter vs no rewrite vs prompted rewriters, retrieval only |
+| test data | MM-BRIGHT, the source of its undisclosed training split (overlap unknown) | the same datasets it trained on (official test splits) | MRMR, never trained on |
+| headline metric | nDCG@10 on MM-BRIGHT | recall and answer accuracy | nDCG@10 per MRMR subset |
+
+### BRIDGE / FORGE's comparisons
+
+Its ablation (MM-BRIGHT, nDCG@10) is the whole story:
+
+| configuration | score |
+|---|---|
+| raw text | 25.4 |
+| + GPT-4o caption (its no-rewrite baseline) | 27.8 |
+| + SFT rewriter | 28.5 |
+| + RL rewriter (FORGE) | 29.7 |
+| GPT-4o as a zero-shot rewriter | 29.6 |
+| HyDE | 11.2 |
+| Query2Doc | 14.5 |
+
+- RL rewriting adds +1.9 over searching with the captioned question, and barely beats prompting GPT-4o (29.7 vs
+  29.6; no seeds or CIs).
+- The retriever LENS is itself fine-tuned (from Qwen3-Embedding-4B), separately and before FORGE's RL; MM-RQR's
+  retriever is off-the-shelf and frozen.
+- Gold documents: MM-BRIGHT's passages from web pages linked in StackExchange answers plus Gemini-found pages,
+  pre-screened by GPT-4o and kept only with unanimous expert approval; hard negatives from Google searches on a
+  GPT-4o-written query (20 URLs per query).
+
+### WikiSeeker's comparisons
+
+**It does have a no-rewrite baseline** (image still in the retrieval key in every row):
+
+| where | no-rewrite row | with the Refiner |
+|---|---|---|
+| Table 8, E-VQA retrieval R@1 (query strategies) | original query 14.6 | 25.5 |
+| Table 4, M2KR retrieval | "w/o. Refiner" | "w. Refiner" (e.g. E-VQA R@1 43.1) |
+| Table 7, end-to-end answer accuracy | Refiner ✗: E-VQA 42.35, InfoSeek 31.68 | Refiner ✓: 53.92 / 43.47 (55.62 / 44.72 with the Inspector) |
+
+Table 8's full ladder: original query 14.6 → image caption 16.1 → zero-shot expansion 18.8 (expansion + caption
+18.3) → RL Refiner 25.5. That mirrors our no-rewrite → untrained 3B → run 6, but with the image always in the key, so
+even its "caption" row isn't caption-only and can't measure the value of the Refiner reading the image.
+
+Against other systems:
+
+| table | compares against | metric |
+|---|---|---|
+| Table 3, E-VQA test, InfoSeek val | RAG systems: CLIP I-T, Wiki-LLaVA, LLM-RA, mR2AG, ReflectiVA, EchoSight, CoRe-MMRAG, OMGM | retrieval recall (E-VQA R@1 44.1, InfoSeek 67.0) |
+| Table 4, M2KR | retrievers: CLIP, FLMR, PreFLMR | R@K, pseudo-recall |
+| Table 6, VQA accuracy | the same RAG systems, plus RoRA-VLM | answer accuracy (E-VQA 55.6, InfoSeek 44.7) |
+
+Table 3's R@1 (44.1) is far above Table 8's (25.5): Table 8 most likely reports the first retrieval stage alone and
+Table 3 the result after reranking, so the two aren't directly comparable.
+
+### What this means for MM-RQR
+
+- **FORGE's no-rewrite baseline is the same as ours** (question + caption → text retriever); its rewriter reads the
+  caption, ours the image. Our caption-only ablation (`2026-11-04-novelty.md`) is FORGE's pipeline rebuilt on our data.
+- **WikiSeeker's main claim is end-to-end and in-domain**; its rewrite-vs-no-rewrite evidence is an ablation inside
+  a system whose retriever always sees the image.
+- **MM-RQR's comparison is retrieval-only and out-of-domain**: the rewriter against no rewrite and against prompted
+  rewriters on MRMR, with the rewrite as the image's only route to the retriever.

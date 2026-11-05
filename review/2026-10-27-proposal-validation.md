@@ -103,6 +103,8 @@ Two warnings about this framing:
 - **Element 3 is a weak place to stake novelty.** The training-data analysis argues that our weak results come
   from *not* having gold documents. Every competitor that works uses them. If the team moves to E-VQA / InfoSeek
   (the data recommendation), element 3 disappears and MM-RQR becomes "WikiSeeker evaluated on MRMR".
+  *(Nov 4, 2026: the team did move to E-VQA. `2026-11-04-novelty.md` explains what exactly is lost, what survives,
+  and where the novelty claim moves to.)*
 - **The stronger contributions are empirical findings,** and they hold regardless:
   - **Image vs caption, with everything else held fixed.** FORGE never tests it, and WikiSeeker doesn't isolate it.
     This is the ablation the review has been asking for.

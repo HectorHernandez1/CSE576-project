@@ -69,3 +69,10 @@ unchanged and run 6 on this set against run 6 on StackExchange is a one-variable
   MM-BRIGHT is StackExchange. Nothing to exclude, but check MRMR knowledge's corpus for Wikipedia sections before
   calling the transfer zero-shot in the paper.
 - **Known risk:** the images are nature and landmark photos, MRMR's are mostly diagrams and charts.
+- **Built on Sol, Nov 3–4, 2026** (Sai, `/scratch/vmanda12/CSE576-project/data/evqa`): pool 19,999 train + 512 dev
+  questions, 20,509 images (1.9 GB) in 21 min (one iNaturalist image lost to an HTTP 504; the reader now retries 5xx);
+  captions for all 20,459 new images, ~30 min on one A100 after a ~20 min first start-up (imports from the shared env
+  on BeeGFS). Gold ranks under Qwen3-Embedding-0.6B with question + caption: train pool median 111 of 50,205
+  passages, R@10 0.270, R@200 0.576; dev pool median 82 of 50,753, R@10 0.283. Every bin filled (available at ranks
+  1-5 / 6-10 / 11-20 / 21-200 / 201+: 4,407 / 1,001 / 1,139 / 4,964 / 8,488), so **train.jsonl has 7,000 questions,
+  dev.jsonl 256**. The 6-10 bin was the binding one: a pool much under 20k would not fill it.
