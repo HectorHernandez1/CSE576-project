@@ -224,7 +224,7 @@ Reading:
 - The dev reward misranks again: run 19's -0.018 is the best of the three and its MRMR the second worst.
 
 VGPO's visual-focus weighting is not the next lever; run 7's recipe without it stays the full-weight reference.
-Untested: the VERL path (the paper's own trainer) and VGPO on the LoRA recipe. Numbers in
+Untested: VGPO on the LoRA recipe (the VERL path, the paper's own trainer, was removed Nov 3, 2026). Numbers in
 `results/vgpo/trl/vgpo_trl_sol_seed1/` (report, curves, examples, 15 metrics files).
 
 ## Eighteenth run: `vgpo_trl_sol_full` (Oct 31 to Nov 1, 2026, Sol, Haamid), run 7's recipe with VGPO advantage shaping: below GRPO on four subsets
