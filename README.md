@@ -36,9 +36,9 @@ flowchart LR
   bm25 --> ret
 ```
 
-Only the stage-1 rewriter is trained; the captioner, the embedders and the indexes are frozen. All of the above
-runs on the desktop today (box 1, the prompted baselines, four 3B LoRA runs of box 2); the full fine-tune is
-planned for Sol.
+Only the stage-1 rewriter is trained; the captioner, the embedders and the indexes are frozen. Box 1, the prompted
+baselines and the 3B LoRA runs of box 2 run on the desktop; the full fine-tune of the 3B runs on ASU Sol, where the
+same pipeline also scores the result (see "Running on ASU Sol").
 
 Writing the M1 proposal? Start with [`proposal/README.md`](proposal/README.md): it maps each template section
 to the facts, numbers and papers it needs.
@@ -47,7 +47,7 @@ This file holds the pipeline, the commands and the headline numbers. The rest li
 
 - [`docs/results.md`](docs/results.md): every result table in full (all rewriters, all GRPO runs, all three
   retrievers), the paper's reference rows, and the commentary on each table.
-- [`docs/grpo_runs.md`](docs/grpo_runs.md): the four GRPO runs so far, one section each.
+- [`docs/grpo_runs.md`](docs/grpo_runs.md): every GRPO run so far, one section each, the "Best so far" board and the run Queue.
 - [`docs/sol.md`](docs/sol.md): training the full model on ASU Sol (transfer, config, job script).
 - [`docs/training_set.md`](docs/training_set.md): how the StackExchange build works and its history.
 - [`docs/append_mode.md`](docs/append_mode.md): archived append-mode numbers, kept for data review only.
@@ -361,8 +361,9 @@ run is read in [`docs/grpo_runs.md`](docs/grpo_runs.md); every run's MRMR rows a
 
 Sol trains all the weights of the 3B (no LoRA, fp32 master weights, `configs/grpo_sol.yaml`) and scores the result
 on MRMR there. One shared data copy in Hector's scratch, downloaded on Sol except the training set, which the laptop
-streams from the desktop. Nothing has run there yet (Oct 23, 2026). The first session, step by step, the cluster
-facts and the memory budget are in [`docs/sol.md`](docs/sol.md); the five-person workflow in
+streams from the desktop. Sol has trained and scored runs since Oct 24, 2026 (runs 6 to 9, 13, 15 and 16 in the table
+above); its no-rewrite row agrees with the desktop's within noise. The first session, step by step, the cluster
+facts, the failure log and the memory budget are in [`docs/sol.md`](docs/sol.md); the five-person workflow in
 [`docs/team.md`](docs/team.md); the run queue in [`docs/grpo_runs.md`](docs/grpo_runs.md).
 
 ```bash

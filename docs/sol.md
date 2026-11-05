@@ -2,10 +2,12 @@
 
 Sol trains all the weights of the 3B (RQR's own setup; the 5090 can only fit a LoRA) and scores the result on MRMR.
 One shared copy of the data lives in Hector's scratch, named in `configs/sol.env`; every job script sources
-`scripts/grpo/sol_env.sh`, which links that copy into whichever clone submits the job, so a teammate's whole setup is
-clone, `uv sync`, `sbatch` ([team.md](team.md)). Weights and MRMR are downloaded on Sol; the training set is streamed
-from the desktop through the laptop, because the Linux desktop cannot join the VPN. Nothing has run on Sol yet (Oct 23, 2026): the job scripts follow the cluster docs
-of Oct 2026, and the first session will show what else needs a fix.
+`scripts/grpo/sol_env.sh`, which links that copy and the shared Python env into whichever clone submits the job, so a
+teammate's whole setup is clone, `sol_check.sh`, `sbatch` (no `uv sync`; [team.md](team.md)). Weights and MRMR are
+downloaded on Sol; the training set is streamed from the desktop through the laptop, because the Linux desktop cannot
+join the VPN. The first session ran Oct 23 to 24, 2026 and the acceptance check below passed; runs 6 onward trained
+there ([grpo_runs.md](grpo_runs.md)). The commands below are the ones that worked, and the section "Failures so far"
+lists what broke and the guard that now catches it.
 
 ## First session, in order
 
