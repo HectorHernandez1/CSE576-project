@@ -163,3 +163,42 @@ What Sai's first session added to the steps above. The E-VQA build itself is `re
   there), then compare `grep rchar /proc/<pid>/io` ten seconds apart (`pgrep -u $USER -f <script>` gives the pid).
   Growing by ~100 MB per 10 s is a healthy download; a few MB means a crawling connection (Ctrl+C, rerun); flat means
   stuck.
+
+## Adding a new training set to the shared copy (E-VQA, Nov 2026)
+
+A data set built in a teammate's clone (here Sai's `data/evqa`, built Nov 3–4) reaches everyone the same way the
+StackExchange set does: one copy in the shared folder, linked by `sol_env.sh`. A training set needs **its captions
+too**: the reward's baseline query and `sample` read them, and every clone's `artifacts/captions` links to the shared
+cache, so captions that live only in the builder's own cache are invisible to everyone else (their runs warn "images
+without captions" and the baseline reads `[Image 1]`).
+
+1. **The builder opens their copy** (read-only; "others" is every Sol user, fine for public data and captions):
+   ```bash
+   chmod o+x /scratch/vmanda12 /scratch/vmanda12/CSE576-project /scratch/vmanda12/CSE576-project/data /scratch/vmanda12/CSE576-project/artifacts
+   chmod -R o+rX /scratch/vmanda12/CSE576-project/data/evqa /scratch/vmanda12/CSE576-project/artifacts/captions
+   ```
+2. **The owner of the shared copy (Hector) copies the set and merges the captions** (appends only the sha1s the
+   shared cache lacks):
+   ```bash
+   cp -r /scratch/vmanda12/CSE576-project/data/evqa /scratch/hehernan/CSE576-project/data/
+   python3 - <<'EOF'
+   import json
+   mine = "/scratch/vmanda12/CSE576-project/artifacts/captions/Qwen2-VL-2B-Instruct/captions.jsonl"
+   shared = "/scratch/hehernan/CSE576-project/artifacts/captions/Qwen2-VL-2B-Instruct/captions.jsonl"
+   have = {json.loads(l)["sha1"] for l in open(shared) if l.strip()}
+   new = [l for l in open(mine) if l.strip() and json.loads(l)["sha1"] not in have]
+   open(shared, "a").writelines(new); print(f"appended {len(new)} captions")
+   EOF
+   chmod -R o+rX /scratch/hehernan/CSE576-project/data/evqa /scratch/hehernan/CSE576-project/artifacts/captions
+   ```
+   Expect about 20,459 appended. Don't run this while a captioning job writes to the shared cache.
+3. **Nothing else for teammates:** `sol_env.sh` links `data/evqa` into every clone (added to its link list Nov 4,
+   2026; it links only folders the shared copy has, so the line is a no-op until step 2). A clone that already has a
+   real `data/evqa` folder (the builder's own) keeps it.
+4. **Check from a teammate's clone:** `. scripts/grpo/sol_env.sh` prints `linked data/evqa -> /scratch/hehernan/...`;
+   then `wc -l data/evqa/train.jsonl` gives 7000.
+
+Until step 2, a teammate can link the builder's copy by hand before sourcing `sol_env.sh`:
+`ln -s /scratch/vmanda12/CSE576-project/data/evqa data/evqa` and
+`mkdir -p artifacts && ln -s /scratch/vmanda12/CSE576-project/artifacts/captions artifacts/captions`. Data in a
+personal scratch is purged for everyone after 90 days unaccessed, so step 2 is the lasting fix.
