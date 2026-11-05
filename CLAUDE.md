@@ -92,6 +92,13 @@ their smoke flags (`--limit N`, `--subset`, `--site ... --limit 300`); `knowledg
   `--smoke` appends `_smoke` to the run name; `--set` on a resumed run is refused except `grpo.max_steps`;
   `targets.npz` (the embedded reward targets, ~40 min) is reusable across runs with the same data and
   embedder, copy it from the previous run or set `reward.targets_cache`.
+- **VGPO** (`mmrqr/train/vgpo/`, Haamid's branch, merged Nov 4, 2026; `docs/vgpo.md`): visual-focus advantage
+  reweighting on top of the GRPO trainer. `advantages.py` is the shaping core, `trl_trainer.py` wraps TRL's
+  trainer class, `trl_run.py` reuses the GRPO data, reward and merge helpers. Its own entry points and configs
+  (`scripts/vgpo_trl/`, `configs/vgpo_trl*.yaml`) mirror the GRPO ones; results sit under
+  `results/vgpo/trl/<run>/` and `write_status.py` renders them like GRPO runs (`HEADLINE_VGPO_RUNS`). Runs 18
+  and 19 landed 5 to 7 points under run 7 on knowledge: the shaping is not the next lever. The VERL path was
+  removed Nov 3, 2026. `AGENTS.md` (for Codex) only points here.
 - **Results and git.** `results/` keeps every `metrics.json`, each GRPO run's `report.md`, `curves.png` and
   `examples.jsonl`, and `reward_check/*.json` in git; rewrites and `run.trec` stay local (`.gitignore`).
   `write_status.py` rebuilds the README and `docs/results.md` tables from whatever `metrics.json` the checkout

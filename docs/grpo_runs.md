@@ -22,6 +22,8 @@ rewrites is `results/grpo/<run>/report.md`.
 | 15 `3b_full_r8b` (Sol, scored on the 5090) | run 6 plus the 8B retriever as the reward embedder, two cards | -0.041 (8B scale) | 65.4 | 20.4 |
 | 16 `3b_len_sol` (Sol, scored on the 5090) | run 3's recipe unchanged on an A100 (LoRA 2e-5, length shaping): the reproduction | **-0.008** | 62.4 | 31.3 |
 | 17 `3b_len_seed1` | run 3's recipe on run 3's card, seed 1 instead of 0 | -0.008 | 63.5 | 37.9 |
+| 18 `vgpo_trl_sol_full` (Sol, Haamid) | run 7's recipe with VGPO's visual-focus advantage weighting | -0.027 | 58.4 | 25.0 |
+| 19 `vgpo_trl_sol_seed1` (Sol) | run 18 with seed 1, nothing else changed | -0.018 | 60.3 | 26.5 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation. Knowledge and design are MRMR nDCG@10 times 100 under the
@@ -44,6 +46,7 @@ has to beat the holder by more than the noise floor (1 point on knowledge, 4 on 
 | the retriever as the reward (not a winner) | run 15 `3b_full_r8b` | 65.4 | 20.4 | the dev reward rose at all six evals while MRMR fell below run 6 on every subset: the training targets (StackExchange accepted answers) are the gap, not the embedder; the policy learned to commit to a short answer |
 | run 3's recipe replayed on Sol (not a winner) | run 16 `3b_len_sol` | 62.4 | 31.3 | the same LoRA recipe and seed on an A100 shortened twice as far (45-token restatements against run 3's 96) and lost the drafted-answer content: knowledge and BM25 below the untrained model, the best dev reward of any length-shaped run; run 3's result is a trajectory, not a recipe |
 | run 3's recipe, second seed on the 5090 (not a winner) | run 17 `3b_len_seed1` | 63.5 | 37.9 | the same card, config and data as run 3 with seed 1: knowledge within noise of untrained, design 19 under run 3, rewrites 63 tokens on knowledge against run 3's 95; with run 16 it puts run 3 as the high draw, not the expected result, of this recipe |
+| VGPO advantage shaping on run 7's recipe (not a winner) | runs 18 and 19 `vgpo_trl_sol_full`, `vgpo_trl_sol_seed1` | 58.4, 60.3 | 25.0, 26.5 | the same full-weight recipe as run 7 (65.2 / 44.6) with VGPO reweighting the token and trajectory advantages by visual focus, two seeds: 5 to 7 under run 7 on knowledge and 18 to 20 under it on design, the two seeds within 2 points of each other; run 18's traffic gain (52.8 against 48.7) did not repeat (49.6) |
 | first ranking reward (not a winner) | run 13 `3b_full_retr` | 62.8 | 31.7 | the rank score never rose above the question's own in 300 steps, so the length penalty did the steering and the rewrites became term-free templates; a reward is tested offline against MRMR before the next run trains on it |
 
 ## Reward check (Oct 26, 2026): does the reward embedder agree with MRMR?
@@ -94,6 +97,8 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 16 | `3b_len_sol` | Hector (Sol) | the professor's ask (Oct 27, 2026): run 3's recipe unchanged on an A100, so the project's best run is reproduced card for card before its recipe is changed again. LoRA r=16 at 2e-5, bf16, AdamW, run 3's length shaping (0.05 from 128 tokens), KL weight 0.008, 300 steps, seed 0: `configs/grpo.yaml` is run 4's file (600 steps, KL 0.02), so those two keys are set back; the three keys added since (`train_sample`, `device`, `targets_cache`) are null and change nothing. Scored on Sol by the eval job and on the 5090, where run 3 was scored | `sbatch scripts/grpo/sol_train.sbatch --config configs/grpo.yaml --run-name 3b_len_sol --set grpo.beta=0.008 grpo.max_steps=300` | done Oct 28, 2026: job 66751909 on sg239, 5 h 48 min (19 min of it embedding the 70k targets), no restarts; scored on the 5090 at 04:51: 8B knowledge 62.4, design 31.3, BM25 knowledge 44.3 (run 3 on the same card 67.1 / 57.3 / 54.8); dev reward -0.083 -> -0.008, run 3's -0.084 -> -0.022; MRMR rewrites 45 tokens on knowledge against run 3's 96 |
 | 17 | `3b_len_seed1` | Hector (5090) | run 16 showed run 3's recipe does not reproduce on an A100; this asks whether run 3 itself was one lucky draw: run 3's recipe on run 3's card, only the seed changed (0 -> 1). Same keys set back as run 16 (`grpo.beta=0.008`, `grpo.max_steps=300`); whisper-server (4 GB) stays resident | `scripts/launch.sh train_3b_len_seed1 uv run python scripts/grpo/02_train.py --run-name 3b_len_seed1 --set grpo.beta=0.008 grpo.max_steps=300 grpo.seed=1` | done Oct 29, 2026: 3 h 34 min on the 5090, no restarts; scored on the 5090 at 09:10: 8B knowledge 63.5, design 37.9, BM25 knowledge 50.8 (run 3: 67.1 / 57.3 / 54.8); dev reward -0.090 -> -0.008, the same final value as run 16 |
 | 14 | `7b_full` | open | the 7B on four A100s, DeepSpeed ZeRO, research account | not written yet | blocked until the 3B full-weight runs score at or above run 3 on MRMR (Hector, Oct 24, 2026) |
+| 18 | `vgpo_trl_sol_full` | hjuvale (Sol, `vgpo-policy`) | Main TRL VGPO run on Sol; test whether visual-focus advantage shaping improves retrieval rewrites against the full-weight GRPO baseline | `sbatch scripts/vgpo_trl/sol_train.sbatch` | done Nov 1, 2026: training job 123063 (Oct 31, about 6 h), eval job 206168 (Nov 1, 22 min) after three eval submissions failed at start-up; 8B knowledge 58.4, design 25.0, BM25 knowledge 40.8 (run 7: 65.2 / 44.6 / 52.1); the row was added after the run, not claimed before it |
+| 19 | `vgpo_trl_sol_seed1` | Hector (Sol, `vgpo-review`) | run 18 with seed 1, nothing else changed: is VGPO's 7-point knowledge gap to run 7 larger than the seed spread? (runs 16 and 17 moved run 3's recipe by 4 knowledge and 19 design points on a seed alone.) Also the first run of the branch with the review fixes: tests, the report step in `sol_eval.sbatch`, the tables | `sbatch scripts/vgpo_trl/sol_train.sbatch --run-name vgpo_trl_sol_seed1 --set grpo.seed=1` | done Nov 2, 2026: training job 301700 on sg018, 5 h 47 min, no restarts, submitted after the whole suite passed on the Sol login node (81 tests); eval and report job 316283 done at 12:47; 8B knowledge 60.3, design 26.5, BM25 knowledge 42.4 (run 18: 58.4 / 25.0 / 40.8; run 7: 65.2 / 44.6 / 52.1); dev reward -0.080 -> -0.018 (run 18 -0.027, run 7 -0.020) |
 
 ## Sixth run: `3b_full` (Oct 24 to 25, 2026, Sol), the first full-weight run, RQR's recipe without shaping
 
@@ -192,6 +197,57 @@ knowledge and design together at ~100 tokens. Length was never the mechanism. Th
 drafted-answer content while trimming words; the full model, told to be shorter, drops the answer terms the
 knowledge queries need. Run 6 keeps the full-weight row of the board. The next lever is the reward, not the length:
 run 13 (the retrieval reward, same shaping as this run) pays for the terms that rank the answer, whatever the length.
+
+## Nineteenth run: `vgpo_trl_sol_seed1` (Nov 2, 2026, Sol), run 18 with a second seed: VGPO's gap to run 7 holds
+
+Run 18's configuration (`configs/vgpo_trl_sol.yaml`: run 7's full-weight recipe with VGPO's advantage shaping) with
+`grpo.seed=1` and nothing else changed, submitted from the `vgpo-review` branch: training job 301700 on sg018
+(5 h 47 min, no restarts), eval and report job 316283. The question was whether run 18's 7-point knowledge gap to
+run 7 was the method or the draw, since runs 16 and 17 had moved run 3's recipe by 4 knowledge and 19 design points
+on a seed alone.
+
+| run | seed | dev reward | 8B knowledge | theorem | negation | design | traffic | BM25 knowledge |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 7 `3b_full_len` (GRPO) | 0 | -0.020 | 65.2 | 47.6 | 9.6 | 44.6 | 48.7 | 52.1 |
+| 18 `vgpo_trl_sol_full` | 0 | -0.027 | 58.4 | 46.4 | 7.0 | 25.0 | 52.8 | 40.8 |
+| 19 `vgpo_trl_sol_seed1` | 1 | -0.018 | 60.3 | 47.0 | 9.2 | 26.5 | 49.6 | 42.4 |
+
+Reading:
+
+- The two VGPO seeds sit 1.9 knowledge and 1.5 design points apart; both are 5 to 7 under run 7 on knowledge and 18
+  to 20 under it on design, several noise floors each. The gap is the method on this recipe, not the draw.
+- BM25 knowledge is 10 points under run 7 on both seeds: the rewrites carry fewer of the terms that match the gold
+  documents, the signature of runs 16 and 17 (short restatements). Run 19's training completions were 44 tokens at
+  step 300.
+- Run 18's traffic gain (52.8 against run 7's 48.7) did not repeat (49.6, within the 4-point floor): no subset where
+  VGPO helps.
+- The dev reward misranks again: run 19's -0.018 is the best of the three and its MRMR the second worst.
+
+VGPO's visual-focus weighting is not the next lever; run 7's recipe without it stays the full-weight reference.
+Untested: VGPO on the LoRA recipe (the VERL path, the paper's own trainer, was removed Nov 3, 2026). Numbers in
+`results/vgpo/trl/vgpo_trl_sol_seed1/` (report, curves, examples, 15 metrics files).
+
+## Eighteenth run: `vgpo_trl_sol_full` (Oct 31 to Nov 1, 2026, Sol, Haamid), run 7's recipe with VGPO advantage shaping: below GRPO on four subsets
+
+Haamid's run on the `vgpo-policy` branch. The 300-step Sol full-fine-tune configuration completed as job 123063
+(Sol's job numbers restarted from a low count at the end of October; the GRPO runs above are 667xxxxx). It
+uses the Qwen2.5-VL-3B policy, fp32 master weights, Adafactor, learning rate 1e-6, KL coefficient 0.008, the
+Qwen3-Embedding-0.6B rewrite-gain reward, and the same length shaping as GRPO run 7 (`3b_full_len`). VGPO adds
+intra- and inter-trajectory visual-focus advantage weighting with gated late-tail compensation. This is the
+intended controlled comparison: the reward and retrieval evaluation stay fixed while the advantage treatment
+changes.
+
+| method | run | train status | 8B knowledge nDCG@10 | 8B design nDCG@10 |
+|---|---|---|---:|---:|
+| GRPO | `3b_full_len` | complete | 65.2 | 44.6 |
+| VGPO (TRL) | `vgpo_trl_sol_full` | training and evaluation complete (eval job 206168) | 58.4 | 25.0 |
+
+The evaluation completed as Slurm job 206168 and produced 15 metrics files (five subsets x three retrievers).
+Under the 8B retriever, VGPO is lower than matched GRPO on knowledge (58.4 vs 65.2), theorem (46.4 vs 47.6),
+negation (7.0 vs 9.6), and design (25.0 vs 44.6), but higher on traffic (52.8 vs 48.7). The design difference
+exceeds the observed 4-point noise floor; the other subset differences should be interpreted against their smaller
+noise floors. Since this is one training seed, call it a negative result for this run/configuration rather than a
+general verdict on VGPO. Full nDCG@10 and Recall@100 are in `docs/results.md` and `results/vgpo/trl/vgpo_trl_sol_full/`.
 
 ## Seventeenth run: `3b_len_seed1` (Oct 29, 2026, 5090), run 3's recipe with a second seed on run 3's own card: between runs 16 and 3, closer to 16
 

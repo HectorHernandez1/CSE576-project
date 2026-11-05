@@ -33,7 +33,8 @@ sbatch scripts/grpo/sol_train.sbatch --run-name <your row's run> --set key=value
   `data/mrmr` and `artifacts/{captions,embeddings,index}` from your clone into the shared copy on the first run.
   So joining is: clone, check, `sbatch`; no `uv sync`. Nobody writes into the shared copy; reads refresh its
   90-day purge clock.
-- **Runs:** `runs/grpo/<run>/` in the owner's own scratch (checkpoints, 15 GB each, `save_total_limit: 3`, plus
+- **Runs:** `runs/grpo/<run>/` for GRPO and `runs/vgpo/trl/<run>/` for TRL VGPO in the owner's own scratch
+  (checkpoints, 15 GB each for full fine-tuning, `save_total_limit: 3`, plus
   `keep/checkpoint-100` and `-200`, which the job script moves out of the rotation so every 100th checkpoint can be
   scored on MRMR; the dev reward picks the wrong one). Not shared, not in git. After the run is recorded, delete
   `checkpoints/`; keep `merged/` (7 GB) and `keep/` until the run's question is settled. Scratch deletes files
@@ -58,9 +59,9 @@ sbatch scripts/grpo/sol_train.sbatch --run-name <your row's run> --set key=value
    about -0.1, `reward_std` well above 0, `kl` well below 1, mean completion length coming off the 500-token cap
    within 100 steps). A job that dies or runs into its time limit resubmits itself and continues from the last
    checkpoint (every 50 steps), up to 4 restarts; after that, look at the log before resubmitting by hand.
-3. **Score it.** Automatic: a training job that finishes cleanly submits `sol_eval.sbatch <run>` itself (about
-   45 min on an A100). It rewrites every MRMR query with the policy, scores replace mode under the 8B and 4B
-   retrievers, and writes the report. By hand only if it did not happen: `sbatch scripts/grpo/sol_eval.sbatch <run>`.
+3. **Score it.** Automatic: a GRPO training job submits `scripts/grpo/sol_eval.sbatch <run>`; a TRL VGPO job submits
+   `scripts/vgpo_trl/sol_eval.sbatch <run>`. Both rewrite every MRMR query with the policy and score replace mode
+   under the 8B and 4B retrievers. By hand if needed, submit the wrapper matching the run's backend.
 4. **Record it.** `git pull` first, then `. scripts/grpo/sol_env.sh && uv run python scripts/eval/write_status.py`
    (CPU, login node is fine; it rebuilds the tables from every `metrics.json` in the checkout, so pull before running
    it, and source `sol_env.sh` so it runs on *your* clone), add a section to
