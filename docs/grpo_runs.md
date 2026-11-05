@@ -13,18 +13,28 @@ rewrites is `results/grpo/<run>/report.md`.
 | 1 `3b_first` | RQR's learning rate 1e-6, LoRA | -0.062 | 63.4 | 19.7 |
 | 2 `3b_lr2e-5` | learning rate 2e-5 | -0.045 | 66.6 | 28.6 |
 | 3 `3b_len` | plus a length penalty, 300 steps | -0.022 | **67.1** | **57.3** |
-| 4 `3b_len600` | run 3 for 600 steps, KL weight 0.02 | **-0.010** | 63.7 | 37.3 |
+| 4 `3b_len600` | run 3 for 600 steps, KL weight 0.02 | -0.010 | 63.7 | 37.3 |
 | 6 `3b_full` (Sol) | RQR's recipe on all the weights: lr 1e-6, fp32, Adafactor, no length shaping | -0.044 | **67.7** | 41.5 |
 | 7 `3b_full_len` (Sol) | run 6 plus run 3's length shaping | -0.020 | 65.2 | 44.6 |
 | 8 `3b_full_len_lr5e-6` (Sol) | run 7 at five times the rate | -0.000 | 62.2 | 63.4 |
 | 9 `3b_full_len200` (Sol) | run 6 plus the shaping from 200 free tokens | -0.028 | 64.7 | 52.0 |
+| 11 `3b_full_seed1` (Sol) | run 6 with seed 1 (Queue row 11) | -0.048 | 67.5 | 32.0 |
 | 13 `3b_full_retr` (Sol) | run 6 plus the retrieval (rank) reward and run 9's shaping | -0.065 | 62.8 | 31.7 |
 | 15 `3b_full_r8b` (Sol, scored on the 5090) | run 6 plus the 8B retriever as the reward embedder, two cards | -0.041 (8B scale) | 65.4 | 20.4 |
+| 20 `3b_full_evqa` (Sol, branch `training-data`) | run 6 on the E-VQA training set: the gold Wikipedia section is the reward's target | **+0.021** | 60.0 | 53.5 |
+| 21 `3b_full_evqa_seed1` (Sol, branch `training-data`) | run 20 with seed 1 | +0.017 | 62.6 | 38.4 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation. Knowledge and design are MRMR nDCG@10 times 100 under the
 8B retriever with the rewrite replacing the query, the paper's setting. Noise floor is about 1 point on knowledge
-and 4 on design.
+and 4 on design. Runs 20 and 21 report a dev reward on a different dev set (256 E-VQA questions, not StackExchange),
+so their dev column is not comparable with the rows above.
+
+**Run numbers.** A run's number is its row in the Queue table below, where it was claimed; numbers are not in time
+order. Run 11 is the row reserved Oct 25 for run 6's second seed (named `3b_full_s1` there, submitted as
+`3b_full_seed1`). Runs 16 and 17 are on `main` and runs 18 and 19 (VGPO) on branch `vgpo-review`; this branch
+(`training-data`) has not merged them yet, so they are missing from its tables, and the E-VQA runs take the next free
+numbers, 20 and 21.
 
 ## Best so far (updated as runs are scored)
 
@@ -35,9 +45,10 @@ has to beat the holder by more than the noise floor (1 point on knowledge, 4 on 
 | what | holder | knowledge | design | note |
 |---|---|---|---|---|
 | best trained rewriter | run 3 `3b_len` (desktop, LoRA, lr 2e-5, length penalty) | **67.1** | 57.3 | the policy every new run has to beat |
-| best full-weight run on Sol | run 6 `3b_full` (RQR's recipe, lr 1e-6, Adafactor, no length shaping) | 67.7 | 41.5 | knowledge within noise of run 3, design 16 under it: full-weight training alone lifts design from 15 to 42 without ever shortening the rewrites |
+| best full-weight run on Sol | run 6 `3b_full` (RQR's recipe, lr 1e-6, Adafactor, no length shaping) | 67.7 | 41.5 | knowledge within noise of run 3, design 16 under it: full-weight training alone lifts design from 15 to 42 without ever shortening the rewrites. **Reproduced on knowledge** by run 11 (seed 1): 67.5, paired difference -0.2 [-2.0, +1.5]; design is seed-noisy (32.0, -9.5 [-16.5, -2.4]) |
 | reference, no rewrite | original query + captions | 63.4 | **71.3** | design's ceiling: a rewrite can only keep or lose its terms |
-| best dev reward (not a criterion) | run 4 `3b_len600` | 63.7 | 37.3 | -0.010 dev reward, the worst MRMR since run 1 |
+| best dev reward (not a criterion) | run 4 `3b_len600` | 63.7 | 37.3 | -0.010 dev reward, the worst MRMR since run 1 (StackExchange dev set; runs 20 and 21 reached +0.021 / +0.017 on the E-VQA dev set, and both scored below the untrained model on knowledge) |
+| a different training set (not a winner) | runs 20 and 21 `3b_full_evqa`, `3b_full_evqa_seed1` | 60.0, 62.6 | 53.5, 38.4 | run 6's recipe on E-VQA (gold Wikipedia sections as targets), two seeds: knowledge below run 6 and run 11 in all four pairings (-4.9 to -7.7, every CI below 0) and below the untrained model; the policy learned one-sentence answers (11–14 tokens in training, median 17–19 on MRMR knowledge) |
 | highest design of a trained rewriter (not a winner) | run 8 `3b_full_len_lr5e-6` | 62.2 | 63.4 | 65-token restatements of the question: design nears the no-rewrite ceiling, knowledge falls below the untrained model; dev gain 0.000 with KL spikes to 14 |
 | the retriever as the reward (not a winner) | run 15 `3b_full_r8b` | 65.4 | 20.4 | the dev reward rose at all six evals while MRMR fell below run 6 on every subset: the training targets (StackExchange accepted answers) are the gap, not the embedder; the policy learned to commit to a short answer |
 | first ranking reward (not a winner) | run 13 `3b_full_retr` | 62.8 | 31.7 | the rank score never rose above the question's own in 300 steps, so the length penalty did the steering and the rewrites became term-free templates; a reward is tested offline against MRMR before the next run trains on it |
@@ -83,11 +94,127 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 8 | `3b_full_len_lr5e-6` | Hector (Sol) | run 7 at five times the learning rate; isolates the rate | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len_lr5e-6 --set grpo.learning_rate=5e-6` | done Oct 25, 2026: 8B knowledge 62.2, design 63.4 (job 66560142, 4 h 51 min; scored on the 5090); KL blew up to 14, dev gain 0, the policy repeats the question |
 | 9 | `3b_full_len200` | Hector (Sol) | run 6's recipe with the length penalty starting at 200 free tokens instead of 128, so rewrites land near run 3's ~100 tokens instead of run 7's 72 | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_len200 --set reward.length_free_tokens=200` | done Oct 25, 2026: 8B knowledge 64.7, design 52.0 (job 66585425, 5 h 41 min; eval job 66603027); rewrites landed at 104 tokens as planned, knowledge fell to the untrained level anyway |
 | 10 | `3b_full_append` | open | run 6's recipe with the append-scored reward | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_append --set reward.score=append` | open |
-| 11 | `3b_full_s1` | open | run 6's recipe with seed 1: the size of seed noise on full weights | `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_s1 --set grpo.seed=1` | open |
+| 11 | `3b_full_s1` (submitted as `3b_full_seed1`) | Sai (Sol, branch `training-data`) | run 6's recipe with seed 1: the size of seed noise on full weights | `sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --run-name 3b_full_seed1 --set reward.length_penalty=0 grpo.mask_truncated_completions=true grpo.seed=1` (the two settings undo what `grpo_sol.yaml` gained after run 6, so this is run 6's recipe) | done Nov 5, 2026: 8B knowledge 67.5, design 32.0 (job 511556, 5 h 20 min training, no restarts; eval job 525239, 34 min); knowledge reproduces run 6 (-0.2 [-2.0, +1.5]), design does not |
 | 12 | `3b_full_dropped` | open | a penalty for dropping the question's identifying terms (needs `reward.py`, PR first): the direct version of what run 13's rewrites lost; no length penalty | after the PR | open |
 | 13 | `3b_full_retr` | Hector (Sol, branch `retrieval-reward`, PR #2) | the retrieval reward: reciprocal rank of the accepted answer among the site's answers under the 0.6B ([retrieval_reward.md](retrieval_reward.md)), run 9's shaping (free zone 200), lr 1e-6; the fix for the reward diverging from MRMR | from the branch clone: `sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full_retr --set reward.score=retrieval reward.length_free_tokens=200` | done Oct 26, 2026: 8B knowledge 62.8, design 31.7 (job 66597129, 5 h 55 min; eval job 66608395, also scored on the 5090); the dev rank score stayed at 0.52 against the question's 0.58 for the whole run, the length penalty did the steering, rewrites became term-free templates |
 | 15 | `3b_full_r8b` | Hector (Sol) | run 6's recipe with the MRMR retriever itself as the reward embedder (Qwen3-Embedding-8B instead of the 0.6B): removes the proxy-embedder gap that every failed run optimised against; no length penalty; the 8B on a second A100; a fixed pool of 8,000 questions so the targets embed in minutes (a 300-step run sees 600) | `sbatch -G a100:2 -t 7:00:00 scripts/grpo/sol_train.sbatch --run-name 3b_full_r8b --set reward.embedder=Qwen/Qwen3-Embedding-8B reward.batch_size=8 reward.device=cuda:1 reward.targets_cache=artifacts/reward_targets/Qwen3-Embedding-8B.npz data.train_sample=8000` | running since Oct 26, 06:19 (job 66618217; the first attempt, 66617964, got one card on each of two nodes and died at start-up); targets for the 8,256-question pool embedded in 10 min, mean base cos 0.644; the offline reward check favours the 8B (section above); done Oct 26, 2026: 5 h 53 min on two A100s (sg008), scored on the 5090 at 12:53: 8B knowledge 65.4, design 20.4, BM25 knowledge 52.2 (run 6 on the same card 68.0 / 35.7 / 58.6); dev reward -0.079 -> -0.041 at every eval while MRMR fell |
 | 14 | `7b_full` | open | the 7B on four A100s, DeepSpeed ZeRO, research account | not written yet | blocked until the 3B full-weight runs score at or above run 3 on MRMR (Hector, Oct 24, 2026) |
+| 20 | `3b_full_evqa` | Sai (Sol, branch `training-data`) | run 6's recipe on the E-VQA training set (`data/evqa`, 7,000 hit-rank-sampled questions, the gold Wikipedia section as the reward's target, [training_set.md](training_set.md)): reference-document targets instead of accepted answers fix run 15's answer-committing | `sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --run-name 3b_full_evqa --set paths.train_data=data/evqa reward.length_penalty=0 grpo.mask_truncated_completions=true` | done Nov 5, 2026: 8B knowledge 60.0, design 53.5 (job 511444 on sg005, 2 h 32 min training, no restarts; eval job 519211, 24 min); claimed here after the run, not before it |
+| 21 | `3b_full_evqa_seed1` | Sai (Sol, branch `training-data`) | run 20 with seed 1 | run 20's command with `--run-name 3b_full_evqa_seed1` and `grpo.seed=1` | done Nov 5, 2026: 8B knowledge 62.6, design 38.4 (job 511521 on sg012, 3 h 0 min training, no restarts; eval job 520482, 30 min); claimed here after the run |
+
+## Runs 11, 20 and 21 (Nov 4 to 5, 2026, Sol, Sai, branch `training-data`): the E-VQA training set against run 6, two seeds each; knowledge falls, the policy learns to answer
+
+**Numbering** (also in the note under the first table): run 11 is Queue row 11, run 6's second seed; runs 20 and 21
+are the two E-VQA seeds. Runs 16–19 exist on `main` and `vgpo-review` but are not on this branch yet.
+
+**The full analysis** (per-category breakdown, loss by rewrite length, the task-line effect, threats to validity, next
+experiments) is in [evqa_analysis.md](evqa_analysis.md); its numbers come from `scripts/eval/compare_runs.py`.
+
+### Question
+
+Run 15 concluded that StackExchange accepted answers, as the reward's target, teach the policy to commit to a short
+answer, and that MRMR wants reference documents instead. So: keep run 6's recipe and change only the data, to E-VQA
+from M2KR, whose target per question is the Wikipedia section the question was written from
+([training_set.md](training_set.md), "E-VQA training set"; the plan in `review/suggestion.md`). Two seeds per side,
+because runs 16 and 17 showed a seed alone can move knowledge by ~4 points.
+
+| run | data | seed | job | training | eval job |
+|---|---|---|---|---|---|
+| 6 `3b_full` | StackExchange | 0 | 66510556 | 4 h 40 min | 66545109 |
+| 11 `3b_full_seed1` | StackExchange | 1 | 511556 | 5 h 20 min | 525239 (34 min) |
+| 20 `3b_full_evqa` | E-VQA | 0 | 511444 | 2 h 32 min | 519211 (24 min) |
+| 21 `3b_full_evqa_seed1` | E-VQA | 1 | 511521 | 3 h 0 min | 520482 (30 min) |
+
+All on one A100, 300 steps, `configs/grpo_sol.yaml` with `reward.length_penalty=0 grpo.mask_truncated_completions=true`
+(run 6's recipe; the Sol config gained run 3's shaping after run 6). No restarts. A smoke run of the E-VQA data came
+first (Nov 4, 64 questions, 3 steps): 0 uncaptioned images, mean base cos 0.546, reward_std > 0 in every group.
+
+### Result (MRMR nDCG@10 × 100, 8B retriever, rewrite replacing the query)
+
+| run | knowledge | theorem | negation | design | traffic | BM25 knowledge |
+|---|---|---|---|---|---|---|
+| 6 StackExchange, seed 0 | **67.7** | 48.5 | 7.0 | 41.5 | 48.7 | 58.6 |
+| 11 StackExchange, seed 1 | **67.5** | 47.9 | 7.9 | 32.0 | 50.9 | 57.4 |
+| 20 E-VQA, seed 0 | 60.0 | 46.4 | 7.5 | 53.5 | 41.3 | 46.5 |
+| 21 E-VQA, seed 1 | 62.6 | 48.7 | 7.1 | 38.4 | 50.9 | 49.2 |
+| untrained 3B | 64.4 | | | 15.2 | | |
+| no rewrite | 63.4 | | | 71.3 | | |
+
+Paired differences (E-VQA − StackExchange; per-query bootstrap, 4,000 resamples, 95% CI; from the committed
+per-query `metrics.json` with `scripts/eval/compare_runs.py`, seed 0):
+
+| subset | 20 − 6 | 21 − 6 | 20 − 11 | 21 − 11 | seed noise SE (11 − 6) | seed noise E-VQA (21 − 20) |
+|---|---|---|---|---|---|---|
+| knowledge | **-7.7** [-10.3, -5.2] | **-5.1** [-7.4, -2.9] | **-7.5** [-10.2, -5.0] | **-4.9** [-7.4, -2.5] | -0.2 [-2.0, +1.5] | +2.6 [+0.6, +4.6] |
+| theorem | -2.1 [-4.1, -0.3] | +0.2 [-1.5, +1.9] | -1.5 [-3.3, +0.3] | +0.9 [-0.8, +2.5] | -0.6 [-1.9, +0.7] | +2.4 [+0.5, +4.2] |
+| design | +12.0 [+4.8, +19.4] | -3.0 [-12.0, +5.8] | +21.5 [+14.7, +28.4] | +6.4 [-2.0, +14.6] | -9.5 [-16.5, -2.4] | -15.0 [-25.0, -5.6] |
+| traffic | -7.4 [-14.2, -0.6] | +2.2 [-4.6, +9.1] | -9.6 [-17.7, -1.4] | -0.1 [-5.3, +5.8] | +2.2 [-3.7, +8.1] | +9.5 [+2.0, +17.2] |
+
+Read:
+- **Knowledge: E-VQA is worse, in all four pairings, every CI below zero**, by more than either side's seed noise;
+  both E-VQA runs are also below the untrained model (64.4) and below no rewrite (63.4). On the 555 knowledge
+  queries, run 20 vs run 11: worse on 180, better on 113, tied on 262.
+- **Theorem, traffic: no consistent difference**: the sign flips with the seed.
+- **Design: decided by the seed, not the data**: each side's two seeds differ by 9.5 (SE) and 15.0 (E-VQA) points.
+  No conclusion about design is possible from two seeds.
+- **Run 6's recipe reproduces on knowledge** (67.7 vs 67.5, -0.2 [-2.0, +1.5]): the first trained result in the
+  project to hold on a second seed (run 3's LoRA recipe did not, runs 16–17).
+
+### What the policy learned
+
+The E-VQA reward rose, as no StackExchange run's did, and the rewrites collapsed to one sentence:
+
+| run | train reward, step 1 → 300 | dev reward, step 50 → 300 | final KL | rollout length at the end |
+|---|---|---|---|---|
+| 11 StackExchange, seed 1 | -0.015 → -0.079 | -0.053 → -0.048 | 0.010 | 364 tokens (28% cut at 500) |
+| 20 E-VQA, seed 0 | -0.098 → -0.036 | -0.022 → **+0.021** | 0.45 | **14 tokens** |
+| 21 E-VQA, seed 1 | -0.091 → -0.020 | -0.038 → **+0.017** | 0.40 | **11 tokens** |
+
+(The dev rewards of runs 20–21 are on 256 E-VQA questions, run 11's on StackExchange; not comparable across data.)
+
+Median rewrite length on MRMR (tokens; share cut at 1,024 tokens):
+
+| run | knowledge | theorem | negation | design | traffic |
+|---|---|---|---|---|---|
+| 11 StackExchange, seed 1 | 189 (1%) | 746 (22%) | 97 (0%) | 554 (0%) | 180 (0%) |
+| 20 E-VQA, seed 0 | **17** (0%) | 172 (7%) | 22 (0%) | 58 (0%) | 30 (0%) |
+| 21 E-VQA, seed 1 | **19** (0%) | 513 (9%) | 54 (0%) | 222 (0%) | 44 (0%) |
+
+Examples (run 20's report, E-VQA dev, greedy):
+- "What does this reptile eat?": untrained, three numbered steps, 150 words; trained: *"This snake eats small mammals,
+  birds, and reptiles."* (reward −0.003 → +0.103)
+- two dev questions about the same museum: *"The New Museum was built in 1987."* (reward +0.29) and *"The New Museum
+  was built in 2007."* (+0.27): contradictory years, both paid. The reward pays a sentence's form and closeness to the
+  section, not whether the stated fact is right.
+
+On MRMR knowledge, the two biggest losses of run 20 against run 11 (nDCG 1.00 → 0.00 each):
+- Agriculture: run 11 kept the problem ("the bacterial streaming test … for diagnosing bacterial wilt … suspending a
+  cut stem in water…"); run 20: *"It takes a few days to observe the effect when using the 'Bacterial streaming
+  test'."*
+- Art: run 20: *"This painting is based on the eighth story of 'The Divine Comedy.'"*: a confident one-line guess
+  with none of the question's details.
+
+### Why
+
+- **On E-VQA, a reference-document target is an answer target.** Most E-VQA questions were generated by inverting a
+  sentence of the gold section ("giant hogweed is phototoxic" → "Is this plant poisonous?"), so the rewrite closest to
+  the section is that sentence restated: the answer. The sections are short (median 121 words), so the answer
+  sentence dominates their embedding.
+- **The prompt asks for it too:** BRIGHT's step "(3) Draft an answer." The policy kept step 3 and dropped steps 1–2.
+- **On MRMR the one-sentence answer replaces the query** (replace mode): the question's own terms are gone and a
+  guessed answer stands in for them. Knowledge, where documents are found by the question's content, falls most.
+- Run 15's diagnosis ("the policy learned to commit to a short answer") holds, more strongly: the problem is a reward
+  that measures closeness to an answer-bearing text, whatever the dataset calls its target.
+
+### Next
+
+- **Re-score runs 20 and 21 in append mode** (original query + rewrite), no training: tests whether the answer adds
+  anything once the question's terms are kept (`review/ablations.md` 5.2).
+- **Separate thinking from the query** (`<think>` → `<answer>`, ablation 5.3) and/or **drop "Draft an answer."** (5.1).
+- **A rank reward over hard negatives** (ablation 3.1): a vague "the tumor is a type of cancer" ranks badly against
+  100 competing passages, which a cosine to one passage cannot see.
+- **Skip InfoSeek:** same question-from-sentence construction, same expected failure.
+- Image vs caption (ablation 2.1) does not depend on E-VQA and can use run 6's recipe, now shown to reproduce.
 
 ## Sixth run: `3b_full` (Oct 24 to 25, 2026, Sol), the first full-weight run, RQR's recipe without shaping
 

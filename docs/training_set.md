@@ -76,3 +76,7 @@ unchanged and run 6 on this set against run 6 on StackExchange is a one-variable
   passages, R@10 0.270, R@200 0.576; dev pool median 82 of 50,753, R@10 0.283. Every bin filled (available at ranks
   1-5 / 6-10 / 11-20 / 21-200 / 201+: 4,407 / 1,001 / 1,139 / 4,964 / 8,488), so **train.jsonl has 7,000 questions,
   dev.jsonl 256**. The 6-10 bin was the binding one: a pool much under 20k would not fill it.
+- **Outcome (Nov 5, 2026; runs 20 and 21 in [grpo_runs.md](grpo_runs.md)):** run 6's recipe on this set scored 60.0
+  and 62.6 on MRMR knowledge against 67.7 and 67.5 on StackExchange (every paired CI below zero). The policy learned
+  one-sentence answers: E-VQA questions were generated from a sentence of their gold section, so the closest rewrite
+  to the section is that sentence, the answer. Not worth extending with InfoSeek (same construction).

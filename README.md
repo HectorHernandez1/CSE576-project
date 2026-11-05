@@ -51,6 +51,8 @@ This file holds the pipeline, the commands and the headline numbers. The rest li
 - [`docs/sol.md`](docs/sol.md): training the full model on ASU Sol (transfer, config, job script).
 - [`docs/training_set.md`](docs/training_set.md): how the StackExchange build works and its history.
 - [`docs/append_mode.md`](docs/append_mode.md): archived append-mode numbers, kept for data review only.
+- [`docs/evqa_analysis.md`](docs/evqa_analysis.md): why training on E-VQA made MRMR knowledge worse (runs 11, 20, 21):
+  paired CIs, what the policy wrote, where the loss is, threats to validity.
 - [`Research_papers/`](Research_papers/README.md): the papers we build on, with links, one line each on how they relate, and the PDFs.
 - `reports/`: dated progress reports and the mentor brief. `STATUS.md`: what has run and what is running.
 
@@ -345,8 +347,11 @@ smaller than the noise floor is not a result.
 | 7 `3b_full_len` (Sol) | run 6 plus run 3's length shaping | -0.020 | 65.2 | 44.6 |
 | 8 `3b_full_len_lr5e-6` (Sol) | run 7 at five times the rate | -0.000 | 62.2 | 63.4 |
 | 9 `3b_full_len200` (Sol) | run 6 plus the shaping from 200 free tokens | -0.028 | 64.7 | 52.0 |
+| 11 `3b_full_seed1` (Sol) | run 6 with seed 1 | -0.048 | 67.5 | 32.0 |
 | 13 `3b_full_retr` (Sol) | run 6 plus the retrieval (rank) reward and run 9's shaping | -0.065 | 62.8 | 31.7 |
 | 15 `3b_full_r8b` (Sol, scored on the 5090) | run 6 plus the 8B retriever as the reward embedder | -0.041 (8B scale) | 65.4 | 20.4 |
+| 20 `3b_full_evqa` (Sol) | run 6 on the E-VQA training set (gold Wikipedia section as the target) | +0.021 (E-VQA dev) | 60.0 | 53.5 |
+| 21 `3b_full_evqa_seed1` (Sol) | run 20 with seed 1 | +0.017 (E-VQA dev) | 62.6 | 38.4 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation; knowledge and design are MRMR nDCG@10 (x100) under the 8B
