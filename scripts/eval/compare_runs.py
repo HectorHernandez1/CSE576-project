@@ -11,6 +11,7 @@ the nDCG difference by the treatment's rewrite length.
 
     uv run python scripts/eval/compare_runs.py --base 3b_full 3b_full_seed1 --treat 3b_full_evqa 3b_full_evqa_seed1
     uv run python scripts/eval/compare_runs.py --base 3b_full_seed1 --treat 3b_full_evqa --rewrites-root ../sol_results
+    uv run python scripts/eval/compare_runs.py --base 3b_full_seed1 --treat 3b_full_evqa --mode append   # eval-append/
 
 Metrics are read from results/grpo/<run>/rewrites/merged/eval-replace/<subset>/<retriever>/metrics.json, the
 per-query nDCG@10 that scripts/grpo/03_eval_policy.sh writes. Used for docs/evqa_analysis.md (runs 11, 20, 21).
@@ -90,6 +91,8 @@ def main() -> None:
     p.add_argument("--treat", nargs="+", required=True, help="treatment runs")
     p.add_argument("--subsets", nargs="+", default=SUBSETS)
     p.add_argument("--retriever", default="dense-Qwen3-Embedding-8B")
+    p.add_argument("--mode", default="replace", choices=["replace", "append"],
+                   help="which evaluation to read: eval-replace/ (the rewrite is the query) or eval-append/")
     p.add_argument("--results", default=str(REPO_ROOT / "results"), help="where results/grpo/<run>/ metrics live")
     p.add_argument("--rewrites-root", default=None,
                    help="folder holding <run>/rewrites/merged/<subset>.jsonl (default: <results>/grpo)")
@@ -100,10 +103,10 @@ def main() -> None:
     results = Path(args.results)
     rw_root = Path(args.rewrites_root) if args.rewrites_root else results / "grpo"
     runs = args.base + args.treat
-    out: dict = {"base": args.base, "treat": args.treat, "retriever": args.retriever, "subsets": {}}
+    out: dict = {"base": args.base, "treat": args.treat, "retriever": args.retriever, "mode": args.mode, "subsets": {}}
 
     for subset in args.subsets:
-        m = {r: load_metrics(metrics_path(results, r, subset, args.retriever)) for r in runs}
+        m = {r: load_metrics(metrics_path(results, r, subset, args.retriever, args.mode)) for r in runs}
         pq = {r: per_query(m[r]) for r in runs}
         s: dict = {"runs": {r: {"ndcg10": m[r]["by_category"]["all"]["ndcg_cut_10"],
                                 "recall100": m[r]["by_category"]["all"]["recall_100"]} for r in runs},

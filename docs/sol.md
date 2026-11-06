@@ -164,6 +164,13 @@ What Sai's first session added to the steps above. The E-VQA build itself is `re
   Growing by ~100 MB per 10 s is a healthy download; a few MB means a crawling connection (Ctrl+C, rerun); flat means
   stuck.
 
+## Sharing your own clone with named teammates only (Nov 2026)
+
+`scripts/grpo/sol_share.sh <user>...` gives the named users read access to your clone (and pass-through on
+`/scratch/$USER`, no listing) with POSIX ACLs: no group change, nothing opened to other Sol users, never write.
+Files written later inherit it. `--revoke <user>` takes it back, `--show` lists who has access. Your primary group
+(e.g. a research group) keeps whatever access it had; remove it with `chmod -R g-rwx` on the clone if needed.
+
 ## Adding a new training set to the shared copy (E-VQA, Nov 2026)
 
 A data set built in a teammate's clone (here Sai's `data/evqa`, built Nov 3–4) reaches everyone the same way the
