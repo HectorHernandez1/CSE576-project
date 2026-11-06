@@ -1,0 +1,100 @@
+# Tuning the GRPO pipeline for the E-VQA training set (handover, Nov 6, 2026)
+
+For whoever picks up the E-VQA line next (Hector, or a Claude session in his clone). The pipeline's training
+settings were tuned on StackExchange (runs 1–17). Run on E-VQA unchanged (runs 20, 21), they produced a policy that
+answers in one sentence. This page lists every setting that was tuned for StackExchange, what E-VQA showed about it,
+what to try, and how to test it. Read it with:
+
+- [evqa_analysis.md](evqa_analysis.md): what happened and why (sections 1, 4, 5, 9 are the essentials);
+- [grpo_runs.md](grpo_runs.md), "Runs 11, 20 and 21": the run log;
+- [training_set.md](training_set.md), "E-VQA training set": how the data was built;
+- `CLAUDE.md`: the rules (launch, tests, run tables, commits) still apply.
+
+## 0. Getting the data and the code
+
+- **Code:** branch `training-data` (Sai's). It has not been merged with `main` (runs 16–17) or `vgpo-review`
+  (runs 18–19); merging is a team decision, so check with Sai before merging it into anything.
+- **Data on Sol:** `/scratch/vmanda12/CSE576-project/data/evqa` (7,000 train / 256 dev, images, ranks), readable by
+  hehernan, hjuvale, sjain330 and ppatra1 through ACLs (`scripts/grpo/sol_share.sh`). The E-VQA image captions are in
+  Sai's caption cache, `/scratch/vmanda12/CSE576-project/artifacts/captions/Qwen2-VL-2B-Instruct/captions.jsonl`
+  (the shared cache in Hector's copy does not have them yet).
+- **Using it from another clone on Sol:** either link both into the clone before sourcing `sol_env.sh`
+  ```bash
+  ln -s /scratch/vmanda12/CSE576-project/data/evqa data/evqa
+  mkdir -p artifacts && ln -s /scratch/vmanda12/CSE576-project/artifacts/captions artifacts/captions
+  ```
+  or, better, copy the set and merge the captions into the shared copy once ([sol.md](sol.md), "Adding a new training
+  set to the shared copy"); `sol_env.sh` then links `data/evqa` into every clone.
+- **On the desktop:** the data is not there. Build it (`scripts/train/03_build_evqa.py pool`, the captioner, then
+  `sample`; ~1 h of downloads plus captioning, see [training_set.md](training_set.md)) or copy `data/evqa` from Sol
+  through the laptop as `sol_pack.sh` does for StackExchange (`sol_pack.sh` itself is StackExchange-only).
+
+## 1. What is established (do not re-derive)
+
+| fact | evidence |
+|---|---|
+| run 6's recipe on E-VQA lowers MRMR knowledge in replace mode: 60.0 / 62.6 vs 67.7 / 67.5 on StackExchange | evqa_analysis §3, all four seed pairings, CIs below 0 |
+| the policy learns one-sentence answers (11–14 tokens) under the knowledge task line | evqa_analysis §4–5 |
+| the E-VQA dev reward rises (+0.02) while MRMR falls: the reward is optimized, the target is not | evqa_analysis §5 |
+| keeping the question (append mode) recovers most of it: 66.9 / 67.7 | evqa_analysis §9 |
+| **in append mode no trained run beats the untrained 3B (68.5)** | evqa_analysis §9 |
+| run 6's recipe reproduces on knowledge across seeds (67.7 / 67.5) | evqa_analysis §3 |
+
+**The bar for any E-VQA (or StackExchange) run on knowledge is 68.5: the untrained 3B in append mode, 8B retriever,
+beaten outside the paired CI.** Replace-mode numbers alone are not enough to call a run better or worse.
+
+## 2. Settings tuned for StackExchange, and what to do on E-VQA
+
+All in `configs/grpo_sol.yaml` (Sol) unless noted; override per run with `--set key=value`, and keep a new
+recipe in its own file (`configs/grpo_sol_evqa.yaml`) rather than editing the shared one: the drift test
+(`tests/test_grpo.py`) keeps `grpo_sol.yaml` equal to `grpo.yaml` outside a short list.
+
+| setting | value | why it was set (StackExchange) | what E-VQA showed | try | priority |
+|---|---|---|---|---|---|
+| `reward.score` | `rewrite` | the proposal's reward: the rewrite alone | pays the policy to *replace* the question with an answer | **`append`**: only what the rewrite adds to the question is paid (Queue row 10, already implemented in `reward.py`) | **1** |
+| `grpo.beta` (KL weight) | 0.008 | RQR's value; StackExchange runs stayed close to the reference (KL ~0.01) | KL reached 0.40–0.45: the policy drifted far from the untrained model, whose append rewrites already score 68.5 | 0.02–0.04 to hold it near the reference; watch that the dev reward still moves | 2 |
+| prompt step "(3) Draft an answer." | in `configs/index.yaml` `rewrite.prompt_template` | BRIGHT's published prompt | the policy kept step 3 and dropped steps 1–2 | a training **and** evaluation variant without step 3 (the template is shared by training and evaluation: change both, or the policy is scored on a prompt it never saw) | 2 |
+| `reward.length_penalty`, `length_free_tokens` | 0.05 from 128 tokens (0 in runs 6, 11, 20, 21 via `--set`) | StackExchange rollouts raced to the 500-token cap (run 2: 84% clipped) | the opposite problem: rollouts collapse to 11–14 tokens | keep at 0; if anything, a *minimum*-length or dropped-term penalty (Queue row 12, needs `reward.py`) | 3 |
+| `grpo.max_completion_length` | 500 | StackExchange rewrites hit it (28% clipped in run 11) | never reached on E-VQA (0% clipped) | can stay; lowering it saves memory, not time | 4 |
+| `grpo.max_steps` | 300 (600 questions) | a 5–6 h StackExchange run on one A100 | E-VQA runs took 2.5–3 h (short rollouts); 300 steps see 600 of the 7,000 questions | 600–1,000 steps fit the 7 h job limit, but more steps on a hackable reward can make MRMR worse (runs 4, 15): only with checkpoints compared on held-out data | 3 |
+| `data.max_dev`, `eval_steps` | 256, every 50 steps | the StackExchange dev reward | the E-VQA dev reward rose while MRMR fell: it cannot pick checkpoints | pick checkpoints on held-out MRMR or MM-BRIGHT, not on the dev reward (project review issue 1) | 2 |
+| `reward.max_length` | 2048 tokens | accepted answers up to 6,000 characters | gold sections are a median 121 words (90th percentile 332) | can stay; 512 would embed targets faster (they take ~1 min anyway) | 4 |
+| `prompt.task` | the knowledge task line | StackExchange questions are "help answer the question" | the collapse is strongest under this line; other task lines kept longer rewrites | keep (E-VQA is knowledge-type); note it when comparing subsets | 4 |
+| `data.max_images` | 4 | StackExchange posts have 1–4 images | E-VQA has one | irrelevant | — |
+| hit-rank bins (`configs/index.yaml` `evqa_data.bins`) | 500/1,000/1,000/2,500/2,000 | WikiSeeker's E-VQA counts, sized for 7,000 | the 6–10 bin was the binding one (1,001 available) | for more steps or a bigger set, raise `pool_train` (and the bins) before `sample`; captions are cached, only new images cost time | 4 |
+| evaluation (`scripts/grpo/03_eval_policy.sh`) | scores replace mode only | the paper's setting; append was archived (`docs/append_mode.md`) | the conclusions about E-VQA need append mode | score every new run in both modes; today append needs `eval_stage2.py --rewrite-mode append` by hand (`logs/append_rescore.sbatch` on Sol is the template) | **1** |
+
+## 3. Places that still say "StackExchange" (cosmetic, low priority)
+
+- `mmrqr/train/grpo/data.py` and `reward.py` docstrings call the target "the accepted answer"; on E-VQA it is the
+  gold Wikipedia section (same field, `answer.text`).
+- `mmrqr/train/grpo/report.py`: the curve title "cosine to the accepted answer".
+- `mmrqr/train/grpo/run.py`: the "no training examples" message points to the StackExchange builder only.
+- `scripts/grpo/sol_check.sh` checks `data/stackexchange` only; `scripts/grpo/sol_pack.sh` moves StackExchange only.
+
+None of these changes what runs; fix them in passing, with the tests (`uv run pytest`).
+
+## 4. Suggested order
+
+1. **Score both modes for every run.** Make `03_eval_policy.sh` (and so `sol_eval.sbatch`) also score append mode
+   with the 8B, or keep using the append batch script; the comparison has to include the untrained 3B in append mode.
+2. **`reward.score=append`, two seeds**, run 6's recipe, on E-VQA and on StackExchange (four runs; claim Queue rows
+   first). Success: beat 68.5 on knowledge in append mode outside the paired CI, on both seeds.
+   ```bash
+   sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --run-name 3b_full_evqa_append \
+     --set paths.train_data=data/evqa reward.score=append reward.length_penalty=0 grpo.mask_truncated_completions=true
+   ```
+   (`grpo.seed=1` for the second seed; drop `paths.train_data` for StackExchange.)
+3. **KL weight** (0.02–0.04) on the better of the two, if the policy still drifts far.
+4. **Prompt without "Draft an answer."** in training and evaluation, then `<think>` → `<answer>`
+   (`review/ablations.md` 5.1, 5.3).
+5. Compare every run with `scripts/eval/compare_runs.py` (`--mode replace` and `--mode append`), and record it in
+   `grpo_runs.md` (section, board, queue) and the README rows, as for runs 11, 20, 21.
+
+## 5. Constraints
+
+- Two seeds per condition; seed noise on knowledge is up to ~2.6 points, on design 10–20.
+- The CSE 576 Sol account's fairshare was 0.41 on Nov 5 after runs 11, 20, 21: expect queue waits. Jobs on the class
+  QoS are capped at 960 GPU-minutes running per user (two 7 h jobs at once).
+- Never write into another person's scratch or the shared copy except as its owner; the data above is shared
+  read-only.

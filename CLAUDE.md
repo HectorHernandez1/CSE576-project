@@ -12,6 +12,17 @@ README and `docs/results.md`). The proposal and its facts are under `proposal/`;
   `VLLM_USE_FLASHINFER_SAMPLER=0`. Nothing else should hold the GPU during a run (check `nvidia-smi` first).
 - **Mac:** code only. No `data/`, no `.venv`; vLLM does not install there. Pure-Python tests ran from a scratch venv.
 
+## E-VQA training set (branch `training-data`, Nov 2026): read this first if you work on it
+
+Sai built a second training set, E-VQA (`scripts/train/03_build_evqa.py`, data on Sol at
+`/scratch/vmanda12/CSE576-project/data/evqa`, readable by the team), and ran run 6's recipe on it (runs 20, 21) against
+run 6's second seed (run 11). Training on it lowered MRMR knowledge in replace mode; keeping the question (append
+mode) recovers most of it; in append mode no trained run beats the untrained 3B (68.5). The pipeline's settings were
+tuned on StackExchange: **`docs/evqa_tuning.md` is the handover** (data access, every StackExchange-tuned setting
+with what to try on E-VQA, order of experiments, the 68.5 bar). The analysis is `docs/evqa_analysis.md`; the runs are
+in `docs/grpo_runs.md` ("Runs 11, 20 and 21"). This branch is not merged with `main` (runs 16–17) or `vgpo-review`
+(runs 18–19); ask Sai before merging.
+
 ## Where we are (Oct 10, 2026) and what to do next, in order
 
 1. **Build the training set** (code is done, tested, never run in full):

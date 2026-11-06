@@ -53,6 +53,8 @@ This file holds the pipeline, the commands and the headline numbers. The rest li
 - [`docs/append_mode.md`](docs/append_mode.md): archived append-mode numbers, kept for data review only.
 - [`docs/evqa_analysis.md`](docs/evqa_analysis.md): why training on E-VQA made MRMR knowledge worse (runs 11, 20, 21):
   paired CIs, what the policy wrote, where the loss is, threats to validity.
+- [`docs/evqa_tuning.md`](docs/evqa_tuning.md): handover for tuning the GRPO settings (tuned on StackExchange) for
+  E-VQA: data access, each setting and what to try, order of experiments.
 - [`Research_papers/`](Research_papers/README.md): the papers we build on, with links, one line each on how they relate, and the PDFs.
 - `reports/`: dated progress reports and the mentor brief. `STATUS.md`: what has run and what is running.
 
