@@ -209,7 +209,10 @@ On MRMR knowledge, the two biggest losses of run 20 against run 11 (nDCG 1.00 â†
 ### Next
 
 - **Re-score runs 20 and 21 in append mode** (original query + rewrite), no training: tests whether the answer adds
-  anything once the question's terms are kept (`review/ablations.md` 5.2).
+  anything once the question's terms are kept (`review/ablations.md` 5.2). **Done Nov 6 (job 533652):** knowledge
+  8B in append mode is 66.9 / 67.7 for E-VQA, 69.3 for run 11, against 68.5 for the untrained 3B in append mode and
+  63.6 with no rewrite. Keeping the question recovers most of E-VQA's loss (+7.0 / +5.1); no trained run beats the
+  untrained 3B in append mode beyond chance. Details: [evqa_analysis.md](evqa_analysis.md) section 9.
 - **Separate thinking from the query** (`<think>` â†’ `<answer>`, ablation 5.3) and/or **drop "Draft an answer."** (5.1).
 - **A rank reward over hard negatives** (ablation 3.1): a vague "the tumor is a type of cancer" ranks badly against
   100 competing passages, which a cosine to one passage cannot see.

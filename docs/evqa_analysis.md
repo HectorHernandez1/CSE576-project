@@ -33,6 +33,10 @@ rewrite-level numbers need the runs' `rewrites/` folders copied from Sol (`/scra
   the same way. The reward rose (dev −0.022 → +0.021) while MRMR fell: the proxy was optimized, the target was not.
 - **The other subsets give no consistent verdict:** theorem, traffic and design flip sign with the seed.
 - **A by-product:** run 6's recipe reproduces on knowledge (67.7 vs 67.5, −0.2 [−2.0, +1.5]).
+- **Append mode (section 9, Nov 6):** re-scoring the same rewrites with the original question kept in front recovers
+  most of the loss (E-VQA +7.0 / +5.1 knowledge; Art fully), so the main damage was the answer *replacing* the
+  question. A smaller gap to StackExchange remains (−2.4 / −1.6), and in append mode **no trained run beats the
+  untrained 3B** by more than chance.
 
 ## 2. Setup (what was held fixed)
 
@@ -179,10 +183,74 @@ E-VQA the reference document *is* the answer's context.
 
 | idea | what it tests | expected if the diagnosis is right | cost |
 |---|---|---|---|
-| re-score runs 20, 21 in **append mode** | does the answer hurt once the question's terms are kept? | knowledge recovers to ≥ no rewrite (63.4) | ~1 h eval, no training |
+| re-score runs 20, 21 in **append mode** | does the answer hurt once the question's terms are kept? | knowledge recovers to ≥ no rewrite (63.4) | **done Nov 6: it does (section 9)** |
 | `<think>` → `<answer>` with only the answer as the query (ablation 5.3) | can thinking happen without becoming the query? | longer, term-rich queries; knowledge ≥ run 6 | prompt + reward + eval change, 2 runs |
 | drop "(3) Draft an answer." (ablation 5.1) | does the prompt drive the collapse? | less collapse on E-VQA | config only, 2 runs |
 | rank reward over hard negatives (ablation 3.1) | does a reward with competitors stop paying vague answers? | short generic answers rank badly and get no reward | reward code + offline check, 2 runs |
 | InfoSeek | — | same construction (questions from entity facts), same failure: **not worth building** | — |
 
 Ablation numbers refer to `review/ablations.md`.
+
+## 9. Append mode: the same rewrites with the original question kept (Nov 5–6, 2026)
+
+Job 533652 (Sol, Nov 5, 13:19–13:33, ~15 min of work) re-scored the existing MRMR rewrites of runs 11, 20 and 21 with
+`scripts/eval/eval_stage2.py --rewrite-mode append`: the query is the original question + captions, then the rewrite.
+No rewriting, no training. Results under `results/grpo/<run>/rewrites/merged/eval-append/` (8B and BM25). Run 6's
+rewrites are not on Sol, so run 11 is the StackExchange side here; the untrained 3B's append scores are the archived
+ones (`results/rewrites/Qwen2.5-VL-3B-Instruct/eval-append/`, [append_mode.md](append_mode.md)).
+
+### The question this answers
+
+Replace mode could not tell apart two causes of the knowledge loss: (1) the one-sentence answer **replaced** the
+question, so its terms were gone; (2) the answer itself **misleads** the retriever. Append mode keeps the question,
+so only (2) remains.
+
+### Result (MRMR nDCG@10 × 100, 8B)
+
+| run | knowledge | theorem | negation | design | traffic | BM25 knowledge |
+|---|---|---|---|---|---|---|
+| no rewrite | 63.6 | 48.2 | 11.1 | 71.7 | 57.0 | 35.4 |
+| untrained 3B, append | 68.5 | 48.2 | 11.1 | 13.3 | 53.8 | — |
+| 11 StackExchange s1, append | **69.3** | 48.0 | 11.6 | 28.5 | 54.5 | **56.6** |
+| 20 E-VQA s0, append | 66.9 | 49.2 | 11.5 | 60.1 | 47.3 | 43.1 |
+| 21 E-VQA s1, append | 67.7 | 49.1 | 10.1 | 38.6 | 53.9 | 44.0 |
+
+Paired differences on knowledge (same bootstrap as section 3: 4,000 resamples, 95% CI):
+
+| run (append) | vs. its replace mode | vs. no rewrite | vs. untrained 3B, append | vs. run 11, append |
+|---|---|---|---|---|
+| 20 E-VQA s0 | **+7.0** [+4.6, +9.3] | **+3.4** [+2.0, +4.8] | **−1.6** [−3.0, −0.2] | **−2.4** [−3.9, −0.7] |
+| 21 E-VQA s1 | **+5.1** [+3.0, +7.4] | **+4.2** [+2.6, +5.8] | −0.8 [−2.2, +0.7] | **−1.6** [−3.1, −0.1] |
+| 11 StackExchange s1 | **+1.8** [+0.5, +3.2] | **+5.7** [+3.9, +7.5] | +0.8 [−0.7, +2.3] | — |
+
+The comparisons inside append mode come from `compare_runs.py --mode append`; the ones across modes and against the
+baselines use the same `paired_bootstrap` on the `eval-replace/`, `eval-append/` and baseline `metrics.json` files.
+
+### Read
+
+- **Cause (1) dominates.** Keeping the question recovers +7.0 / +5.1 of E-VQA's knowledge score, and the gap to
+  StackExchange shrinks from −7.5 / −4.9 (replace) to −2.4 / −1.6 (append). Art, the worst category in replace mode
+  (−22.5), recovers fully: 88.8 / 89.7 against StackExchange's 88.9. The wrong one-line guesses ("The Divine Comedy")
+  cost nothing once the question's terms are there.
+- **The answers are not harmful, just thin (a small cause (2)).** With the question kept, E-VQA's additions still
+  beat no rewrite (+3.4 / +4.2), so they carry some signal. But they add less than StackExchange's (−2.4 / −1.6),
+  mostly in Basic Medical Science (−3.8) and Clinical Medicine (−3.7), and **BM25 shows why**: knowledge BM25 in append
+  mode is 43.1 / 44.0 for E-VQA against 56.6 for StackExchange (35.4 with no rewrite). A one-sentence answer adds a
+  few words; a long multi-step rewrite adds many of the terms the documents use.
+- **In append mode, training does not beat prompting.** Neither StackExchange (+0.8 [−0.7, +2.3]) nor E-VQA
+  (−1.6, −0.8) is reliably better than the **untrained** 3B in append mode (68.5). Run 11 barely moved from the
+  untrained model (KL 0.010, section 5), so its append score is close to the untrained one; E-VQA moved far and ended
+  slightly worse. What GRPO training has added so far, on knowledge, is matched by keeping the question in front of
+  an untrained rewrite.
+- **Append mode helps every run on knowledge, negation and traffic,** and is roughly neutral on theorem. It does not
+  rescue design: every rewriter stays far below no rewrite (71.7), and E-VQA's two seeds still differ by 21.5 points.
+
+### What it changes
+
+- **The deployment choice matters as much as the training data.** Every claim about trained rewriters should be
+  reported in both modes; replace mode exaggerates the damage of answer-style rewrites, append mode hides most of it.
+- **The fix is "keep the question and expand it", not "avoid answers".** That is what WikiSeeker's prompt asks for
+  ("retain the original query while expanding it") and what `<think>` → `<answer>` (ablation 5.3) or an append-scored
+  reward (Queue row 10, `reward.score=append`) would train for directly.
+- **The bar for any future training run on knowledge is the untrained 3B in append mode (68.5),** not the untrained
+  3B in replace mode (64.4).
