@@ -47,18 +47,31 @@ if ! setfacl -m "u:$USER:r" "$probe" 2>/dev/null; then
 fi
 rm -f "$probe"
 
+users=()
 for u in "$@"; do
-  id "$u" >/dev/null 2>&1 || { echo "skip $u: no such user on Sol" >&2; continue; }
-  if [[ $mode == grant ]]; then
-    for p in "${parents[@]}"; do setfacl -m "u:$u:x" "$p"; done           # pass through, no listing
-    setfacl -R -m "u:$u:rX" "$repo"                                        # read files, enter folders
-    find "$repo" -type d -exec setfacl -d -m "u:$u:rX" {} +                # files created later inherit it
-    echo "granted $u: pass-through on ${parents[*]}, read on $repo"
-  else
-    for p in "${parents[@]}"; do setfacl -x "u:$u" "$p" 2>/dev/null || true; done
-    setfacl -R -x "u:$u" "$repo" 2>/dev/null || true
-    find "$repo" -type d -exec setfacl -d -x "u:$u" {} + 2>/dev/null || true
-    echo "revoked $u"
-  fi
+  if id "$u" >/dev/null 2>&1; then users+=("$u"); else echo "skip $u: no such user on Sol" >&2; fi
 done
-echo "now:"; show
+[[ ${#users[@]} -gt 0 ]] || { echo "no valid users" >&2; exit 2; }
+
+# One walk of the tree for all users (setfacl takes comma-separated entries): every file is a metadata round trip on
+# BeeGFS, and a clone with data/evqa/images and runs/ holds tens of thousands, so this takes minutes, not seconds.
+join() { local IFS=,; echo "$*"; }
+x_spec=$(join "${users[@]/#/u:}"); x_spec=${x_spec//,/:x,}:x                  # u:a:x,u:b:x
+r_spec=${x_spec//:x/:rX}                                                      # u:a:rX,u:b:rX
+del_spec=$(join "${users[@]/#/u:}")                                           # u:a,u:b
+n=$(find "$repo" | wc -l)
+echo "$mode ${users[*]} on $n files and folders under $repo (a few minutes on Sol's filesystem; leave it running)"
+t0=$SECONDS
+if [[ $mode == grant ]]; then
+  for p in "${parents[@]}"; do setfacl -m "$x_spec" "$p"; done                # pass through, no listing
+  echo "  [1/3] pass-through set on ${parents[*]}"
+  setfacl -R -m "$r_spec" "$repo"                                             # read files, enter folders
+  echo "  [2/3] read access set on every file and folder ($((SECONDS - t0)) s)"
+  find "$repo" -type d -exec setfacl -d -m "$r_spec" {} +                     # files created later inherit it
+  echo "  [3/3] default (inherited) access set on every folder ($((SECONDS - t0)) s)"
+else
+  for p in "${parents[@]}"; do setfacl -x "$del_spec" "$p" 2>/dev/null || true; done
+  setfacl -R -x "$del_spec" "$repo" 2>/dev/null || true
+  find "$repo" -type d -exec setfacl -d -x "$del_spec" {} + 2>/dev/null || true
+fi
+echo "done in $((SECONDS - t0)) s. now:"; show
