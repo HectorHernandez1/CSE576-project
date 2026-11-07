@@ -98,7 +98,9 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
    (`review/ablations.md` 5.1, 5.3). Next: runs 26 and 27 (`prompt.variant=no_answer` with `grpo.beta=0.04` and the
    append-scored reward, Queue rows 26, 27). The template is shared by training and evaluation, so the variant is a
    config key the trainer records in the run's resolved config and `03_eval_policy.sh` reads back; the untrained 3B
-   is scored with the same prompt on the 5090 as the pair's own bar (68.5 stays the campaign's).
+   is scored with the same prompt on the 5090 as the pair's own bar (68.5 stays the campaign's). That bar, measured Nov 7,
+   2026: knowledge 63.2 replace / 67.4 append, inside the CI of the standard prompt's 64.4 / 68.5; design 24.8 / 22.6, up
+   9 points on both. Dropping step 3 alone does not change the untrained knowledge score.
 5. Compare every run with `scripts/eval/compare_runs.py` (`--mode replace` and `--mode append`), and record it in
    `grpo_runs.md` (section, board, queue) and the README rows, as for runs 11, 20, 21.
 
