@@ -208,6 +208,15 @@ The same collapse as runs 20 and 21, a little slower, with a larger drift:
 
 (E-VQA dev rewards are on the 256 E-VQA dev questions and, for runs 22–23, in append scoring: smaller by construction.)
 
+Examples (the reports, E-VQA dev, greedy; the same four questions as runs 20 and 21):
+- "What does this reptile eat?": untrained, 150 words of numbered steps (reward −0.001); run 22 *"This reptile eats small
+  mammals, birds, lizards, and snakes."* (+0.049); run 23 *"This reptile eats small mammals, birds, and other snakes."* (+0.044).
+- The two New Museum questions: run 22 *"The New Art Museum was built in 2004."* and *"The New Museum was built in 2007."*;
+  run 23 *"... built in 1987."* and *"... built in 2007."*: the same contradictory years runs 20 and 21 wrote, all paid
+  (+0.12 to +0.16). Append scoring did not change what the reward pays for.
+- "Who designed the Semper Museum?": run 23 answered *"Semper Gallery"*, two words, for +0.246, a shade above the
+  untrained policy's two sentences (+0.242): under append scoring a name alone is worth as much as a sentence.
+
 On MRMR knowledge (median tokens; share one sentence; share that kept the prompt's numbered steps): run 22 **23**,
 58%, 0%; run 23 **16**, 84%, 0%; runs 20 / 21 copies 17 / 19, 91% / 86%, 0% / 1%; run 11's copy 189, 4%, 77%.
 Run 22 kept longer rewrites on theorem (median 130) and design (48); run 23 collapsed everywhere (9–26 tokens).
@@ -234,8 +243,8 @@ climbed to 0.82 (seed 0, step 250) and 1.45 (seed 1, step 300), 40 to 140 times 
   targets the drift directly, config-only. Expected: KL held near 0.1, longer rewrites, append-mode knowledge at or
   just above the untrained 68.5; if it lands exactly at 68.5 the recipe cannot beat the untrained model on E-VQA and the
   lever moves to the prompt (step 4: drop "(3) Draft an answer." in training and evaluation, which also moves the bar).
-- The report (`results/grpo/<run>/report.md`, before/after rewrites on the E-VQA dev set) is rendered on Sol (job
-  681797), because `04_report_run.py` reads the run's resolved config, whose `paths.train_data` is the Sol copy.
+- The reports (`results/grpo/3b_full_evqa_append{,_seed1}/report.md`) were rendered on Sol (job 681797, 15 min),
+  because `04_report_run.py` reads the run's resolved config, whose `paths.train_data` is the Sol copy of E-VQA.
 
 ## Runs 11, 20 and 21 (Nov 4 to 5, 2026, Sol, Sai, branch `training-data`): the E-VQA training set against run 6, two seeds each; knowledge falls, the policy learns to answer
 
