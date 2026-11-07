@@ -18,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from mmrqr.common.config import REPO_ROOT, load_config
+from mmrqr.common.config import REPO_ROOT, load_config, rewrite_template
 from mmrqr.train.grpo.report import (
     completion_examples,
     load_completions,
@@ -59,7 +59,7 @@ def paired_examples(cfg: dict, index_cfg: dict, run_dir: Path, out_dir: Path, n:
     if not data_dir.is_absolute():
         data_dir = REPO_ROOT / data_dir
     captions = load_captions(index_cfg)
-    instruction = index_cfg["rewrite"]["prompt_template"].format(task=cfg["prompt"]["task"]).strip()
+    instruction = rewrite_template(index_cfg, cfg["prompt"].get("variant")).format(task=cfg["prompt"]["task"]).strip()
     template = index_cfg["text_assembly"]["image_template"]
     recs = [r for r in read_jsonl(data_dir / "dev.jsonl")
             if len(r["images"]) <= (cfg["data"].get("max_images") or 99) and all(i["sha1"] in captions for i in r["images"])][:n]

@@ -19,8 +19,14 @@ merged="runs/grpo/$run/merged"
 out="results/grpo/$run/rewrites"
 mkdir -p "results/grpo/$run" logs
 
+# A run trained on a named prompt variant (prompt.variant in its resolved config) is scored with the same prompt.
+variant=$(uv run python -c 'import json,sys; c=json.load(open(sys.argv[1]))["grpo"]; print(c.get("prompt",{}).get("variant") or "")' \
+          "runs/grpo/$run/config.resolved.json" 2>/dev/null || true)
+prompt_args=()
+[[ -n "$variant" ]] && { prompt_args=(--prompt-variant "$variant"); echo "== prompt variant: $variant (from the run's resolved config)"; }
+
 echo "== rewriting $subsets with $merged"
-uv run python scripts/rewrite/01_prompted_vlm.py --model "$merged" --out-dir "$out" --subset $subsets
+uv run python scripts/rewrite/01_prompted_vlm.py --model "$merged" --out-dir "$out" --subset $subsets ${prompt_args[@]+"${prompt_args[@]}"}
 
 for emb in Qwen/Qwen3-Embedding-8B Qwen/Qwen3-Embedding-4B; do
   bs=8; modes="replace"

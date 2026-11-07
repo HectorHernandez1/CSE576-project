@@ -7,6 +7,9 @@ which eval_stage2.py consumes via --rewrites. Resumable: existing query ids are 
 
     uv run python scripts/rewrite/01_prompted_vlm.py --subset theorem --limit 5         # smoke run
     uv run python scripts/rewrite/01_prompted_vlm.py --model Qwen/Qwen2.5-VL-3B-Instruct --subset knowledge theorem negation design traffic
+    # the untrained model with a named prompt variant (configs/index.yaml rewrite.prompt_variants), kept apart by --out-name:
+    uv run python scripts/rewrite/01_prompted_vlm.py --model Qwen/Qwen2.5-VL-3B-Instruct --prompt-variant no_answer \
+        --out-name Qwen2.5-VL-3B-Instruct.no_answer --subset knowledge theorem negation design traffic
 """
 
 from __future__ import annotations
@@ -16,7 +19,7 @@ import time
 from pathlib import Path
 
 from mmrqr.common.cli import common_parser, resolve
-from mmrqr.common.config import REPO_ROOT, model_slug
+from mmrqr.common.config import REPO_ROOT, model_slug, rewrite_template
 from mmrqr.common.mrmr_data import load_subset
 from mmrqr.rewrite.prompted_vlm import RewriteStore, VLLMRewriter
 
@@ -29,6 +32,10 @@ def main() -> None:
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--max-new-tokens", type=int, default=None)
     p.add_argument("--out-dir", default=None, help="default: config rewrite.out_dir")
+    p.add_argument("--out-name", default=None,
+                   help="folder under --out-dir (default: the model's slug); name the prompt variant in it when scoring one")
+    p.add_argument("--prompt-variant", default=None,
+                   help="a named alternative to rewrite.prompt_template (config rewrite.prompt_variants, e.g. no_answer)")
     args = p.parse_args()
     cfg, subsets, data_dir, _ = resolve(args)
     rw = cfg["rewrite"]
@@ -36,7 +43,8 @@ def main() -> None:
     out_dir = Path(args.out_dir) if args.out_dir else Path(rw["out_dir"])
     if not out_dir.is_absolute():
         out_dir = REPO_ROOT / out_dir
-    out_dir = out_dir / model_slug(model)
+    out_dir = out_dir / (args.out_name or model_slug(model))
+    template = rewrite_template(cfg, args.prompt_variant)   # an unknown variant fails here, before the model loads
 
     work: list[tuple[str, list[dict], RewriteStore]] = []
     for subset in subsets:
@@ -61,7 +69,7 @@ def main() -> None:
         max_images=rw.get("max_images", 8),
     )
     for subset, queries, store in work:
-        instruction = rw["prompt_template"].format(task=rw["tasks"][subset]).strip()
+        instruction = template.format(task=rw["tasks"][subset]).strip()
         t0 = time.time()
         n = rewriter.rewrite_subset(queries, instruction, data_dir, subset, store, batch_size=args.batch_size)
         log.info("%s: rewrote %d queries in %.0f s -> %s", subset, n, time.time() - t0, store.path)

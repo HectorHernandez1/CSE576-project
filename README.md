@@ -179,6 +179,9 @@ seed): run 7's full-weight recipe with VGPO's visual-focus advantage weighting, 
 uv run python scripts/rewrite/01_prompted_vlm.py --model Qwen/Qwen2-VL-2B-Instruct --subset knowledge theorem negation design traffic
 uv run python scripts/eval/eval_stage2.py --rewrites results/rewrites/Qwen2-VL-2B-Instruct \
     --rewrite-mode replace --embedder Qwen/Qwen3-Embedding-4B --batch-size 8
+uv run python scripts/rewrite/01_prompted_vlm.py --model Qwen/Qwen2.5-VL-3B-Instruct --prompt-variant no_answer \
+    --out-name Qwen2.5-VL-3B-Instruct.no_answer --subset knowledge theorem negation design traffic   # a named prompt variant
+    # (configs/index.yaml rewrite.prompt_variants): the untrained bar for a run trained with prompt.variant
 scripts/launch.sh driver_rewrite scripts/rewrite/run_prompted_vlm.sh          # all three rewriters, both modes
 ```
 
@@ -310,6 +313,8 @@ scripts/launch.sh watch_3b_len600 scripts/grpo/watch_run.sh 3b_len600   # the re
 scripts/grpo/03_eval_policy.sh 3b_first                          # rewrite MRMR with the policy, score 8B (replace + append) and 4B
 uv run python scripts/grpo/04_report_run.py 3b_first --examples 4   # results/grpo/3b_first/report.md + curves.png
 uv run python scripts/grpo/02_train.py --run-name 3b_append --set reward.score=append   # a variant run
+uv run python scripts/grpo/02_train.py --run-name 3b_noans --set prompt.variant=no_answer   # a named prompt variant (index.yaml
+    # rewrite.prompt_variants); 03_eval_policy.sh reads it from the run's resolved config and scores with the same prompt
 ```
 
 **Report.** `04_report_run.py` writes `results/grpo/<run>/report.md` (committed, like `results/rewrites/examples.md`)

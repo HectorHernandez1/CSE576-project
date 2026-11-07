@@ -27,6 +27,7 @@ policy:
 
 prompt:
   task: "Task: retrieve relevant documents that help answer the question."
+  variant: null                       # null = rewrite.prompt_template; or a name from rewrite.prompt_variants (no_answer)
 
 data:
   max_images: 4

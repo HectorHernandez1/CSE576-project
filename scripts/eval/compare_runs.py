@@ -38,8 +38,20 @@ SENTENCE_END_RE = re.compile(r"[.!?](?:\s|$)")
 STEPS_RE = re.compile(r"\(1\)|\bstep 1\b|^1[.)]", re.IGNORECASE | re.MULTILINE)
 
 
-def metrics_path(results: Path, run: str, subset: str, retriever: str, mode: str = "replace") -> Path:
-    return results / "grpo" / run / "rewrites" / "merged" / f"eval-{mode}" / subset / retriever / "metrics.json"
+def locate_run(results: Path, rw_root: Path, run: str) -> tuple[str, Path, Path]:
+    """A run is a name under results/grpo/<run>/rewrites/merged/ or, when it contains a slash, a folder that holds
+    eval-<mode>/ and <subset>.jsonl itself, such as results/rewrites/Qwen2.5-VL-3B-Instruct (the untrained model) or
+    results/rewrites/Qwen2.5-VL-3B-Instruct.no_answer (a prompt variant). Returns the label, the metrics folder and the
+    rewrites folder."""
+    if "/" in run:
+        d = Path(run)
+        d = d if d.is_absolute() else REPO_ROOT / d
+        return d.name, d, d
+    return run, results / "grpo" / run / "rewrites" / "merged", rw_root / run / "rewrites" / "merged"
+
+
+def metrics_path(folder: Path, subset: str, retriever: str, mode: str = "replace") -> Path:
+    return folder / f"eval-{mode}" / subset / retriever / "metrics.json"
 
 
 def load_metrics(path: Path) -> dict:
@@ -102,11 +114,15 @@ def main() -> None:
     args = p.parse_args()
     results = Path(args.results)
     rw_root = Path(args.rewrites_root) if args.rewrites_root else results / "grpo"
+    located = {r: locate_run(results, rw_root, r) for r in args.base + args.treat}
+    labels = {r: located[r][0] for r in located}
+    folders = {located[r][0]: (located[r][1], located[r][2]) for r in located}
+    args.base, args.treat = [labels[r] for r in args.base], [labels[r] for r in args.treat]
     runs = args.base + args.treat
     out: dict = {"base": args.base, "treat": args.treat, "retriever": args.retriever, "mode": args.mode, "subsets": {}}
 
     for subset in args.subsets:
-        m = {r: load_metrics(metrics_path(results, r, subset, args.retriever, args.mode)) for r in runs}
+        m = {r: load_metrics(metrics_path(folders[r][0], subset, args.retriever, args.mode)) for r in runs}
         pq = {r: per_query(m[r]) for r in runs}
         s: dict = {"runs": {r: {"ndcg10": m[r]["by_category"]["all"]["ndcg_cut_10"],
                                 "recall100": m[r]["by_category"]["all"]["recall_100"]} for r in runs},
@@ -137,7 +153,7 @@ def main() -> None:
             for cat, n, b, t in sorted(rows, key=lambda x: x[3] - x[2]):
                 print(f"    {cat:40s} n={n:3d}  base {100 * b:5.1f}  treat {100 * t:5.1f}  diff {100 * (t - b):+5.1f}")
 
-        stats = {r: rewrite_stats(rw_root / r / "rewrites" / "merged" / f"{subset}.jsonl") for r in runs}
+        stats = {r: rewrite_stats(folders[r][1] / f"{subset}.jsonl") for r in runs}
         if any(stats.values()):
             print("  rewrites: median tokens, % cut at the cap, % one sentence, % kept the prompt's numbered steps")
             s["rewrites"] = {}

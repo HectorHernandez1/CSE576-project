@@ -27,6 +27,7 @@ prompt:
   # rewrite.prompt_template from index.yaml (BRIGHT's three steps, the v0 baseline prompt) with this task line.
   # StackExchange questions are all "help answer the question", i.e. MRMR's knowledge task.
   task: "Task: retrieve relevant documents that help answer the question."
+  variant: null                       # null = rewrite.prompt_template; or a name from rewrite.prompt_variants (no_answer)
 
 data:
   max_images: 4                       # questions with more images than this are skipped (prompt length)

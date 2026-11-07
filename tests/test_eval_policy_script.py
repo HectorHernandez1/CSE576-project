@@ -16,6 +16,22 @@ def test_eval_policy_scores_replace_and_append_with_the_8b_and_replace_with_the_
     assert "eval-append/" in text, "the header documents where the append metrics land"
 
 
+def test_eval_policy_scores_a_prompt_variant_run_with_the_prompt_it_trained_on():
+    """A run trained with prompt.variant (runs 26 and 27, docs/evqa_tuning.md step 4) is rewritten with the same
+    template, read back from its resolved config; the trainer, the report and the rewriter all take the template from
+    mmrqr.common.config.rewrite_template, never from index.yaml directly."""
+    text = (REPO / "scripts" / "grpo" / "03_eval_policy.sh").read_text()
+    assert "config.resolved.json" in text and '["grpo"]' in text and '"variant"' in text
+    assert re.search(r"01_prompted_vlm\.py .*prompt_args", text), "the rewriter gets --prompt-variant when the run has one"
+    rewriter = (REPO / "scripts" / "rewrite" / "01_prompted_vlm.py").read_text()
+    assert '"--prompt-variant"' in rewriter and '"--out-name"' in rewriter
+    assert "rewrite_template(cfg, args.prompt_variant)" in rewriter
+    for f in ("mmrqr/train/grpo/run.py", "scripts/grpo/04_report_run.py"):
+        src = (REPO / f).read_text()
+        assert 'rewrite_template(index_cfg, cfg["prompt"].get("variant"))' in src, f
+        assert 'index_cfg["rewrite"]["prompt_template"]' not in src, f
+
+
 def test_sol_eval_wrapper_still_delegates_to_the_desktop_script():
     text = (REPO / "scripts" / "grpo" / "sol_eval.sbatch").read_text()
     assert 'scripts/grpo/03_eval_policy.sh "$@"' in text

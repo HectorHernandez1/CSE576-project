@@ -88,6 +88,16 @@ rewrite:
     (1) Identify the essential problem in the query above (text and image(s)).
     (2) Think step by step to reason about what should be included in the relevant documents.
     (3) Draft an answer.
+  # Named alternatives to prompt_template. A GRPO run picks one with prompt.variant (configs/grpo*.yaml); the trainer
+  # records it in the run's resolved config and 03_eval_policy.sh scores the policy with the same prompt. The untrained
+  # model is scored with a variant through 01_prompted_vlm.py --prompt-variant <name> --out-name <slug>.<name>.
+  prompt_variants:
+    # BRIGHT's prompt without its third step: the rewrite reasons about the documents and drafts no answer
+    # (docs/evqa_tuning.md step 4: under the append-scored reward the 3B's drafted answers earned nothing, runs 22-25).
+    no_answer: |
+      {task}
+      (1) Identify the essential problem in the query above (text and image(s)).
+      (2) Think step by step to reason about what should be included in the relevant documents.
   tasks:
     knowledge: "Task: retrieve relevant documents that help answer the question."
     theorem: "Task: retrieve relevant theorems that are involved in solving the problem."

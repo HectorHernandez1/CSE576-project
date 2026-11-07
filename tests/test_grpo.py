@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from mmrqr.common.config import REPO_ROOT, load_config
+from mmrqr.common.config import REPO_ROOT, load_config, rewrite_template
 from mmrqr.train.grpo.data import load_examples, make_example, to_dataset
 from mmrqr.train.grpo.reward import EmbeddingReward, completion_text
 
@@ -196,6 +196,25 @@ def _config_drift(base: dict, variant: dict, allowed_keys: set) -> set:
     drift = {k for k in a.keys() | b.keys() if a.get(k) != b.get(k) and not allowed(k)}
     drift |= {k for k in a.keys() ^ b.keys() if not allowed(k)}   # a key present in one file only, even if null
     return drift
+
+
+def test_prompt_variant_no_answer_is_the_three_step_prompt_without_the_answer_step():
+    """docs/evqa_tuning.md step 4: the no_answer variant keeps BRIGHT's steps (1) and (2) and drops (3). Every GRPO
+    config carries prompt.variant (null), so `--set prompt.variant=no_answer` is an accepted override and an old run's
+    resolved config (no such key) still compares equal on --resume."""
+    index_cfg = load_config()
+    base = rewrite_template(index_cfg)
+    assert base == index_cfg["rewrite"]["prompt_template"] and "(3) Draft an answer." in base
+    v = rewrite_template(index_cfg, "no_answer")
+    assert "{task}" in v and "(1) Identify the essential problem" in v and "(2) Think step by step" in v
+    assert "(3)" not in v and "answer" not in v.lower()
+    assert v.format(task="Task: x").strip().startswith("Task: x\n(1)")
+    assert rewrite_template(index_cfg, None) == rewrite_template(index_cfg, "") == base
+    with pytest.raises(KeyError):
+        rewrite_template(index_cfg, "nope")
+    for name in ["grpo.yaml", "grpo_sol.yaml", "grpo_sol_evqa.yaml"]:
+        cfg = load_config(REPO_ROOT / "configs" / name)
+        assert "variant" in cfg["prompt"] and cfg["prompt"]["variant"] is None, name
 
 
 def test_sol_config_only_differs_from_the_desktop_config_where_documented():

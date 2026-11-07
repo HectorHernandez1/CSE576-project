@@ -15,7 +15,7 @@ import os
 import time
 from pathlib import Path
 
-from ...common.config import REPO_ROOT, model_slug
+from ...common.config import REPO_ROOT, model_slug, rewrite_template
 from .data import load_examples, sample_examples, to_dataset
 from .reward import EmbeddingReward
 
@@ -121,7 +121,7 @@ def train(cfg: dict, index_cfg: dict, smoke: bool = False, resume: bool = False)
 def load_training_examples(cfg: dict, index_cfg: dict, data_dir: Path, smoke: bool) -> tuple[list[dict], list[dict]]:
     """The train and dev examples of a run: captions in, prompts built, `data.max_*` and `data.train_sample` applied."""
     captions = load_captions(index_cfg)
-    instruction = index_cfg["rewrite"]["prompt_template"].format(task=cfg["prompt"]["task"]).strip()
+    instruction = rewrite_template(index_cfg, cfg["prompt"].get("variant")).format(task=cfg["prompt"]["task"]).strip()
     template = index_cfg["text_assembly"]["image_template"]
     d = cfg["data"]
     limit_train = 64 if smoke else d.get("max_train")
