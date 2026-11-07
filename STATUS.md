@@ -1,10 +1,99 @@
-# Status (updated 2026-10-26 13:00 MST)
+# Status (updated 2026-11-02 21:33 MST)
 
 ## Running
 - nothing
 
 ## Finished
-- nothing yet
+- small subsets (theorem, negation, design, traffic): download, captions, 0.6B + 4B embeddings, FAISS + BM25, eval, official cross-check (09-29 22:36)
+- knowledge: download (26,223 docs, ~31 GB, shard-checkpointed) (09-29 23:48)
+- knowledge: caption doc + query images (Qwen2-VL-2B via vLLM) (09-30 00:02)
+- knowledge: embed with Qwen3-Embedding-0.6B (09-30 00:06)
+- knowledge: FAISS + BM25 index (0.6B) (09-30 00:06)
+- knowledge: eval 0.6B dense + BM25 (09-30 00:06)
+- knowledge: official cross-check (0.6B dense) (09-30 00:06)
+- knowledge: official cross-check (BM25) (09-30 00:06)
+- knowledge: embed with Qwen3-Embedding-4B (09-30 00:20)
+- knowledge: FAISS index (4B) (09-30 00:20)
+- knowledge: eval 4B dense (09-30 00:20)
+- knowledge: official cross-check (4B dense) (09-30 00:20)
+- negation: embed with Qwen3-Embedding-8B (09-30 20:23)
+- negation: FAISS index (8B) (09-30 20:23)
+- negation: eval 8B dense (09-30 20:23)
+- negation: official cross-check (8B dense) (09-30 20:23)
+- design: embed with Qwen3-Embedding-8B (09-30 20:23)
+- design: FAISS index (8B) (09-30 20:23)
+- design: eval 8B dense (09-30 20:23)
+- design: official cross-check (8B dense) (09-30 20:23)
+- traffic: embed with Qwen3-Embedding-8B (09-30 20:24)
+- traffic: FAISS index (8B) (09-30 20:24)
+- traffic: eval 8B dense (09-30 20:24)
+- traffic: official cross-check (8B dense) (09-30 20:24)
+- theorem: embed with Qwen3-Embedding-8B (09-30 20:32)
+- theorem: FAISS index (8B) (09-30 20:32)
+- theorem: eval 8B dense (09-30 20:32)
+- theorem: official cross-check (8B dense) (09-30 20:32)
+- knowledge: embed with Qwen3-Embedding-8B (09-30 20:53)
+- knowledge: FAISS index (8B) (09-30 20:53)
+- knowledge: eval 8B dense (09-30 20:53)
+- knowledge: official cross-check (8B dense) (09-30 20:53)
+- rewrite: Qwen2-VL-2B-Instruct: prompted rewrites, 5 subsets (10-01 09:40)
+- rewrite: Qwen2-VL-2B-Instruct: eval 4B dense + BM25 (replace, append) (10-01 09:41)
+- rewrite: Qwen2.5-VL-3B-Instruct: prompted rewrites, 5 subsets (10-01 09:48)
+- rewrite: Qwen2.5-VL-3B-Instruct: eval 4B dense + BM25 (replace, append) (10-01 09:50)
+- rewrite: Qwen2.5-VL-7B-Instruct: prompted rewrites, 5 subsets (10-01 10:01)
+- rewrite: Qwen2.5-VL-7B-Instruct: eval 4B dense + BM25 (replace, append) (10-01 10:03)
+- ablation v0: Qwen2-VL-2B-Instruct: eval BM25 + 0.6B (replace, append) (10-02 18:24)
+- ablation v0: Qwen2-VL-2B-Instruct: eval 8B (replace, append) (10-02 18:27)
+- ablation v0: Qwen2.5-VL-3B-Instruct: eval BM25 + 0.6B (replace, append) (10-02 18:27)
+- ablation v0: Qwen2.5-VL-3B-Instruct: eval 8B (replace, append) (10-02 18:30)
+- ablation v0: Qwen2.5-VL-7B-Instruct: eval BM25 + 0.6B (replace, append) (10-02 18:31)
+- ablation v0: Qwen2.5-VL-7B-Instruct: eval 8B (replace, append) (10-02 18:34)
+- ablation v1_keep_specifics: Qwen2-VL-2B-Instruct: prompted rewrites, 5 subsets (10-03 07:57)
+- ablation v1_keep_specifics: Qwen2-VL-2B-Instruct: eval BM25 + 0.6B (replace, append) (10-03 07:58)
+- ablation v1_keep_specifics: Qwen2-VL-2B-Instruct: eval 4B (replace, append) (10-03 07:59)
+- ablation v1_keep_specifics: Qwen2-VL-2B-Instruct: eval 8B (replace, append) (10-03 08:01)
+- ablation v1_keep_specifics: Qwen2.5-VL-3B-Instruct: prompted rewrites, 5 subsets (10-03 08:07)
+- ablation v1_keep_specifics: Qwen2.5-VL-3B-Instruct: eval BM25 + 0.6B (replace, append) (10-03 08:07)
+- ablation v1_keep_specifics: Qwen2.5-VL-3B-Instruct: eval 4B (replace, append) (10-03 08:09)
+- ablation v1_keep_specifics: Qwen2.5-VL-3B-Instruct: eval 8B (replace, append) (10-03 08:11)
+- ablation v1_keep_specifics: Qwen2.5-VL-7B-Instruct: prompted rewrites, 5 subsets (10-03 08:19)
+- ablation v1_keep_specifics: Qwen2.5-VL-7B-Instruct: eval BM25 + 0.6B (replace, append) (10-03 08:20)
+- ablation v1_keep_specifics: Qwen2.5-VL-7B-Instruct: eval 4B (replace, append) (10-03 08:22)
+- ablation v1_keep_specifics: Qwen2.5-VL-7B-Instruct: eval 8B (replace, append) (10-03 08:24)
+- ablation v2_no_guessing: Qwen2-VL-2B-Instruct: prompted rewrites, 5 subsets (10-03 08:29)
+- ablation v2_no_guessing: Qwen2-VL-2B-Instruct: eval BM25 + 0.6B (replace, append) (10-03 08:29)
+- ablation v2_no_guessing: Qwen2-VL-2B-Instruct: eval 4B (replace, append) (10-03 08:31)
+- ablation v2_no_guessing: Qwen2-VL-2B-Instruct: eval 8B (replace, append) (10-03 08:33)
+- ablation v2_no_guessing: Qwen2.5-VL-3B-Instruct: prompted rewrites, 5 subsets (10-03 08:39)
+- ablation v2_no_guessing: Qwen2.5-VL-3B-Instruct: eval BM25 + 0.6B (replace, append) (10-03 08:40)
+- ablation v2_no_guessing: Qwen2.5-VL-3B-Instruct: eval 4B (replace, append) (10-03 08:41)
+- ablation v2_no_guessing: Qwen2.5-VL-3B-Instruct: eval 8B (replace, append) (10-03 08:44)
+- ablation v2_no_guessing: Qwen2.5-VL-7B-Instruct: prompted rewrites, 5 subsets (10-03 08:52)
+- ablation v2_no_guessing: Qwen2.5-VL-7B-Instruct: eval BM25 + 0.6B (replace, append) (10-03 08:53)
+- ablation v2_no_guessing: Qwen2.5-VL-7B-Instruct: eval 4B (replace, append) (10-03 08:54)
+- ablation v2_no_guessing: Qwen2.5-VL-7B-Instruct: eval 8B (replace, append) (10-03 08:57)
+- ablation v3_keep_specifics_no_guessing: Qwen2-VL-2B-Instruct: prompted rewrites, 5 subsets (10-03 09:45)
+- ablation v3_keep_specifics_no_guessing: Qwen2-VL-2B-Instruct: eval BM25 + 0.6B (replace, append) (10-03 09:46)
+- ablation v3_keep_specifics_no_guessing: Qwen2-VL-2B-Instruct: eval 4B (replace, append) (10-03 09:48)
+- ablation v3_keep_specifics_no_guessing: Qwen2-VL-2B-Instruct: eval 8B (replace, append) (10-03 09:50)
+- ablation v3_keep_specifics_no_guessing: Qwen2.5-VL-3B-Instruct: prompted rewrites, 5 subsets (10-03 09:55)
+- ablation v3_keep_specifics_no_guessing: Qwen2.5-VL-3B-Instruct: eval BM25 + 0.6B (replace, append) (10-03 09:55)
+- ablation v3_keep_specifics_no_guessing: Qwen2.5-VL-3B-Instruct: eval 4B (replace, append) (10-03 09:57)
+- ablation v3_keep_specifics_no_guessing: Qwen2.5-VL-3B-Instruct: eval 8B (replace, append) (10-03 09:59)
+- ablation v3_keep_specifics_no_guessing: Qwen2.5-VL-7B-Instruct: prompted rewrites, 5 subsets (10-03 10:07)
+- ablation v3_keep_specifics_no_guessing: Qwen2.5-VL-7B-Instruct: eval BM25 + 0.6B (replace, append) (10-03 10:08)
+- ablation v3_keep_specifics_no_guessing: Qwen2.5-VL-7B-Instruct: eval 4B (replace, append) (10-03 10:10)
+- ablation v3_keep_specifics_no_guessing: Qwen2.5-VL-7B-Instruct: eval 8B (replace, append) (10-03 10:12)
+- ablation: RESULTS.md + PROMPTS.md (10-03 10:12)
+- ablation: examples.md (7B, v0/v1/v2, 8B scores) (10-03 10:12)
+- train: StackExchange training set, 171 sites (10-11 15:08) (10-11 18:45)
+- grpo 3b_first: 300 steps, merged (10-12 02:26); dev eval flat at -0.06 (lr 1e-6 too small for LoRA) (10-12 02:26)
+- grpo 3b_lr2e-5: 300 steps, merged (10-12 08:10); dev gain -0.051 -> -0.045 vs 3b_first flat -0.06 (10-12 08:12)
+- MRMR eval + report of 3b_lr2e-5 (10-12 09:05) (10-12 09:06)
+- grpo 3b_len: 300 steps, merged; dev gain -0.054 -> -0.019 (raw), 74-token rewrites (10-13 08:57)
+- MRMR eval + report of 3b_len (10-13 09:05)
+- grpo 3b_len600 (10-14 03:14)
+- MRMR eval + report of 3b_len600 (10-14 03:21)
 
 ## Results so far (stage 2 only: original query + captions)
 
@@ -18,7 +107,7 @@ nDCG@10 / Recall@100 (x100), captions from Qwen2-VL-2B-Instruct, top-100 candida
 | Qwen3-Embedding-8B | 63.6 / 91.8 | 48.2 / 83.4 | 11.1 / 53.5 | 71.7 / 100.0 | 57.0 / 93.6 |
 | paper: Qwen3-Embedding-8B | ~68.0 | ~47.3 | ~12.0 | ~67.8 | ~54.2 |
 
-## Results so far (prompted-VLM query rewriting, row 2)
+## Results so far (query rewriting: prompted and trained policies)
 
 nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Instruct); the stage-1 rewrite *replaces* the original query (the paper's setting). Rewriter prompt: BRIGHT's three steps (identify the problem, reason about the relevant documents, draft an answer), greedy, max 1,024 new tokens.
 
@@ -30,14 +119,20 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | Qwen2.5-VL-7B (replace) | 69.2 / 92.5 | 46.0 / 80.9 | 6.3 / 52.5 | 58.8 / 100.0 | 52.0 / 92.4 |
 | GRPO 3b_first (replace) | 63.9 / 88.0 | 45.9 / 80.1 | 2.8 / 29.5 | 27.0 / 92.0 | 47.2 / 85.4 |
 | GRPO 3b_full (replace) | 67.4 / 92.1 | 44.7 / 81.2 | 5.1 / 41.5 | 42.7 / 94.3 | 44.4 / 89.6 |
+| GRPO 3b_full_5090 (replace) | 68.3 / 91.5 | 45.2 / 80.4 | 4.3 / 38.5 | 44.1 / 96.6 | 43.2 / 88.8 |
 | GRPO 3b_full_len (replace) | 65.2 / 90.5 | 43.3 / 77.6 | 5.2 / 40.0 | 42.1 / 89.8 | 46.0 / 86.5 |
 | GRPO 3b_full_len200 (replace) | 65.1 / 89.4 | 43.7 / 79.9 | 5.6 / 40.5 | 48.4 / 95.5 | 43.3 / 84.4 |
 | GRPO 3b_full_len_lr5e-6 (replace) | 61.5 / 88.7 | 43.4 / 77.3 | 6.4 / 51.5 | 62.2 / 100.0 | 42.4 / 86.6 |
 | GRPO 3b_full_r8b (replace) | 65.2 / 90.2 | 45.0 / 79.0 | 4.8 / 40.0 | 20.6 / 61.4 | 46.3 / 82.6 |
 | GRPO 3b_full_retr (replace) | 63.1 / 90.7 | 43.7 / 78.5 | 4.5 / 38.5 | 28.1 / 72.7 | 46.8 / 87.2 |
+| GRPO 3b_full_retr_5090 (replace) | 62.7 / 90.3 | 43.5 / 77.8 | 4.1 / 39.5 | 21.1 / 58.0 | 46.4 / 86.7 |
 | GRPO 3b_len (replace) | 67.4 / 92.0 | 43.6 / 80.0 | 7.2 / 49.0 | 52.8 / 96.6 | 47.0 / 84.3 |
 | GRPO 3b_len600 (replace) | 64.2 / 88.8 | 43.9 / 79.4 | 7.2 / 49.0 | 39.9 / 85.2 | 44.9 / 86.9 |
+| GRPO 3b_len_seed1 (replace) | 64.1 / 90.5 | 42.6 / 77.9 | 6.7 / 45.5 | 37.0 / 80.7 | 46.0 / 86.1 |
+| GRPO 3b_len_sol (replace) | 62.1 / 89.1 | 42.8 / 79.7 | 5.6 / 50.5 | 25.5 / 80.7 | 47.0 / 91.5 |
 | GRPO 3b_lr2e-5 (replace) | 65.6 / 90.4 | 44.4 / 80.8 | 5.1 / 40.5 | 29.5 / 88.6 | 44.3 / 85.8 |
+| VGPO TRL vgpo_trl_sol_full (replace) | 56.9 / 85.0 | 41.9 / 77.5 | 4.9 / 34.5 | 23.1 / 60.2 | 47.3 / 90.0 |
+| VGPO TRL vgpo_trl_sol_seed1 (replace) | 58.8 / 87.1 | 42.6 / 76.8 | 6.2 / 46.0 | 24.9 / 76.1 | 45.5 / 85.6 |
 
 | BM25 (captions), query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
@@ -47,14 +142,20 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | Qwen2.5-VL-7B (replace) | 61.4 / 87.8 | 31.3 / 65.0 | 6.9 / 44.0 | 41.0 / 92.0 | 33.2 / 78.9 |
 | GRPO 3b_first (replace) | 51.2 / 79.3 | 30.0 / 64.5 | 2.5 / 23.5 | 18.5 / 64.8 | 35.3 / 75.0 |
 | GRPO 3b_full (replace) | 58.6 / 84.9 | 28.9 / 63.6 | 5.8 / 31.5 | 26.6 / 83.0 | 31.4 / 74.5 |
+| GRPO 3b_full_5090 (replace) | 58.6 / 85.7 | 29.0 / 62.9 | 4.3 / 30.5 | 30.8 / 77.3 | 30.7 / 82.6 |
 | GRPO 3b_full_len (replace) | 52.1 / 79.6 | 31.0 / 61.7 | 5.4 / 32.5 | 25.2 / 69.3 | 33.7 / 75.7 |
 | GRPO 3b_full_len200 (replace) | 53.0 / 81.0 | 32.7 / 64.1 | 4.9 / 31.0 | 46.4 / 87.5 | 34.2 / 75.4 |
 | GRPO 3b_full_len_lr5e-6 (replace) | 45.9 / 74.0 | 25.2 / 55.0 | 6.4 / 43.0 | 47.7 / 97.7 | 34.7 / 79.3 |
 | GRPO 3b_full_r8b (replace) | 52.2 / 79.5 | 33.4 / 64.2 | 4.9 / 30.5 | 13.1 / 47.7 | 36.6 / 76.9 |
 | GRPO 3b_full_retr (replace) | 51.5 / 79.1 | 31.8 / 64.8 | 5.5 / 31.0 | 19.5 / 50.0 | 38.6 / 79.0 |
+| GRPO 3b_full_retr_5090 (replace) | 50.8 / 78.3 | 32.2 / 64.3 | 5.4 / 31.5 | 10.6 / 35.2 | 35.7 / 81.8 |
 | GRPO 3b_len (replace) | 54.8 / 82.6 | 29.6 / 62.8 | 8.8 / 43.5 | 24.8 / 85.2 | 37.1 / 76.8 |
 | GRPO 3b_len600 (replace) | 47.0 / 74.9 | 27.9 / 58.8 | 8.7 / 44.0 | 26.5 / 61.4 | 34.6 / 75.6 |
+| GRPO 3b_len_seed1 (replace) | 50.8 / 80.2 | 27.7 / 59.7 | 7.5 / 39.5 | 31.0 / 63.6 | 36.1 / 77.2 |
+| GRPO 3b_len_sol (replace) | 44.3 / 72.0 | 27.4 / 57.8 | 8.1 / 41.5 | 15.8 / 46.6 | 37.0 / 79.6 |
 | GRPO 3b_lr2e-5 (replace) | 56.2 / 82.5 | 29.7 / 61.4 | 6.8 / 37.5 | 24.0 / 62.5 | 36.6 / 75.1 |
+| VGPO TRL vgpo_trl_sol_full (replace) | 40.8 / 66.6 | 26.4 / 56.6 | 5.6 / 28.0 | 18.2 / 33.0 | 35.1 / 73.0 |
+| VGPO TRL vgpo_trl_sol_seed1 (replace) | 42.4 / 69.0 | 26.2 / 55.0 | 7.4 / 36.5 | 20.7 / 54.5 | 31.5 / 76.1 |
 
 | Qwen3-Embedding-8B, query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
@@ -62,14 +163,20 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | Qwen2.5-VL-3B (replace) | 64.4 / 90.5 | 49.8 / 84.4 | 5.3 / 37.0 | 15.2 / 90.9 | 50.1 / 86.0 |
 | GRPO 3b_first (replace) | 63.4 / 90.6 | 49.5 / 85.2 | 5.2 / 35.5 | 19.7 / 93.2 | 50.6 / 84.2 |
 | GRPO 3b_full (replace) | 67.7 / 92.7 | 48.5 / 85.1 | 7.0 / 44.0 | 41.5 / 93.2 | 48.7 / 89.4 |
+| GRPO 3b_full_5090 (replace) | 68.0 / 92.5 | 49.4 / 84.0 | 7.4 / 41.0 | 35.7 / 95.5 | 51.9 / 86.9 |
 | GRPO 3b_full_len (replace) | 65.2 / 92.0 | 47.6 / 82.6 | 9.6 / 43.0 | 44.6 / 93.2 | 48.7 / 87.7 |
 | GRPO 3b_full_len200 (replace) | 64.7 / 90.8 | 48.6 / 83.9 | 8.1 / 44.0 | 52.0 / 92.0 | 45.9 / 84.8 |
 | GRPO 3b_full_len_lr5e-6 (replace) | 62.2 / 89.9 | 47.7 / 83.9 | 8.9 / 51.5 | 63.4 / 100.0 | 50.0 / 88.1 |
 | GRPO 3b_full_r8b (replace) | 65.4 / 90.6 | 49.2 / 82.4 | 7.4 / 41.5 | 20.4 / 65.9 | 51.1 / 82.2 |
 | GRPO 3b_full_retr (replace) | 62.8 / 91.0 | 47.6 / 82.5 | 8.0 / 43.0 | 31.7 / 75.0 | 51.4 / 90.5 |
+| GRPO 3b_full_retr_5090 (replace) | 62.2 / 90.7 | 47.3 / 82.5 | 8.1 / 41.0 | 22.8 / 62.5 | 48.1 / 87.3 |
 | GRPO 3b_len (replace) | 67.1 / 93.2 | 49.4 / 84.7 | 9.8 / 50.5 | 57.3 / 96.6 | 53.3 / 88.1 |
 | GRPO 3b_len600 (replace) | 63.7 / 91.2 | 48.8 / 83.9 | 10.5 / 53.0 | 37.3 / 90.9 | 49.2 / 85.2 |
+| GRPO 3b_len_seed1 (replace) | 63.5 / 91.7 | 47.9 / 83.5 | 10.1 / 49.0 | 37.9 / 81.8 | 50.8 / 86.9 |
+| GRPO 3b_len_sol (replace) | 62.4 / 90.0 | 48.3 / 83.8 | 9.8 / 52.0 | 31.3 / 78.4 | 52.5 / 87.9 |
 | GRPO 3b_lr2e-5 (replace) | 66.6 / 91.8 | 49.6 / 86.2 | 8.2 / 46.0 | 28.6 / 87.5 | 50.6 / 86.5 |
+| VGPO TRL vgpo_trl_sol_full (replace) | 58.4 / 87.0 | 46.4 / 82.5 | 7.0 / 35.5 | 25.0 / 73.9 | 52.8 / 89.3 |
+| VGPO TRL vgpo_trl_sol_seed1 (replace) | 60.3 / 88.6 | 47.0 / 83.7 | 9.2 / 49.5 | 26.5 / 71.6 | 49.6 / 85.2 |
 
 Paper reference (MRMR Appendix F.3, Tables 9-10): nDCG@10 of two multimodal retrievers over raw images (no captions), original query vs. rewrite *replacing* it; knowledge/theorem only, means of the four category groups printed there.
 
@@ -82,4 +189,4 @@ Paper reference (MRMR Appendix F.3, Tables 9-10): nDCG@10 of two multimodal retr
 | Ops-MM-Embedding / Qwen2-VL-2B | 62.0 | 35.0 |
 | Ops-MM-Embedding / Qwen2.5-VL-72B | 68.5 | 40.1 |
 
-Per-category and per-query numbers: `results/<captioner>/<subset>/<retriever>/metrics.json` and `results/rewrites/<rewriter>/eval-<mode>/<subset>/<retriever>/metrics.json`; rewrites in `results/rewrites/<rewriter>/<subset>.jsonl`. Logs: `logs/`.
+Per-category and per-query numbers: `results/<captioner>/<subset>/<retriever>/metrics.json`, `results/rewrites/<rewriter>/eval-<mode>/<subset>/<retriever>/metrics.json`, `results/grpo/<run>/rewrites/merged/eval-<mode>/<subset>/<retriever>/metrics.json`, and `results/vgpo/trl/<run>/rewrites/merged/eval-<mode>/<subset>/<retriever>/metrics.json`. Logs: `logs/`.
