@@ -225,8 +225,20 @@ less.
 On MRMR knowledge (median tokens; share one sentence; share that kept the prompt's numbered steps): run 24 **67**,
 32%, 10%; run 25 **105**, 30%, 31%; runs 22 / 23 23 / 16, 58% / 84%, 0%; run 11's copy 189, 4%, 77%. On theorem
 both kept the long form (642 / 750 tokens, 83% / 95% with the steps, 16% / 21% cut at the cap; run 11's copy 764,
-100%, 21%). The reports (`results/grpo/3b_full_evqa_append_b04{,_seed1}/report.md`, rendered on Sol like runs 22
-and 23's) carry the before-and-after examples.
+100%, 21%).
+
+Examples (the reports, rendered on Sol, job 694416, 26 min; E-VQA dev, greedy; the same four questions as runs 20–23;
+the untrained policy writes 150 words of numbered steps on each):
+- "What does this reptile eat?": run 24 *"This reptile is a rattlesnake. Rattlesnakes eat small mammals, birds, and
+  reptiles."* (+0.012 against the untrained −0.001); run 25 three sentences on the same diet (−0.011). Two sentences
+  now, still an answer.
+- The two New Museum questions: run 24 *"built in 1993"* (+0.131) and *"built in 2007"* (+0.004), run 25 *"1979"*
+  (+0.036) and *"2015"* (−0.014); the untrained policy's "founded in 1987" paragraphs earn +0.118 and +0.102. Four
+  runs, eight guessed years, none agreeing: the reward pays the sentence's shape, not its fact.
+- "Who designed the Semper Museum?": run 24 *"The museum in question is the Semper Gallery, located in Dresden,
+  Germany. The Semper Gallery was designed by Gottfried Semper, a renowned German architect."* (**+0.368**, the
+  highest reward of any example in the campaign; untrained +0.241); run 25 the same two facts in two sentences
+  (+0.303). When the policy knows the fact, a short right answer is what the reward wants; the policy rarely knows it.
 
 ### Why
 
@@ -251,8 +263,7 @@ and 23's) carry the before-and-after examples.
   smoke run. The pair's own bar is the untrained 3B scored with the same prompt in both modes on the 5090 (the
   campaign's bar, 68.5, is the untrained 3B with the standard prompt); success is knowledge above both in append mode
   outside the paired CI on both seeds, and not below 64.4 in replace mode.
-- The reports for runs 24 and 25 render on Sol (job 694416, `04_report_run.py` needs the E-VQA dev set) and land in a
-  results-only commit.
+- The reports for runs 24 and 25 were rendered on Sol (job 694416, 26 min; `04_report_run.py` needs the E-VQA dev set).
 
 ## Runs 22 and 23 (Nov 7, 2026, Sol, Hector, branch `training-data-merge`): the append-scored reward on E-VQA, two seeds; the collapse happens anyway, append mode holds the untrained score, design jumps
 
