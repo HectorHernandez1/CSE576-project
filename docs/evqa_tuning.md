@@ -79,14 +79,18 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
 1. **Score both modes for every run.** Done Nov 7, 2026: `03_eval_policy.sh` (and so `sol_eval.sbatch`) scores append
    mode with the 8B and BM25, `write_status.py` renders the `(append)` rows next to the untrained 3B's (68.5) in
    `docs/results.md`, and `compare_runs.py --mode append` gives the paired CIs.
-2. **`reward.score=append`, two seeds**, run 6's recipe, on E-VQA and on StackExchange (four runs; claim Queue rows
-   first). Success: beat 68.5 on knowledge in append mode outside the paired CI, on both seeds.
+2. **`reward.score=append`, two seeds**, run 6's recipe, on E-VQA (runs 22 and 23, `configs/grpo_sol_evqa.yaml`;
+   the StackExchange control, Queue row 10, is still open). Success: beat 68.5 on knowledge in append mode outside
+   the paired CI, on both seeds. **Done Nov 7, 2026, not a win:** knowledge 68.0 / 67.1 in append mode (inside the CI of
+   the untrained 3B and of run 11), 62.8 / 57.3 in replace mode; the rollouts collapsed to 14–31 tokens anyway and the
+   KL reached 0.4–1.5 (`grpo_runs.md`, "Runs 22 and 23"). Append-mode design rose to 52.2 / 63.3.
    ```bash
    sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --run-name 3b_full_evqa_append \
      --set paths.train_data=data/evqa reward.score=append reward.length_penalty=0 grpo.mask_truncated_completions=true
    ```
    (`grpo.seed=1` for the second seed; drop `paths.train_data` for StackExchange.)
-3. **KL weight** (0.02–0.04) on the better of the two, if the policy still drifts far.
+3. **KL weight** (0.02–0.04) on the better of the two, if the policy still drifts far. It did: runs 24 and 25
+   (`grpo.beta=0.04` on run 22's config, Queue rows 24, 25) are the next pair.
 4. **Prompt without "Draft an answer."** in training and evaluation, then `<think>` → `<answer>`
    (`review/ablations.md` 5.1, 5.3).
 5. Compare every run with `scripts/eval/compare_runs.py` (`--mode replace` and `--mode append`), and record it in
