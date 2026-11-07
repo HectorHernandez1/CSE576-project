@@ -60,8 +60,9 @@ sbatch scripts/grpo/sol_train.sbatch --run-name <your row's run> --set key=value
    within 100 steps). A job that dies or runs into its time limit resubmits itself and continues from the last
    checkpoint (every 50 steps), up to 4 restarts; after that, look at the log before resubmitting by hand.
 3. **Score it.** Automatic: a GRPO training job submits `scripts/grpo/sol_eval.sbatch <run>`; a TRL VGPO job submits
-   `scripts/vgpo_trl/sol_eval.sbatch <run>`. Both rewrite every MRMR query with the policy and score replace mode
-   under the 8B and 4B retrievers. By hand if needed, submit the wrapper matching the run's backend.
+   `scripts/vgpo_trl/sol_eval.sbatch <run>`. Both rewrite every MRMR query with the policy; the GRPO wrapper scores
+   replace and append mode under the 8B (plus BM25) and replace under the 4B (since Nov 7, 2026; the VGPO wrapper
+   still scores replace only). By hand if needed, submit the wrapper matching the run's backend.
 4. **Record it.** `git pull` first, then `. scripts/grpo/sol_env.sh && uv run python scripts/eval/write_status.py`
    (CPU, login node is fine; it rebuilds the tables from every `metrics.json` in the checkout, so pull before running
    it, and source `sol_env.sh` so it runs on *your* clone), add a section to

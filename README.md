@@ -170,9 +170,9 @@ MM-RQR. Re-running knowledge the official way reproduces the paper (69.3 vs 70.4
 The paper's test-time-scaling baseline: a VLM is prompted with the query images + text to write a reasoning trace
 (BRIGHT's three steps: identify the problem, reason about the relevant documents, draft an answer; see `rewrite:` in
 `configs/index.yaml`), which replaces the original query as the search query, the paper's setting. The GRPO row is
-the merged policy of the best training run so far, scored with the same pipeline. (An append mode, the trace added
-to the original query instead of replacing it, exists in `mmrqr/rewrite/rewrites.py` but is not reported; see
-"Next".) The VGPO rows are runs 18 and 19 (`vgpo_trl_sol_full`, Haamid, and `vgpo_trl_sol_seed1`, its second
+the merged policy of the best training run so far, scored with the same pipeline. (The append mode, the trace added
+to the original query instead of replacing it, is scored for every trained policy since Nov 7, 2026 and shown as
+`(append)` rows in [`docs/results.md`](docs/results.md); the headline stays replace, see "Next".) The VGPO rows are runs 18 and 19 (`vgpo_trl_sol_full`, Haamid, and `vgpo_trl_sol_seed1`, its second
 seed): run 7's full-weight recipe with VGPO's visual-focus advantage weighting, see [`docs/vgpo.md`](docs/vgpo.md).
 
 ```bash
@@ -307,7 +307,7 @@ scripts/launch.sh watch_3b_len600 scripts/grpo/watch_run.sh 3b_len600   # the re
 # A new run re-embeds the 70k reward targets (~40 min) unless it finds runs/grpo/<run>/targets.npz; the file is the
 # same for every run with the same data and reward embedder, so copy it from the previous run first:
 #   mkdir -p runs/grpo/<new> && cp runs/grpo/<prev>/targets.npz runs/grpo/<new>/
-scripts/grpo/03_eval_policy.sh 3b_first                          # rewrite MRMR with the policy, score with 8B and 4B
+scripts/grpo/03_eval_policy.sh 3b_first                          # rewrite MRMR with the policy, score 8B (replace + append) and 4B
 uv run python scripts/grpo/04_report_run.py 3b_first --examples 4   # results/grpo/3b_first/report.md + curves.png
 uv run python scripts/grpo/02_train.py --run-name 3b_append --set reward.score=append   # a variant run
 ```
@@ -345,9 +345,11 @@ If it runs out of memory: lower `vllm_gpu_memory_utilization` to 0.3, set `per_d
 back to Hugging Face generation, several times slower but without the duplicate copy of the weights.
 
 **Evaluation** is the prompted-baseline pipeline with the policy as the rewriter: `03_eval_policy.sh` writes
-rewrites to `results/grpo/<run>/rewrites/merged/<subset>.jsonl` and metrics under `eval-replace/` there, for the
-8B index (main row) and 4B (secondary). Compare to the untrained 3B rows; a gain
-smaller than the noise floor is not a result.
+rewrites to `results/grpo/<run>/rewrites/merged/<subset>.jsonl` and metrics under `eval-replace/` (8B, the main
+row, and 4B) and `eval-append/` (8B and BM25; the original query + captions, then the rewrite) there. Compare to the
+untrained 3B rows in both modes (`results/rewrites/Qwen2.5-VL-3B-Instruct/eval-*/`); on knowledge the bar is its
+append score, 68.5 under the 8B, which no trained run has beaten outside the paired CI yet
+([`docs/evqa_analysis.md`](docs/evqa_analysis.md) section 9). A gain smaller than the noise floor is not a result.
 
 ### Runs so far
 
@@ -408,6 +410,8 @@ sbatch scripts/grpo/sol_eval.sbatch 3b_full                            # MRMR ev
 - A retrieval reward: recall of the accepted answer among the site's answers under the 0.6B embedder, so that
   dropping content terms costs reward on the training data the way it does on MRMR.
 - Larger: the 7B policy once a reward variant tracks MRMR. Sol (above) for the full fine-tune.
-- Deferred, not a baseline: append mode (the rewrite added to the original query instead of replacing it). It kept
-  design's specifics for the untrained rewriters (archived in `docs/append_mode.md`) and may add a few points
-  on top of a trained policy, but every comparison here is replace, the paper's setting. Revisit after training.
+- Append mode (the rewrite added to the original query instead of replacing it) is scored for every trained policy
+  since Nov 7, 2026 (`03_eval_policy.sh`, 8B and BM25; `(append)` rows in `docs/results.md`), after the E-VQA runs
+  showed that keeping the question recovers most of a replace-mode loss and that no trained run beats the untrained
+  3B in append mode (68.5 knowledge). The headline tables stay replace, the paper's setting; a training run is called
+  better only if it wins in both. Pre-Nov 7 append numbers: `docs/append_mode.md`.

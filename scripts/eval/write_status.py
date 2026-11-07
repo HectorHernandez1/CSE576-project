@@ -29,9 +29,11 @@ RW_HEAD_START, RW_HEAD_END = "<!-- rewrite-headline:start -->", "<!-- rewrite-he
 # Prompted-VLM rewriting (box 3 baseline): rows in this order, retrievers shown, and the original-query row.
 REWRITERS = ["Qwen2-VL-2B-Instruct", "Qwen2.5-VL-3B-Instruct", "Qwen2.5-VL-7B-Instruct"]
 REWRITE_RETRIEVERS = ["dense-Qwen3-Embedding-4B", "bm25"]
-# Only replace (the paper's setting) is reported. The append mode (rewrite added to the original query) stays in
-# the code (mmrqr/rewrite/rewrites.py) but is not scored or compared; see README "Next".
-REWRITE_MODES = ["replace"]
+# Replace (the rewrite is the query, the paper's setting) is the headline. Append (original query + captions, then
+# the rewrite) is scored for every trained policy since Nov 7, 2026 (03_eval_policy.sh, 8B and BM25) and shown in
+# the full table wherever it was measured; the untrained 3B's append row (68.5 knowledge under the 8B) is the bar.
+REWRITE_MODES = ["replace", "append"]
+HEADLINE_MODES = ["replace"]
 # The README shows the main rewriters and selected GRPO/VGPO runs; docs/results.md shows all found results.
 HEADLINE_REWRITERS = ["Qwen2.5-VL-3B-Instruct", "Qwen2.5-VL-7B-Instruct"]
 HEADLINE_GRPO_RUNS = ["3b_len", "3b_full", "3b_full_len", "3b_full_len_lr5e-6", "3b_full_len200", "3b_full_retr"]   # the desktop holder and the Sol full-weight runs
@@ -112,13 +114,18 @@ def _cell(r: dict | None) -> str:
 
 def rewrite_table(base: dict[str, dict[str, dict[str, dict]]], rewrites: dict, *, rewriters: list[str] = REWRITERS,
                   grpo_runs: list[str] | None = None, vgpo_runs: list[str] | None = None,
-                  paper: bool = True) -> str:
+                  modes: list[str] = REWRITE_MODES, paper: bool = True) -> str:
     """Second results table: query rewriting (prompted VLMs and trained GRPO/VGPO policies), per retriever.
 
-    `rewriters` are shown in that order ("pending" when unscored); GRPO and VGPO rows are all found unless their
-    run lists are given. The README gets the headline version; docs/results.md gets all discovered rows."""
-    lines = [f"nDCG@10 / Recall@100 (x100). Same index as above (captions from {BASE_CAPTIONER}); the stage-1 "
-             "rewrite *replaces* the original query (the paper's setting). Rewriter prompt: BRIGHT's three steps "
+    `rewriters` are shown in that order ("pending" when unscored in replace mode); GRPO and VGPO rows are all found
+    unless their run lists are given. A row for a mode other than replace appears only where it was scored. The
+    README gets the headline version (replace only); docs/results.md gets all discovered rows in every mode."""
+    intro = (f"nDCG@10 / Recall@100 (x100). Same index as above (captions from {BASE_CAPTIONER}); the stage-1 "
+             "rewrite *replaces* the original query (the paper's setting)")
+    if "append" in modes:
+        intro += ("; `(append)` rows keep the original query and captions and add the rewrite after them (8B and BM25 "
+                  "only; scored for every trained policy since Nov 7, 2026, earlier runs where archived)")
+    lines = [intro + ". Rewriter prompt: BRIGHT's three steps "
              "(identify the problem, reason about the relevant documents, draft an answer), greedy, max 1,024 new tokens.",
              ""]
     # Retrievers: the configured ones, then any other rewriter was scored with (the 8B index for trained policies).
@@ -137,10 +144,10 @@ def rewrite_table(base: dict[str, dict[str, dict[str, dict]]], rewrites: dict, *
         base_tag = base.get(BASE_CAPTIONER, {}).get(tag, {})
         lines.append("| original query (no rewrite) | " + " | ".join(_cell(base_tag.get(s)) for s in SUBSETS) + " |")
         for rw in rewriters + grpo_rows + vgpo_rows:
-            for mode in REWRITE_MODES:
+            for mode in modes:
                 per = rewrites.get(rw, {}).get(mode, {}).get(tag, {})
-                if not per and tag in extra_tags:
-                    continue  # only rewriters actually scored with an extra retriever get a row there
+                if not per and (tag in extra_tags or mode != "replace"):
+                    continue  # extra retrievers and non-replace modes get a row only where they were scored
                 if not per and rw not in rewrites:
                     lines.append(f"| {rw.removesuffix('-Instruct')} ({mode}) | " + " | ".join("pending" for _ in SUBSETS) + " |")
                     continue
@@ -252,7 +259,7 @@ def main() -> None:
     table = results_table(base)
     rw_table = rewrite_table(base, rewrites)
     rw_headline = rewrite_table(base, rewrites, rewriters=HEADLINE_REWRITERS, grpo_runs=HEADLINE_GRPO_RUNS,
-                                vgpo_runs=HEADLINE_VGPO_RUNS, paper=False)
+                                vgpo_runs=HEADLINE_VGPO_RUNS, modes=HEADLINE_MODES, paper=False)
     (REPO_ROOT / "STATUS.md").write_text(render_status(steps, table, rw_table))
     patch_markers(REPO_ROOT / "docs" / "results.md", [(MARK_START, MARK_END, table), (RW_START, RW_END, rw_table)])
     patch_markers(REPO_ROOT / "README.md", [(MARK_START, MARK_END, table), (RW_HEAD_START, RW_HEAD_END, rw_headline)])

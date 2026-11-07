@@ -58,7 +58,7 @@ systemctl --user list-units 'mmrqr-*'        # what runs;  systemctl --user stop
 uv run python scripts/grpo/02_train.py --smoke                              # 3 tiny steps, ~5 min
 scripts/launch.sh watch_<run> scripts/grpo/watch_run.sh <run> [train args]  # real run with auto-resume
 uv run python scripts/grpo/02_train.py --run-name <run> --set key=value ... # variant; --resume continues
-scripts/grpo/03_eval_policy.sh <run>              # MRMR rewrites + 8B (main) and 4B scoring, replace mode
+scripts/grpo/03_eval_policy.sh <run>              # MRMR rewrites + 8B scoring in replace and append mode, 4B replace
 uv run python scripts/grpo/04_report_run.py <run> --examples 4   # results/grpo/<run>/report.md + curves.png
 uv run python scripts/eval/write_status.py        # re-renders README, docs/results.md and STATUS.md tables
 
@@ -91,9 +91,11 @@ their smoke flags (`--limit N`, `--subset`, `--site ... --limit 300`); `knowledg
   on both.
 - **The trained policy is just another rewriter.** `scripts/rewrite/01_prompted_vlm.py --model <path>` writes
   rewrites per subset; `eval_stage2.py --rewrites <dir> --rewrite-mode replace` scores them against the same
-  index as the no-rewrite row. `03_eval_policy.sh` chains these with `runs/grpo/<run>/merged`. Replace mode
-  is the paper's setting and the only one reported; append mode exists in `mmrqr/rewrite/rewrites.py` but is
-  archived (`docs/append_mode.md`).
+  index as the no-rewrite row. `03_eval_policy.sh` chains these with `runs/grpo/<run>/merged` and, since Nov 7,
+  2026, scores both modes under the 8B: replace (the paper's setting, the README headline) and append (original
+  query + rewrite, `mmrqr/rewrite/rewrites.py`), because the E-VQA runs showed replace mode exaggerates the damage
+  of answer-style rewrites (`docs/evqa_analysis.md` section 9). The bar on knowledge is the untrained 3B in append
+  mode, 68.5; `docs/results.md` shows every `(append)` row measured, `docs/append_mode.md` the pre-Nov 7 history.
 - **GRPO** (`mmrqr/train/grpo/`): `data.py` builds examples (question text + images, captions for the reward's
   base query); `reward.py` is the cosine gain of the rewrite over the captioned query toward the accepted
   answer under a frozen embedder (`reward.score`: `rewrite` | `append` | `retrieval`), plus the optional

@@ -51,9 +51,12 @@ those three steps preceded by the subset's multimodal task instruction (MRMR Tab
 with at most 1,024 new tokens (the paper did not cap length; its 2B rewrites averaged ~700 GPT-2 tokens).
 
 Rewrites are `results/rewrites/<model>/<subset>.jsonl` (`{"query_id", "text", "finish_reason", "n_tokens"}`),
-resumable per query. The rewrite replaces the original query, the paper's setting; the append mode (rewrite
-added to the original assembled query) was scored until Oct 17, 2026 and is no longer reported; its numbers are archived
-in [append_mode.md](append_mode.md) for data review only. Rewriters are
+resumable per query. `(replace)` rows: the rewrite replaces the original query, the paper's setting and the README
+headline. `(append)` rows: the rewrite is added after the original assembled query (question + captions); scored
+for every trained policy since Nov 7, 2026 under the 8B and BM25 (`scripts/grpo/03_eval_policy.sh`), and shown
+wherever it was measured, including the pre-Oct 17 runs and the untrained rewriters ([append_mode.md](append_mode.md)
+has that history). The untrained 3B's append knowledge score, 68.5 under the 8B, is the bar for any trained run
+([evqa_analysis.md](evqa_analysis.md) section 9). Rewriters are
 Qwen2-VL-2B-Instruct (the paper's weak VLM, as a sanity check), Qwen2.5-VL-3B-Instruct and
 Qwen2.5-VL-7B-Instruct (the MM-RQR policy candidates); the 72B rewriter is skipped. `GRPO <run>` rows are the
 merged policies of the training runs in [grpo_runs.md](grpo_runs.md), scored with the same pipeline

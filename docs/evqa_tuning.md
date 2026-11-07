@@ -62,7 +62,7 @@ recipe in its own file (`configs/grpo_sol_evqa.yaml`) rather than editing the sh
 | `prompt.task` | the knowledge task line | StackExchange questions are "help answer the question" | the collapse is strongest under this line; other task lines kept longer rewrites | keep (E-VQA is knowledge-type); note it when comparing subsets | 4 |
 | `data.max_images` | 4 | StackExchange posts have 1–4 images | E-VQA has one | irrelevant | — |
 | hit-rank bins (`configs/index.yaml` `evqa_data.bins`) | 500/1,000/1,000/2,500/2,000 | WikiSeeker's E-VQA counts, sized for 7,000 | the 6–10 bin was the binding one (1,001 available) | for more steps or a bigger set, raise `pool_train` (and the bins) before `sample`; captions are cached, only new images cost time | 4 |
-| evaluation (`scripts/grpo/03_eval_policy.sh`) | scores replace mode only | the paper's setting; append was archived (`docs/append_mode.md`) | the conclusions about E-VQA need append mode | score every new run in both modes; today append needs `eval_stage2.py --rewrite-mode append` by hand (`logs/append_rescore.sbatch` on Sol is the template) | **1** |
+| evaluation (`scripts/grpo/03_eval_policy.sh`) | scores replace and append under the 8B, replace under the 4B (since Nov 7, 2026; before: replace only) | the paper's setting; append was archived (`docs/append_mode.md`) | the conclusions about E-VQA need append mode | done: every new run's `sol_eval.sbatch` writes `eval-append/` too and `write_status.py` shows the `(append)` rows in `docs/results.md`; older runs without `eval-append/` can be re-scored with `eval_stage2.py --rewrites results/grpo/<run>/rewrites/merged --rewrite-mode append --embedder Qwen/Qwen3-Embedding-8B --batch-size 4` | done |
 
 ## 3. Places that still say "StackExchange" (cosmetic, low priority)
 
@@ -76,8 +76,9 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
 
 ## 4. Suggested order
 
-1. **Score both modes for every run.** Make `03_eval_policy.sh` (and so `sol_eval.sbatch`) also score append mode
-   with the 8B, or keep using the append batch script; the comparison has to include the untrained 3B in append mode.
+1. **Score both modes for every run.** Done Nov 7, 2026: `03_eval_policy.sh` (and so `sol_eval.sbatch`) scores append
+   mode with the 8B and BM25, `write_status.py` renders the `(append)` rows next to the untrained 3B's (68.5) in
+   `docs/results.md`, and `compare_runs.py --mode append` gives the paired CIs.
 2. **`reward.score=append`, two seeds**, run 6's recipe, on E-VQA and on StackExchange (four runs; claim Queue rows
    first). Success: beat 68.5 on knowledge in append mode outside the paired CI, on both seeds.
    ```bash
