@@ -170,11 +170,20 @@ SOL_DIFFERENCES = {
 }
 
 
-def test_sol_config_only_differs_from_the_desktop_config_where_documented():
-    """The Sol config is the desktop recipe plus the documented Sol differences; any other difference is drift."""
-    desktop = load_config(REPO_ROOT / "configs" / "grpo.yaml")
-    sol = load_config(REPO_ROOT / "configs" / "grpo_sol.yaml")
+# Everything the E-VQA config (configs/grpo_sol_evqa.yaml, branch training-data-merge, Nov 2026) may set differently
+# from the Sol config: the data, the append-scored reward and run 6's recipe (no length shaping, masked truncations),
+# plus the KL weight that docs/evqa_tuning.md step 3 tunes. Anything else that differs is drift.
+EVQA_DIFFERENCES = {
+    ("run_name",),
+    ("paths", "train_data"),
+    ("reward", "score"),
+    ("reward", "length_penalty"),
+    ("grpo", "mask_truncated_completions"),
+    ("grpo", "beta"),
+}
 
+
+def _config_drift(base: dict, variant: dict, allowed_keys: set) -> set:
     def flatten(d, prefix=()):
         for k, v in d.items():
             if isinstance(v, dict) and k != "model_init_kwargs":
@@ -182,14 +191,32 @@ def test_sol_config_only_differs_from_the_desktop_config_where_documented():
             else:
                 yield prefix + (k,), v
 
-    a, b = dict(flatten(desktop)), dict(flatten(sol))
-    allowed = lambda k: any(k[: len(d)] == d for d in SOL_DIFFERENCES)   # a documented key or anything under it (lora.*)
+    a, b = dict(flatten(base)), dict(flatten(variant))
+    allowed = lambda k: any(k[: len(d)] == d for d in allowed_keys)   # a documented key or anything under it (lora.*)
     drift = {k for k in a.keys() | b.keys() if a.get(k) != b.get(k) and not allowed(k)}
     drift |= {k for k in a.keys() ^ b.keys() if not allowed(k)}   # a key present in one file only, even if null
+    return drift
+
+
+def test_sol_config_only_differs_from_the_desktop_config_where_documented():
+    """The Sol config is the desktop recipe plus the documented Sol differences; any other difference is drift."""
+    desktop = load_config(REPO_ROOT / "configs" / "grpo.yaml")
+    sol = load_config(REPO_ROOT / "configs" / "grpo_sol.yaml")
+    drift = _config_drift(desktop, sol, SOL_DIFFERENCES)
     assert not drift, f"grpo_sol.yaml differs from grpo.yaml outside SOL_DIFFERENCES: {sorted(drift)}"
 
 
-@pytest.mark.parametrize("name", ["grpo.yaml", "grpo_sol.yaml"])
+def test_evqa_config_only_differs_from_the_sol_config_where_documented():
+    """The E-VQA config is run 6's Sol recipe plus the data, the append reward and the documented recipe switches."""
+    sol = load_config(REPO_ROOT / "configs" / "grpo_sol.yaml")
+    evqa = load_config(REPO_ROOT / "configs" / "grpo_sol_evqa.yaml")
+    drift = _config_drift(sol, evqa, EVQA_DIFFERENCES)
+    assert not drift, f"grpo_sol_evqa.yaml differs from grpo_sol.yaml outside EVQA_DIFFERENCES: {sorted(drift)}"
+    assert evqa["paths"]["train_data"].name == "evqa" and evqa["reward"]["score"] == "append"   # paths resolve to absolute
+    assert evqa["reward"]["length_penalty"] == 0 and evqa["grpo"]["mask_truncated_completions"] is True
+
+
+@pytest.mark.parametrize("name", ["grpo.yaml", "grpo_sol.yaml", "grpo_sol_evqa.yaml"])
 def test_grpo_yaml_matches_trl_and_peft_field_names(name):
     """Every key under grpo: must be a real GRPOConfig field; the LoRA regex must compile."""
     trl = pytest.importorskip("trl")
@@ -282,7 +309,7 @@ def test_set_override_exponent_numbers_are_floats():
     assert cfg["grpo"] == {"learning_rate": 5e-6, "seed": 1}
 
 
-@pytest.mark.parametrize("name", ["grpo.yaml", "grpo_sol.yaml"])
+@pytest.mark.parametrize("name", ["grpo.yaml", "grpo_sol.yaml", "grpo_sol_evqa.yaml"])
 def test_smoke_budget_is_compatible_with_the_length_penalty(name):
     """`--smoke` shrinks max_completion_length to 64 while the configs set length_free_tokens 128; the reward refuses
     free >= budget, so run.py scales the free zone down (the retrieval smoke on Sol died on this, Oct 25, 2026)."""
@@ -367,6 +394,6 @@ def test_targets_cache_refuses_another_embedders_vectors(tmp_path):
 
 
 def test_both_configs_declare_the_shared_reward_keys():
-    for name in ("grpo.yaml", "grpo_sol.yaml"):
+    for name in ("grpo.yaml", "grpo_sol.yaml", "grpo_sol_evqa.yaml"):
         cfg = load_config(REPO_ROOT / "configs" / name)
         assert cfg["data"]["train_sample"] is None and cfg["reward"]["device"] is None and cfg["reward"]["targets_cache"] is None
