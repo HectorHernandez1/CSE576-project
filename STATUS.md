@@ -1,4 +1,4 @@
-# Status (updated 2026-11-07 05:53 MST)
+# Status (updated 2026-11-07 06:01 MST)
 
 ## Running
 - nothing
@@ -109,15 +109,19 @@ nDCG@10 / Recall@100 (x100), captions from Qwen2-VL-2B-Instruct, top-100 candida
 
 ## Results so far (query rewriting: prompted and trained policies)
 
-nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Instruct); the stage-1 rewrite *replaces* the original query (the paper's setting). Rewriter prompt: BRIGHT's three steps (identify the problem, reason about the relevant documents, draft an answer), greedy, max 1,024 new tokens.
+nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Instruct); the stage-1 rewrite *replaces* the original query (the paper's setting); `(append)` rows keep the original query and captions and add the rewrite after them (8B and BM25 only; scored for every trained policy since Nov 7, 2026, earlier runs where archived). Rewriter prompt: BRIGHT's three steps (identify the problem, reason about the relevant documents, draft an answer), greedy, max 1,024 new tokens.
 
 | Qwen3-Embedding-4B, query = | knowledge | theorem | negation | design | traffic |
 |---|---:|---:|---:|---:|---:|
 | original query (no rewrite) | 64.8 / 91.3 | 43.5 / 77.5 | 7.4 / 50.0 | 61.9 / 100.0 | 46.6 / 93.6 |
 | Qwen2-VL-2B (replace) | 60.2 / 88.3 | 42.0 / 76.8 | 5.7 / 49.5 | 31.7 / 88.6 | 41.6 / 89.3 |
+| Qwen2-VL-2B (append) | 63.9 / 91.1 | 42.7 / 77.4 | 7.8 / 49.0 | 32.6 / 98.9 | 44.0 / 90.5 |
 | Qwen2.5-VL-3B (replace) | 64.1 / 88.6 | 44.7 / 80.3 | 3.1 / 32.0 | 21.9 / 93.2 | 46.5 / 86.7 |
+| Qwen2.5-VL-3B (append) | 67.2 / 90.9 | 45.3 / 80.7 | 7.7 / 51.0 | 18.6 / 100.0 | 51.2 / 88.5 |
 | Qwen2.5-VL-7B (replace) | 69.2 / 92.5 | 46.0 / 80.9 | 6.3 / 52.5 | 58.8 / 100.0 | 52.0 / 92.4 |
+| Qwen2.5-VL-7B (append) | 70.0 / 92.8 | 46.0 / 81.0 | 7.6 / 53.5 | 47.4 / 100.0 | 52.9 / 94.8 |
 | GRPO 3b_first (replace) | 63.9 / 88.0 | 45.9 / 80.1 | 2.8 / 29.5 | 27.0 / 92.0 | 47.2 / 85.4 |
+| GRPO 3b_first (append) | 67.3 / 90.5 | 46.0 / 80.9 | 7.9 / 51.0 | 24.1 / 97.7 | 48.9 / 87.3 |
 | GRPO 3b_full (replace) | 67.4 / 92.1 | 44.7 / 81.2 | 5.1 / 41.5 | 42.7 / 94.3 | 44.4 / 89.6 |
 | GRPO 3b_full_5090 (replace) | 68.3 / 91.5 | 45.2 / 80.4 | 4.3 / 38.5 | 44.1 / 96.6 | 43.2 / 88.8 |
 | GRPO 3b_full_evqa (replace) | 59.9 / 87.6 | 42.0 / 76.8 | 5.5 / 40.0 | 47.2 / 90.9 | 40.4 / 87.1 |
@@ -130,10 +134,13 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_full_retr_5090 (replace) | 62.7 / 90.3 | 43.5 / 77.8 | 4.1 / 39.5 | 21.1 / 58.0 | 46.4 / 86.7 |
 | GRPO 3b_full_seed1 (replace) | 66.8 / 91.0 | 44.6 / 80.6 | 4.6 / 39.5 | 38.1 / 95.5 | 46.2 / 89.9 |
 | GRPO 3b_len (replace) | 67.4 / 92.0 | 43.6 / 80.0 | 7.2 / 49.0 | 52.8 / 96.6 | 47.0 / 84.3 |
+| GRPO 3b_len (append) | 67.6 / 92.8 | 44.9 / 79.8 | 8.6 / 52.5 | 59.7 / 100.0 | 46.7 / 91.0 |
 | GRPO 3b_len600 (replace) | 64.2 / 88.8 | 43.9 / 79.4 | 7.2 / 49.0 | 39.9 / 85.2 | 44.9 / 86.9 |
+| GRPO 3b_len600 (append) | 66.7 / 91.8 | 45.0 / 79.6 | 8.7 / 53.0 | 49.2 / 100.0 | 49.8 / 90.6 |
 | GRPO 3b_len_seed1 (replace) | 64.1 / 90.5 | 42.6 / 77.9 | 6.7 / 45.5 | 37.0 / 80.7 | 46.0 / 86.1 |
 | GRPO 3b_len_sol (replace) | 62.1 / 89.1 | 42.8 / 79.7 | 5.6 / 50.5 | 25.5 / 80.7 | 47.0 / 91.5 |
 | GRPO 3b_lr2e-5 (replace) | 65.6 / 90.4 | 44.4 / 80.8 | 5.1 / 40.5 | 29.5 / 88.6 | 44.3 / 85.8 |
+| GRPO 3b_lr2e-5 (append) | 67.7 / 92.2 | 45.2 / 80.6 | 7.5 / 50.5 | 30.5 / 98.9 | 46.9 / 89.8 |
 | VGPO TRL vgpo_trl_sol_full (replace) | 56.9 / 85.0 | 41.9 / 77.5 | 4.9 / 34.5 | 23.1 / 60.2 | 47.3 / 90.0 |
 | VGPO TRL vgpo_trl_sol_seed1 (replace) | 58.8 / 87.1 | 42.6 / 76.8 | 6.2 / 46.0 | 24.9 / 76.1 | 45.5 / 85.6 |
 
@@ -141,13 +148,19 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 |---|---:|---:|---:|---:|---:|
 | original query (no rewrite) | 35.4 / 70.8 | 20.7 / 49.5 | 8.8 / 48.5 | 18.7 / 80.7 | 15.3 / 61.6 |
 | Qwen2-VL-2B (replace) | 50.2 / 79.0 | 27.7 / 58.5 | 6.5 / 42.5 | 25.7 / 79.5 | 33.6 / 73.3 |
+| Qwen2-VL-2B (append) | 51.0 / 82.2 | 27.8 / 59.4 | 8.6 / 51.5 | 27.0 / 86.4 | 34.2 / 76.4 |
 | Qwen2.5-VL-3B (replace) | 52.6 / 79.7 | 30.2 / 63.3 | 2.7 / 24.0 | 14.6 / 56.8 | 37.4 / 79.2 |
+| Qwen2.5-VL-3B (append) | 54.2 / 83.6 | 30.2 / 63.9 | 8.0 / 49.5 | 19.7 / 83.0 | 36.6 / 78.3 |
 | Qwen2.5-VL-7B (replace) | 61.4 / 87.8 | 31.3 / 65.0 | 6.9 / 44.0 | 41.0 / 92.0 | 33.2 / 78.9 |
+| Qwen2.5-VL-7B (append) | 60.8 / 88.2 | 31.2 / 66.5 | 8.9 / 52.0 | 38.2 / 93.2 | 34.8 / 81.2 |
 | GRPO 3b_first (replace) | 51.2 / 79.3 | 30.0 / 64.5 | 2.5 / 23.5 | 18.5 / 64.8 | 35.3 / 75.0 |
+| GRPO 3b_first (append) | 53.7 / 83.1 | 30.2 / 65.6 | 8.5 / 49.0 | 21.0 / 81.8 | 34.4 / 78.5 |
 | GRPO 3b_full (replace) | 58.6 / 84.9 | 28.9 / 63.6 | 5.8 / 31.5 | 26.6 / 83.0 | 31.4 / 74.5 |
 | GRPO 3b_full_5090 (replace) | 58.6 / 85.7 | 29.0 / 62.9 | 4.3 / 30.5 | 30.8 / 77.3 | 30.7 / 82.6 |
 | GRPO 3b_full_evqa (replace) | 46.5 / 73.9 | 28.0 / 57.9 | 5.4 / 33.0 | 43.2 / 85.2 | 29.6 / 71.0 |
+| GRPO 3b_full_evqa (append) | 43.1 / 76.9 | 27.0 / 59.4 | 8.9 / 51.5 | 24.7 / 88.6 | 25.1 / 71.1 |
 | GRPO 3b_full_evqa_seed1 (replace) | 49.2 / 75.9 | 27.6 / 60.2 | 5.5 / 38.0 | 26.6 / 76.1 | 36.1 / 78.6 |
+| GRPO 3b_full_evqa_seed1 (append) | 44.0 / 77.8 | 28.4 / 62.0 | 9.4 / 52.0 | 25.7 / 85.2 | 26.4 / 76.2 |
 | GRPO 3b_full_len (replace) | 52.1 / 79.6 | 31.0 / 61.7 | 5.4 / 32.5 | 25.2 / 69.3 | 33.7 / 75.7 |
 | GRPO 3b_full_len200 (replace) | 53.0 / 81.0 | 32.7 / 64.1 | 4.9 / 31.0 | 46.4 / 87.5 | 34.2 / 75.4 |
 | GRPO 3b_full_len_lr5e-6 (replace) | 45.9 / 74.0 | 25.2 / 55.0 | 6.4 / 43.0 | 47.7 / 97.7 | 34.7 / 79.3 |
@@ -155,11 +168,15 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_full_retr (replace) | 51.5 / 79.1 | 31.8 / 64.8 | 5.5 / 31.0 | 19.5 / 50.0 | 38.6 / 79.0 |
 | GRPO 3b_full_retr_5090 (replace) | 50.8 / 78.3 | 32.2 / 64.3 | 5.4 / 31.5 | 10.6 / 35.2 | 35.7 / 81.8 |
 | GRPO 3b_full_seed1 (replace) | 57.4 / 84.1 | 29.5 / 61.8 | 4.9 / 27.0 | 24.8 / 80.7 | 35.4 / 78.7 |
+| GRPO 3b_full_seed1 (append) | 56.6 / 85.5 | 29.4 / 63.8 | 8.8 / 48.5 | 26.2 / 87.5 | 35.1 / 79.3 |
 | GRPO 3b_len (replace) | 54.8 / 82.6 | 29.6 / 62.8 | 8.8 / 43.5 | 24.8 / 85.2 | 37.1 / 76.8 |
+| GRPO 3b_len (append) | 50.1 / 81.8 | 27.9 / 60.8 | 9.9 / 51.5 | 24.3 / 85.2 | 28.7 / 75.6 |
 | GRPO 3b_len600 (replace) | 47.0 / 74.9 | 27.9 / 58.8 | 8.7 / 44.0 | 26.5 / 61.4 | 34.6 / 75.6 |
+| GRPO 3b_len600 (append) | 46.7 / 79.1 | 26.2 / 58.6 | 9.8 / 52.0 | 25.1 / 78.4 | 25.1 / 76.7 |
 | GRPO 3b_len_seed1 (replace) | 50.8 / 80.2 | 27.7 / 59.7 | 7.5 / 39.5 | 31.0 / 63.6 | 36.1 / 77.2 |
 | GRPO 3b_len_sol (replace) | 44.3 / 72.0 | 27.4 / 57.8 | 8.1 / 41.5 | 15.8 / 46.6 | 37.0 / 79.6 |
 | GRPO 3b_lr2e-5 (replace) | 56.2 / 82.5 | 29.7 / 61.4 | 6.8 / 37.5 | 24.0 / 62.5 | 36.6 / 75.1 |
+| GRPO 3b_lr2e-5 (append) | 54.9 / 85.2 | 29.7 / 63.1 | 9.3 / 50.5 | 26.0 / 77.3 | 33.3 / 76.1 |
 | VGPO TRL vgpo_trl_sol_full (replace) | 40.8 / 66.6 | 26.4 / 56.6 | 5.6 / 28.0 | 18.2 / 33.0 | 35.1 / 73.0 |
 | VGPO TRL vgpo_trl_sol_seed1 (replace) | 42.4 / 69.0 | 26.2 / 55.0 | 7.4 / 36.5 | 20.7 / 54.5 | 31.5 / 76.1 |
 
@@ -167,11 +184,15 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 |---|---:|---:|---:|---:|---:|
 | original query (no rewrite) | 63.6 / 91.8 | 48.2 / 83.4 | 11.1 / 53.5 | 71.7 / 100.0 | 57.0 / 93.6 |
 | Qwen2.5-VL-3B (replace) | 64.4 / 90.5 | 49.8 / 84.4 | 5.3 / 37.0 | 15.2 / 90.9 | 50.1 / 86.0 |
+| Qwen2.5-VL-3B (append) | 68.5 / 92.8 | 48.2 / 84.6 | 11.1 / 57.0 | 13.3 / 93.2 | 53.8 / 88.5 |
 | GRPO 3b_first (replace) | 63.4 / 90.6 | 49.5 / 85.2 | 5.2 / 35.5 | 19.7 / 93.2 | 50.6 / 84.2 |
+| GRPO 3b_first (append) | 66.8 / 91.9 | 48.5 / 85.2 | 11.1 / 57.5 | 19.0 / 94.3 | 51.4 / 87.3 |
 | GRPO 3b_full (replace) | 67.7 / 92.7 | 48.5 / 85.1 | 7.0 / 44.0 | 41.5 / 93.2 | 48.7 / 89.4 |
 | GRPO 3b_full_5090 (replace) | 68.0 / 92.5 | 49.4 / 84.0 | 7.4 / 41.0 | 35.7 / 95.5 | 51.9 / 86.9 |
 | GRPO 3b_full_evqa (replace) | 60.0 / 89.5 | 46.4 / 82.2 | 7.5 / 41.5 | 53.5 / 88.6 | 41.3 / 86.2 |
+| GRPO 3b_full_evqa (append) | 66.9 / 92.4 | 49.2 / 84.4 | 11.5 / 53.5 | 60.1 / 96.6 | 47.3 / 87.9 |
 | GRPO 3b_full_evqa_seed1 (replace) | 62.6 / 90.3 | 48.7 / 84.9 | 7.1 / 51.0 | 38.4 / 93.2 | 50.9 / 86.9 |
+| GRPO 3b_full_evqa_seed1 (append) | 67.7 / 92.4 | 49.1 / 84.8 | 10.1 / 55.0 | 38.6 / 97.7 | 53.9 / 87.9 |
 | GRPO 3b_full_len (replace) | 65.2 / 92.0 | 47.6 / 82.6 | 9.6 / 43.0 | 44.6 / 93.2 | 48.7 / 87.7 |
 | GRPO 3b_full_len200 (replace) | 64.7 / 90.8 | 48.6 / 83.9 | 8.1 / 44.0 | 52.0 / 92.0 | 45.9 / 84.8 |
 | GRPO 3b_full_len_lr5e-6 (replace) | 62.2 / 89.9 | 47.7 / 83.9 | 8.9 / 51.5 | 63.4 / 100.0 | 50.0 / 88.1 |
@@ -179,11 +200,15 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_full_retr (replace) | 62.8 / 91.0 | 47.6 / 82.5 | 8.0 / 43.0 | 31.7 / 75.0 | 51.4 / 90.5 |
 | GRPO 3b_full_retr_5090 (replace) | 62.2 / 90.7 | 47.3 / 82.5 | 8.1 / 41.0 | 22.8 / 62.5 | 48.1 / 87.3 |
 | GRPO 3b_full_seed1 (replace) | 67.5 / 92.4 | 47.9 / 85.5 | 7.9 / 41.5 | 32.0 / 95.5 | 50.9 / 89.2 |
+| GRPO 3b_full_seed1 (append) | 69.3 / 93.6 | 48.0 / 85.4 | 11.6 / 56.0 | 28.5 / 97.7 | 54.5 / 91.4 |
 | GRPO 3b_len (replace) | 67.1 / 93.2 | 49.4 / 84.7 | 9.8 / 50.5 | 57.3 / 96.6 | 53.3 / 88.1 |
+| GRPO 3b_len (append) | 68.0 / 94.0 | 49.9 / 84.5 | 10.5 / 54.5 | 52.2 / 96.6 | 53.6 / 89.8 |
 | GRPO 3b_len600 (replace) | 63.7 / 91.2 | 48.8 / 83.9 | 10.5 / 53.0 | 37.3 / 90.9 | 49.2 / 85.2 |
+| GRPO 3b_len600 (append) | 66.9 / 93.1 | 49.7 / 84.9 | 11.0 / 54.5 | 41.1 / 100.0 | 51.4 / 90.4 |
 | GRPO 3b_len_seed1 (replace) | 63.5 / 91.7 | 47.9 / 83.5 | 10.1 / 49.0 | 37.9 / 81.8 | 50.8 / 86.9 |
 | GRPO 3b_len_sol (replace) | 62.4 / 90.0 | 48.3 / 83.8 | 9.8 / 52.0 | 31.3 / 78.4 | 52.5 / 87.9 |
 | GRPO 3b_lr2e-5 (replace) | 66.6 / 91.8 | 49.6 / 86.2 | 8.2 / 46.0 | 28.6 / 87.5 | 50.6 / 86.5 |
+| GRPO 3b_lr2e-5 (append) | 69.3 / 93.7 | 49.0 / 85.1 | 11.3 / 55.0 | 28.4 / 94.3 | 52.4 / 87.5 |
 | VGPO TRL vgpo_trl_sol_full (replace) | 58.4 / 87.0 | 46.4 / 82.5 | 7.0 / 35.5 | 25.0 / 73.9 | 52.8 / 89.3 |
 | VGPO TRL vgpo_trl_sol_seed1 (replace) | 60.3 / 88.6 | 47.0 / 83.7 | 9.2 / 49.5 | 26.5 / 71.6 | 49.6 / 85.2 |
 
