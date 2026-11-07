@@ -375,6 +375,8 @@ append score, 68.5 under the 8B, which no trained run has beaten outside the pai
 | 21 `3b_full_evqa_seed1` (Sol) | run 20 with seed 1 | +0.017 (E-VQA dev) | 62.6 | 38.4 |
 | 22 `3b_full_evqa_append` (Sol, scored on the 5090) | run 20 with the append-scored reward (`reward.score=append`) | +0.019 (E-VQA dev, append scale) | 62.8 | 42.0 |
 | 23 `3b_full_evqa_append_seed1` (Sol, scored on the 5090) | run 22 with seed 1 | +0.009 (E-VQA dev, append scale) | 57.3 | 45.2 |
+| 24 `3b_full_evqa_append_b04` (Sol, scored on the 5090) | run 22 with the KL weight at 0.04 (`grpo.beta`, 5× run 6's 0.008) | -0.003 (E-VQA dev, append scale) | 63.3 | 16.5 |
+| 25 `3b_full_evqa_append_b04_seed1` (Sol, scored on the 5090) | run 24 with seed 1 | +0.002 (E-VQA dev, append scale) | 64.7 | 34.4 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation; knowledge and design are MRMR nDCG@10 (x100) under the 8B

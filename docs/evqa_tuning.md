@@ -90,9 +90,15 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
    ```
    (`grpo.seed=1` for the second seed; drop `paths.train_data` for StackExchange.)
 3. **KL weight** (0.02–0.04) on the better of the two, if the policy still drifts far. It did: runs 24 and 25
-   (`grpo.beta=0.04` on run 22's config, Queue rows 24, 25) are the next pair.
+   (`grpo.beta=0.04` on run 22's config, Queue rows 24, 25). **Done Nov 7, 2026, not a win:** the drift stopped (KL
+   0.07–0.09, rollouts 58–82 tokens at the end against 14–31), replace mode came back to 63.3 / 64.7, append mode
+   stayed at 67.8 / 68.1 (inside the CI of the untrained 68.5 and of run 11); the reward never turned positive, the
+   appended rewrites lower the cosine to the gold section all run (`grpo_runs.md`, "Runs 24 and 25").
 4. **Prompt without "Draft an answer."** in training and evaluation, then `<think>` → `<answer>`
-   (`review/ablations.md` 5.1, 5.3).
+   (`review/ablations.md` 5.1, 5.3). Next: runs 26 and 27 (`prompt.variant=no_answer` with `grpo.beta=0.04` and the
+   append-scored reward, Queue rows 26, 27). The template is shared by training and evaluation, so the variant is a
+   config key the trainer records in the run's resolved config and `03_eval_policy.sh` reads back; the untrained 3B
+   is scored with the same prompt on the 5090 as the pair's own bar (68.5 stays the campaign's).
 5. Compare every run with `scripts/eval/compare_runs.py` (`--mode replace` and `--mode append`), and record it in
    `grpo_runs.md` (section, board, queue) and the README rows, as for runs 11, 20, 21.
 

@@ -29,12 +29,14 @@ rewrites is `results/grpo/<run>/report.md`.
 | 21 `3b_full_evqa_seed1` (Sol, branch `training-data`) | run 20 with seed 1 | +0.017 | 62.6 | 38.4 |
 | 22 `3b_full_evqa_append` (Sol, scored on the 5090) | run 20 with the append-scored reward (`reward.score=append`): the reward pays what the rewrite adds to the question | +0.019 | 62.8 | 42.0 |
 | 23 `3b_full_evqa_append_seed1` (Sol, scored on the 5090) | run 22 with seed 1 | +0.009 | 57.3 | 45.2 |
+| 24 `3b_full_evqa_append_b04` (Sol, scored on the 5090) | run 22 with the KL weight at 0.04 (`grpo.beta`, 5× run 6's 0.008): hold the policy near the reference | -0.003 | 63.3 | 16.5 |
+| 25 `3b_full_evqa_append_b04_seed1` (Sol, scored on the 5090) | run 24 with seed 1 | +0.002 | 64.7 | 34.4 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation. Knowledge and design are MRMR nDCG@10 times 100 under the
 8B retriever with the rewrite replacing the query, the paper's setting. Noise floor is about 1 point on knowledge
 and 4 on design. Runs 20 and 21 report a dev reward on a different dev set (256 E-VQA questions, not StackExchange),
-so their dev column is not comparable with the rows above. Runs 22 and 23 trained on Sol and were scored on the 5090 (their Sol copies were
+so their dev column is not comparable with the rows above (runs 22 to 25 likewise, in append scoring). Runs 22 to 25 trained on Sol and were scored on the 5090 (their Sol copies were
 never scored); the A100 and the 5090 decode differently (run 11: 67.5 there, 66.0 here), so their rows compare with
 the `_5090` rows of runs 11, 20 and 21 in [results.md](results.md), not with the rows above.
 
@@ -42,7 +44,7 @@ the `_5090` rows of runs 11, 20 and 21 in [results.md](results.md), not with the
 order. Run 11 is the row reserved Oct 25 for run 6's second seed (named `3b_full_s1` there, submitted as
 `3b_full_seed1`). Runs 16 and 17 landed on `main` and runs 18 and 19 (VGPO) on branch `vgpo-review` while the E-VQA
 work was on branch `training-data`, so the E-VQA runs took the next free numbers, 20 and 21; the branches were merged
-Nov 7, 2026. Runs 22 and 23 (branch `training-data-merge`) are the first runs of the E-VQA tuning campaign
+Nov 7, 2026. Runs 22 to 25 (branch `training-data-merge`) are the runs of the E-VQA tuning campaign
 ([evqa_tuning.md](evqa_tuning.md)).
 
 ## Best so far (updated as runs are scored)
@@ -59,6 +61,7 @@ has to beat the holder by more than the noise floor (1 point on knowledge, 4 on 
 | best dev reward (not a criterion) | run 4 `3b_len600` | 63.7 | 37.3 | -0.010 dev reward, the worst MRMR since run 1 (StackExchange dev set; runs 20 and 21 reached +0.021 / +0.017 on the E-VQA dev set, and both scored below the untrained model on knowledge) |
 | a different training set (not a winner) | runs 20 and 21 `3b_full_evqa`, `3b_full_evqa_seed1` | 60.0, 62.6 | 53.5, 38.4 | run 6's recipe on E-VQA (gold Wikipedia sections as targets), two seeds: knowledge below run 6 and run 11 in all four pairings (-4.9 to -7.7, every CI below 0) and below the untrained model; the policy learned one-sentence answers (11–14 tokens in training, median 17–19 on MRMR knowledge) |
 | the append-scored reward on E-VQA (not a winner) | runs 22 and 23 `3b_full_evqa_append`, `3b_full_evqa_append_seed1` | 62.8, 57.3 | 42.0, 45.2 | run 20's recipe with `reward.score=append`, two seeds, scored on the 5090: the collapse to one-sentence answers happened anyway (median 23 / 16 tokens on knowledge, KL 0.4–0.6), knowledge in replace mode below run 11's 5090 copy (66.0) by -3.2 [-5.7, -0.6] and -8.7 [-11.4, -5.9]; in append mode 68.0 / 67.1 against the untrained 3B's 68.5 and run 11's 68.2, inside the CI. Append-mode design 52.2 / 63.3 is the highest of any run (run 11's copy 29.2): a short rewrite appended to the question keeps its terms |
+| the KL weight on the append-scored reward (not a winner) | runs 24 and 25 `3b_full_evqa_append_b04`, `3b_full_evqa_append_b04_seed1` | 63.3, 64.7 | 16.5, 34.4 | run 22's recipe with `grpo.beta=0.04`, two seeds, scored on the 5090: the drift stopped (KL 0.07–0.09 against 0.4–0.6; median 67 / 105 tokens on knowledge against 23 / 16), replace mode came back to the untrained level (seed 1 inside run 11's CI, -1.3 [-3.3, +0.7]; seed 0 -2.7 [-4.9, -0.5]), append mode did not move: 67.8 / 68.1 against the untrained 68.5 and run 11's 68.2, inside every CI. Design's append jump of runs 22 and 23 went with the collapse (17.1 / 30.9). The reward never turned positive: the policy's appended rewrites lower the cosine to the gold section in every 50-step window of both runs |
 | highest design of a trained rewriter (not a winner) | run 8 `3b_full_len_lr5e-6` | 62.2 | 63.4 | 65-token restatements of the question: design nears the no-rewrite ceiling, knowledge falls below the untrained model; dev gain 0.000 with KL spikes to 14 |
 | the retriever as the reward (not a winner) | run 15 `3b_full_r8b` | 65.4 | 20.4 | the dev reward rose at all six evals while MRMR fell below run 6 on every subset: the training targets (StackExchange accepted answers) are the gap, not the embedder; the policy learned to commit to a short answer |
 | run 3's recipe replayed on Sol (not a winner) | run 16 `3b_len_sol` | 62.4 | 31.3 | the same LoRA recipe and seed on an A100 shortened twice as far (45-token restatements against run 3's 96) and lost the drafted-answer content: knowledge and BM25 below the untrained model, the best dev reward of any length-shaped run; run 3's result is a trajectory, not a recipe |
@@ -120,8 +123,136 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 21 | `3b_full_evqa_seed1` | Sai (Sol, branch `training-data`) | run 20 with seed 1 | run 20's command with `--run-name 3b_full_evqa_seed1` and `grpo.seed=1` | done Nov 5, 2026: 8B knowledge 62.6, design 38.4 (job 511521 on sg012, 3 h 0 min training, no restarts; eval job 520482, 30 min); claimed here after the run |
 | 22 | `3b_full_evqa_append` | Hector (Sol, branch `training-data-merge`) | run 20 (run 6's recipe on E-VQA) with the append-scored reward (`reward.score=append`, Queue row 10's idea, `configs/grpo_sol_evqa.yaml`): the reward pays only what the rewrite adds to the question, so the one-sentence-answer collapse of runs 20 and 21 should not pay; success is knowledge above the untrained 3B's append score (68.5, 8B) outside the paired CI on both seeds, and not below its replace score (64.4) ([evqa_tuning.md](evqa_tuning.md) step 2). Trained on Sol with `MMRQR_NO_EVAL=1`, scored on the 5090 in both modes against run 11 scored on the same card | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml` | done Nov 7, 2026: 8B knowledge 62.8 replace / 68.0 append, design 42.0 / 52.2, scored on the 5090 (job 673857, 2 h 53 min, no restarts) |
 | 23 | `3b_full_evqa_append_seed1` | Hector (Sol, branch `training-data-merge`) | run 22 with seed 1 (two seeds per condition: runs 20 and 21 differed by 2.6 knowledge and 15 design points) | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_append_seed1 --set grpo.seed=1` | done Nov 7, 2026: 8B knowledge 57.3 replace / 67.1 append, design 45.2 / 63.3, scored on the 5090 (job 673858, 2 h 37 min, no restarts) |
-| 24 | `3b_full_evqa_append_b04` | Hector (Sol, branch `training-data-merge`) | run 22 with the KL weight at 0.04 (`grpo.beta`, 5× run 6's 0.008; [evqa_tuning.md](evqa_tuning.md) step 3): runs 22 and 23 drifted to KL 0.4–0.6 (dev KL up to 1.45) while their rollouts shrank to 11–26 tokens; run 11, which held 68.2 in append mode, stayed at KL 0.01. A KL weight that keeps the policy near the reference should keep the question-restating rewrites and stop the drift; success is knowledge above 68.5 in append mode outside the paired CI on both seeds, and not below 64.4 in replace mode. Trained with `MMRQR_NO_EVAL=1`, scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_append_b04 --set grpo.beta=0.04` | submitted Nov 7, 2026 as job 681953 |
-| 25 | `3b_full_evqa_append_b04_seed1` | Hector (Sol, branch `training-data-merge`) | run 24 with seed 1 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_append_b04_seed1 --set grpo.beta=0.04 grpo.seed=1` | submitted Nov 7, 2026 as job 681954 (`--dependency=afterany` the report job 681797, so at most two jobs run at once) |
+| 24 | `3b_full_evqa_append_b04` | Hector (Sol, branch `training-data-merge`) | run 22 with the KL weight at 0.04 (`grpo.beta`, 5× run 6's 0.008; [evqa_tuning.md](evqa_tuning.md) step 3): runs 22 and 23 drifted to KL 0.4–0.6 (dev KL up to 1.45) while their rollouts shrank to 11–26 tokens; run 11, which held 68.2 in append mode, stayed at KL 0.01. A KL weight that keeps the policy near the reference should keep the question-restating rewrites and stop the drift; success is knowledge above 68.5 in append mode outside the paired CI on both seeds, and not below 64.4 in replace mode. Trained with `MMRQR_NO_EVAL=1`, scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_append_b04 --set grpo.beta=0.04` | done Nov 7, 2026: 8B knowledge 63.3 replace / 67.8 append, design 16.5 / 17.1, scored on the 5090 (job 681953, 3 h 02 min, no restarts) |
+| 25 | `3b_full_evqa_append_b04_seed1` | Hector (Sol, branch `training-data-merge`) | run 24 with seed 1 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_append_b04_seed1 --set grpo.beta=0.04 grpo.seed=1` | done Nov 7, 2026: 8B knowledge 64.7 replace / 68.1 append, design 34.4 / 30.9, scored on the 5090 (job 681954, 2 h 59 min, no restarts) |
+| 26 | `3b_full_evqa_noans_b04` | Hector (Sol, branch `training-data-merge`) | run 24 with the prompt without "(3) Draft an answer." in training and evaluation (`prompt.variant=no_answer`, [evqa_tuning.md](evqa_tuning.md) step 4): runs 22–25 showed the append-scored reward pays nothing for a drafted answer and the 3B's rollouts are answers (30–84% one sentence), so the reward never turned positive; steps (1) and (2) alone, what the documents should contain, are what append mode can pay for. The KL weight 0.04 and the append-scored reward stay. Needs the `prompt.variant` code lever (trainer, report, `01_prompted_vlm.py`, `03_eval_policy.sh`) and a smoke run first; the untrained 3B is scored with the same prompt on the 5090 as the pair's own bar. Success: knowledge above 68.5 and above that bar in append mode outside the paired CI on both seeds, not below 64.4 in replace mode | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_noans_b04 --set grpo.beta=0.04 prompt.variant=no_answer` | claimed Nov 7, 2026 (code lever and smoke first) |
+| 27 | `3b_full_evqa_noans_b04_seed1` | Hector (Sol, branch `training-data-merge`) | run 26 with seed 1 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_noans_b04_seed1 --set grpo.beta=0.04 prompt.variant=no_answer grpo.seed=1` | claimed Nov 7, 2026 |
+
+## Runs 24 and 25 (Nov 7, 2026, Sol, Hector, branch `training-data-merge`): the KL weight at 0.04 on the append-scored reward, two seeds; the drift stops, replace mode recovers, append mode does not move
+
+**The campaign.** Step 3 of [evqa_tuning.md](evqa_tuning.md). Jobs 681953 (seed 0, 3 h 02 min) and 681954 (seed 1,
+2 h 59 min), `configs/grpo_sol_evqa.yaml` (run 22's recipe: run 6's on E-VQA with the append-scored reward) with
+`--set grpo.beta=0.04`, five times run 6's 0.008; `MMRQR_NO_EVAL=1`, no restarts, no new smoke (the same job kind as
+runs 22 and 23). Both merged policies were pulled to the desktop and scored there in both modes; every comparison is
+with the 5090 copies (`results/grpo/<run>_5090/`), as for runs 22 and 23. Theorem and traffic are reported for
+confirmation only: the criterion is knowledge, with design as the do-no-harm check.
+
+### Question
+
+Runs 22 and 23 drifted to KL 0.4–0.6 (dev KL up to 1.45) while their rollouts shrank to one-sentence answers, and
+the one run that held the untrained append score, run 11, stayed at KL 0.01. Does a KL weight that holds the policy
+near the reference stop the collapse, and does the append-scored reward then find rewrites that add to the question?
+
+### Result (MRMR nDCG@10 × 100, 8B retriever, all rows scored on the 5090)
+
+Replace mode (the paper's setting):
+
+| run | knowledge | theorem | negation | design | traffic | BM25 knowledge |
+|---|---|---|---|---|---|---|
+| 24 KL 0.04, seed 0 | 63.3 | 48.2 | 8.4 | 16.5 | 51.4 | 47.4 |
+| 25 KL 0.04, seed 1 | 64.7 | 48.6 | 9.6 | 34.4 | 52.6 | 52.7 |
+| 22 KL 0.008, seed 0 | 62.8 | 42.1 | 5.6 | 42.0 | 40.3 | 48.3 |
+| 23 KL 0.008, seed 1 | 57.3 | 38.8 | 2.4 | 45.2 | 34.0 | 46.4 |
+| 11 StackExchange, seed 1 (5090 copy) | **66.0** | 49.1 | 8.1 | 31.4 | 51.9 | 55.8 |
+| untrained 3B | 64.4 | 49.8 | 5.3 | 15.2 | 50.1 | 52.6 |
+
+Append mode (original query + rewrite):
+
+| run | knowledge | theorem | negation | design | traffic | BM25 knowledge |
+|---|---|---|---|---|---|---|
+| 24 KL 0.04, seed 0 | 67.8 | 48.2 | 11.7 | 17.1 | 53.0 | 48.8 |
+| 25 KL 0.04, seed 1 | 68.1 | 48.3 | 11.5 | 30.9 | 56.1 | 52.6 |
+| 22 KL 0.008, seed 0 | 68.0 | 47.5 | 10.4 | 52.2 | 49.3 | 44.4 |
+| 23 KL 0.008, seed 1 | 67.1 | 48.1 | 10.4 | **63.3** | 48.9 | 43.2 |
+| 11 StackExchange, seed 1 (5090 copy) | 68.2 | 48.7 | 11.3 | 29.2 | 54.0 | 56.2 |
+| untrained 3B | **68.5** | 48.2 | 11.1 | 13.3 | 53.8 | 54.2 |
+
+Paired differences on knowledge (per-query bootstrap, 4,000 resamples, 95% CI, `scripts/eval/compare_runs.py`):
+
+| mode | 24 − 11 copy | 25 − 11 copy | 24 − 22 | 24 − 23 | 25 − 22 | 25 − 23 | seed noise 25 − 24 |
+|---|---|---|---|---|---|---|---|
+| replace | **-2.7** [-4.9, -0.5] | -1.3 [-3.3, +0.7] | +0.5 [-2.2, +3.1] | **+6.0** [+3.3, +8.6] | +1.8 [-0.8, +4.3] | **+7.3** [+4.6, +10.0] | +1.3 [-0.6, +3.3] |
+| append | -0.4 [-2.0, +1.2] | -0.1 [-1.5, +1.3] | -0.2 [-1.6, +1.3] | +0.7 [-0.8, +2.2] | +0.2 [-1.4, +1.7] | +1.1 [-0.5, +2.6] | +0.3 [-1.1, +1.9] |
+
+Other subsets against run 11's copy (24, then 25): design replace **-14.9** [-21.5, -8.8], +2.9 [-4.9, +10.5], append
+**-12.2** [-19.3, -6.0], +1.7 [-3.8, +7.1]; theorem replace -0.9 [-2.3, +0.5], -0.5 [-2.0, +1.0], append -0.5 [-1.6,
++0.6], -0.5 [-1.8, +0.9]; traffic replace -0.6 [-4.6, +3.3], +0.6 [-4.4, +6.1], append -1.0 [-4.8, +2.8], +2.1 [-3.0,
++7.8]; negation replace +0.3, +1.5, append +0.5, +0.2 (all inside). Design against runs 22 and 23 in append mode: run
+24 -35.1 [-43.6, -26.8] and -46.2 [-54.6, -37.8], run 25 -21.3 [-29.1, -13.6] and -32.4 [-40.3, -25.1]; the two seeds
+differ on design by +17.8 [+10.4, +25.2] (replace) and +13.8 [+7.1, +20.7] (append), on nothing else.
+
+Read:
+- **Knowledge: not a win.** Append mode did not move: 67.8 / 68.1, inside the CI of run 11's copy (68.2) and of runs
+  22 and 23, under the untrained 3B's 68.5. Replace mode recovered: 63.3 / 64.7 against 62.8 / 57.3, seed 1 at the
+  untrained model's 64.4 and inside run 11's CI, seed 0 still 2.7 under run 11's copy and 1.1 under the untrained
+  model. The pair is the untrained model with a little lost: in replace mode run 24's 151 knowledge rewrites under
+  25 tokens score 6.7 under run 11's copy and its 99 rewrites over 150 tokens 2.1 above; in append mode every
+  length bucket is within ±1.
+- **The seeds agree.** 25 − 24 is inside the noise on knowledge in both modes (+1.3, +0.3) and on theorem, negation
+  and traffic; they differ only on design (+17.8 / +13.8), seed-noisy in every run of the project.
+- **Design's append jump of runs 22 and 23 is gone**: 17.1 / 30.9 against 52.2 / 63.3; seed 0 is back at the
+  untrained level (15.2 / 13.3), seed 1 at run 11's (31.4 / 29.2). The jump was the collapse: a 16-token rewrite
+  appended to the question leaves the question's terms as the query, and design is scored by terms. Held near the
+  reference, the policy keeps the long design rewrites (run 24: median 484 tokens, 97% with the numbered steps; run
+  11's copy 561, 100%) and with them design's usual losses.
+- **Theorem and traffic (confirmation only)**: inside the CI of run 11's copy in both modes on both seeds, the first
+  E-VQA runs for which that holds (runs 20–23 lost 7–10 points of theorem in replace mode). The collapse had been
+  their cause too.
+
+### What the policy learned
+
+The tether held, the reward never turned positive (means over 50-step windows of the trainer log, first → last):
+
+| run | train reward, steps 1–50 → 251–300 | dev reward, step 50 → 300 | KL at the end (train / dev) | rollout length, steps 1–50 → 251–300 |
+|---|---|---|---|---|
+| 24 KL 0.04, seed 0 | -0.028 → -0.015 | -0.019 → -0.003 | 0.092 / 0.060 | 94 → 58 tokens |
+| 25 KL 0.04, seed 1 | -0.031 → -0.009 | -0.022 → **+0.002** | 0.069 (peak 0.118 at steps 201–250) / 0.075 | 113 → 82 tokens |
+| 22 KL 0.008, seed 0 | -0.027 → -0.002 | -0.003 → +0.019 | 0.59 / 0.30 | 92 → 31 tokens |
+| 23 KL 0.008, seed 1 | -0.024 → +0.002 | -0.012 → +0.009 | 0.44 / 1.45 | 92 → 14 tokens |
+| 11 StackExchange, rewrite reward | -0.065 → -0.047 | -0.053 → -0.048 | 0.009 / – | 382 → 412 tokens |
+
+The reward in its two parts (`reward/base_cos`, `reward/rewrite_cos` in the trainer logs): the question alone sits at
+cosine 0.54–0.55 to its gold section on every E-VQA run and in every window; with the rewrite appended it sits
+**below** that, all run, on both seeds: run 24 from 0.516 to 0.528 at the end (0.016 under the question), run 25
+from 0.528 to 0.536 (0.009 under). Runs 22 and 23 closed the same gap to ±0.002 by writing almost nothing (the empty
+rewrite, which scores exactly 0, stayed under 0.3% of rollouts in every run). Run 11 on StackExchange (rewrite
+scoring) was also under its question all run (0.540 → 0.572 against 0.605 → 0.619), but closed the gap by 0.02
+while its rewrites grew. Here the reward mean is negative in every 50-step window of both runs (-0.031 to -0.009,
+std 0.04–0.05), so the advantage inside a group of 16 rollouts still says "the rewrite that hurt least", now with a
+penalty for leaving the reference; the result is a policy that stays near the untrained one and writes somewhat
+less.
+
+On MRMR knowledge (median tokens; share one sentence; share that kept the prompt's numbered steps): run 24 **67**,
+32%, 10%; run 25 **105**, 30%, 31%; runs 22 / 23 23 / 16, 58% / 84%, 0%; run 11's copy 189, 4%, 77%. On theorem
+both kept the long form (642 / 750 tokens, 83% / 95% with the steps, 16% / 21% cut at the cap; run 11's copy 764,
+100%, 21%). The reports (`results/grpo/3b_full_evqa_append_b04{,_seed1}/report.md`, rendered on Sol like runs 22
+and 23's) carry the before-and-after examples.
+
+### Why
+
+- **The tether did its job and nothing more.** KL 0.07–0.09 (dev 0.06–0.08) against 0.4–0.6 (dev 0.8–1.45), no
+  collapse, replace mode back at the untrained level, theorem, traffic and negation unchanged. What a KL weight cannot
+  do is create a positive reward: the 3B's appended rewrites lower the cosine to the gold section in every window of
+  both runs, so GRPO's only direction is "hurt less", and with the reference close by "hurt less" is "stay the
+  untrained model". Two pairs now agree: under the append-scored reward on E-VQA the achievable gain for this policy
+  is about zero, with or without the drift.
+- **What the rewrites contain is the remaining visible cause.** The examples of runs 22 and 23 and the rewrite stats
+  here (30% one sentence, 10–31% kept the steps) say the policy's text is a drafted answer, the prompt's step (3). A
+  guessed answer appended to the question (contradictory years, a diet) moves the embedding away from the section;
+  steps (1) and (2), what the relevant documents should contain, are the part append mode could pay for. The prompt
+  is also the one setting of run 6's recipe not yet changed for E-VQA ([evqa_tuning.md](evqa_tuning.md) step 4).
+
+### Next
+
+- **The prompt without "(3) Draft an answer.", in training and evaluation** (Queue rows 26, 27,
+  `3b_full_evqa_noans_b04[_seed1]`; the KL weight 0.04 and the append-scored reward stay). It needs a small code lever
+  first: a `prompt.variant` key in the GRPO config, read by the trainer, the report and `01_prompted_vlm.py`, and
+  recorded in the run's resolved config so `03_eval_policy.sh` scores the policy with the prompt it trained on; then a
+  smoke run. The pair's own bar is the untrained 3B scored with the same prompt in both modes on the 5090 (the
+  campaign's bar, 68.5, is the untrained 3B with the standard prompt); success is knowledge above both in append mode
+  outside the paired CI on both seeds, and not below 64.4 in replace mode.
+- The reports for runs 24 and 25 render on Sol (job 694416, `04_report_run.py` needs the E-VQA dev set) and land in a
+  results-only commit.
 
 ## Runs 22 and 23 (Nov 7, 2026, Sol, Hector, branch `training-data-merge`): the append-scored reward on E-VQA, two seeds; the collapse happens anyway, append mode holds the untrained score, design jumps
 
