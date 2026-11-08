@@ -92,6 +92,15 @@ checkpointing, 16 GB for vLLM, plus the frozen reference model the KL term needs
   card for 16 h, so a 12 h training job plus a 3 h eval fit side by side), at most 4 GPUs per job. The 7B on four
   cards for 10 to 15 h does not fit (4 cards x 4 h is the cap) and needs a faculty-sponsored research account with
   the public QOS. `sacctmgr -nP show assoc user=$USER format=account,qos` prints the untruncated account names.
+- **Individual (research) account, how to get one (Sandipan, email of Nov 7, 2026).** Request an "HPC Account" at
+  https://docs.rc.asu.edu/voyager-request-account: ask for Sol access with Dr. Gupta as sponsor; if a justification
+  is asked for, say you collaborate with a student from the CORAL Lab (Sandipan De) on a research project that needs
+  A100 GPUs. Then email Dr. Gupta for the approval with Sandipan in copy; he follows up. **Accounting caution:** once
+  the user is tagged with the individual account it is likely to become the default account for every `sbatch`, and
+  the usage then lands on the PI's allocation. Test and debug on the class account (`--account=<class account>`,
+  `sacctmgr` above prints its name) and use the sponsored account only for the large jobs once the bugs are out;
+  our sbatch scripts pass `--qos=class` and inherit the default account, so check `squeue -o "%a"` on the first job
+  after the account change. Status Nov 7, 2026: not requested yet.
 - **Partition.** The class QOS is accepted only on `public` (7 days for public QOS, 24 h for ours). `htc` and
   `lightwork` take only the public QOS, so eval, smoke and download jobs all go to `public` too. `general` is
   privately owned nodes.
