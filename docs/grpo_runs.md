@@ -253,8 +253,10 @@ Examples (run 26's report, rendered on Sol, job 711348; the same four E-VQA dev 
   museum was designed by Gottfried Semper."* (+0.243); run 26 *"The museum in question is the Semper Gallery, located
   in Dresden, Germany ... designed by the architect Gottfried Semper."* (**+0.345**). As in runs 24 and 25, the reward's
   only large payments are correct facts.
-- Run 27's report (Sol job 732917) is `results/grpo/3b_full_evqa_noans_b04_seed1/report.md`, copied in a results-only
-  commit after the pair's.
+- Run 27 (its report, Sol job 732917, `results/grpo/3b_full_evqa_noans_b04_seed1/report.md`) answers all four in one
+  sentence: *"This reptile eats mice."* (+0.020), *"The museum was built in 1979."* (+0.029), *"The museum was built in
+  2007."* (+0.005), *"The museum is Semper Gallery."* (+0.257). The collapsed policy of runs 20 to 23 again, under a prompt
+  that never asked for an answer.
 
 ### Why
 
