@@ -125,7 +125,11 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
    with E-VQA retrieval is not below the section's, and it pays the title oracle more than the gold-answer oracle. Then
    Queue rows 28 and 29: `--set data.target=<winner>` on run 24's config (KL 0.04, append reward), two seeds, class
    account. Needs `data/evqa/{dev.jsonl,images/}` and the E-VQA captions on the desktop (copied from Sol through the
-   laptop, as `sol_pull.sh` does for policies; the report renderer needs the same files).
+   laptop, as `sol_pull.sh` does for policies; the report renderer needs the same files). **Checked Nov 8, 2026 (5090,
+   `results/reward_check/evqa_targets.json`; `grpo_runs.md` "Reward checks (Nov 8, 2026)"): `title_section` passes** (Spearman
+   across the ten policies vs MRMR knowledge +0.152 against the section's +0.115, per-query agreement with E-VQA retrieval
+   0.278 against 0.280, title oracle +0.187 against gold-answer oracle +0.019); `title` alone fails (-0.079). Queue rows 28
+   and 29: `3b_full_evqa_titlesec_b04` and `_seed1`, `--set grpo.beta=0.04 data.target=title_section`.
 6. **`<think>` → `<answer>`** (`prompt.variant think_answer` with `reward.completion_part answer`; review/ablations.md
    5.3). The reasoning stays out of the query: the reward embeds only the `<answer>` text, a completion without a closed
    pair earns `empty_completion_reward` (the format penalty; `reward/empty_frac` counts them), and the scorer uses the
@@ -136,7 +140,12 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
    `<answer>` part) against `--rewrite-part whole`, under the 0.6B and the 8B. Pass: per-query Spearman with MRMR nDCG
    and the across-run ordering not below the whole rewrite's. Then a smoke (the 3B was not trained on these tags: watch
    `reward/empty_frac` in the first steps) and Queue rows 30 and 31, two seeds, on run 24's config; the untrained 3B is
-   scored with the same prompt and part on the 5090 as the pair's own bar.
+   scored with the same prompt and part on the 5090 as the pair's own bar. **Checked Nov 8, 2026 (5090,
+   `results/reward_check/Qwen3-Embedding-{0.6B,8B}.{whole,draft}.json`): fails.** The draft part's per-query Spearman with
+   MRMR nDCG is below the whole rewrite's for every rewriter with a draft on most knowledge queries under the 8B (0.459
+   against 0.535 over runs 6, 11, 15; the untrained 3B 0.369 against 0.550 on its 160 drafted queries), for seven of eight
+   on design, and for nine of eleven under the 0.6B; the across-run ordering is equal or slightly below. No Queue row; the code stays on the branch
+   and the lever can be run on Hector's go-ahead despite the check (the proxy is an answer, the format asks for a query).
 7. Compare every run with `scripts/eval/compare_runs.py` (`--mode replace` and `--mode append`), and record it in
    `grpo_runs.md` (section, board, queue) and the README rows, as for runs 11, 20, 21.
 

@@ -130,6 +130,62 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 25 | `3b_full_evqa_append_b04_seed1` | Hector (Sol, branch `training-data-merge`) | run 24 with seed 1 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_append_b04_seed1 --set grpo.beta=0.04 grpo.seed=1` | done Nov 7, 2026: 8B knowledge 64.7 replace / 68.1 append, design 34.4 / 30.9, scored on the 5090 (job 681954, 2 h 59 min, no restarts) |
 | 26 | `3b_full_evqa_noans_b04` | Hector (Sol, branch `training-data-merge`) | run 24 with the prompt without "(3) Draft an answer." in training and evaluation (`prompt.variant=no_answer`, [evqa_tuning.md](evqa_tuning.md) step 4): runs 22–25 showed the append-scored reward pays nothing for a drafted answer and the 3B's rollouts are answers (30–84% one sentence), so the reward never turned positive; steps (1) and (2) alone, what the documents should contain, are what append mode can pay for. The KL weight 0.04 and the append-scored reward stay. Needs the `prompt.variant` code lever (trainer, report, `01_prompted_vlm.py`, `03_eval_policy.sh`) and a smoke run first; the untrained 3B is scored with the same prompt on the 5090 as the pair's own bar. Success: knowledge above 68.5 and above that bar in append mode outside the paired CI on both seeds, not below 64.4 in replace mode | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_noans_b04 --set grpo.beta=0.04 prompt.variant=no_answer` | done Nov 8, 2026: 8B knowledge 59.1 replace / 66.4 append, design 17.9 / 24.8, scored on the 5090 (job 695617, 3 h 04 min, no restarts; report job 711348). Submitted Nov 7, 2026 as job 695617 (`--dependency=afterok` the smoke 695616, `3b_full_evqa_noans_smoke`, passed in 5 min 37 s; the code lever is commit 63a2933). The pair's own bar, the untrained 3B with the same prompt, scored on the 5090 the same day (`results/rewrites/Qwen2.5-VL-3B-Instruct.no_answer`): knowledge 63.2 replace / 67.4 append (against 64.4 / 68.5 with the standard prompt, paired -1.2 [-3.6, +1.1] and -1.1 [-2.7, +0.4]), design 24.8 / 22.6 (+9.5 / +9.3, beyond the noise), median knowledge rewrite 119 tokens. Account check (Sandipan's caution, [sol.md](sol.md)): every job of the campaign, smokes and reports included (673803 to 695618), bills `class_cse57669240fall2026`; `sacctmgr show assoc` lists only the two class accounts, no sponsored one |
 | 27 | `3b_full_evqa_noans_b04_seed1` | Hector (Sol, branch `training-data-merge`) | run 26 with seed 1 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_noans_b04_seed1 --set grpo.beta=0.04 prompt.variant=no_answer grpo.seed=1` | done Nov 8, 2026: 8B knowledge 55.6 replace / 67.1 append, design 23.3 / 30.9, scored on the 5090 (job 695618, 2 h 50 min, no restarts; report job 732917); submitted Nov 7, 2026 (`--dependency=afterok` the smoke 695616), every job on `class_cse57669240fall2026` |
+| 28 | `3b_full_evqa_titlesec_b04` | Hector (Sol, branch `training-data-merge`) | run 24 with the reward's target changed from the gold Wikipedia section to the article's title followed by the section (`data.target=title_section`, [evqa_tuning.md](evqa_tuning.md) step 5): the gold id names the article (`WikiWeb_<title>_<n>`), so the reward pays for naming the entity in the image as well as for the section's content. Passed its offline check first ("Reward checks (Nov 8, 2026)" below): it orders the ten E-VQA policies by MRMR knowledge (append) better than the section target (Spearman +0.152 against +0.115), agrees with E-VQA's own retrieval per query as well as the section does (mean rho 0.278 against 0.280), and pays the title oracle ten times the gold-answer oracle (+0.187 against +0.019; the section target 5.7 times). The title alone failed (Spearman -0.079). KL weight 0.04 and the append-scored reward stay. Success: knowledge above 68.5 in append mode outside the paired CI on both seeds, not below 64.4 in replace mode; scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_titlesec_b04 --set grpo.beta=0.04 data.target=title_section` | claimed Nov 8, 2026 |
+| 29 | `3b_full_evqa_titlesec_b04_seed1` | Hector (Sol, branch `training-data-merge`) | run 28 with seed 1 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_titlesec_b04_seed1 --set grpo.beta=0.04 data.target=title_section grpo.seed=1` | claimed Nov 8, 2026 |
+
+## Reward checks (Nov 8, 2026, 5090): the title with the section passes as the reward target, the answer part alone fails
+
+The gate of [evqa_tuning.md](evqa_tuning.md) steps 5 and 6 (Hector's rule of Nov 8: a pair goes to Sol only for a lever
+whose reward passed an offline check against MRMR). Both checks ran on the 5090 in one `launch.sh` scope (`evqa_checks`,
+about 45 min), with the pass criteria written in the tuning doc before they ran. Files:
+`results/reward_check/evqa_targets.json` and `results/reward_check/Qwen3-Embedding-{0.6B,8B}.{whole,draft}.json`.
+
+**The reward target** (`scripts/eval/evqa_target_check.py`). The training reward (0.6B, append mode) paid under three
+targets for the E-VQA dev rewrites (256 questions, greedy, generated for this check) of the untrained 3B with the standard
+and the `no_answer` prompt and of runs 20 to 27, whose MRMR knowledge scores in append mode are known (66.4 to 68.5), plus two
+oracle rewrites: the gold short answer alone (what the collapsed policies learned to say) and the article title alone.
+Each rewrite is also scored on E-VQA's own retrieval (the gold section among the dev split's 50,753 passages, 8B
+retriever); the original query reaches nDCG@10 25.6 there, the untrained 3B's rewrite 30.6 appended / 26.8 replacing,
+the policies 25.7 to 38.9 appended (runs 22 and 25 highest), the gold-answer oracle 39.7 / 9.2 and the title oracle 69.3 /
+53.7: naming the article is worth 40 points on E-VQA retrieval, a one-sentence answer nothing in replace mode.
+
+| target | Spearman across the 10 policies, reward vs MRMR knowledge (append) | vs E-VQA append nDCG | mean per-query rho with E-VQA retrieval | title oracle gain | gold-answer oracle gain |
+|---|---:|---:|---:|---:|---:|
+| `section` (every run so far) | +0.115 | +0.915 | 0.280 | +0.110 | +0.019 |
+| `title` | -0.079 | +0.758 | 0.224 | +0.120 | -0.027 |
+| `title_section` | **+0.152** | **+0.927** | 0.278 | **+0.187** | +0.019 |
+
+`title_section` passes the three written criteria: the across-policy ordering against MRMR is positive and above the
+section's (weakly for every target, since the ten policies span two points of MRMR knowledge, inside the noise floor),
+the per-query agreement with E-VQA retrieval is the section's within noise (five policies above it, five below), and the
+title oracle is paid ten times the gold-answer oracle against the section's 5.7 times: the target sharpens the pay for
+naming the entity without changing what the reward sees. `title` alone fails: the ordering against MRMR turns negative
+and the per-query agreement drops on nine of ten policies (the title is a few tokens, so the cosine gain is noisy).
+**Queue rows 28 and 29 claimed** (`data.target=title_section` on run 24's recipe, two seeds).
+
+**The answer part** (`reward_vs_mrmr.py --rewrite-part draft`, the drafted answer after the last "(3)" of the MRMR
+rewrites we already have standing in for the `<answer>` text of the think_answer format, against the whole rewrites,
+under the 0.6B and the 8B, knowledge and design). Coverage is the caveat: only the rewriters that kept the three-step
+format have a draft on most queries (on knowledge, runs 6, 11 and 15 and 160 of the untrained 3B's 555; the
+length-shaped and the E-VQA runs have none or a handful), so the comparison is restricted to rewriters with a draft on at
+least half the queries, and the across-rewriter Spearman of the raw draft tables (+0.68 to +0.98) is meaningless, inflated by
+rewriters with one to six drafts.
+
+| embedder, subset | rewriters compared | mean per-query rho, whole | draft | across-rewriter Spearman, whole | draft | untrained 3B rho, whole | draft (n) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 8B, knowledge | 3 | 0.535 | 0.459 | +1.000 | +1.000 | 0.550 | 0.369 (160) |
+| 8B, design | 8 | 0.579 | 0.528 | +0.595 | +0.571 | 0.606 | 0.510 (53) |
+| 0.6B, knowledge | 3 | 0.357 | 0.343 | +1.000 | +1.000 | 0.395 | 0.251 (160) |
+| 0.6B, design | 8 | 0.562 | 0.540 | +0.524 | +0.500 | 0.646 | 0.580 (53) |
+
+Fails the written criterion: the answer part's per-query agreement with MRMR is below the whole rewrite's for every
+rewriter with coverage on knowledge under the 8B (by 0.05 to 0.11) and for seven of eight on design (by 0.01 to 0.13),
+and for nine of eleven under the 0.6B, and the across-rewriter ordering is equal (knowledge) or slightly below (design). What the
+reward would see under the think_answer format agrees with MRMR less than what it sees now. The proxy is conservative:
+the drafted answer is an answer, while the think_answer prompt asks for a restated query, so a trained policy's
+`<answer>` could behave differently; but by the rule the lever has no offline evidence and **Queue rows 30 and 31 are
+not claimed**. The code stays on the branch (`prompt.variant think_answer`, `reward.completion_part answer`,
+`--rewrite-part`) for whoever wants to run it with Hector's go-ahead.
 
 ## Runs 26 and 27 (Nov 7 to 8, 2026, Sol, Hector, branch `training-data-merge`): the prompt without "(3) Draft an answer." on the KL-0.04 append-scored recipe, two seeds; the answers stay, one seed collapses anyway, replace mode falls below the floor
 
@@ -298,6 +354,9 @@ Examples (run 26's report, rendered on Sol, job 711348; the same four E-VQA dev 
   `scripts/eval/evqa_target_check.py`; `prompt.variant think_answer` plus `reward.completion_part answer` with
   `reward_vs_mrmr.py --rewrite-part draft`). Queue rows are claimed only for a lever whose check passed; the checks wait
   for the desktop.
+- **Checks run Nov 8, 2026, ~15:50 MST** ("Reward checks (Nov 8, 2026)" above): (b) passes with `title_section`
+  (the title alone fails), Queue rows 28 and 29 claimed; (a) fails on per-query agreement under both embedders, no
+  Queue row.
 
 ## Runs 24 and 25 (Nov 7, 2026, Sol, Hector, branch `training-data-merge`): the KL weight at 0.04 on the append-scored reward, two seeds; the drift stops, replace mode recovers, append mode does not move
 
