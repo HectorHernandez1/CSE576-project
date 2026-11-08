@@ -34,6 +34,10 @@ data:
   max_dev: 256
   train_sample: null                  # null = train on every question; N = a fixed random sample of N (same on every machine),
                                       # so a big reward embedder's targets stay cheap (a 300-step run sees 600 questions)
+  target: section                     # the reward's positive document: section = the record's answer as built (StackExchange:
+                                      # the accepted answer; E-VQA: the gold Wikipedia section); title = the Wikipedia title in
+                                      # the E-VQA gold id (WikiWeb_<title>_<n>); title_section = that title above the section.
+                                      # title and title_section need the E-VQA set (docs/evqa_tuning.md step 5)
 
 reward:
   embedder: Qwen/Qwen3-Embedding-0.6B
@@ -44,6 +48,8 @@ reward:
   device: null                        # null = the trainer's card; cuda:1 puts the embedder on the second card of a 2-GPU job
   targets_cache: null                 # null = runs/grpo/<run>/targets.npz; a path shares one embedder's targets across runs
   empty_completion_reward: -1.0
+  completion_part: whole              # whole = the completion is the query; answer = only its <answer> … </answer> text is (the
+                                      # think_answer prompt variant; a completion without a closed pair earns empty_completion_reward)
   # Run 3's length shaping (the fix for design): up to length_penalty is subtracted from a rollout that fills the
   # 500-token budget, linearly from length_free_tokens. Missing from this file until Oct 24, 2026: the first Sol run
   # (3b_full, job 66510556) trained without it and its rollouts stayed at the cap.

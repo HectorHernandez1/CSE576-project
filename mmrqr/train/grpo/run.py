@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 from ...common.config import REPO_ROOT, model_slug, rewrite_template
-from .data import load_examples, sample_examples, to_dataset
+from .data import TARGETS, load_examples, sample_examples, to_dataset
 from .reward import EmbeddingReward
 
 log = logging.getLogger(__name__)
@@ -126,14 +126,33 @@ def load_training_examples(cfg: dict, index_cfg: dict, data_dir: Path, smoke: bo
     d = cfg["data"]
     limit_train = 64 if smoke else d.get("max_train")
     limit_dev = 16 if smoke else d.get("max_dev")
-    train_ex = load_examples(data_dir, "train", captions, instruction, template, d.get("max_images"), limit_train)
-    dev_ex = load_examples(data_dir, "dev", captions, instruction, template, d.get("max_images"), limit_dev)
+    target = reward_target(cfg)
+    if target != "section":
+        log.info("reward target: %s (data.target); the targets cache is tagged with it", target)
+    train_ex = load_examples(data_dir, "train", captions, instruction, template, d.get("max_images"), limit_train, target)
+    dev_ex = load_examples(data_dir, "dev", captions, instruction, template, d.get("max_images"), limit_dev, target)
     if not train_ex:
         raise SystemExit(f"no training examples under {data_dir}; run scripts/train/01_build_stackexchange.py")
     if not smoke and d.get("train_sample"):
         train_ex = sample_examples(train_ex, int(d["train_sample"]), seed=int(d.get("sample_seed", 0)))
         log.info("train pool: a fixed sample of %d questions (data.train_sample, seed %s)", len(train_ex), d.get("sample_seed", 0))
     return train_ex, dev_ex
+
+
+def reward_target(cfg: dict) -> str:
+    """`data.target` (section, title or title_section; a config without the key means section)."""
+    target = cfg["data"].get("target") or "section"
+    if target not in TARGETS:
+        raise SystemExit(f"data.target must be one of {TARGETS}, got {target!r}")
+    return target
+
+
+def reward_targets_tag(cfg: dict) -> str:
+    """What a targets cache is keyed by: the reward embedder, plus the target when it is not the record's answer, so a
+    cache of section vectors is never read by a title run of the same embedder (`reward.targets_cache` shares caches)."""
+    target = reward_target(cfg)
+    embedder = cfg["reward"]["embedder"]
+    return embedder if target == "section" else f"{embedder} target={target}"
 
 
 def make_embedder(r: dict, Qwen3Embedder):
@@ -168,9 +187,10 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
     reward = EmbeddingReward(embedder, r["instruction"], r["score"], r["empty_completion_reward"],
                              length_penalty=r.get("length_penalty", 0.0),
                              length_free_tokens=free_tokens,
-                             max_completion_tokens=grpo["max_completion_length"])
+                             max_completion_tokens=grpo["max_completion_length"],
+                             completion_part=r.get("completion_part") or "whole")
     t0 = time.time()
-    n = reward.precompute(train_ex + dev_ex, cache=targets_cache_path(r, run_dir), tag=r["embedder"])
+    n = reward.precompute(train_ex + dev_ex, cache=targets_cache_path(r, run_dir), tag=reward_targets_tag(cfg))
     log.info("reward targets ready (%d computed, %.0f s); mean base cos %.3f", n, time.time() - t0,
              sum(reward.base_cos.values()) / len(reward.base_cos))
 

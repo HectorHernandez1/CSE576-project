@@ -24,6 +24,11 @@ variant=$(uv run python -c 'import json,sys; c=json.load(open(sys.argv[1]))["grp
           "runs/grpo/$run/config.resolved.json" 2>/dev/null || true)
 prompt_args=()
 [[ -n "$variant" ]] && { prompt_args=(--prompt-variant "$variant"); echo "== prompt variant: $variant (from the run's resolved config)"; }
+# A run whose reward embedded only the <answer> part (reward.completion_part, the think_answer prompt) is scored on that part.
+part=$(uv run python -c 'import json,sys; c=json.load(open(sys.argv[1]))["grpo"]; print(c.get("reward",{}).get("completion_part") or "whole")' \
+       "runs/grpo/$run/config.resolved.json" 2>/dev/null || echo whole)
+part_args=(--rewrite-part "$part")
+[[ "$part" != whole ]] && echo "== rewrite part: $part (from the run's resolved config)"
 
 echo "== rewriting $subsets with $merged"
 uv run python scripts/rewrite/01_prompted_vlm.py --model "$merged" --out-dir "$out" --subset $subsets ${prompt_args[@]+"${prompt_args[@]}"}
@@ -32,7 +37,7 @@ for emb in Qwen/Qwen3-Embedding-8B Qwen/Qwen3-Embedding-4B; do
   bs=8; modes="replace"
   [[ "$emb" == *8B ]] && { bs=4; modes="replace append"; }   # one embedder load, both modes, 8B only
   echo "== scoring with $emb ($modes)"
-  uv run python scripts/eval/eval_stage2.py --rewrites "$out/merged" --rewrite-mode $modes \
+  uv run python scripts/eval/eval_stage2.py --rewrites "$out/merged" --rewrite-mode $modes "${part_args[@]}" \
       --embedder "$emb" --batch-size $bs --subset $subsets
 done
 echo "done: results under results/grpo/$run/"

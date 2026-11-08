@@ -9,6 +9,14 @@ under the 8B retriever (from the run's metrics.json) minus the original query's 
 
     uv run python scripts/eval/reward_vs_mrmr.py --embedder Qwen/Qwen3-Embedding-8B --subset knowledge design
     uv run python scripts/eval/reward_vs_mrmr.py --embedder Qwen/Qwen3-Embedding-0.6B --subset knowledge design
+    uv run python scripts/eval/reward_vs_mrmr.py --embedder Qwen/Qwen3-Embedding-0.6B --rewrite-part draft \
+        --out results/reward_check/Qwen3-Embedding-0.6B.draft.json
+
+`--rewrite-part` pays the reward for a part of each rewrite instead of the whole: `answer`, the text inside
+`<answer> … </answer>` (rewrites of the think_answer prompt); `draft`, the text after the last "(3)" of a BRIGHT-prompt
+rewrite, the drafted answer. `draft` is the offline check of the think_answer lever (docs/evqa_tuning.md step 6): what
+the reward would see if only the answer part of the rewrites we already have were the query, against the MRMR
+nDCG the whole rewrites earned (the nDCG of the part itself is not measured; this is the reward side of the check).
 
 Prints, per subset: for each rewriter its mean reward gain and mean nDCG gain; the Spearman correlation across
 queries between the two (does the reward know which rewrites helped?); and across rewriters, whether the reward
@@ -20,6 +28,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 import sys
 from pathlib import Path
 
@@ -27,8 +36,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from mmrqr.common.answer_tags import answer_part  # noqa: E402
 from mmrqr.common.config import REPO_ROOT, ArtifactLayout, load_config, model_slug  # noqa: E402
-from mmrqr.common.evaluation import load_qrels  # noqa: E402
+from mmrqr.common.evaluation import load_qrels, spearman  # noqa: E402
 from mmrqr.common.mrmr_data import load_subset  # noqa: E402
 from mmrqr.common.text_assembly import doc_text, query_text  # noqa: E402
 from mmrqr.index.captioning import CaptionCache  # noqa: E402
@@ -36,14 +46,24 @@ from mmrqr.rewrite.rewrites import load_rewrites  # noqa: E402
 
 log = logging.getLogger("reward_vs_mrmr")
 METRIC_RETRIEVER = "dense-Qwen3-Embedding-8B"
+REWRITE_PARTS = ("whole", "answer", "draft")
+DRAFT_RE = re.compile(r"\(3\)[*\s]*(?:draft(?:ed)?\s+(?:an\s+)?answer)?[*:.\s]*", re.I)   # "(3)", "(3) Draft an answer:", "**(3) Draft an answer**"
 
 
-def spearman(x, y) -> float:
-    x, y = np.asarray(x, float), np.asarray(y, float)
-    if len(x) < 3 or np.std(x) == 0 or np.std(y) == 0:
-        return float("nan")
-    rx, ry = np.argsort(np.argsort(x)), np.argsort(np.argsort(y))
-    return float(np.corrcoef(rx, ry)[0, 1])
+def draft_part(text: str | None) -> str | None:
+    """The drafted answer of a BRIGHT-prompt rewrite: what follows the last "(3)" marker (and its "Draft an answer:"
+    label when present); None when the rewrite has no third step. The proxy for the think_answer format's <answer>."""
+    text = text or ""
+    hits = list(DRAFT_RE.finditer(text))
+    if not hits:
+        return None
+    return text[hits[-1].end():].strip() or None
+
+
+def rewrite_part(text: str | None, part: str) -> str | None:
+    if part == "whole":
+        return text
+    return answer_part(text) if part == "answer" else draft_part(text)
 
 
 def rewriters(results_dir: Path, subset: str) -> dict[str, Path]:
@@ -72,6 +92,8 @@ def main() -> None:
     p.add_argument("--max-length", type=int, default=2048)
     p.add_argument("--batch-size", type=int, default=8)
     p.add_argument("--only", nargs="*", default=None, help="rewriter names to include (default: every scored one)")
+    p.add_argument("--rewrite-part", choices=REWRITE_PARTS, default="whole",
+                   help="pay the reward for this part of each rewrite (answer: <answer> tags; draft: after the last (3))")
     p.add_argument("--out", default=None, help="write the per-rewriter table as JSON here")
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", datefmt="%H:%M:%S")
@@ -122,9 +144,11 @@ def main() -> None:
         for name, d in rewriters(results_dir, subset).items():
             if args.only and not any(o in name for o in args.only):
                 continue
-            rw = load_rewrites(d / f"{subset}.jsonl")
+            rw = {q: (rewrite_part(t, args.rewrite_part) or "") for q, t in load_rewrites(d / f"{subset}.jsonl").items()}
             ndcg = per_query_ndcg(d / "eval-replace" / subset / METRIC_RETRIEVER / "metrics.json")
             use = [q for q in qids if rw.get(q, "").strip() and q in ndcg]
+            if args.rewrite_part != "whole":
+                log.info("%s / %s: %d of %d rewrites have a %s part", subset, name, len(use), len(qids), args.rewrite_part)
             vecs = emb.encode_queries([rw[q] for q in use], args.instruction)
             gain = [gold_cos(q, v) - base_cos[q] for q, v in zip(use, vecs)]
             dn = [ndcg[q] - base_ndcg.get(q, 0.0) for q in use]
@@ -135,7 +159,8 @@ def main() -> None:
         order = spearman([rows[n]["reward_gain"] for n in names], [rows[n]["ndcg10"] for n in names])
         report[subset] = {"rewriters": rows, "spearman_across_rewriters": order}
 
-        print(f"\n== {subset}: reward = {args.embedder} cosine gain to the gold documents; metric = nDCG@10 under {METRIC_RETRIEVER}")
+        print(f"\n== {subset}: reward = {args.embedder} cosine gain to the gold documents ({args.rewrite_part} rewrite); "
+              f"metric = nDCG@10 under {METRIC_RETRIEVER}")
         print(f"{'rewriter':34} {'n':>5} {'reward gain':>12} {'nDCG@10':>8} {'nDCG gain':>10} {'rho/query':>10} {'sign agree':>11}")
         for n in sorted(names, key=lambda n: -rows[n]["ndcg10"]):
             r = rows[n]

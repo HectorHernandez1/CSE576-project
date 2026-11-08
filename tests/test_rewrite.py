@@ -48,3 +48,19 @@ def test_load_rewrites_last_line_wins(tmp_path):
     f = tmp_path / "x.jsonl"
     f.write_text('{"query_id": "1", "text": "a"}\n{"query_id": 2, "text": "b"}\n{"query_id": "1", "text": "c"}\n')
     assert load_rewrites(f) == {"1": "c", "2": "b"}
+
+
+def test_load_rewrites_answer_part_falls_back_to_the_original_query(tmp_path):
+    """A policy trained with reward.completion_part=answer is scored on its <answer> text (eval_stage2.py --rewrite-part
+    answer); a rewrite without a closed pair becomes "" so apply_rewrite uses the original query, as the reward saw it."""
+    f = tmp_path / "x.jsonl"
+    f.write_text('{"query_id": "1", "text": "<think>t</think><answer>snake diet</answer>"}\n'
+                 '{"query_id": "2", "text": "<think>unclosed"}\n{"query_id": "3", "text": ""}\n')
+    assert load_rewrites(f) == {"1": "<think>t</think><answer>snake diet</answer>", "2": "<think>unclosed", "3": ""}
+    rw = load_rewrites(f, part="answer")
+    assert rw == {"1": "snake diet", "2": "", "3": ""}
+    assert apply_rewrite("orig", rw["2"], "replace") == "orig" and apply_rewrite("orig", rw["1"], "append") == "orig\nsnake diet"
+    import pytest
+
+    with pytest.raises(ValueError, match="part must be"):
+        load_rewrites(f, part="draft")

@@ -35,3 +35,14 @@ def test_eval_policy_scores_a_prompt_variant_run_with_the_prompt_it_trained_on()
 def test_sol_eval_wrapper_still_delegates_to_the_desktop_script():
     text = (REPO / "scripts" / "grpo" / "sol_eval.sbatch").read_text()
     assert 'scripts/grpo/03_eval_policy.sh "$@"' in text
+
+
+def test_eval_policy_scores_the_answer_part_when_the_reward_embedded_it():
+    """A run trained with reward.completion_part=answer (the think_answer prompt, docs/evqa_tuning.md step 6) is scored on
+    the <answer> text of its rewrites: the part is read from the resolved config and passed to eval_stage2.py."""
+    text = (REPO / "scripts" / "grpo" / "03_eval_policy.sh").read_text()
+    assert '"completion_part"' in text and 'or "whole"' in text
+    assert re.search(r'eval_stage2\.py .*"\$\{part_args\[@\]\}"', text), "every eval_stage2 call gets --rewrite-part"
+    stage2 = (REPO / "scripts" / "eval" / "eval_stage2.py").read_text()
+    assert "--rewrite-part" in stage2 and "load_rewrites(rewrites_dir / f\"{subset}.jsonl\", args.rewrite_part)" in stage2
+    assert '"rewrite_part"' in stage2, "metrics.json records which part was scored"

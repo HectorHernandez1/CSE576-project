@@ -1,6 +1,7 @@
 import math
 
-from mmrqr.common.evaluation import evaluate, load_qrels, mean_by_category, read_run, write_qrels, write_run
+from mmrqr.common.evaluation import (evaluate, load_qrels, mean_by_category, rank_ndcg, read_run, spearman,
+                                     write_qrels, write_run)
 
 
 QRELS = {"q1": {"d1": 1, "d2": 1}, "q2": {"d9": 1}}
@@ -37,3 +38,14 @@ def test_run_and_qrels_roundtrip(tmp_path):
     assert read_run(tmp_path / "run.trec") == run
     write_qrels([("q1", "d1", 1), ("q2", "d9", 1)], tmp_path / "qrels.tsv")
     assert load_qrels(tmp_path / "qrels.tsv") == {"q1": {"d1": 1}, "q2": {"d9": 1}}
+
+
+def test_spearman_and_single_gold_ndcg():
+    """Shared by the two offline reward checks (reward_vs_mrmr.py, evqa_target_check.py)."""
+    assert spearman([1, 2, 3, 4], [10, 20, 30, 40]) == 1.0
+    assert spearman([1, 2, 3, 4], [4, 3, 2, 1]) == -1.0
+    assert abs(spearman([1, 2, 3, 4], [1, 3, 2, 4]) - 0.8) < 1e-9
+    assert math.isnan(spearman([1, 1, 1], [1, 2, 3])) and math.isnan(spearman([1, 2], [1, 2]))
+    assert rank_ndcg(1) == 1.0 and abs(rank_ndcg(2) - 1 / math.log2(3)) < 1e-12
+    assert rank_ndcg(10) > 0 == rank_ndcg(11) == rank_ndcg(0)
+    assert rank_ndcg(3, k=2) == 0.0

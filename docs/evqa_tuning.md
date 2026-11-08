@@ -106,8 +106,38 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
    own bar (67.4) and the campaign's (68.5), run 26 outside run 11's CI. The untrained 3B answers under this prompt too; the
    steps-only rewrites are text about the question with no term it lacked, so the appended rewrite still sits below the
    question's cosine to the gold section; seed 1 collapsed to 20-token answers despite the KL weight (dev KL 0.51). The
-   `<think>` → `<answer>` half is not started: the Next of that section says why, and what was put to Hector.
-5. Compare every run with `scripts/eval/compare_runs.py` (`--mode replace` and `--mode append`), and record it in
+   `<think>` → `<answer>` half is not started: the Next of that section says why, and what was put to Hector. Hector chose
+   (Nov 8, 2026) to run both remaining levers and then merge the branch to `main`: steps 5 and 6 below, in that order.
+5. **The reward target: the Wikipedia title** (`data.target title` or `title_section`; the (b) of the "Runs 26 and 27"
+   Next in `grpo_runs.md`). The one lever on the list that changes what the reward pays for rather than what it sees:
+   every E-VQA gold id names the article (`WikiWeb_<title>_<n>`), so a reward toward the title pays for naming the
+   entity in the image, which is what retrieval on these questions needs, and not for the section's answer-shaped
+   sentences, which runs 20 to 27 learned to imitate. Code (Nov 8, 2026): `target_text` in `mmrqr/train/grpo/data.py`,
+   the `data.target` key in every GRPO config (`--set data.target=title`), the targets cache tagged with the target so a
+   shared `reward.targets_cache` of section vectors is refused by a title run. **Gate first** (Hector's rule of Nov 8,
+   2026: a pair goes to Sol only for a lever that passed an offline reward check, and every check and benchmark runs on
+   the 5090): `scripts/eval/evqa_target_check.py` pays the training reward (0.6B, append mode) under section, title and
+   title_section for the E-VQA dev rewrites of the untrained 3B and of runs 20 to 27, whose MRMR verdicts are known,
+   plus two oracle rewrites (the gold short answer alone, what the collapsed policies learned to say; the title alone),
+   and measures E-VQA's own retrieval for each (the gold section among the dev split's ~50k passages, 8B retriever, both
+   modes). Pass, decided before the check runs: the candidate target orders the nine policies by MRMR knowledge nDCG@10
+   (append) better than the section target does (Spearman across policies positive and higher), its per-query agreement
+   with E-VQA retrieval is not below the section's, and it pays the title oracle more than the gold-answer oracle. Then
+   Queue rows 28 and 29: `--set data.target=<winner>` on run 24's config (KL 0.04, append reward), two seeds, class
+   account. Needs `data/evqa/{dev.jsonl,images/}` and the E-VQA captions on the desktop (copied from Sol through the
+   laptop, as `sol_pull.sh` does for policies; the report renderer needs the same files).
+6. **`<think>` → `<answer>`** (`prompt.variant think_answer` with `reward.completion_part answer`; review/ablations.md
+   5.3). The reasoning stays out of the query: the reward embeds only the `<answer>` text, a completion without a closed
+   pair earns `empty_completion_reward` (the format penalty; `reward/empty_frac` counts them), and the scorer uses the
+   same part (`eval_stage2.py --rewrite-part answer`, which `03_eval_policy.sh` reads from the run's resolved config; a
+   tagless rewrite falls back to the original query). Code Nov 8, 2026: `mmrqr/common/answer_tags.py`, the variant in
+   `configs/index.yaml`, the `reward.completion_part` key in every GRPO config. Gate: `reward_vs_mrmr.py --rewrite-part
+   draft` on the MRMR knowledge and design rewrites we already have (the drafted answer after "(3)" stands in for the
+   `<answer>` part) against `--rewrite-part whole`, under the 0.6B and the 8B. Pass: per-query Spearman with MRMR nDCG
+   and the across-run ordering not below the whole rewrite's. Then a smoke (the 3B was not trained on these tags: watch
+   `reward/empty_frac` in the first steps) and Queue rows 30 and 31, two seeds, on run 24's config; the untrained 3B is
+   scored with the same prompt and part on the 5090 as the pair's own bar.
+7. Compare every run with `scripts/eval/compare_runs.py` (`--mode replace` and `--mode append`), and record it in
    `grpo_runs.md` (section, board, queue) and the README rows, as for runs 11, 20, 21.
 
 ## 5. Constraints
@@ -117,3 +147,6 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
   QoS are capped at 960 GPU-minutes running per user (two 7 h jobs at once).
 - Never write into another person's scratch or the shared copy except as its owner; the data above is shared
   read-only.
+- Since Nov 8, 2026 (Hector): Sol is for training only. MRMR scoring, untrained bars, reward checks and report rendering
+  run on the 5090 (`scripts/launch.sh`), no `sol_eval.sbatch`. No further E-VQA training with the current recipe; a pair
+  goes to Sol only for a lever that passed its offline reward check (steps 5 and 6), after its Queue rows are committed.

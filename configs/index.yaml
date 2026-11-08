@@ -98,6 +98,16 @@ rewrite:
       {task}
       (1) Identify the essential problem in the query above (text and image(s)).
       (2) Think step by step to reason about what should be included in the relevant documents.
+    # WikiSeeker's format (review/ablations.md 5.3): the reasoning goes inside <think> tags and only the <answer> part is
+    # the query, embedded by the reward (configs/grpo*.yaml reward.completion_part answer) and sent to the retriever
+    # (eval_stage2.py --rewrite-part answer; 03_eval_policy.sh reads the part from the run's resolved config). A
+    # completion without a closed <answer> pair earns reward.empty_completion_reward (the format penalty).
+    think_answer: |
+      {task}
+      First, inside <think> and </think>: (1) identify the essential problem in the query above (text and image(s));
+      (2) think step by step to reason about what should be included in the relevant documents.
+      Then, inside <answer> and </answer>, write only the search query: the question restated with the names, terms and
+      facts the relevant documents contain. Write nothing outside the tags.
   tasks:
     knowledge: "Task: retrieve relevant documents that help answer the question."
     theorem: "Task: retrieve relevant theorems that are involved in solving the problem."

@@ -83,6 +83,24 @@ def mean_by_category(
     return out
 
 
+def spearman(x, y) -> float:
+    """Spearman rank correlation of two equal-length sequences (nan when either is constant or shorter than 3)."""
+    import numpy as np
+
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    if len(x) < 3 or np.std(x) == 0 or np.std(y) == 0:
+        return float("nan")
+    rx, ry = np.argsort(np.argsort(x)), np.argsort(np.argsort(y))
+    return float(np.corrcoef(rx, ry)[0, 1])
+
+
+def rank_ndcg(rank: int, k: int = 10) -> float:
+    """nDCG@k of a ranking with one relevant document at 1-based `rank` (the ideal DCG is 1)."""
+    import math
+
+    return 1.0 / math.log2(rank + 1) if 1 <= rank <= k else 0.0
+
+
 def save_json(obj, path: str | Path) -> None:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w") as f:

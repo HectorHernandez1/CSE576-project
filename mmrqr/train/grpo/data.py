@@ -1,4 +1,5 @@
-"""Training examples for GRPO from the StackExchange training set (data/stackexchange/{train,dev}.jsonl).
+"""Training examples for GRPO from a training set in the MRMR record layout: data/stackexchange or data/evqa
+({train,dev}.jsonl, docs/training_set.md).
 
 Each example carries what TRL's GRPOTrainer needs plus what the reward needs:
 
@@ -6,7 +7,9 @@ Each example carries what TRL's GRPOTrainer needs plus what the reward needs:
     images          image file paths, decoded lazily by `datasets.Image`
     example_id      record id, the key for the cached reward targets
     original_query  question text with image captions substituted: our no-rewrite query, the reward baseline
-    answer          the accepted answer, the reward's positive document
+    answer          the reward's positive document (`data.target`): the record's answer as built (StackExchange: the
+                    accepted answer; E-VQA: the gold Wikipedia section), or on E-VQA the Wikipedia title its gold id
+                    carries (`title`), or that title above the section (`title_section`)
 
 The prompt is the v0 baseline prompt (BRIGHT's three steps under a task line), built with the same
 `build_content` as the prompted rewriter so training and evaluation see identical inputs.
@@ -15,6 +18,7 @@ The prompt is the v0 baseline prompt (BRIGHT's three steps under a task line), b
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 from typing import Mapping
 
@@ -24,6 +28,29 @@ from ...common.text_assembly import DEFAULT_TEMPLATE, query_text
 
 log = logging.getLogger(__name__)
 
+TARGETS = ("section", "title", "title_section")
+WIKI_ID_RE = re.compile(r"^WikiWeb_(.+)_(\d+)$")   # M2KR passage id: article title, then the section number
+
+
+def wiki_title(answer_id) -> str:
+    """'WikiWeb_Crotalus pyrrhus_6' -> 'Crotalus pyrrhus': the article a gold E-VQA section comes from (M2KR's passage
+    id, kept in `answer.id` by mmrqr.train.evqa.make_record). StackExchange answer ids are integers and carry no title."""
+    m = WIKI_ID_RE.match(str(answer_id))
+    if not m:
+        raise ValueError(f"answer id {answer_id!r} carries no Wikipedia title (expected WikiWeb_<title>_<n>): "
+                         "data.target=title and title_section need the E-VQA training set")
+    return m.group(1)
+
+
+def target_text(answer: Mapping, target: str = "section") -> str:
+    """The reward's positive document for one record under `data.target`."""
+    if target not in TARGETS:
+        raise ValueError(f"data.target must be one of {TARGETS}, got {target!r}")
+    if target == "section":
+        return answer["text"]
+    title = wiki_title(answer["id"])
+    return title if target == "title" else f"{title}\n\n{answer['text']}"
+
 
 def make_example(
     rec: Mapping,
@@ -31,6 +58,7 @@ def make_example(
     captions: Mapping[str, str],
     instruction: str,
     image_template: str = DEFAULT_TEMPLATE,
+    target: str = "section",
 ) -> dict:
     content, order = build_content(rec.get("text"), rec.get("images", []))
     content.append({"type": "text", "text": instruction})
@@ -40,7 +68,7 @@ def make_example(
         "images": [str(data_dir / by_n[n]["path"]) for n in order],
         "example_id": rec["id"],
         "original_query": query_text(rec, captions, image_template),
-        "answer": rec["answer"]["text"],
+        "answer": target_text(rec["answer"], target),
     }
 
 
@@ -52,6 +80,7 @@ def load_examples(
     image_template: str = DEFAULT_TEMPLATE,
     max_images: int | None = None,
     limit: int | None = None,
+    target: str = "section",
 ) -> list[dict]:
     recs = read_jsonl(data_dir / f"{split}.jsonl")
     out, skipped, uncaptioned = [], 0, 0
@@ -61,7 +90,7 @@ def load_examples(
             continue
         if any(img["sha1"] not in captions for img in rec.get("images", [])):
             uncaptioned += 1
-        out.append(make_example(rec, data_dir, captions, instruction, image_template))
+        out.append(make_example(rec, data_dir, captions, instruction, image_template, target))
         if limit is not None and len(out) >= limit:
             break
     log.info("%s: %d records -> %d examples (%d skipped for >%s images; %d with an uncaptioned image)",

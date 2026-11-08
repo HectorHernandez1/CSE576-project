@@ -292,6 +292,12 @@ Examples (run 26's report, rendered on Sol, job 711348; the same four E-VQA dev 
   tested offline against MRMR before a run trains on it, so a day of work before the pair); (c) close the E-VQA line
   with this section as its result and return the 3B effort to the StackExchange-side levers.
 - Reports: run 26's rendered on Sol (job 711348, 14 min), run 27's (job 732917) copied after the pair's commit.
+- **Hector's decision (Nov 8, 2026, ~12:50 MST): both (a) and (b), then the branch merges to `main`.** Order: (b) first,
+  its offline check being the gate the Nov 8 rule requires. Both code levers landed the same day with their checks and
+  pass criteria written before either check runs ([evqa_tuning.md](evqa_tuning.md) steps 5 and 6: `data.target` with
+  `scripts/eval/evqa_target_check.py`; `prompt.variant think_answer` plus `reward.completion_part answer` with
+  `reward_vs_mrmr.py --rewrite-part draft`). Queue rows are claimed only for a lever whose check passed; the checks wait
+  for the desktop.
 
 ## Runs 24 and 25 (Nov 7, 2026, Sol, Hector, branch `training-data-merge`): the KL weight at 0.04 on the append-scored reward, two seeds; the drift stops, replace mode recovers, append mode does not move
 

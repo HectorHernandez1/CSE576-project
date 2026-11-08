@@ -9,6 +9,10 @@ cached; a training step only embeds the rollouts.
 
 `score="append"` embeds "original query + rewrite" instead of the rewrite alone (the safer mode on MRMR design).
 
+`completion_part="answer"` (with the `think_answer` prompt variant) embeds only the text inside the completion's
+`<answer> … </answer>` tags, so the model's thinking stays out of the query; a completion without a closed pair is
+scored as empty (`empty_completion_reward`), which is the format penalty, and `reward/empty_frac` counts those.
+
 `length_penalty` subtracts up to that much from a rollout that fills the completion budget: penalty =
 length_penalty * clip((tokens - length_free_tokens) / (max_completion_tokens - length_free_tokens), 0, 1). The second
 run's rollouts raced to the 500-token cap around step 50 (84% clipped), so length is the first thing shaped.
@@ -21,6 +25,8 @@ from pathlib import Path
 from typing import Iterable, Protocol
 
 import numpy as np
+
+from ...common.answer_tags import PARTS, completion_part
 
 log = logging.getLogger(__name__)
 
@@ -61,14 +67,18 @@ class EmbeddingReward:
         length_penalty: float = 0.0,
         length_free_tokens: int = 0,
         max_completion_tokens: int = 500,
+        completion_part: str = "whole",
     ):
         if score not in SCORE_MODES:
             raise ValueError(f"score must be one of {SCORE_MODES}, got {score!r}")
+        if completion_part not in PARTS:
+            raise ValueError(f"completion_part must be one of {PARTS}, got {completion_part!r}")
         if length_penalty < 0 or not 0 <= length_free_tokens < max_completion_tokens:
             raise ValueError("length_penalty must be >= 0 and 0 <= length_free_tokens < max_completion_tokens")
         self.embedder = embedder
         self.instruction = instruction
         self.score = score
+        self.completion_part = completion_part
         self.empty_reward = empty_completion_reward
         self.length_penalty = length_penalty
         self.length_free_tokens = length_free_tokens
@@ -132,6 +142,8 @@ class EmbeddingReward:
             self.precompute([{"example_id": e, "original_query": original_query[idx[e]], "answer": answer[idx[e]]}
                              for e in missing])
         texts = [completion_text(c).strip() for c in completions]
+        if self.completion_part != "whole":   # the answer part only; a malformed completion becomes empty
+            texts = [completion_part(t, self.completion_part) or "" for t in texts]
         if self.score == "append":
             queries = [f"{o.strip()}\n{t}" if t else "" for o, t in zip(original_query, texts)]
         else:

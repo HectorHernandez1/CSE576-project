@@ -6,7 +6,7 @@ import pytest
 from PIL import Image
 
 from mmrqr.common.config import REPO_ROOT, load_config, rewrite_template
-from mmrqr.train.grpo.data import load_examples, make_example, to_dataset
+from mmrqr.train.grpo.data import load_examples, make_example, target_text, to_dataset, wiki_title
 from mmrqr.train.grpo.reward import EmbeddingReward, completion_text
 
 CAPS = {"aaa": "a raft under a print", "bbb": "a thin brim"}
@@ -121,6 +121,35 @@ def test_reward_append_mode_and_lazy_targets():
     base = emb._vec("raft brim") @ emb._vec("raft adhesion brim layer")
     assert r[0] == pytest.approx(float(appended - base), abs=1e-5)
     assert "new" in reward.answer_emb  # computed on the fly for ids not precomputed
+
+
+def test_reward_embeds_only_the_answer_part_when_asked():
+    """review/ablations.md 5.3 / docs/evqa_tuning.md step 6: with reward.completion_part=answer the thinking stays out of
+    the query, and a completion without a closed <answer> pair is scored as empty (the format penalty)."""
+    emb = FakeEmbedder()
+    kw = dict(example_id=["e1"] * 3, original_query=["raft brim"] * 3, answer=["raft adhesion brim layer"] * 3)
+    whole = EmbeddingReward(emb, "inst")
+    answer_only = EmbeddingReward(emb, "inst", completion_part="answer")
+    completions = ["<think>print thin print</think><answer>adhesion layer</answer>", "<think>adhesion</think> no answer", "adhesion layer"]
+    r = answer_only(completions, **kw)
+    assert r[0] == pytest.approx(whole(["adhesion layer"], example_id=["e1"], original_query=["raft brim"], answer=["raft adhesion brim layer"])[0])
+    assert r[0] != pytest.approx(whole(completions[:1], example_id=["e1"], original_query=["raft brim"], answer=["raft adhesion brim layer"])[0])
+    assert r[1] == -1.0 and r[2] == -1.0                 # malformed: the empty-completion reward
+    metrics = {}
+    answer_only(completions, log_metric=lambda k, v: metrics.__setitem__(k, v), **kw)
+    assert metrics["reward/empty_frac"] == pytest.approx(2 / 3)
+    with pytest.raises(ValueError, match="completion_part"):
+        EmbeddingReward(emb, "inst", completion_part="draft")
+    for name in ("grpo.yaml", "grpo_sol.yaml", "grpo_sol_evqa.yaml"):
+        assert load_config(REPO_ROOT / "configs" / name)["reward"]["completion_part"] == "whole", name
+
+
+def test_think_answer_prompt_variant_asks_for_the_tags():
+    index_cfg = load_config()
+    v = rewrite_template(index_cfg, "think_answer")
+    assert "{task}" in v and "<think>" in v and "</think>" in v and "<answer>" in v and "</answer>" in v
+    assert "(1)" in v and "(2)" in v and "(3)" not in v and "draft" not in v.lower()
+    assert v.format(task="Task: x").strip().startswith("Task: x\n")
 
 
 def test_length_penalty_scales_from_free_tokens_to_the_cap_and_spares_empty_completions():
@@ -416,3 +445,54 @@ def test_both_configs_declare_the_shared_reward_keys():
     for name in ("grpo.yaml", "grpo_sol.yaml", "grpo_sol_evqa.yaml"):
         cfg = load_config(REPO_ROOT / "configs" / name)
         assert cfg["data"]["train_sample"] is None and cfg["reward"]["device"] is None and cfg["reward"]["targets_cache"] is None
+        assert cfg["data"]["target"] == "section", name   # so `--set data.target=title` is an accepted override
+
+
+EVQA_REC = {
+    "id": "evqa-EVQA_100", "source": "evqa", "split": "dev",
+    "text": "<image 1> What does this reptile eat?",
+    "images": [{"n": 1, "path": "images/c1a2.jpg", "sha1": "aaa"}],
+    "answer": {"id": "WikiWeb_Crotalus pyrrhus_6", "text": "The diet consists mostly of small mammals."},
+    "gold_answer": "small mammals", "question_type": "templated",
+}
+
+
+def test_reward_target_is_the_section_the_title_or_both():
+    """docs/evqa_tuning.md step 5: the gold id of an E-VQA record names the Wikipedia article, so the reward can pay
+    closeness to the title (naming the entity) instead of to the section (answer-shaped text)."""
+    assert wiki_title("WikiWeb_Crotalus pyrrhus_6") == "Crotalus pyrrhus"
+    assert wiki_title("WikiWeb_Boeing 747_8_12") == "Boeing 747_8"           # the last _<n> is the section number
+    with pytest.raises(ValueError, match="Wikipedia title"):
+        wiki_title(69)                                                       # a StackExchange answer id
+    a = EVQA_REC["answer"]
+    assert target_text(a) == target_text(a, "section") == a["text"]
+    assert target_text(a, "title") == "Crotalus pyrrhus"
+    assert target_text(a, "title_section") == "Crotalus pyrrhus\n\nThe diet consists mostly of small mammals."
+    with pytest.raises(ValueError, match="data.target"):
+        target_text(a, "lead")
+    with pytest.raises(ValueError, match="E-VQA"):
+        target_text(REC["answer"], "title")
+    ex = make_example(EVQA_REC, Path("/d"), CAPS, "T", target="title")
+    assert ex["answer"] == "Crotalus pyrrhus" and ex["example_id"] == "evqa-EVQA_100"
+    assert ex["original_query"] == "[Image 1: a raft under a print] What does this reptile eat?"   # the query is unchanged
+    assert make_example(EVQA_REC, Path("/d"), CAPS, "T")["answer"] == a["text"]                   # default: the section
+
+
+def test_load_examples_passes_the_target_through(tmp_path):
+    rec = dict(EVQA_REC, images=[{"n": 1, "path": "images/a.png", "sha1": "aaa"}])
+    _write_split(tmp_path, [rec])
+    assert load_examples(tmp_path, "train", CAPS, "T", target="title_section")[0]["answer"].startswith("Crotalus pyrrhus\n\n")
+    assert load_examples(tmp_path, "train", CAPS, "T")[0]["answer"] == rec["answer"]["text"]
+
+
+def test_targets_cache_tag_names_the_target_when_it_is_not_the_section():
+    """A shared `reward.targets_cache` written with section vectors must be refused by a title run of the same embedder."""
+    from mmrqr.train.grpo.run import reward_target, reward_targets_tag
+
+    assert reward_targets_tag({"data": {"target": "section"}, "reward": {"embedder": "E"}}) == "E"
+    assert reward_targets_tag({"data": {}, "reward": {"embedder": "E"}}) == "E"                  # an old resolved config
+    assert reward_targets_tag({"data": {"target": None}, "reward": {"embedder": "E"}}) == "E"
+    assert reward_targets_tag({"data": {"target": "title"}, "reward": {"embedder": "E"}}) == "E target=title"
+    assert reward_target({"data": {"target": "title_section"}}) == "title_section"
+    with pytest.raises(SystemExit, match="data.target"):
+        reward_target({"data": {"target": "lead"}})
