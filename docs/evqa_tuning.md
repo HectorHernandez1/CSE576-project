@@ -101,6 +101,12 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
    is scored with the same prompt on the 5090 as the pair's own bar (68.5 stays the campaign's). That bar, measured Nov 7,
    2026: knowledge 63.2 replace / 67.4 append, inside the CI of the standard prompt's 64.4 / 68.5; design 24.8 / 22.6, up
    9 points on both. Dropping step 3 alone does not change the untrained knowledge score.
+   **Done Nov 8, 2026, not a win** (runs 26 and 27, `grpo_runs.md` "Runs 26 and 27"): knowledge 59.1 / 55.6 in replace
+   mode, the first pair below the 64.4 floor on both seeds (outside every CI); 66.4 / 67.1 in append mode, under the pair's
+   own bar (67.4) and the campaign's (68.5), run 26 outside run 11's CI. The untrained 3B answers under this prompt too; the
+   steps-only rewrites are text about the question with no term it lacked, so the appended rewrite still sits below the
+   question's cosine to the gold section; seed 1 collapsed to 20-token answers despite the KL weight (dev KL 0.51). The
+   `<think>` → `<answer>` half is not started: the Next of that section says why, and what was put to Hector.
 5. Compare every run with `scripts/eval/compare_runs.py` (`--mode replace` and `--mode append`), and record it in
    `grpo_runs.md` (section, board, queue) and the README rows, as for runs 11, 20, 21.
 
