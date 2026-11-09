@@ -7,6 +7,8 @@
 
 Writes results/grpo/<run>/report.md, curves.png and (with --examples) examples.jsonl. The report reads the latest
 checkpoint's trainer_state.json and the completions TRL logged, so it can be run while training is still going.
+A run trained on Sol and rendered on the desktop needs --data-dir data/<set> for --examples, since the resolved config
+keeps Sol's absolute paths.train_data.
 """
 
 from __future__ import annotations
@@ -108,6 +110,8 @@ def main() -> None:
     p.add_argument("--config", default=str(REPO_ROOT / "configs" / "grpo.yaml"), help="only for paths/runs_dir; the run's own resolved config is used")
     p.add_argument("--index-config", default=None)
     p.add_argument("--out-dir", default=None, help="default: results/grpo/<run_name>")
+    p.add_argument("--data-dir", default=None,
+                   help="training-set directory for --examples when the run trained elsewhere (overrides paths.train_data of the run's resolved config, e.g. data/evqa for a Sol run rendered on the desktop)")
     p.add_argument("--examples", type=int, default=0, help="dev questions to rewrite with the untrained and trained policy (GPU)")
     p.add_argument("--every", type=int, default=10, help="row spacing of the training table")
     p.add_argument("--_generate", nargs=3, metavar=("MODEL", "EXAMPLES", "OUT"), help=argparse.SUPPRESS)
@@ -128,6 +132,8 @@ def main() -> None:
     run_dir = run_dir_for(base_cfg)
     resolved = run_dir / "config.resolved.json"
     cfg = json.loads(resolved.read_text())["grpo"] if resolved.exists() else base_cfg
+    if args.data_dir:
+        cfg["paths"]["train_data"] = args.data_dir
     out_dir = Path(args.out_dir) if args.out_dir else REPO_ROOT / "results" / "grpo" / args.run_name
     out_dir.mkdir(parents=True, exist_ok=True)
 
