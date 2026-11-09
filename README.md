@@ -386,6 +386,8 @@ append score, 68.5 under the 8B, which no trained run has beaten outside the pai
 | 27 `3b_full_evqa_noans_b04_seed1` (Sol, scored on the 5090) | run 26 with seed 1 | +0.002 (E-VQA dev, append scale) | 55.6 | 23.3 |
 | 28 `3b_full_evqa_titlesec_b04` (Sol, scored on the 5090) | run 24 with the reward's target changed to the Wikipedia title followed by the gold section (`data.target=title_section`) | +0.007 (E-VQA dev, append scale) | 63.7 | 26.6 |
 | 29 `3b_full_evqa_titlesec_b04_seed1` (Sol, scored on the 5090) | run 28 with seed 1 | +0.005 (E-VQA dev, append scale) | 65.2 | 29.5 |
+| 30 `3b_full_evqa_titlesec_b04_s600` (Sol, scored on the 5090) | run 28 continued from its step-300 checkpoint to 600 steps, nothing else changed | +0.016 (E-VQA dev, append scale) | 63.2 | 34.0 |
+| 31 `3b_full_evqa_titlesec_b04_s600_seed1` (Sol, scored on the 5090) | run 29 continued the same way (seed 1) | +0.018 (E-VQA dev, append scale) | 62.6 | 34.9 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation; knowledge and design are MRMR nDCG@10 (x100) under the 8B

@@ -135,10 +135,127 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 27 | `3b_full_evqa_noans_b04_seed1` | Hector (Sol, branch `training-data-merge`) | run 26 with seed 1 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_noans_b04_seed1 --set grpo.beta=0.04 prompt.variant=no_answer grpo.seed=1` | done Nov 8, 2026: 8B knowledge 55.6 replace / 67.1 append, design 23.3 / 30.9, scored on the 5090 (job 695618, 2 h 50 min, no restarts; report job 732917); submitted Nov 7, 2026 (`--dependency=afterok` the smoke 695616), every job on `class_cse57669240fall2026` |
 | 28 | `3b_full_evqa_titlesec_b04` | Hector (Sol, branch `training-data-merge`) | run 24 with the reward's target changed from the gold Wikipedia section to the article's title followed by the section (`data.target=title_section`, [evqa_tuning.md](evqa_tuning.md) step 5): the gold id names the article (`WikiWeb_<title>_<n>`), so the reward pays for naming the entity in the image as well as for the section's content. Passed its offline check first ("Reward checks (Nov 8, 2026)" below): it orders the ten E-VQA policies by MRMR knowledge (append) better than the section target (Spearman +0.152 against +0.115), agrees with E-VQA's own retrieval per query as well as the section does (mean rho 0.278 against 0.280), and pays the title oracle ten times the gold-answer oracle (+0.187 against +0.019; the section target 5.7 times). The title alone failed (Spearman -0.079). KL weight 0.04 and the append-scored reward stay. Success: knowledge above 68.5 in append mode outside the paired CI on both seeds, not below 64.4 in replace mode; scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_titlesec_b04 --set grpo.beta=0.04 data.target=title_section` | done Nov 9, 2026: 8B knowledge 63.7 replace / 68.4 append, design 26.6 / 23.4, scored on the 5090 (job 757971, 2 h 57 min, no restarts; report rendered on the 5090). Submitted Nov 8, 2026, ~16:20 MST as job 757971 (`--dependency=afterok` the smoke 757970, `3b_full_evqa_titlesec_smoke`, 45 min limit; the first run of a non-section target), `MMRQR_NO_EVAL=1`, `--account=class_cse57669240fall2026` (checked in `squeue`); hehernan's fairshare on the account 0.17 |
 | 29 | `3b_full_evqa_titlesec_b04_seed1` | Hector (Sol, branch `training-data-merge`) | run 28 with seed 1 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_titlesec_b04_seed1 --set grpo.beta=0.04 data.target=title_section grpo.seed=1` | done Nov 9, 2026: 8B knowledge 65.2 replace / 68.4 append, design 29.5 / 29.2, scored on the 5090 (job 757972, 2 h 59 min, no restarts; report rendered on the 5090); submitted Nov 8, 2026 as job 757972 (afterok the smoke 757970), `MMRQR_NO_EVAL=1`, class account |
-| 30 | `3b_full_evqa_titlesec_b04_s600` | Hector (Sol, branch `training-data-merge`) | run 28 continued from its step-300 checkpoint to 600 steps, nothing else changed (Hector, Nov 9, 2026: the cheapest untried knob, with direct evidence: the dev reward was still rising at step 300 on both seeds, +0.007 and +0.005, KL 0.03–0.05, no collapse; the LR schedule is constant, so nothing but the stop step changes). The new run dir is prepared by hand on Sol before the submit: a hard link of run 28's `checkpoints/checkpoint-300/`, copies of its `checkpoints/completions/` (the report's before/after examples) and `targets.npz`, and its `config.resolved.json`; `sol_train.sbatch` then sees the checkpoint and passes `--resume`, and `grpo.max_steps` is the one setting a resumed run may change. Needed the resume check fixed first: it read the resolved config in the wrong shape and refused every real resume, and compared `run_name` (the same commit as this row). Seed 0 is the gate for the pair (the first continuation of a finished run under a new name): seed 1 is submitted once seed 0 logs a step past 300. Success: knowledge above 68.5 in append mode outside the paired CI on both seeds, not below 64.4 in replace mode, with runs 28 and 29 as the paired base; scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_titlesec_b04_s600 --set grpo.beta=0.04 data.target=title_section grpo.max_steps=600` | claimed Nov 9, 2026; job 810104 (06:00 MST) was refused at the resume settings check over the new `reward.length_floor_*` keys at 0 (fixed, fd8f213); job 816914 (09:40) resumed at step 301 but had loaded no weights: transformers 5.17's Trainer matches none of Qwen2.5-VL's saved parameter names, so it trained the base model (KL 0.0001 where run 28 ended at 0.05); cancelled after 17 min, its rollout logs removed from the run dir; fixed in 5d00fed (resume loads through `from_pretrained`, refuses a partial load); resume smoke 818511 passed (825 tensors loaded, 3 steps, exit 0); resubmitted ~11:20 MST as job 818635 (class account); running since ~11:50 on sg032, 825 tensors loaded, KL at steps 301–305 0.04–0.07 (run 28 ended at 0.04–0.06): a real continuation |
-| 31 | `3b_full_evqa_titlesec_b04_s600_seed1` | Hector (Sol, branch `training-data-merge`) | run 29 continued the same way (run 30 with seed 1); submitted after run 30 resumes cleanly. Success: knowledge above 68.5 in append mode outside the paired CI on both seeds, not below 64.4 in replace mode, with runs 28 and 29 as the paired base; scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_titlesec_b04_s600_seed1 --set grpo.beta=0.04 data.target=title_section grpo.seed=1 grpo.max_steps=600` | claimed Nov 9, 2026; job 817777 (10:25) cancelled before it started, for the resume bug above (run 30's row); resubmitted ~11:20 MST as job 818636 (class account); running since ~12:05 on sg027, 825 tensors loaded, KL at steps 301–305 0.06–0.08 (run 29 ended at 0.05–0.10): a real continuation |
+| 30 | `3b_full_evqa_titlesec_b04_s600` | Hector (Sol, branch `training-data-merge`) | run 28 continued from its step-300 checkpoint to 600 steps, nothing else changed (Hector, Nov 9, 2026: the cheapest untried knob, with direct evidence: the dev reward was still rising at step 300 on both seeds, +0.007 and +0.005, KL 0.03–0.05, no collapse; the LR schedule is constant, so nothing but the stop step changes). The new run dir is prepared by hand on Sol before the submit: a hard link of run 28's `checkpoints/checkpoint-300/`, copies of its `checkpoints/completions/` (the report's before/after examples) and `targets.npz`, and its `config.resolved.json`; `sol_train.sbatch` then sees the checkpoint and passes `--resume`, and `grpo.max_steps` is the one setting a resumed run may change. Needed the resume check fixed first: it read the resolved config in the wrong shape and refused every real resume, and compared `run_name` (the same commit as this row). Seed 0 is the gate for the pair (the first continuation of a finished run under a new name): seed 1 is submitted once seed 0 logs a step past 300. Success: knowledge above 68.5 in append mode outside the paired CI on both seeds, not below 64.4 in replace mode, with runs 28 and 29 as the paired base; scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_titlesec_b04_s600 --set grpo.beta=0.04 data.target=title_section grpo.max_steps=600` | done Nov 9, 2026 (job 818635 after two failed resumes, 810104 and 816914, see the run section; scored on the 5090): knowledge 63.2 replace / 68.1 append, inside the CI of run 28 and of the untrained bar; design 34.0 / 30.5. Not a win; see "Runs 30 and 31" |
+| 31 | `3b_full_evqa_titlesec_b04_s600_seed1` | Hector (Sol, branch `training-data-merge`) | run 29 continued the same way (run 30 with seed 1); submitted after run 30 resumes cleanly. Success: knowledge above 68.5 in append mode outside the paired CI on both seeds, not below 64.4 in replace mode, with runs 28 and 29 as the paired base; scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_titlesec_b04_s600_seed1 --set grpo.beta=0.04 data.target=title_section grpo.seed=1 grpo.max_steps=600` | done Nov 9, 2026 (job 818636; scored on the 5090): knowledge 62.6 replace / 67.5 append, -2.6 on run 29 in replace mode outside the CI; design 34.9 / 36.0. Not a win; see "Runs 30 and 31" |
 | 32 | `3b_full_evqa_floor_b04` | Hector (Sol, branch `training-data-merge`) | run 28 with a floor on rollout length in the reward (`reward.length_floor_tokens=60 reward.length_floor_penalty=0.03`, [evqa_tuning.md](evqa_tuning.md) step 8): up to 0.03 is subtracted from a rollout under 60 tokens, linearly to zero tokens. Runs 28 and 29's rewrites of 60 tokens or more beat the untrained 3B in replace mode and the shorter ones lose 5 to 13 points while the reward's correlation with length was zero; passed its offline check first ("Reward check (Nov 9, 2026)" above: per-query agreement with MRMR up on 10 of 11 E-VQA policies in replace mode, across-policy ordering +0.16 → +0.92). KL 0.04, append-scored reward and the title_section target stay; 300 steps; a smoke first (new reward term). Success: knowledge above 68.5 in append mode outside the paired CI on both seeds, not below 64.4 in replace mode, with runs 28 and 29 as the paired base; scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_floor_b04 --set grpo.beta=0.04 data.target=title_section reward.length_floor_tokens=60 reward.length_floor_penalty=0.03` | claimed Nov 9, 2026; submitted ~12:15 MST Nov 9 as job 820799 (class account, `MMRQR_NO_EVAL=1`, -t 7:00:00) after smoke 811454 passed and both continuations were running; queued behind them (class QOS: two running jobs) |
 | 33 | `3b_full_evqa_floor_b04_seed1` | Hector (Sol, branch `training-data-merge`) | run 32 with seed 1. Success: knowledge above 68.5 in append mode outside the paired CI on both seeds, not below 64.4 in replace mode, with runs 28 and 29 as the paired base; scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_floor_b04_seed1 --set grpo.beta=0.04 data.target=title_section reward.length_floor_tokens=60 reward.length_floor_penalty=0.03 grpo.seed=1` | claimed Nov 9, 2026; submitted ~12:15 MST Nov 9 as job 820801 (class account, `MMRQR_NO_EVAL=1`, -t 7:00:00) after smoke 811454 passed and both continuations were running; queued behind them (class QOS: two running jobs) |
+
+## Runs 30 and 31 (Nov 9, 2026, Sol, Hector, branch `training-data-merge`): runs 28 and 29 continued from step 300 to 600, nothing else changed; the dev reward keeps rising, MRMR knowledge does not move, design rises further
+
+**The campaign.** The first of the two untried knobs Hector reopened the campaign for on Nov 9 (05:35 MST; the other is
+the length floor, runs 32 and 33). Queue rows 30 and 31: run 28's and run 29's step-300 checkpoints resumed under new
+run names with `--set grpo.max_steps=600`, the only setting a resumed run may change, so steps 301 to 600 are run 28's
+recipe (KL 0.04, append-scored reward, `data.target=title_section`, constant LR 1e-6) with the optimizer state restored;
+nothing else differs. Jobs 818635 (seed 0, 2 h 59 min, sg032) and 818636 (seed 1, 3 h 01 min, sg027), `MMRQR_NO_EVAL=1`,
+no restarts, both billed `class_cse57669240fall2026`. Two earlier attempts failed before training: job 810104 was refused
+by the resume settings check over the two `reward.length_floor_*` keys the configs had gained since the checkpoint
+(fixed, fd8f213), and job 816914 resumed at step 301 with **no weights loaded** (transformers 5.17's Trainer matches none
+of Qwen2.5-VL's saved parameter names; KL 0.0001 where run 28 had ended at 0.05) and was cancelled after 17 minutes with
+its rollout logs removed; the loader fix is 5d00fed (`patch_resume_loader`, smoked as job 818511, 825 tensors loaded),
+and both real jobs logged KL 0.04–0.08 at steps 301–305. Both are in [sol.md](sol.md)'s failures table. Merged policies
+pulled to the desktop and scored there in both modes (15:12 to 15:42 MST), reports rendered on the 5090 too.
+
+### Question
+
+The dev reward was still rising at step 300 on both seeds (run 28 +0.0068, run 29 +0.0050 at step 300) with the KL at
+0.04–0.06 and no collapse. Does another 300 steps of the same recipe take append-mode knowledge above 68.5?
+
+### Training (checkpoint-600 `trainer_state.json`)
+
+The dev reward kept rising: run 30 +0.0068 (step 300) → +0.0161 (600, peak +0.0193 at 550); run 31 +0.0050 → +0.0183
+(peak +0.0230 at 500). Train reward over the last 100 steps +0.003 / +0.008 (run 30) and +0.011 / +0.005 (run 31), the
+first windows above zero on either seed. KL rose with it, to 0.10–0.15 on run 30 (0.056 in steps 251–300) and 0.08–0.10
+on run 31; mean rollout length 76–93 tokens at the end, no group with zero reward std. The curve the continuation was
+betting on did what it promised; MRMR below says what it bought.
+
+### Result (MRMR nDCG@10 × 100, 8B retriever, all rows scored on the 5090)
+
+Replace mode (the paper's setting):
+
+| run | knowledge | theorem | negation | design | traffic | BM25 knowledge | 4B knowledge |
+|---|---|---|---|---|---|---|---|
+| 30 run 28 continued to 600, seed 0 | 63.2 | 46.9 | 8.0 | 34.0 | 52.1 | 52.9 | 62.2 |
+| 31 run 29 continued to 600, seed 1 | 62.6 | 45.9 | 7.3 | 34.9 | 49.1 | 50.0 | 62.5 |
+| 28 title + section target, seed 0 (step 300) | 63.7 | 47.2 | 8.4 | 26.6 | 50.6 | 49.8 | 62.7 |
+| 29 title + section target, seed 1 (step 300) | 65.2 | 48.9 | 10.2 | 29.5 | 52.7 | 54.7 | 65.7 |
+| untrained 3B | 64.4 | 49.8 | 5.3 | 15.2 | 50.1 | 52.6 | 64.1 |
+
+Append mode (original query + rewrite):
+
+| run | knowledge | theorem | negation | design | traffic | BM25 knowledge |
+|---|---|---|---|---|---|---|
+| 30 run 28 continued to 600, seed 0 | 68.1 | 47.7 | 11.0 | 30.5 | 55.1 | 51.1 |
+| 31 run 29 continued to 600, seed 1 | 67.5 | 47.9 | 10.2 | 36.0 | 51.3 | 47.7 |
+| 28 title + section target, seed 0 (step 300) | 68.4 | 47.1 | 12.0 | 23.4 | 52.0 | 51.5 |
+| 29 title + section target, seed 1 (step 300) | 68.4 | 47.7 | 11.9 | 29.2 | 55.3 | 53.5 |
+| untrained 3B | **68.5** | 48.2 | 11.1 | 13.3 | 53.8 | 54.2 |
+
+Paired differences on knowledge (per-query bootstrap, 4,000 resamples, 95% CI, `scripts/eval/compare_runs.py`; the
+JSONs are `results/grpo/3b_full_evqa_titlesec_b04_s600/compare_vs_{28_29,untrained}_{replace,append}.json`):
+
+| mode | 30 − 28 | 31 − 29 | 30 − untrained | 31 − untrained | seed noise 31 − 30 |
+|---|---|---|---|---|---|
+| replace | -0.5 [-2.8, +1.9] | **-2.6** [-4.6, -0.6] | -1.1 [-3.6, +1.3] | -1.8 [-3.9, +0.4] | -0.6 [-2.9, +1.7] |
+| append | -0.3 [-1.7, +1.2] | -0.9 [-2.3, +0.4] | -0.4 [-1.9, +1.2] | -1.0 [-2.6, +0.4] | -0.6 [-2.0, +0.7] |
+
+Other subsets, 30 − 28 then 31 − 29: design replace +7.4 [-1.7, +16.2], +5.4 [-2.8, +13.7], append **+7.1** [+0.3,
++14.1], **+6.8** [+0.5, +12.8] (against the untrained 3B: replace **+18.7** [+9.9, +27.8], **+19.6** [+12.3, +27.6],
+append **+17.2** [+11.8, +23.3], **+22.7** [+16.3, +29.6]); theorem replace -0.3 [-1.8, +1.3], **-3.0** [-4.6, -1.4],
+append +0.6 [-0.6, +1.9], +0.2 [-1.0, +1.5]; negation replace -0.4 [-2.8, +2.0], **-2.8** [-5.2, -0.8], append -1.1
+[-2.9, +0.6], -1.7 [-3.7, +0.1]; traffic inside the (wide) CI everywhere.
+
+Read:
+- **Knowledge: not a win; training length is not the lever.** Append mode 68.1 / 67.5 against 68.4 / 68.4 at step 300
+  and the 68.5 bar: inside the CI on both seeds against both, and both seeds moved down. Replace mode 63.2 / 62.6: run 30
+  inside the CI of run 28 and of the untrained floor, run 31 **-2.6** on run 29 outside the CI and under the floor's
+  point estimate on both seeds (-1.1, -1.8, inside the CI). Under the 4B the same, 62.2 / 62.5 against 62.7 / 65.7. The
+  most-trained E-VQA policies are not the best ones.
+- **The dev reward and MRMR parted ways.** Steps 301–600 more than doubled the dev reward on both seeds (+0.007 →
+  +0.016, +0.005 → +0.018) and lowered or held every MRMR knowledge number. This is the run 15 pattern (the 8B as reward:
+  dev reward up, MRMR down) on the other axis: the reward keeps finding cosine toward the title-and-section target that
+  the 8B retriever over the MRMR corpus does not pay for. The dev reward does not pick a winner; this pair is the
+  cleanest case of it on E-VQA.
+- **The policy keeps shortening, and the short rewrites cost.** On MRMR knowledge run 30 writes a median 107 tokens, 31%
+  one sentence, 52% with the prompt's numbered steps (run 28: 78, 25%, 19%); run 31 a median **53** tokens, 35%, **10%**
+  (run 29: 125, 21%, 31%; the untrained 3B 185, 7%, 55%). By rewrite length against the untrained 3B in replace mode,
+  run 30: 0–25 tokens (n=146) **-11.9**, 25–60 (n=70) +7.3, 60–150 (n=128) +1.1, over 150 (n=211) +2.2; run 31: 0–25
+  (n=161) -2.8, 25–60 (n=143) -1.0, 60–150 (n=162) -2.8, over 150 (n=89) +0.7. Run 30 is the pair of run 28: a quarter
+  of its rewrites are under 25 tokens and lose 12 points, the rest are above the untrained model by 1 to 7. Run 31
+  drifted to short answers on 56% of the questions and lost everywhere but the long tail. The length floor of runs 32
+  and 33 is aimed at exactly this bucket.
+- **Design** 34.0 / 34.9 replace, 30.5 / 36.0 append: the campaign's highest, +7 on runs 28 / 29 (outside the CI in append
+  mode on both seeds) and +17 to +23 on the untrained 3B. Design is the one MRMR subset where the E-VQA policies keep
+  improving with training; do-no-harm holds, and more.
+- **Theorem and traffic (confirmation only).** Run 31 loses theorem (-3.0 on run 29) and negation (-2.8) in replace mode,
+  outside the CI, as the short answers spread to those subsets; run 30 does not move. Traffic is inside the CI everywhere.
+
+Examples (`results/grpo/3b_full_evqa_titlesec_b04_s600{,_seed1}/examples.jsonl`, the same four E-VQA dev questions,
+greedy, rewards on this recipe's scale): "What does this reptile eat?": run 30 *"This reptile is a rattlesnake, and it
+eats small mammals, birds, and other reptiles."* (+0.059, the pair's largest payment, one sentence); run 31 names the
+rattlesnake and spends the rest on the rattle (+0.005). The New Museum questions: both policies keep the untrained
+model's answer with the year changed (+0.129 and +0.128 against +0.135). The reward pays a one-sentence correct answer as
+much as a paragraph; MRMR does not.
+
+### Why
+
+- **More steps buy more of what the reward measures, and the reward's measure stopped tracking MRMR at step 300.** The
+  offline check ordered the ten E-VQA policies by MRMR knowledge over a span of two points (Spearman +0.15 under the
+  plain reward); within that span, 300 more steps of climbing the dev reward moved MRMR knowledge by -0.3 to -2.6.
+  The KL that doubled (0.05 → 0.10–0.15) was spent on shorter answers, not better retrieval queries.
+- **The policy's length is the only thing the reward left free**, and it kept moving in the direction MRMR punishes
+  (`length_penalty` is a cap, not a floor). The floor on rollout length (runs 32 and 33, in training as this is written,
+  fraction of rollouts under 60 tokens 0.41 → 0.20 by step 100 on both seeds) is the direct test of whether holding the
+  length lets the title-target gain reach MRMR.
+
+### Next
+
+- Runs 32 and 33 (`3b_full_evqa_floor_b04{,_seed1}`, jobs 820799 / 820801) finish and are scored on the 5090 the same
+  way; the comparison is against runs 28 / 29 (same recipe, 300 steps, no floor) and the untrained 3B. If the floor pair
+  does not beat 68.5 either, the E-VQA campaign has taken both of Hector's Nov 9 knobs to a verdict and the rest of the
+  untried list (learning rate, generations per prompt, E-VQA + StackExchange mix, dropped-term penalty, retrieval-rank
+  reward) stays untried unless a result points there; the branch goes to its PR.
+- Reports: `results/grpo/3b_full_evqa_titlesec_b04_s600{,_seed1}/{report.md,curves.png,examples.jsonl}`, rendered on the
+  5090, committed with this section together with the four comparison JSONs.
 
 ## Runs 28 and 29 (Nov 8 to 9, 2026, Sol, Hector, branch `training-data-merge`): the Wikipedia title prepended to the reward target on the KL-0.04 append-scored recipe, two seeds; the dev reward turns positive for the first time, knowledge lands on the untrained bar in both modes
 

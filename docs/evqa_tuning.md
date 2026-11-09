@@ -179,7 +179,7 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
    `grpo_runs.md` "Reward check (Nov 9, 2026)"): passes all four** (replace-mode per-query agreement up on 10 of 11, append-mode
    not below on 8 of 11, across-policy ordering on knowledge +0.155 → +0.918 replace and +0.082 → +0.809 append, design
    replace not below on 10 of 11). The gain is across policies (the floor charges the collapsed runs, which MRMR ranks lowest
-   in replace mode); within a policy it is 0.02. Queue rows 32 and 33: `3b_full_evqa_floor_b04` and `_seed1`.
+   in replace mode); within a policy it is 0.02. Queue rows 32 and 33: `3b_full_evqa_floor_b04` and `_seed1`. Runs 30 and 31 (the continuations to 600 steps) scored on the 5090 the same day: knowledge 63.2 / 62.6 replace, 68.1 / 67.5 append, inside the CI of runs 28 / 29 and of the bar (run 31 -2.6 on run 29 in replace mode, outside the CI) while the dev reward more than doubled (+0.016 / +0.018) and design rose to 34.0 / 34.9: training length is not the lever, and the dev reward and MRMR knowledge part ways past step 300 (`docs/grpo_runs.md`, "Runs 30 and 31").
 
 ## 5. Constraints
 
