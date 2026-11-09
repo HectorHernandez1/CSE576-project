@@ -33,12 +33,14 @@ rewrites is `results/grpo/<run>/report.md`.
 | 25 `3b_full_evqa_append_b04_seed1` (Sol, scored on the 5090) | run 24 with seed 1 | +0.002 | 64.7 | 34.4 |
 | 26 `3b_full_evqa_noans_b04` (Sol, scored on the 5090) | run 24 with the prompt without "(3) Draft an answer." (`prompt.variant=no_answer`) in training and evaluation | -0.009 | 59.1 | 17.9 |
 | 27 `3b_full_evqa_noans_b04_seed1` (Sol, scored on the 5090) | run 26 with seed 1 | +0.002 | 55.6 | 23.3 |
+| 28 `3b_full_evqa_titlesec_b04` (Sol, scored on the 5090) | run 24 with the reward's target changed to the Wikipedia title followed by the gold section (`data.target=title_section`) | +0.007 | 63.7 | 26.6 |
+| 29 `3b_full_evqa_titlesec_b04_seed1` (Sol, scored on the 5090) | run 28 with seed 1 | +0.005 | 65.2 | 29.5 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation. Knowledge and design are MRMR nDCG@10 times 100 under the
 8B retriever with the rewrite replacing the query, the paper's setting. Noise floor is about 1 point on knowledge
 and 4 on design. Runs 20 and 21 report a dev reward on a different dev set (256 E-VQA questions, not StackExchange),
-so their dev column is not comparable with the rows above (runs 22 to 27 likewise, in append scoring). Runs 22 to 27 trained on Sol and were scored on the 5090 (their Sol copies were
+so their dev column is not comparable with the rows above (runs 22 to 29 likewise, in append scoring). Runs 22 to 29 trained on Sol and were scored on the 5090 (their Sol copies were
 never scored); the A100 and the 5090 decode differently (run 11: 67.5 there, 66.0 here), so their rows compare with
 the `_5090` rows of runs 11, 20 and 21 in [results.md](results.md), not with the rows above.
 
@@ -46,7 +48,7 @@ the `_5090` rows of runs 11, 20 and 21 in [results.md](results.md), not with the
 order. Run 11 is the row reserved Oct 25 for run 6's second seed (named `3b_full_s1` there, submitted as
 `3b_full_seed1`). Runs 16 and 17 landed on `main` and runs 18 and 19 (VGPO) on branch `vgpo-review` while the E-VQA
 work was on branch `training-data`, so the E-VQA runs took the next free numbers, 20 and 21; the branches were merged
-Nov 7, 2026. Runs 22 to 27 (branch `training-data-merge`) are the runs of the E-VQA tuning campaign
+Nov 7, 2026. Runs 22 to 29 (branch `training-data-merge`) are the runs of the E-VQA tuning campaign
 ([evqa_tuning.md](evqa_tuning.md)).
 
 ## Best so far (updated as runs are scored)
@@ -65,6 +67,7 @@ has to beat the holder by more than the noise floor (1 point on knowledge, 4 on 
 | the append-scored reward on E-VQA (not a winner) | runs 22 and 23 `3b_full_evqa_append`, `3b_full_evqa_append_seed1` | 62.8, 57.3 | 42.0, 45.2 | run 20's recipe with `reward.score=append`, two seeds, scored on the 5090: the collapse to one-sentence answers happened anyway (median 23 / 16 tokens on knowledge, KL 0.4–0.6), knowledge in replace mode below run 11's 5090 copy (66.0) by -3.2 [-5.7, -0.6] and -8.7 [-11.4, -5.9]; in append mode 68.0 / 67.1 against the untrained 3B's 68.5 and run 11's 68.2, inside the CI. Append-mode design 52.2 / 63.3 is the highest of any run (run 11's copy 29.2): a short rewrite appended to the question keeps its terms |
 | the KL weight on the append-scored reward (not a winner) | runs 24 and 25 `3b_full_evqa_append_b04`, `3b_full_evqa_append_b04_seed1` | 63.3, 64.7 | 16.5, 34.4 | run 22's recipe with `grpo.beta=0.04`, two seeds, scored on the 5090: the drift stopped (KL 0.07–0.09 against 0.4–0.6; median 67 / 105 tokens on knowledge against 23 / 16), replace mode came back to the untrained level (seed 1 inside run 11's CI, -1.3 [-3.3, +0.7]; seed 0 -2.7 [-4.9, -0.5]), append mode did not move: 67.8 / 68.1 against the untrained 68.5 and run 11's 68.2, inside every CI. Design's append jump of runs 22 and 23 went with the collapse (17.1 / 30.9). The reward never turned positive: the policy's appended rewrites lower the cosine to the gold section in every 50-step window of both runs |
 | the prompt without the answer step on E-VQA (not a winner) | runs 26 and 27 `3b_full_evqa_noans_b04`, `3b_full_evqa_noans_b04_seed1` | 59.1, 55.6 | 17.9, 23.3 | run 24's recipe with the rewrite prompt reduced to BRIGHT's steps (1) and (2) (`prompt.variant=no_answer`) in training and evaluation, two seeds, scored on the 5090: the first pair below the replace floor (64.4) on both seeds, -6.9 [-9.5, -4.4] and -10.4 [-13.3, -7.5] under run 11's 5090 copy; append mode 66.4 / 67.1 against the untrained 3B with the same prompt (67.4) and the standard prompt (68.5), run 26 outside run 11's CI (-1.9 [-3.5, -0.3]). The untrained 3B answers under this prompt too, and the steps-only rewrites are text about the question ("look for documents that discuss the diet of the reptile") that lowers the cosine to the gold section; seed 1 collapsed to 20-token answers despite the KL weight (dev KL 0.51), seed 0 stayed tethered and lost in replace mode. Fourth pair on E-VQA with no run above the untrained model in append mode |
+| the title + section reward target on E-VQA (not a winner; the campaign's best E-VQA pair) | runs 28 and 29 `3b_full_evqa_titlesec_b04`, `3b_full_evqa_titlesec_b04_seed1` | 63.7, 65.2 | 26.6, 29.5 | run 24's recipe (KL 0.04, append-scored reward) with the reward's target changed from the gold section to the Wikipedia title followed by the section (`data.target=title_section`, passed its offline check first), two seeds, scored on the 5090: append-mode knowledge 68.4 / 68.4 against the untrained 3B's 68.5 (-0.1 [-1.5, +1.2] and -0.1 [-1.7, +1.5]) and run 11's 5090 copy (+0.1 on both); replace mode 63.7 / 65.2, the first E-VQA pair inside the untrained floor's CI on both seeds (-0.6 [-2.6, +1.4], +0.9 [-1.3, +3.0]). The first pair whose dev reward turned positive (appended rewrite above the question's cosine from step 250 on both seeds), and its rewrites of 60 tokens or more beat the untrained 3B by 1 to 4 points in replace mode while the shorter ones lose 5 to 8: the lever pays for naming the entity as designed, and the gain is cancelled by the short rewrites. Fifth pair on E-VQA with no run above the untrained model in append mode; the campaign closes here |
 | highest design of a trained rewriter (not a winner) | run 8 `3b_full_len_lr5e-6` | 62.2 | 63.4 | 65-token restatements of the question: design nears the no-rewrite ceiling, knowledge falls below the untrained model; dev gain 0.000 with KL spikes to 14 |
 | the retriever as the reward (not a winner) | run 15 `3b_full_r8b` | 65.4 | 20.4 | the dev reward rose at all six evals while MRMR fell below run 6 on every subset: the training targets (StackExchange accepted answers) are the gap, not the embedder; the policy learned to commit to a short answer |
 | run 3's recipe replayed on Sol (not a winner) | run 16 `3b_len_sol` | 62.4 | 31.3 | the same LoRA recipe and seed on an A100 shortened twice as far (45-token restatements against run 3's 96) and lost the drafted-answer content: knowledge and BM25 below the untrained model, the best dev reward of any length-shaped run; run 3's result is a trajectory, not a recipe |
@@ -130,8 +133,150 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 25 | `3b_full_evqa_append_b04_seed1` | Hector (Sol, branch `training-data-merge`) | run 24 with seed 1 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_append_b04_seed1 --set grpo.beta=0.04 grpo.seed=1` | done Nov 7, 2026: 8B knowledge 64.7 replace / 68.1 append, design 34.4 / 30.9, scored on the 5090 (job 681954, 2 h 59 min, no restarts) |
 | 26 | `3b_full_evqa_noans_b04` | Hector (Sol, branch `training-data-merge`) | run 24 with the prompt without "(3) Draft an answer." in training and evaluation (`prompt.variant=no_answer`, [evqa_tuning.md](evqa_tuning.md) step 4): runs 22–25 showed the append-scored reward pays nothing for a drafted answer and the 3B's rollouts are answers (30–84% one sentence), so the reward never turned positive; steps (1) and (2) alone, what the documents should contain, are what append mode can pay for. The KL weight 0.04 and the append-scored reward stay. Needs the `prompt.variant` code lever (trainer, report, `01_prompted_vlm.py`, `03_eval_policy.sh`) and a smoke run first; the untrained 3B is scored with the same prompt on the 5090 as the pair's own bar. Success: knowledge above 68.5 and above that bar in append mode outside the paired CI on both seeds, not below 64.4 in replace mode | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_noans_b04 --set grpo.beta=0.04 prompt.variant=no_answer` | done Nov 8, 2026: 8B knowledge 59.1 replace / 66.4 append, design 17.9 / 24.8, scored on the 5090 (job 695617, 3 h 04 min, no restarts; report job 711348). Submitted Nov 7, 2026 as job 695617 (`--dependency=afterok` the smoke 695616, `3b_full_evqa_noans_smoke`, passed in 5 min 37 s; the code lever is commit 63a2933). The pair's own bar, the untrained 3B with the same prompt, scored on the 5090 the same day (`results/rewrites/Qwen2.5-VL-3B-Instruct.no_answer`): knowledge 63.2 replace / 67.4 append (against 64.4 / 68.5 with the standard prompt, paired -1.2 [-3.6, +1.1] and -1.1 [-2.7, +0.4]), design 24.8 / 22.6 (+9.5 / +9.3, beyond the noise), median knowledge rewrite 119 tokens. Account check (Sandipan's caution, [sol.md](sol.md)): every job of the campaign, smokes and reports included (673803 to 695618), bills `class_cse57669240fall2026`; `sacctmgr show assoc` lists only the two class accounts, no sponsored one |
 | 27 | `3b_full_evqa_noans_b04_seed1` | Hector (Sol, branch `training-data-merge`) | run 26 with seed 1 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_noans_b04_seed1 --set grpo.beta=0.04 prompt.variant=no_answer grpo.seed=1` | done Nov 8, 2026: 8B knowledge 55.6 replace / 67.1 append, design 23.3 / 30.9, scored on the 5090 (job 695618, 2 h 50 min, no restarts; report job 732917); submitted Nov 7, 2026 (`--dependency=afterok` the smoke 695616), every job on `class_cse57669240fall2026` |
-| 28 | `3b_full_evqa_titlesec_b04` | Hector (Sol, branch `training-data-merge`) | run 24 with the reward's target changed from the gold Wikipedia section to the article's title followed by the section (`data.target=title_section`, [evqa_tuning.md](evqa_tuning.md) step 5): the gold id names the article (`WikiWeb_<title>_<n>`), so the reward pays for naming the entity in the image as well as for the section's content. Passed its offline check first ("Reward checks (Nov 8, 2026)" below): it orders the ten E-VQA policies by MRMR knowledge (append) better than the section target (Spearman +0.152 against +0.115), agrees with E-VQA's own retrieval per query as well as the section does (mean rho 0.278 against 0.280), and pays the title oracle ten times the gold-answer oracle (+0.187 against +0.019; the section target 5.7 times). The title alone failed (Spearman -0.079). KL weight 0.04 and the append-scored reward stay. Success: knowledge above 68.5 in append mode outside the paired CI on both seeds, not below 64.4 in replace mode; scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_titlesec_b04 --set grpo.beta=0.04 data.target=title_section` | submitted Nov 8, 2026, ~16:20 MST as job 757971 (`--dependency=afterok` the smoke 757970, `3b_full_evqa_titlesec_smoke`, 45 min limit; the first run of a non-section target), `MMRQR_NO_EVAL=1`, `--account=class_cse57669240fall2026` (checked in `squeue`); hehernan's fairshare on the account 0.17 |
-| 29 | `3b_full_evqa_titlesec_b04_seed1` | Hector (Sol, branch `training-data-merge`) | run 28 with seed 1 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_titlesec_b04_seed1 --set grpo.beta=0.04 data.target=title_section grpo.seed=1` | submitted Nov 8, 2026 as job 757972 (afterok the smoke 757970), `MMRQR_NO_EVAL=1`, class account |
+| 28 | `3b_full_evqa_titlesec_b04` | Hector (Sol, branch `training-data-merge`) | run 24 with the reward's target changed from the gold Wikipedia section to the article's title followed by the section (`data.target=title_section`, [evqa_tuning.md](evqa_tuning.md) step 5): the gold id names the article (`WikiWeb_<title>_<n>`), so the reward pays for naming the entity in the image as well as for the section's content. Passed its offline check first ("Reward checks (Nov 8, 2026)" below): it orders the ten E-VQA policies by MRMR knowledge (append) better than the section target (Spearman +0.152 against +0.115), agrees with E-VQA's own retrieval per query as well as the section does (mean rho 0.278 against 0.280), and pays the title oracle ten times the gold-answer oracle (+0.187 against +0.019; the section target 5.7 times). The title alone failed (Spearman -0.079). KL weight 0.04 and the append-scored reward stay. Success: knowledge above 68.5 in append mode outside the paired CI on both seeds, not below 64.4 in replace mode; scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_titlesec_b04 --set grpo.beta=0.04 data.target=title_section` | done Nov 9, 2026: 8B knowledge 63.7 replace / 68.4 append, design 26.6 / 23.4, scored on the 5090 (job 757971, 2 h 57 min, no restarts; report rendered on the 5090). Submitted Nov 8, 2026, ~16:20 MST as job 757971 (`--dependency=afterok` the smoke 757970, `3b_full_evqa_titlesec_smoke`, 45 min limit; the first run of a non-section target), `MMRQR_NO_EVAL=1`, `--account=class_cse57669240fall2026` (checked in `squeue`); hehernan's fairshare on the account 0.17 |
+| 29 | `3b_full_evqa_titlesec_b04_seed1` | Hector (Sol, branch `training-data-merge`) | run 28 with seed 1 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_titlesec_b04_seed1 --set grpo.beta=0.04 data.target=title_section grpo.seed=1` | done Nov 9, 2026: 8B knowledge 65.2 replace / 68.4 append, design 29.5 / 29.2, scored on the 5090 (job 757972, 2 h 59 min, no restarts; report rendered on the 5090); submitted Nov 8, 2026 as job 757972 (afterok the smoke 757970), `MMRQR_NO_EVAL=1`, class account |
+
+## Runs 28 and 29 (Nov 8 to 9, 2026, Sol, Hector, branch `training-data-merge`): the Wikipedia title prepended to the reward target on the KL-0.04 append-scored recipe, two seeds; the dev reward turns positive for the first time, knowledge lands on the untrained bar in both modes
+
+**The campaign.** Step 5 of [evqa_tuning.md](evqa_tuning.md), the (b) of the "Runs 26 and 27" Next. Jobs 757971 (seed
+0, 2 h 57 min, sg045) and 757972 (seed 1, 2 h 59 min, sg018), `configs/grpo_sol_evqa.yaml` with `--set grpo.beta=0.04
+data.target=title_section`: run 24's recipe with the reward's positive document changed from the gold Wikipedia section
+to the article's title followed by the section (`mmrqr/train/grpo/data.py` `target_text`; the code lever is commit
+cc35e65, smoked as job 757970, 13 min). The target passed its offline check first ("Reward checks (Nov 8, 2026)" below).
+`MMRQR_NO_EVAL=1`, no restarts. Both merged policies were pulled to the desktop and scored there in both modes (Nov 8,
+23:01 to 23:20 MST, after Hector's evening hold on the GPU); the reports were rendered on the 5090 too (`04_report_run.py
+--data-dir data/evqa`, commit 38b6ca3), not on Sol, by the Nov 8 rule that Sol trains and the 5090 benchmarks. The bar is
+the untrained 3B, 68.5 append / 64.4 replace; the comparisons are also against run 11's 5090 copy and against runs 24 and
+25, the same recipe with the section target. Theorem and traffic are reported for confirmation only: the criterion is
+knowledge, with design as the do-no-harm check. Every job of the pair billed `class_cse57669240fall2026`.
+
+### Question
+
+The section target pays for the answer's form ([evqa_analysis.md](evqa_analysis.md) section 6, confirmed by runs 20 to
+27). The gold id carries the article's title (`WikiWeb_<title>_<n>`), so a target that begins with the title pays for
+naming the entity in the image, which is what retrieval on these questions needs. Does the reward turn positive, and does
+append-mode knowledge rise above 68.5?
+
+### Result (MRMR nDCG@10 × 100, 8B retriever, all rows scored on the 5090)
+
+Replace mode (the paper's setting):
+
+| run | knowledge | theorem | negation | design | traffic | BM25 knowledge |
+|---|---|---|---|---|---|---|
+| 28 title + section target, seed 0 | 63.7 | 47.2 | 8.4 | 26.6 | 50.6 | 49.8 |
+| 29 title + section target, seed 1 | 65.2 | 48.9 | 10.2 | 29.5 | 52.7 | 54.7 |
+| 24 KL 0.04, section target, seed 0 | 63.3 | 48.2 | 8.4 | 16.5 | 51.4 | 47.4 |
+| 25 KL 0.04, section target, seed 1 | 64.7 | 48.6 | 9.6 | 34.4 | 52.6 | 52.7 |
+| 11 StackExchange, seed 1 (5090 copy) | 66.0 | 49.1 | 8.1 | 31.4 | 51.9 | 55.8 |
+| untrained 3B | 64.4 | 49.8 | 5.3 | 15.2 | 50.1 | 52.6 |
+
+Under the 4B (replace, knowledge): run 28 62.7, run 29 65.7, runs 24 / 25 62.9 / 64.5, run 11's copy 66.3, the untrained
+3B 64.1.
+
+Append mode (original query + rewrite):
+
+| run | knowledge | theorem | negation | design | traffic | BM25 knowledge |
+|---|---|---|---|---|---|---|
+| 28 title + section target, seed 0 | 68.4 | 47.1 | 12.0 | 23.4 | 52.0 | 51.5 |
+| 29 title + section target, seed 1 | 68.4 | 47.7 | 11.9 | 29.2 | 55.3 | 53.5 |
+| 24 KL 0.04, section target, seed 0 | 67.8 | 48.2 | 11.7 | 17.1 | 53.0 | 48.8 |
+| 25 KL 0.04, section target, seed 1 | 68.1 | 48.3 | 11.5 | 30.9 | 56.1 | 52.6 |
+| 11 StackExchange, seed 1 (5090 copy) | 68.2 | 48.7 | 11.3 | 29.2 | 54.0 | 56.2 |
+| untrained 3B | **68.5** | 48.2 | 11.1 | 13.3 | 53.8 | 54.2 |
+
+Paired differences on knowledge (per-query bootstrap, 4,000 resamples, 95% CI, `scripts/eval/compare_runs.py`):
+
+| mode | 28 − 11 copy | 29 − 11 copy | 28 − untrained | 29 − untrained | 28 − 24 | 29 − 25 | seed noise 29 − 28 |
+|---|---|---|---|---|---|---|---|
+| replace | **-2.3** [-4.5, -0.1] | -0.8 [-2.8, +1.2] | -0.6 [-2.6, +1.4] | +0.9 [-1.3, +3.0] | +0.4 [-1.6, +2.4] | +0.5 [-1.3, +2.4] | +1.5 [-0.6, +3.5] |
+| append | +0.1 [-1.4, +1.6] | +0.1 [-1.2, +1.6] | -0.1 [-1.5, +1.2] | -0.1 [-1.7, +1.5] | +0.6 [-0.7, +1.9] | +0.2 [-1.2, +1.7] | -0.0 [-1.4, +1.4] |
+
+Under the 4B (replace, knowledge): run 28 **-3.6** [-5.8, -1.3] against run 11's copy and -1.3 [-3.4, +0.6] against the
+untrained 3B; run 29 -0.5 [-2.5, +1.5] and +1.7 [-0.5, +3.9]; the seeds differ, **+3.0** [+0.9, +5.3].
+
+Other subsets against run 11's copy (28, then 29): design replace -4.9 [-13.1, +3.5], -2.0 [-10.9, +6.7], append -5.8
+[-13.0, +0.7], -0.0 [-6.7, +6.4]; theorem replace **-1.9** [-3.4, -0.5], -0.2 [-1.7, +1.3], append **-1.6** [-2.9, -0.4],
+-1.1 [-2.4, +0.2]; traffic replace -1.4 [-6.8, +4.1], +0.8 [-3.8, +5.4], append -1.9 [-7.3, +3.1], +1.3 [-3.3, +6.1];
+negation replace +0.3 [-2.8, +3.3], +2.1 [-1.1, +5.2], append +0.8 [-1.2, +2.9], +0.6 [-1.4, +2.7]. Against the
+untrained 3B: design replace **+11.3** [+4.6, +18.6], **+14.2** [+6.8, +21.9], append **+10.1** [+5.1, +15.7], **+15.9**
+[+10.5, +21.7]; theorem replace **-2.6** [-4.1, -1.1], -0.8 [-2.2, +0.5], append -1.0 [-2.2, +0.1], -0.5 [-1.5, +0.5];
+negation replace **+3.1** [+0.6, +5.7], **+4.9** [+1.7, +8.1], append +0.9 [-0.8, +2.9], +0.8 [-0.9, +2.6]; traffic
+inside the CI on both seeds in both modes. The two seeds differ outside the CI only on theorem in replace mode (+1.7
+[+0.4, +3.0]); design in append mode is +5.8 [-0.1, +12.2].
+
+Read:
+- **Knowledge: not a win; the campaign's best pair.** Append mode 68.4 on both seeds: the untrained bar to within 0.1,
+  inside the CI on both seeds, +0.1 on run 11's copy, +0.6 / +0.2 on runs 24 / 25. Replace mode 63.7 / 65.2: the first
+  E-VQA pair inside the untrained floor's CI on both seeds (runs 24 / 25 were 63.3 / 64.7, runs 26 / 27 59.1 / 55.6);
+  run 28 is still under run 11's copy (-2.3, just outside the CI), run 29 is not. Under the 4B the seeds split, 62.7 and
+  65.7, with the seed difference outside the CI.
+- **The gain is in the long rewrites and the short ones give it back.** By rewrite length against the untrained 3B in
+  replace mode, run 28: 0–25 tokens (n=98) -0.7, 25–60 (n=97) **-7.5**, 60–150 (n=189) +0.8, over 150 (n=171) +1.8;
+  run 29: 0–25 (n=107) **-4.5**, 25–60 (n=41) +1.6, 60–150 (n=155) **+3.9**, over 150 (n=252) +1.1. Against run 11's
+  copy: run 28 -3.7, -8.9, -1.3, +1.2; run 29 -8.7, -0.4, +1.9, +0.8. In append mode against the untrained 3B: run 28
+  -0.4, -5.1, +1.3, +1.3; run 29 -1.7, -1.3, -0.2, +0.8. Where the policy keeps writing (65% of run 28's knowledge
+  rewrites and 73% of run 29's are 60 tokens or more) it is the first E-VQA policy above the untrained model in replace
+  mode, by 1 to 4 points; the 35% / 27% under 60 tokens cost 4 to 9 and cancel it.
+- **Shorter, not collapsed.** On MRMR knowledge run 28 writes a median 78 tokens, 25% one sentence, 19% with the
+  prompt's numbered steps; run 29 125 tokens, 21%, 31% (the untrained 3B 185, 7%, 55%; run 11's copy 189, 4%, 77%;
+  the collapsed runs 20 to 23 and 27, about 20 tokens). On theorem both keep the long form (712 tokens, 84% with the
+  steps; the untrained 742, 96%). By category against the untrained 3B in replace mode, run 28 loses Art (-12.4) and
+  Art_Theory (-7.3) and gains Geography (+3.0); run 29 gains Geography (+15.6) and Art_Theory (+5.2) and loses Art
+  (-5.1): the entity-naming categories are the ones that move, in both directions, and Art down on both seeds.
+- **Design** 26.6 / 29.5 replace, 23.4 / 29.2 append: 10 to 16 points above the untrained 3B, outside the CI on both
+  seeds in both modes, and at run 11's copy and run 25 (wide CIs). The prompt is the standard one, so unlike runs 26 and
+  27 this is the training; do-no-harm holds.
+- **Theorem and traffic (confirmation only).** Run 28 loses theorem in replace mode (-1.9 against run 11's copy, -2.6
+  against the untrained 3B, outside the CI) and run 29 does not (-0.2, -0.8); negation is up on both seeds against the
+  untrained 3B in replace mode (+3.1, +4.9); traffic is inside the (wide) CI everywhere.
+
+Examples (both reports rendered on the 5090; the same four E-VQA dev questions as runs 20 to 27, greedy; the rewards are
+on this pair's scale, the cosine gain toward the title followed by the section; the "untrained" policy is the untrained 3B
+under the standard prompt):
+- "What does this reptile eat?": untrained, two numbered steps that doubt the image shows a reptile (+0.017); run 28
+  *"The reptile in the image is a rattlesnake. Rattlesnakes are known to eat a variety of prey, including small mammals,
+  birds, lizards, and other snakes ..."* (+0.029); run 29 names it too and spends its second half on the rattle (-0.003).
+  Scored against the section alone (the first render, before commit eecc822), run 28's rewrite earned -0.027: the title
+  is what turns naming the animal from a cost into a payment.
+- The two New Museum questions: both policies keep the untrained model's answer with the founding year replaced by a
+  year of construction (+0.113 and +0.118 against +0.135 and +0.128), and on the second question run 29 writes the bare
+  *"The museum was built in 2015."* (-0.004): the short answer that pays nothing, the shape that costs on MRMR.
+- "Who designed the Semper Museum?": untrained *"... the Wikipedia page on the Semper Museum, which states that the museum
+  was designed by Gottfried Semper."* (+0.212); run 28 *"The museum in question is the Semper Gallery, located in Dresden,
+  Germany. The Semper Gallery was designed by Gottfried Semper, a German architect and designer."* (**+0.356**), run 29
+  four sentences with the dates and the square (+0.262). The gallery, the city and the architect, the entity named three
+  ways, is the campaign's largest payment.
+
+### Why
+
+- **The title does what the check predicted.** The reward now pays for naming the entity: the appended rewrite is above
+  the question's cosine to the target from step 250 on both seeds (never in runs 20 to 27 but one collapsed window), the
+  Semper rewrite that names the gallery, the city and the architect earns the campaign's largest payment, and on MRMR
+  the long rewrites are the first E-VQA rewrites above the untrained model. The lever works as designed.
+- **It nets zero on MRMR because the policy also learned to be short.** Under a cosine-gain reward with the rewrite
+  appended, a short correct sentence pays as much as a long one and costs no length, so the median rewrite fell from 185
+  tokens to 78 / 125; on MRMR knowledge the rewrites under 60 tokens lose 4 to 9 points in replace mode and 1 to 5 in
+  append mode, and they are a third of the set. The reward has no term that asks for the long form (the length penalty
+  in `reward.py` is a cap, not a floor), and the KL weight that holds the rollout near the reference at 0.03–0.05 does
+  not hold the length.
+- **Five pairs, one span.** Runs 20/21 (rewrite-scored), 22/23 (append-scored), 24/25 (KL 0.04), 26/27 (no-answer
+  prompt), 28/29 (title target): the best append-mode knowledge of any E-VQA run is 68.4, the untrained 3B's 68.5; every
+  lever that changed the policy's behaviour moved replace mode, down (collapse) or back to the floor (this pair), and
+  none moved append mode by more than the noise. The offline check ordered the ten E-VQA policies by MRMR knowledge
+  correctly (Spearman +0.152) over a span of two points; that span is what E-VQA training has to offer MRMR knowledge
+  under the 3B, and the title target reached its top.
+
+### Next
+
+- **The campaign closes here, as decided on Nov 8** (both levers taken to their check, (b) trained, (a) failed its
+  check; the branch goes to a PR to `main`). No Queue row is claimed. The two untried knobs on this target, for whoever
+  returns to it: the dev reward was still rising at step 300 on both seeds (run 28 +0.007 at steps 250 and 300, run 29
+  +0.003 → +0.005) with the KL at 0.03–0.05, so more steps are not ruled out by collapse; and a floor on rollout length
+  (a reward term, not a cap) would address the one place the pair loses. Both are E-VQA Sol runs and by the Nov 8 rule
+  need Hector's go-ahead and an offline check of the length term first.
+- Reports: both rendered on the 5090 (`results/grpo/3b_full_evqa_titlesec_b04{,_seed1}/{report.md,curves.png,examples.jsonl}`),
+  committed with this section; `sol_pull.sh` now also brings the checkpoint's `trainer_state.json` the renderer needs
+  (commit 3ce9051).
 
 ## Reward checks (Nov 8, 2026, 5090): the title with the section passes as the reward target, the answer part alone fails
 
@@ -356,7 +501,8 @@ Examples (run 26's report, rendered on Sol, job 711348; the same four E-VQA dev 
   for the desktop.
 - **Checks run Nov 8, 2026, ~15:50 MST** ("Reward checks (Nov 8, 2026)" above): (b) passes with `title_section`
   (the title alone fails), Queue rows 28 and 29 claimed; (a) fails on per-query agreement under both embedders, no
-  Queue row.
+  Queue row. Runs 28 and 29 scored Nov 9, 2026 ("Runs 28 and 29" above): at the untrained 3B in append mode on both
+  seeds (68.4), inside the replace floor's CI; not a win, the campaign closes.
 
 ## Runs 24 and 25 (Nov 7, 2026, Sol, Hector, branch `training-data-merge`): the KL weight at 0.04 on the append-scored reward, two seeds; the drift stops, replace mode recovers, append mode does not move
 

@@ -130,6 +130,11 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
    across the ten policies vs MRMR knowledge +0.152 against the section's +0.115, per-query agreement with E-VQA retrieval
    0.278 against 0.280, title oracle +0.187 against gold-answer oracle +0.019); `title` alone fails (-0.079). Queue rows 28
    and 29: `3b_full_evqa_titlesec_b04` and `_seed1`, `--set grpo.beta=0.04 data.target=title_section`.
+   **Done Nov 9, 2026, not a win** (runs 28 and 29, `grpo_runs.md` "Runs 28 and 29"): knowledge 68.4 / 68.4 in append mode
+   against the untrained 68.5 (-0.1 on both seeds, inside the CI), 63.7 / 65.2 in replace mode (inside the 64.4 floor's CI on
+   both seeds, the first E-VQA pair that is). The dev reward turned positive for the first time, the rewrites of 60 tokens or
+   more beat the untrained 3B by 1 to 4 points in replace mode and the shorter ones lose 5 to 8, so the lever works as
+   designed and nets zero. With step 6 failing its check, the list is exhausted; the campaign closes with the branch's PR.
 6. **`<think>` → `<answer>`** (`prompt.variant think_answer` with `reward.completion_part answer`; review/ablations.md
    5.3). The reasoning stays out of the query: the reward embeds only the `<answer>` text, a completion without a closed
    pair earns `empty_completion_reward` (the format penalty; `reward/empty_frac` counts them), and the scorer uses the
