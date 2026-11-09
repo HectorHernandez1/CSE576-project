@@ -175,7 +175,11 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
    Spearman is not below for at least 6 of 11. A sweep (floors 40 to 100 tokens, penalties 0.01 to 0.05) is reported for
    information only: if the pre-registered pair fails and another passes, that is post hoc and Hector decides. Then a smoke
    and Queue rows 32 and 33 on runs 28 and 29's recipe (KL 0.04, append reward, `title_section` target, 300 steps), two
-   seeds, runs 28 and 29 as the paired base.
+   seeds, runs 28 and 29 as the paired base. **Checked Nov 9, 2026 (5090, `results/reward_check/Qwen3-Embedding-0.6B.append.floor.json`;
+   `grpo_runs.md` "Reward check (Nov 9, 2026)"): passes all four** (replace-mode per-query agreement up on 10 of 11, append-mode
+   not below on 8 of 11, across-policy ordering on knowledge +0.155 → +0.918 replace and +0.082 → +0.809 append, design
+   replace not below on 10 of 11). The gain is across policies (the floor charges the collapsed runs, which MRMR ranks lowest
+   in replace mode); within a policy it is 0.02. Queue rows 32 and 33: `3b_full_evqa_floor_b04` and `_seed1`.
 
 ## 5. Constraints
 
