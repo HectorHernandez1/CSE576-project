@@ -50,7 +50,9 @@ def refuse_changed_settings_on_resume(cfg: dict, resolved: Path) -> None:
     `--set` that changes anything but the step budget would be half-applied and misrecorded. Compare against the
     run's own resolved config and stop if they differ. run.py writes that file as `{"grpo": <config>, "smoke": bool}`
     (03_eval_policy.sh reads `["grpo"]`); until Nov 9, 2026 this read it as the bare config, so every real resume
-    was refused with the whole key list (runs 30 and 31, the first continuations of finished runs, hit it)."""
+    was refused with the whole key list (runs 30 and 31, the first continuations of finished runs, hit it). A key the
+    config gained after the checkpoint was written is not a change while it is at its off value (0, false, null, ""):
+    run 30's second attempt was refused over `reward.length_floor_*`, added at 0 everywhere by commit 8116058."""
     import json
 
     if not resolved.exists():
@@ -70,7 +72,12 @@ def refuse_changed_settings_on_resume(cfg: dict, resolved: Path) -> None:
 
     a, b = dict(flat(old)), dict(flat({k: v for k, v in cfg.items() if k != "paths"}))
     a = {k: v for k, v in a.items() if k[0] != "paths"}
-    changed = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k) and k not in RESUME_MAY_CHANGE)
+
+    def new_and_off(k):   # a knob added to the config since the checkpoint, left off
+        return k not in a and b.get(k) in (0, 0.0, False, None, "")
+
+    changed = sorted(k for k in a.keys() | b.keys()
+                     if a.get(k) != b.get(k) and k not in RESUME_MAY_CHANGE and not new_and_off(k))
     if changed:
         raise SystemExit("--resume with changed settings (the checkpoint's optimizer state and reward targets would not "
                          f"match): {['.'.join(k) for k in changed]}. Use a new --run-name, or drop the --set.")

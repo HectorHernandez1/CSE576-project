@@ -435,6 +435,10 @@ def test_resume_refuses_changed_settings(tmp_path):
     mod.refuse_changed_settings_on_resume(dict(cfg, paths={"x": "/elsewhere"}), resolved)          # paths may differ
     mod.refuse_changed_settings_on_resume({**cfg, "grpo": {"learning_rate": 1e-6, "max_steps": 600}}, resolved)  # allowed
     mod.refuse_changed_settings_on_resume({**cfg, "run_name": "r_s600"}, resolved)                   # a continuation's new name
+    # a knob the config gained after the checkpoint passes while it is off (run 30 was refused over the floor keys at 0)
+    mod.refuse_changed_settings_on_resume({**cfg, "reward": {"score": "rewrite", "length_floor_tokens": 0, "length_floor_penalty": 0.0}}, resolved)
+    with pytest.raises(SystemExit):
+        mod.refuse_changed_settings_on_resume({**cfg, "reward": {"score": "rewrite", "length_floor_tokens": 60}}, resolved)
     resolved.write_text(json.dumps(cfg))
     mod.refuse_changed_settings_on_resume({**cfg, "grpo": {"learning_rate": 1e-6, "max_steps": 600}}, resolved)
     resolved.write_text(json.dumps({"grpo": cfg, "smoke": False}))
