@@ -170,6 +170,35 @@ def test_length_penalty_scales_from_free_tokens_to_the_cap_and_spares_empty_comp
         EmbeddingReward(emb, "inst", length_penalty=0.05, length_free_tokens=500, max_completion_tokens=500)
 
 
+def test_length_floor_penalty_ramps_to_the_floor_and_spares_empty_completions():
+    from mmrqr.train.grpo.reward import length_floor_penalty
+
+    assert length_floor_penalty(0, 60, 0.03) == pytest.approx(0.03) and length_floor_penalty(30, 60, 0.03) == pytest.approx(0.015)
+    assert length_floor_penalty(60, 60, 0.03) == 0.0 and length_floor_penalty(300, 60, 0.03) == 0.0
+    assert length_floor_penalty(10, 0, 0.03) == 0.0 and length_floor_penalty(10, 60, 0.0) == 0.0      # off
+    emb = FakeEmbedder()
+    kw = dict(example_id=["e1"] * 5, original_query=["raft brim print"] * 5, answer=["raft adhesion brim layer"] * 5)
+    plain = EmbeddingReward(emb, "inst")
+    floored = EmbeddingReward(emb, "inst", length_floor_tokens=60, length_floor_penalty=0.03, max_completion_tokens=500)
+    both = EmbeddingReward(emb, "inst", length_penalty=0.05, length_free_tokens=100, max_completion_tokens=500,
+                           length_floor_tokens=60, length_floor_penalty=0.03)
+    completions = ["raft adhesion brim layer"] * 4 + ["  "]
+    ids = [[0] * 20, [0] * 60, [0] * 300, [0] * 500, []]      # under the floor, at it, in the free zone, at the cap, empty
+    r0 = plain(completions, completion_ids=ids, **kw)
+    r1 = floored(completions, completion_ids=ids, **kw)
+    assert r1[0] == pytest.approx(r0[0] - 0.02)          # 20 of 60 tokens: two thirds of the penalty
+    assert r1[1] == pytest.approx(r0[1]) and r1[2] == pytest.approx(r0[2]) and r1[3] == pytest.approx(r0[3])
+    assert r1[4] == -1.0                                 # empty completions keep the fixed reward
+    r2 = both(completions, completion_ids=ids, **kw)
+    assert r2[0] == pytest.approx(r0[0] - 0.02) and r2[2] == pytest.approx(r0[2] - 0.025) and r2[3] == pytest.approx(r0[3] - 0.05)
+    assert floored(completions, **kw) == pytest.approx(r0)   # no ids passed: no shaping
+    logged = {}
+    floored(completions, completion_ids=ids, log_metric=lambda k, v: logged.__setitem__(k, v), **kw)
+    assert logged["reward/short_frac"] == pytest.approx(0.25) and logged["reward/length_penalty"] == pytest.approx(0.005)
+    with pytest.raises(ValueError):
+        EmbeddingReward(emb, "inst", length_floor_tokens=500, length_floor_penalty=0.03, max_completion_tokens=500)
+
+
 def test_resume_starts_fresh_without_a_checkpoint(tmp_path):
     from mmrqr.train.grpo.run import resume_from
     assert resume_from(tmp_path, resume=False) is False
@@ -368,8 +397,12 @@ def test_smoke_budget_is_compatible_with_the_length_penalty(name):
     free = cfg["reward"].get("length_free_tokens", 0)
     if free >= g["max_completion_length"]:
         free = g["max_completion_length"] // 4
+    floor = cfg["reward"].get("length_floor_tokens", 0) or 0
+    if floor >= g["max_completion_length"]:
+        floor = g["max_completion_length"] // 4
     EmbeddingReward(FakeEmbedder(), "inst", length_penalty=cfg["reward"].get("length_penalty", 0.0),
-                    length_free_tokens=free, max_completion_tokens=g["max_completion_length"])  # must not raise
+                    length_free_tokens=free, max_completion_tokens=g["max_completion_length"],
+                    length_floor_tokens=floor, length_floor_penalty=cfg["reward"].get("length_floor_penalty", 0.0) or 0.0)  # must not raise
 
 
 def test_smoke_overrides_keep_explicitly_set_keys():

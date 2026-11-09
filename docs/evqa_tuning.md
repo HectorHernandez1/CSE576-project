@@ -135,6 +135,8 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
    both seeds, the first E-VQA pair that is). The dev reward turned positive for the first time, the rewrites of 60 tokens or
    more beat the untrained 3B by 1 to 4 points in replace mode and the shorter ones lose 5 to 8, so the lever works as
    designed and nets zero. With step 6 failing its check, the list is exhausted; the campaign closes with the branch's PR.
+   **Reopened Nov 9, 2026** on Hector's word for two untried knobs: training length first (Queue rows 30 and 31 continue
+   both runs from their step-300 checkpoint to 600 steps, `grpo_runs.md`), then the rollout-length floor (step 8).
 6. **`<think>` → `<answer>`** (`prompt.variant think_answer` with `reward.completion_part answer`; review/ablations.md
    5.3). The reasoning stays out of the query: the reward embeds only the `<answer>` text, a completion without a closed
    pair earns `empty_completion_reward` (the format penalty; `reward/empty_frac` counts them), and the scorer uses the
@@ -153,6 +155,27 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
    and the lever can be run on Hector's go-ahead despite the check (the proxy is an answer, the format asks for a query).
 7. Compare every run with `scripts/eval/compare_runs.py` (`--mode replace` and `--mode append`), and record it in
    `grpo_runs.md` (section, board, queue) and the README rows, as for runs 11, 20, 21.
+8. **A floor on rollout length** (`reward.length_floor_tokens`, `reward.length_floor_penalty`; the second untried knob of
+   the "Runs 28 and 29" Next; Hector, Nov 9, 2026, after the training-length continuation of rows 30 and 31). Up to
+   `length_floor_penalty` is subtracted from a rollout shorter than `length_floor_tokens`, linearly down to zero tokens; an
+   empty rollout keeps `empty_completion_reward`. The mirror image of run 3's cap penalty, in `reward.py`
+   (`length_floor_penalty`, Nov 9, 2026), 0 in every config. Evidence: on runs 28 and 29 the MRMR knowledge rewrites of 60
+   tokens or more beat the untrained 3B in replace mode and the shorter ones lose 5 to 13 points, while the training reward
+   is blind to length: over the logged rollouts of steps 201 to 300 the correlation of the cosine gain with the token count
+   is -0.007 / +0.005 and the within-group correlation of the advantage with it -0.04 / -0.05, with 55% / 62% of those
+   rollouts under 60 tokens and a within-group reward std of 0.038 / 0.037 (seed 0 / seed 1). Setting, decided before the
+   check: floor 60 tokens (where MRMR flips), penalty 0.03 (about one group std: a 20-token rollout loses two thirds of a
+   std against a 60-token one). **Gate** (`reward_vs_mrmr.py --embedder Qwen/Qwen3-Embedding-0.6B --score append --mode
+   replace append --length-floor-tokens 60 --length-floor-penalty 0.03` on the MRMR knowledge and design rewrites we
+   already have; the rewriters that count are the untrained 3B with the standard prompt and runs 20 to 29, the eleven
+   policies whose recipe this is; the token count from the policy tokenizer). Pass, written before it runs: (1) on
+   knowledge in replace mode the per-query Spearman between the floored reward and the nDCG@10 gain is above the plain
+   reward's for at least 8 of the 11; (2) in append mode it is not below for at least 6 of 11; (3) the across-rewriter
+   Spearman on knowledge is not below the plain reward's in either mode; (4) on design in replace mode the per-query
+   Spearman is not below for at least 6 of 11. A sweep (floors 40 to 100 tokens, penalties 0.01 to 0.05) is reported for
+   information only: if the pre-registered pair fails and another passes, that is post hoc and Hector decides. Then a smoke
+   and Queue rows 32 and 33 on runs 28 and 29's recipe (KL 0.04, append reward, `title_section` target, 300 steps), two
+   seeds, runs 28 and 29 as the paired base.
 
 ## 5. Constraints
 

@@ -56,6 +56,11 @@ reward:
   # (3b_full, job 66510556) trained without it and its rollouts stayed at the cap.
   length_penalty: 0.05
   length_free_tokens: 128
+  # The floor (Nov 9, 2026, E-VQA, docs/evqa_tuning.md step 8): up to length_floor_penalty is subtracted from a rollout
+  # shorter than length_floor_tokens, linearly down to zero tokens. On runs 28 and 29 the rollouts under 60 tokens lost
+  # 5 to 13 MRMR points in replace mode while the cosine gain was blind to length. 0 disables it (every run before).
+  length_floor_tokens: 0
+  length_floor_penalty: 0
 
 grpo:
   model_init_kwargs: {dtype: float32}   # Sol: fp32 master weights (see the note above); grpo.yaml uses bfloat16

@@ -184,10 +184,17 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
         free_tokens = grpo["max_completion_length"] // 4
         log.info("length_free_tokens %s >= max_completion_length %s: using %s for this (smoke) run",
                  r.get("length_free_tokens"), grpo["max_completion_length"], free_tokens)
+    floor_tokens = r.get("length_floor_tokens", 0) or 0
+    if floor_tokens >= grpo["max_completion_length"]:  # the same for the floor (a smoke run's budget is 64 tokens)
+        floor_tokens = grpo["max_completion_length"] // 4
+        log.info("length_floor_tokens %s >= max_completion_length %s: using %s for this (smoke) run",
+                 r.get("length_floor_tokens"), grpo["max_completion_length"], floor_tokens)
     reward = EmbeddingReward(embedder, r["instruction"], r["score"], r["empty_completion_reward"],
                              length_penalty=r.get("length_penalty", 0.0),
                              length_free_tokens=free_tokens,
                              max_completion_tokens=grpo["max_completion_length"],
+                             length_floor_tokens=floor_tokens,
+                             length_floor_penalty=r.get("length_floor_penalty", 0.0) or 0.0,
                              completion_part=r.get("completion_part") or "whole")
     t0 = time.time()
     n = reward.precompute(train_ex + dev_ex, cache=targets_cache_path(r, run_dir), tag=reward_targets_tag(cfg))
