@@ -448,6 +448,48 @@ def test_resume_refuses_changed_settings(tmp_path):
         mod.refuse_changed_settings_on_resume({**cfg, "reward": {"score": "append"}}, resolved)
 
 
+def test_full_weight_resume_loads_through_from_pretrained_and_refuses_a_partial_match(tmp_path):
+    """Run 30 (Nov 9, 2026): the Trainer's own resume loader matched no key of a Qwen2.5-VL checkpoint and trained the
+    base model; a full-weight resume goes through from_pretrained and copies every tensor, or stops."""
+    from types import SimpleNamespace
+    from mmrqr.train.grpo.run import copy_weights, patch_resume_loader
+
+    class Saved:
+        def __init__(self, keys): self.keys = keys
+        def state_dict(self): return {k: k for k in self.keys}
+
+    class Model:
+        loaded_from = None
+        keys = ("model.language_model.layers.0.w", "model.visual.blocks.0.w", "lm_head.weight")
+        def __init__(self): self.copied = None
+        def parameters(self): yield SimpleNamespace(dtype="float32")
+        @classmethod
+        def from_pretrained(cls, path, dtype, device_map):
+            cls.loaded_from = (path, dtype, device_map)
+            return Saved(cls.keys)
+        def load_state_dict(self, state, strict):
+            assert strict is False
+            self.copied = dict(state)
+            missing = [k for k in self.keys if k not in state]
+            unexpected = [k for k in state if k not in self.keys]
+            return SimpleNamespace(missing_keys=missing, unexpected_keys=unexpected)
+
+    model = Model()
+    assert copy_weights(model, Saved(Model.keys)) == 3
+    with pytest.raises(RuntimeError, match="1 missing"):
+        copy_weights(model, Saved(Model.keys[:2]))
+    with pytest.raises(RuntimeError, match="1 unexpected"):             # the Trainer's loader: the saved names
+        copy_weights(model, Saved(Model.keys + ("visual.blocks.0.w",)))
+
+    trainer = SimpleNamespace(model=model, _load_from_checkpoint="hf")
+    patch_resume_loader(trainer, full_weights=False)                     # LoRA keeps the Trainer's loader
+    assert trainer._load_from_checkpoint == "hf"
+    patch_resume_loader(trainer, full_weights=True)
+    trainer._load_from_checkpoint(tmp_path / "checkpoint-300")
+    assert Model.loaded_from == (str(tmp_path / "checkpoint-300"), "float32", "cpu")
+    assert set(model.copied) == set(Model.keys)
+
+
 def test_train_sample_is_a_fixed_subset_regardless_of_input_order():
     from mmrqr.train.grpo.data import sample_examples
 

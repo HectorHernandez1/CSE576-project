@@ -168,6 +168,40 @@ def targets_cache_path(r: dict, run_dir: Path) -> Path:
     return run_dir / "targets.npz"
 
 
+def copy_weights(model, saved) -> int:
+    """Copy every tensor of `saved` (a model loaded from a checkpoint) into the live `model`; refuse a partial match.
+    Returns the number of tensors copied."""
+    result = model.load_state_dict(saved.state_dict(), strict=False)
+    if result.missing_keys or result.unexpected_keys:
+        raise RuntimeError("the resumed checkpoint does not match the policy: "
+                           f"{len(result.missing_keys)} missing (e.g. {result.missing_keys[:3]}), "
+                           f"{len(result.unexpected_keys)} unexpected (e.g. {result.unexpected_keys[:3]})")
+    return len(saved.state_dict())
+
+
+def patch_resume_loader(trainer, full_weights: bool) -> None:
+    """Make a full fine-tune's `--resume` actually load the saved weights. HF Trainer's `_load_from_checkpoint`
+    (transformers 5.17) reads `model.safetensors` and calls `load_state_dict(strict=False)` with the names as saved,
+    but `save_pretrained` writes Qwen2.5-VL's original names (`model.layers.*`, `visual.*`) where the module has
+    `model.language_model.*` and `model.visual.*`: every key was "missing", nothing loaded, only a warning was logged,
+    and run 30 (Nov 9, 2026, the first resume of a finished Sol run) trained the base model under a step counter at
+    300 (KL 0.0001 where run 28 ended at 0.05). `from_pretrained` applies the name conversion, so the replacement
+    loads the checkpoint through it on the CPU, in the policy's dtype, and copies the tensors over, refusing a partial
+    load. A LoRA run keeps the Trainer's loader (it restores the adapter, whose names match)."""
+    if not full_weights:
+        return
+
+    def load(resume_from_checkpoint, model=None):
+        model = model if model is not None else trainer.model
+        saved = type(model).from_pretrained(str(resume_from_checkpoint), dtype=next(model.parameters()).dtype,
+                                            device_map="cpu")
+        n = copy_weights(model, saved)
+        del saved
+        log.info("resumed %d tensors from %s into the policy", n, resume_from_checkpoint)
+
+    trainer._load_from_checkpoint = load
+
+
 def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer, Qwen3Embedder) -> Path:
     run_dir = run_dir_for(cfg)
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -213,6 +247,7 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
         processing_class=processor,
         peft_config=build_lora(policy),
     )
+    patch_resume_loader(trainer, full_weights=build_lora(policy) is None)
     (run_dir / "config.resolved.json").write_text(json.dumps({"grpo": cfg, "smoke": smoke}, indent=2, default=str))
     log.info("training %s: %d train / %d dev examples -> %s", policy["model"], len(train_ex), len(dev_ex), run_dir)
     trainer.train(resume_from_checkpoint=resume_from(run_dir, resume) or None)
