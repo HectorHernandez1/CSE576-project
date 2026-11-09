@@ -28,7 +28,7 @@ from mmrqr.train.grpo.report import (
     plot_curves,
     render_report,
 )
-from mmrqr.train.grpo.run import load_captions, run_dir_for
+from mmrqr.train.grpo.run import load_captions, reward_target, reward_targets_tag, run_dir_for
 
 log = logging.getLogger("grpo_report")
 
@@ -48,7 +48,8 @@ def generate_worker(model: str, examples_file: Path, out_file: Path, max_pixels:
 
 
 def paired_examples(cfg: dict, index_cfg: dict, run_dir: Path, out_dir: Path, n: int) -> list[dict]:
-    """Untrained base vs merged policy on the first n dev questions with captioned images, both scored with the reward."""
+    """Untrained base vs merged policy on the first n dev questions with captioned images, both scored with the reward
+    (the run's own `data.target`, so a title_section run's examples are scored against title + section)."""
     from mmrqr.common.embedding import Qwen3Embedder
     from mmrqr.common.mrmr_data import read_jsonl
     from mmrqr.train.grpo.data import make_example
@@ -70,7 +71,7 @@ def paired_examples(cfg: dict, index_cfg: dict, run_dir: Path, out_dir: Path, n:
                          "run scripts/grpo/01_caption_train_images.py first")
     examples = []
     for r in recs:
-        ex = make_example(r, data_dir, captions, instruction, template)
+        ex = make_example(r, data_dir, captions, instruction, template, reward_target(cfg))
         examples.append({**ex, "text": r["text"], "images": r["images"], "instruction": instruction, "data_dir": str(data_dir),
                          "prompt": None})
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -88,7 +89,7 @@ def paired_examples(cfg: dict, index_cfg: dict, run_dir: Path, out_dir: Path, n:
     r = cfg["reward"]
     embedder = Qwen3Embedder(r["embedder"], max_length=r["max_length"], batch_size=r["batch_size"])
     reward = EmbeddingReward(embedder, r["instruction"], r["score"], r["empty_completion_reward"])
-    reward.precompute(examples, cache=run_dir / "targets.npz")
+    reward.precompute(examples, cache=run_dir / "targets.npz", tag=reward_targets_tag(cfg))
     ids = [e["example_id"] for e in examples]
     cols = {"example_id": ids, "original_query": [e["original_query"] for e in examples], "answer": [e["answer"] for e in examples]}
     base_r = reward([rewrites["base"][i] for i in ids], **cols)
