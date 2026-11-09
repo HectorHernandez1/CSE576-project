@@ -398,9 +398,13 @@ def test_resume_refuses_changed_settings(tmp_path):
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     resolved = tmp_path / "config.resolved.json"
     cfg = {"run_name": "r", "paths": {"x": "/a"}, "grpo": {"learning_rate": 1e-6, "max_steps": 300}, "reward": {"score": "rewrite"}}
-    resolved.write_text(json.dumps(cfg))
+    resolved.write_text(json.dumps({"grpo": cfg, "smoke": False}))    # the shape run.py writes (the bare config also passes)
     mod.refuse_changed_settings_on_resume(dict(cfg, paths={"x": "/elsewhere"}), resolved)          # paths may differ
     mod.refuse_changed_settings_on_resume({**cfg, "grpo": {"learning_rate": 1e-6, "max_steps": 600}}, resolved)  # allowed
+    mod.refuse_changed_settings_on_resume({**cfg, "run_name": "r_s600"}, resolved)                   # a continuation's new name
+    resolved.write_text(json.dumps(cfg))
+    mod.refuse_changed_settings_on_resume({**cfg, "grpo": {"learning_rate": 1e-6, "max_steps": 600}}, resolved)
+    resolved.write_text(json.dumps({"grpo": cfg, "smoke": False}))
     with pytest.raises(SystemExit):
         mod.refuse_changed_settings_on_resume({**cfg, "grpo": {"learning_rate": 5e-6, "max_steps": 300}}, resolved)
     with pytest.raises(SystemExit):

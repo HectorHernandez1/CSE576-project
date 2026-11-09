@@ -5,6 +5,9 @@
     nohup uv run python scripts/grpo/02_train.py > runs/grpo/3b_first/train.log 2>&1 &
     uv run python scripts/grpo/02_train.py --resume                     # continue from the last checkpoint
     uv run python scripts/grpo/02_train.py --run-name 3b_append --set reward.score=append grpo.max_steps=600
+    uv run python scripts/grpo/02_train.py --run-name <run>_s600 --resume --set ... grpo.max_steps=600
+        # continue a finished run under a new name: runs/grpo/<run>_s600/ holds its last checkpoint-N/, its
+        # config.resolved.json, completions/ and targets.npz first (docs/grpo_runs.md, runs 30 and 31)
 
 Needs the train extra installed (`uv sync --extra train`) and the training set built and captioned.
 """
@@ -39,18 +42,22 @@ def parse_override_value(raw: str):
     return value
 
 
-RESUME_MAY_CHANGE = {("grpo", "max_steps")}
+RESUME_MAY_CHANGE = {("grpo", "max_steps"), ("run_name",)}   # the step budget; the name of a continued run
 
 
 def refuse_changed_settings_on_resume(cfg: dict, resolved: Path) -> None:
     """A resumed run restores the optimizer and scheduler from the checkpoint and reuses its reward targets, so a
     `--set` that changes anything but the step budget would be half-applied and misrecorded. Compare against the
-    run's own resolved config and stop if they differ."""
+    run's own resolved config and stop if they differ. run.py writes that file as `{"grpo": <config>, "smoke": bool}`
+    (03_eval_policy.sh reads `["grpo"]`); until Nov 9, 2026 this read it as the bare config, so every real resume
+    was refused with the whole key list (runs 30 and 31, the first continuations of finished runs, hit it)."""
     import json
 
     if not resolved.exists():
         return
     old = json.load(open(resolved))
+    if set(old) == {"grpo", "smoke"}:   # the shape run.py writes; the bare config is accepted too
+        old = old["grpo"]
 
     def flat(d, prefix=()):
         for k, v in d.items():
