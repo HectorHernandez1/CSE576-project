@@ -137,6 +137,7 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
    designed and nets zero. With step 6 failing its check, the list is exhausted; the campaign closes with the branch's PR.
    **Reopened Nov 9, 2026** on Hector's word for two untried knobs: training length first (Queue rows 30 and 31 continue
    both runs from their step-300 checkpoint to 600 steps, `grpo_runs.md`), then the rollout-length floor (step 8).
+   **Runs 30 and 31 done Nov 9, 2026, not a win** (the continuations to 600 steps) scored on the 5090: knowledge 63.2 / 62.6 replace, 68.1 / 67.5 append, inside the CI of runs 28 / 29 and of the bar (run 31 -2.6 on run 29 in replace mode, outside the CI) while the dev reward more than doubled (+0.016 / +0.018) and design rose to 34.0 / 34.9: training length is not the lever, and the dev reward and MRMR knowledge part ways past step 300 (`docs/grpo_runs.md`, "Runs 30 and 31").
 6. **`<think>` → `<answer>`** (`prompt.variant think_answer` with `reward.completion_part answer`; review/ablations.md
    5.3). The reasoning stays out of the query: the reward embeds only the `<answer>` text, a completion without a closed
    pair earns `empty_completion_reward` (the format penalty; `reward/empty_frac` counts them), and the scorer uses the
@@ -179,7 +180,8 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
    `grpo_runs.md` "Reward check (Nov 9, 2026)"): passes all four** (replace-mode per-query agreement up on 10 of 11, append-mode
    not below on 8 of 11, across-policy ordering on knowledge +0.155 → +0.918 replace and +0.082 → +0.809 append, design
    replace not below on 10 of 11). The gain is across policies (the floor charges the collapsed runs, which MRMR ranks lowest
-   in replace mode); within a policy it is 0.02. Queue rows 32 and 33: `3b_full_evqa_floor_b04` and `_seed1`. Runs 30 and 31 (the continuations to 600 steps) scored on the 5090 the same day: knowledge 63.2 / 62.6 replace, 68.1 / 67.5 append, inside the CI of runs 28 / 29 and of the bar (run 31 -2.6 on run 29 in replace mode, outside the CI) while the dev reward more than doubled (+0.016 / +0.018) and design rose to 34.0 / 34.9: training length is not the lever, and the dev reward and MRMR knowledge part ways past step 300 (`docs/grpo_runs.md`, "Runs 30 and 31").
+   in replace mode); within a policy it is 0.02. Queue rows 32 and 33: `3b_full_evqa_floor_b04` and `_seed1`.
+   **Done Nov 9, 2026, not a win** (runs 32 and 33, `grpo_runs.md` "Runs 32 and 33"): the floor held the rollouts long (22% / 18% under 60 tokens at the end against 55% / 62% for runs 28 / 29; the MRMR knowledge rewrites a median 176 / 203 tokens, the untrained model's 185) but the dev reward never turned positive (-0.010 / -0.007 at step 300, KL 0.016 / 0.019) and knowledge landed under runs 28 / 29 and the bar in append mode (66.6 / 67.2; run 32 outside the CI on both) and on or under the untrained 3B in replace mode (61.9 / 64.5); design fell back to the untrained 15.2 (16.4 / 17.8). With the short direction closed, this reward has nothing left to pay for that MRMR rewards: the policy stays where the untrained model is. The offline check's pass was across policies (it charges the collapsed runs); the within-policy per-query Spearman, 0.02, was the honest forecast and is what the next reward change has to move. Both of Hector's Nov 9 knobs are at a verdict; the rest of the untried list stays untried unless he points there.
 
 ## 5. Constraints
 

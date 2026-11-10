@@ -84,6 +84,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_full_evqa_append_b04 (replace) | 62.9 / 88.5 | 44.6 / 80.0 | 5.4 / 39.5 | 31.5 / 88.6 | 46.4 / 86.7 |
 | GRPO 3b_full_evqa_append_b04_seed1 (replace) | 64.5 / 89.1 | 45.2 / 79.2 | 6.3 / 43.5 | 42.7 / 95.5 | 48.1 / 87.5 |
 | GRPO 3b_full_evqa_append_seed1 (replace) | 56.5 / 86.0 | 35.6 / 70.7 | 1.8 / 19.5 | 38.5 / 85.2 | 29.6 / 75.7 |
+| GRPO 3b_full_evqa_floor_b04 (replace) | 61.9 / 87.7 | 45.1 / 80.9 | 3.6 / 33.5 | 17.0 / 65.9 | 36.5 / 75.7 |
+| GRPO 3b_full_evqa_floor_b04_seed1 (replace) | 63.3 / 89.3 | 44.0 / 80.0 | 6.2 / 44.5 | 24.3 / 84.1 | 43.6 / 88.5 |
 | GRPO 3b_full_evqa_noans_b04 (replace) | 57.7 / 88.2 | 44.9 / 79.9 | 5.7 / 46.5 | 23.4 / 77.3 | 44.3 / 87.8 |
 | GRPO 3b_full_evqa_noans_b04_seed1 (replace) | 53.8 / 82.9 | 43.8 / 77.9 | 2.8 / 20.0 | 27.9 / 89.8 | 42.5 / 82.8 |
 | GRPO 3b_full_evqa_seed1 (replace) | 62.1 / 88.9 | 43.6 / 78.4 | 4.5 / 48.5 | 36.1 / 93.2 | 45.7 / 87.6 |
@@ -137,6 +139,10 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_full_evqa_append_b04_seed1 (append) | 52.6 / 83.2 | 29.7 / 63.2 | 9.1 / 50.5 | 28.6 / 86.4 | 32.7 / 80.7 |
 | GRPO 3b_full_evqa_append_seed1 (replace) | 46.4 / 71.7 | 22.8 / 47.7 | 1.2 / 14.5 | 31.0 / 68.2 | 28.9 / 66.1 |
 | GRPO 3b_full_evqa_append_seed1 (append) | 43.2 / 77.6 | 24.1 / 55.5 | 8.7 / 49.0 | 22.5 / 83.0 | 21.8 / 66.7 |
+| GRPO 3b_full_evqa_floor_b04 (replace) | 49.9 / 76.0 | 29.6 / 64.6 | 4.3 / 31.0 | 6.8 / 39.8 | 28.7 / 65.3 |
+| GRPO 3b_full_evqa_floor_b04 (append) | 53.5 / 83.2 | 29.7 / 65.4 | 9.4 / 50.5 | 13.7 / 75.0 | 31.5 / 73.7 |
+| GRPO 3b_full_evqa_floor_b04_seed1 (replace) | 54.2 / 80.2 | 29.3 / 63.0 | 6.4 / 36.5 | 16.3 / 60.2 | 28.5 / 77.3 |
+| GRPO 3b_full_evqa_floor_b04_seed1 (append) | 55.0 / 84.2 | 29.1 / 63.4 | 9.0 / 50.5 | 21.3 / 79.5 | 31.9 / 78.6 |
 | GRPO 3b_full_evqa_noans_b04 (replace) | 44.5 / 68.9 | 31.9 / 65.6 | 6.1 / 42.5 | 15.6 / 59.1 | 31.3 / 77.0 |
 | GRPO 3b_full_evqa_noans_b04 (append) | 47.8 / 79.2 | 31.1 / 65.5 | 9.4 / 52.0 | 20.9 / 80.7 | 29.7 / 76.8 |
 | GRPO 3b_full_evqa_noans_b04_seed1 (replace) | 40.1 / 63.0 | 30.6 / 61.9 | 1.7 / 19.5 | 14.7 / 54.5 | 34.0 / 76.7 |
@@ -201,6 +207,10 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 3b_full_evqa_append_b04_seed1 (append) | 68.1 / 92.6 | 48.3 / 83.3 | 11.5 / 54.5 | 30.9 / 98.9 | 56.1 / 84.5 |
 | GRPO 3b_full_evqa_append_seed1 (replace) | 57.3 / 86.4 | 38.8 / 75.8 | 2.4 / 25.0 | 45.2 / 85.2 | 34.0 / 76.6 |
 | GRPO 3b_full_evqa_append_seed1 (append) | 67.1 / 92.9 | 48.1 / 84.3 | 10.4 / 54.0 | 63.3 / 100.0 | 48.9 / 88.1 |
+| GRPO 3b_full_evqa_floor_b04 (replace) | 61.9 / 89.5 | 49.5 / 85.3 | 6.4 / 38.5 | 16.4 / 70.5 | 42.0 / 73.2 |
+| GRPO 3b_full_evqa_floor_b04 (append) | 66.6 / 92.7 | 48.9 / 84.6 | 10.7 / 56.5 | 25.4 / 97.7 | 49.0 / 89.1 |
+| GRPO 3b_full_evqa_floor_b04_seed1 (replace) | 64.5 / 91.5 | 48.8 / 85.3 | 9.6 / 46.0 | 17.8 / 81.8 | 47.1 / 87.3 |
+| GRPO 3b_full_evqa_floor_b04_seed1 (append) | 67.2 / 92.9 | 48.4 / 84.1 | 11.9 / 55.5 | 20.4 / 95.5 | 49.4 / 88.3 |
 | GRPO 3b_full_evqa_noans_b04 (replace) | 59.1 / 89.5 | 49.4 / 84.9 | 10.8 / 51.5 | 17.9 / 77.3 | 48.9 / 87.6 |
 | GRPO 3b_full_evqa_noans_b04 (append) | 66.4 / 94.0 | 49.5 / 85.2 | 12.3 / 55.0 | 24.8 / 95.5 | 50.7 / 88.5 |
 | GRPO 3b_full_evqa_noans_b04_seed1 (replace) | 55.6 / 84.0 | 46.9 / 83.2 | 4.0 / 24.0 | 23.3 / 84.1 | 47.9 / 85.3 |

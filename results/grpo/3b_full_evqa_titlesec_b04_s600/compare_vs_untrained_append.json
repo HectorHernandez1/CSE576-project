@@ -1,0 +1,295 @@
+{
+  "base": [
+    "Qwen2.5-VL-3B-Instruct"
+  ],
+  "treat": [
+    "3b_full_evqa_titlesec_b04_s600",
+    "3b_full_evqa_titlesec_b04_s600_seed1"
+  ],
+  "retriever": "dense-Qwen3-Embedding-8B",
+  "mode": "append",
+  "subsets": {
+    "knowledge": {
+      "runs": {
+        "Qwen2.5-VL-3B-Instruct": {
+          "ndcg10": 0.6849176497652814,
+          "recall100": 0.9281381381381382
+        },
+        "3b_full_evqa_titlesec_b04_s600": {
+          "ndcg10": 0.6810136094511032,
+          "recall100": 0.9321021021021022
+        },
+        "3b_full_evqa_titlesec_b04_s600_seed1": {
+          "ndcg10": 0.6745573236911718,
+          "recall100": 0.9295195195195195
+        }
+      },
+      "pairs": {
+        "3b_full_evqa_titlesec_b04_s600 - Qwen2.5-VL-3B-Instruct": {
+          "n": 555,
+          "mean": -0.0039040403141781792,
+          "lo": -0.019402696918369787,
+          "hi": 0.01156922263490881,
+          "wins": 108,
+          "losses": 108,
+          "ties": 339
+        },
+        "3b_full_evqa_titlesec_b04_s600_seed1 - Qwen2.5-VL-3B-Instruct": {
+          "n": 555,
+          "mean": -0.010360326074109598,
+          "lo": -0.025680128906136326,
+          "hi": 0.004434553792705706,
+          "wins": 99,
+          "losses": 103,
+          "ties": 353
+        }
+      },
+      "seed_noise": {
+        "3b_full_evqa_titlesec_b04_s600_seed1 - 3b_full_evqa_titlesec_b04_s600": {
+          "n": 555,
+          "mean": -0.00645628575993142,
+          "lo": -0.02044438740042688,
+          "hi": 0.0072826656203214095,
+          "wins": 92,
+          "losses": 111,
+          "ties": 352
+        }
+      },
+      "by_category": {
+        "Agriculture": {
+          "n": 45,
+          "base": 0.6386096762125572,
+          "treat": 0.6249211205111058
+        },
+        "Art": {
+          "n": 39,
+          "base": 0.9052096590666766,
+          "treat": 0.8698294451158225
+        },
+        "Art_Theory": {
+          "n": 42,
+          "base": 0.7407650807192022,
+          "treat": 0.7545088309113516
+        },
+        "Basic_Medical_Science": {
+          "n": 42,
+          "base": 0.7258588379742766,
+          "treat": 0.6999814983898119
+        },
+        "Biology": {
+          "n": 36,
+          "base": 0.7833809503263522,
+          "treat": 0.7642715530778972
+        },
+        "Chemistry": {
+          "n": 35,
+          "base": 0.8391170448172801,
+          "treat": 0.8148671969664022
+        },
+        "Clinical_Medicine": {
+          "n": 56,
+          "base": 0.49075715833321704,
+          "treat": 0.490838500596278
+        },
+        "Design": {
+          "n": 40,
+          "base": 0.6186197792019963,
+          "treat": 0.6239496578708777
+        },
+        "Diagnostics_and_Laboratory_Medicine": {
+          "n": 45,
+          "base": 0.34422632372519046,
+          "treat": 0.3561185779039278
+        },
+        "Geography": {
+          "n": 21,
+          "base": 0.6759153820213528,
+          "treat": 0.7428979401647472
+        },
+        "History": {
+          "n": 36,
+          "base": 0.7393369026601843,
+          "treat": 0.7083528499824032
+        },
+        "Literature": {
+          "n": 4,
+          "base": 0.7506395874394794,
+          "treat": 0.7658502111365583
+        },
+        "Music": {
+          "n": 36,
+          "base": 0.6844109741764338,
+          "treat": 0.6597085292107661
+        },
+        "Pharmacy": {
+          "n": 24,
+          "base": 0.8627946104171734,
+          "treat": 0.8569680120448082
+        },
+        "Psychology": {
+          "n": 29,
+          "base": 0.695586250359277,
+          "treat": 0.7157593132986827
+        },
+        "Sociology": {
+          "n": 25,
+          "base": 0.7948605867982717,
+          "treat": 0.771776622463464
+        }
+      },
+      "rewrites": {
+        "Qwen2.5-VL-3B-Instruct": {
+          "n": 555,
+          "median_tokens": 185,
+          "capped": 0.010810810810810811,
+          "one_sentence": 0.07027027027027027,
+          "kept_steps": 0.5477477477477477
+        },
+        "3b_full_evqa_titlesec_b04_s600": {
+          "n": 555,
+          "median_tokens": 107,
+          "capped": 0.021621621621621623,
+          "one_sentence": 0.3081081081081081,
+          "kept_steps": 0.5225225225225225
+        },
+        "3b_full_evqa_titlesec_b04_s600_seed1": {
+          "n": 555,
+          "median_tokens": 53,
+          "capped": 0.018018018018018018,
+          "one_sentence": 0.34594594594594597,
+          "kept_steps": 0.09549549549549549
+        }
+      },
+      "by_length": {
+        "3b_full_evqa_titlesec_b04_s600 - Qwen2.5-VL-3B-Instruct": {
+          "0-25": {
+            "n": 146,
+            "mean": -0.03654184452189526
+          },
+          "25-60": {
+            "n": 70,
+            "mean": 0.03926219008394342
+          },
+          "60-150": {
+            "n": 128,
+            "mean": -0.014588944637651934
+          },
+          "150-1000000000": {
+            "n": 211,
+            "mean": 0.010840751343939456
+          }
+        },
+        "3b_full_evqa_titlesec_b04_s600_seed1 - Qwen2.5-VL-3B-Instruct": {
+          "0-25": {
+            "n": 161,
+            "mean": -0.0008881689457775513
+          },
+          "25-60": {
+            "n": 143,
+            "mean": 0.007159001605124183
+          },
+          "60-150": {
+            "n": 162,
+            "mean": -0.03157103697913265
+          },
+          "150-1000000000": {
+            "n": 89,
+            "mean": -0.01703612370532484
+          }
+        }
+      }
+    },
+    "design": {
+      "runs": {
+        "Qwen2.5-VL-3B-Instruct": {
+          "ndcg10": 0.13294095637240003,
+          "recall100": 0.9318181818181818
+        },
+        "3b_full_evqa_titlesec_b04_s600": {
+          "ndcg10": 0.3054098729146262,
+          "recall100": 0.9659090909090909
+        },
+        "3b_full_evqa_titlesec_b04_s600_seed1": {
+          "ndcg10": 0.3601555556415402,
+          "recall100": 0.9772727272727273
+        }
+      },
+      "pairs": {
+        "3b_full_evqa_titlesec_b04_s600 - Qwen2.5-VL-3B-Instruct": {
+          "n": 88,
+          "mean": 0.17246891654222612,
+          "lo": 0.11815442018903452,
+          "hi": 0.23301669441860887,
+          "wins": 36,
+          "losses": 4,
+          "ties": 48
+        },
+        "3b_full_evqa_titlesec_b04_s600_seed1 - Qwen2.5-VL-3B-Instruct": {
+          "n": 88,
+          "mean": 0.2272145992691402,
+          "lo": 0.16347846576346914,
+          "hi": 0.2958257156428123,
+          "wins": 40,
+          "losses": 2,
+          "ties": 46
+        }
+      },
+      "seed_noise": {
+        "3b_full_evqa_titlesec_b04_s600_seed1 - 3b_full_evqa_titlesec_b04_s600": {
+          "n": 88,
+          "mean": 0.054745682726914095,
+          "lo": -0.008881953831983196,
+          "hi": 0.11594826153938427,
+          "wins": 28,
+          "losses": 17,
+          "ties": 43
+        }
+      },
+      "rewrites": {
+        "Qwen2.5-VL-3B-Instruct": {
+          "n": 88,
+          "median_tokens": 567.0,
+          "capped": 0.011363636363636364,
+          "one_sentence": 0.0,
+          "kept_steps": 1.0
+        },
+        "3b_full_evqa_titlesec_b04_s600": {
+          "n": 88,
+          "median_tokens": 365.0,
+          "capped": 0.045454545454545456,
+          "one_sentence": 0.0,
+          "kept_steps": 1.0
+        },
+        "3b_full_evqa_titlesec_b04_s600_seed1": {
+          "n": 88,
+          "median_tokens": 512.5,
+          "capped": 0.0,
+          "one_sentence": 0.056818181818181816,
+          "kept_steps": 0.75
+        }
+      },
+      "by_length": {
+        "3b_full_evqa_titlesec_b04_s600 - Qwen2.5-VL-3B-Instruct": {
+          "150-1000000000": {
+            "n": 88,
+            "mean": 0.17246891654222612
+          }
+        },
+        "3b_full_evqa_titlesec_b04_s600_seed1 - Qwen2.5-VL-3B-Instruct": {
+          "25-60": {
+            "n": 11,
+            "mean": 0.2427448057599835
+          },
+          "60-150": {
+            "n": 10,
+            "mean": 0.09055596987675978
+          },
+          "150-1000000000": {
+            "n": 67,
+            "mean": 0.24506167423219286
+          }
+        }
+      }
+    }
+  }
+}
