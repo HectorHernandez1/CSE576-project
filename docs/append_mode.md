@@ -1,10 +1,13 @@
-# Append mode: archived numbers (not part of the experiment)
+# Append mode: the Oct 17 to Nov 7, 2026 archive
 
 Until Oct 17, 2026 every rewrite was scored two ways: *replace* (the rewrite is the search query, the MRMR
 paper's setting) and *append* (original question text + query-image captions, then the rewrite, as one query).
-The project now reports and compares replace only; append is kept as a one-line code path in
-`mmrqr/rewrite/rewrites.py` and listed as a deferred variant in the README's "Next". This file keeps the append
-numbers that were measured, for data review. They are not baselines and do not enter any comparison.
+From Oct 17 the project reported replace only and this file kept the append numbers for data review. **Since Nov 7,
+2026 append is scored again for every trained policy** (`scripts/grpo/03_eval_policy.sh`, 8B and BM25) and the
+`(append)` rows are in [results.md](results.md), because the E-VQA runs 20 and 21 showed that replace mode
+exaggerates the damage of answer-style rewrites and that no trained run beats the untrained 3B in append mode
+(68.5 knowledge under the 8B; [evqa_analysis.md](evqa_analysis.md) section 9). The headline stays replace. The
+tables below are the pre-Nov 7 measurements, unchanged.
 
 nDCG@10 / Recall@100 (x100), same index and prompt as the replace tables in [results.md](results.md). The
 replace rows these sit next to are in that file; the dated reports under `reports/` show both side by side.

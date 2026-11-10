@@ -22,6 +22,19 @@ def load_config(path: str | Path | None = None) -> dict[str, Any]:
     return cfg
 
 
+def rewrite_template(index_cfg: dict, variant: str | None = None) -> str:
+    """The rewrite prompt: `rewrite.prompt_template` of configs/index.yaml, or the named alternative under
+    `rewrite.prompt_variants` when `variant` is set. Training (a run's `prompt.variant`), the policy's evaluation and
+    the prompted baselines all take the prompt from here, so a variant trains and is scored with the same text."""
+    rw = index_cfg["rewrite"]
+    if not variant:
+        return rw["prompt_template"]
+    variants = rw.get("prompt_variants") or {}
+    if variant not in variants:
+        raise KeyError(f"unknown rewrite prompt variant {variant!r}; rewrite.prompt_variants has {sorted(variants)}")
+    return variants[variant]
+
+
 def model_slug(model_name: str) -> str:
     """'Qwen/Qwen2-VL-2B-Instruct' -> 'Qwen2-VL-2B-Instruct' (safe directory name)."""
     return model_name.split("/")[-1].replace(" ", "_")

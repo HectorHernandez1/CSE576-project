@@ -28,6 +28,7 @@ from mmrqr.common.mrmr_data import load_subset
 from mmrqr.common.text_assembly import query_text
 from mmrqr.index.captioning import CaptionCache
 from mmrqr.index.retrieval import BM25Retriever, DenseRetriever
+from mmrqr.common.answer_tags import PARTS
 from mmrqr.rewrite.rewrites import MODES, apply_rewrite, load_rewrites
 
 log = logging.getLogger("eval")
@@ -54,6 +55,9 @@ def main() -> None:
     p.add_argument("--rewrites", default=None, help="directory with <subset>.jsonl rewritten queries (stage-1 output)")
     p.add_argument("--rewrite-mode", nargs="+", choices=MODES, default=["replace"],
                    help="how a rewrite is used as the query: replace it or append it to the original")
+    p.add_argument("--rewrite-part", choices=PARTS, default="whole",
+                   help="answer: only the <answer> … </answer> text of each rewrite is the query (the think_answer prompt; "
+                        "a rewrite without the tags falls back to the original query)")
     args = p.parse_args()
     cfg, subsets, data_dir, artifacts_dir = resolve(args)
     embedder_name = args.embedder or cfg["embedding"]["model"]
@@ -90,7 +94,7 @@ def main() -> None:
         missing = sum(1 for q in queries for img in q["images"] if img["sha1"] not in cache)
         if missing:
             log.warning("%s: %d query images have no caption", subset, missing)
-        rewrites = load_rewrites(rewrites_dir / f"{subset}.jsonl") if rewrites_dir else {}
+        rewrites = load_rewrites(rewrites_dir / f"{subset}.jsonl", args.rewrite_part) if rewrites_dir else {}
         if rewrites_dir:
             absent = [q for q in qids if not rewrites.get(q, "").strip()]
             if absent:
@@ -113,6 +117,7 @@ def main() -> None:
             write_run(run, out / "run.trec", tag)
             save_json({"subset": subset, "retriever": tag, "k": k, "rewrite_mode": mode,
                        "rewrites": str(rewrites_dir) if rewrites_dir else None,
+                       "rewrite_part": args.rewrite_part if rewrites_dir else None,
                        "by_category": by_cat, "per_query": per_query}, out / "metrics.json")
             print_table(f"{subset} / {tag}" if mode is None else f"{subset} / {mode} / {tag}", by_cat, metrics)
             summary.setdefault(tag, {})[subset] = by_cat["all"]

@@ -1,0 +1,348 @@
+{
+  "knowledge": {
+    "rewriters": {
+      "untrained Qwen2.5-VL-3B-Instruct": {
+        "n": 160,
+        "reward_gain": -0.02429893212392926,
+        "ndcg10": 0.6914201056240021,
+        "ndcg10_gain": 0.023293367018661262,
+        "spearman_per_query": 0.25090530880112505,
+        "sign_agreement": 0.6046511627906976
+      },
+      "untrained Qwen2.5-VL-3B-Instruct.no_answer": {
+        "n": 1,
+        "reward_gain": 0.09950911998748779,
+        "ndcg10": 1.0,
+        "ndcg10_gain": 0.0,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_first": {
+        "n": 142,
+        "reward_gain": -0.02697671099867619,
+        "ndcg10": 0.6847080518829992,
+        "ndcg10_gain": 0.009720978099295285,
+        "spearman_per_query": 0.24143581920027835,
+        "sign_agreement": 0.5972222222222222
+      },
+      "3b_full_5090": {
+        "n": 550,
+        "reward_gain": 0.005020473382689736,
+        "ndcg10": 0.6806249654730359,
+        "ndcg10_gain": 0.045755978648140426,
+        "spearman_per_query": 0.33482007603931974,
+        "sign_agreement": 0.684981684981685
+      },
+      "3b_full_evqa_5090": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_full_evqa_append": {
+        "n": 1,
+        "reward_gain": 0.03221023082733154,
+        "ndcg10": 1.0,
+        "ndcg10_gain": 0.0,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_full_evqa_append_b04": {
+        "n": 5,
+        "reward_gain": 0.03823994398117066,
+        "ndcg10": 0.8258238022075741,
+        "ndcg10_gain": -0.08032045258787461,
+        "spearman_per_query": 0.6,
+        "sign_agreement": 0.5
+      },
+      "3b_full_evqa_append_b04_seed1": {
+        "n": 6,
+        "reward_gain": -0.00844771166642507,
+        "ndcg10": 0.7910235724765203,
+        "ndcg10_gain": -0.005822078405975317,
+        "spearman_per_query": -0.48571428571428577,
+        "sign_agreement": 0.3333333333333333
+      },
+      "3b_full_evqa_append_seed1": {
+        "n": 1,
+        "reward_gain": -0.15374958515167236,
+        "ndcg10": 1.0,
+        "ndcg10_gain": 0.0,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_full_evqa_noans_b04": {
+        "n": 1,
+        "reward_gain": -0.2786295711994171,
+        "ndcg10": 0.5931729515195112,
+        "ndcg10_gain": -0.3128524840151711,
+        "spearman_per_query": NaN,
+        "sign_agreement": 1.0
+      },
+      "3b_full_evqa_noans_b04_seed1": {
+        "n": 1,
+        "reward_gain": -0.2786295711994171,
+        "ndcg10": 0.5931729515195112,
+        "ndcg10_gain": -0.3128524840151711,
+        "spearman_per_query": NaN,
+        "sign_agreement": 1.0
+      },
+      "3b_full_evqa_seed1_5090": {
+        "n": 3,
+        "reward_gain": 0.014772683382034302,
+        "ndcg10": 0.7080343205635545,
+        "ndcg10_gain": -0.26520594248584123,
+        "spearman_per_query": -0.5,
+        "sign_agreement": 0.5
+      },
+      "3b_full_len_lr5e-6": {
+        "n": 3,
+        "reward_gain": -0.2603963315486908,
+        "ndcg10": 1.0,
+        "ndcg10_gain": 0.12302341547618083,
+        "spearman_per_query": -0.5,
+        "sign_agreement": 0.0
+      },
+      "3b_full_r8b": {
+        "n": 555,
+        "reward_gain": -0.0104301242275281,
+        "ndcg10": 0.6543014632049449,
+        "ndcg10_gain": 0.018609801029694437,
+        "spearman_per_query": 0.3446326751653609,
+        "sign_agreement": 0.6996587030716723
+      },
+      "3b_full_retr_5090": {
+        "n": 30,
+        "reward_gain": -0.02838999927043915,
+        "ndcg10": 0.7852735193187074,
+        "ndcg10_gain": 0.03805698324855637,
+        "spearman_per_query": 0.6565072302558399,
+        "sign_agreement": 0.8181818181818182
+      },
+      "3b_full_seed1_5090": {
+        "n": 375,
+        "reward_gain": -0.003913714071114858,
+        "ndcg10": 0.6612680496931966,
+        "ndcg10_gain": 0.0258129654946835,
+        "spearman_per_query": 0.34823870747525315,
+        "sign_agreement": 0.7046632124352331
+      },
+      "3b_len": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_len600": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_len_seed1": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_len_sol": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_lr2e-5": {
+        "n": 1,
+        "reward_gain": 0.03138202428817749,
+        "ndcg10": 1.0,
+        "ndcg10_gain": 0.5693234419266069,
+        "spearman_per_query": NaN,
+        "sign_agreement": 1.0
+      }
+    },
+    "spearman_across_rewriters": 0.774025974025974
+  },
+  "design": {
+    "rewriters": {
+      "untrained Qwen2.5-VL-3B-Instruct": {
+        "n": 53,
+        "reward_gain": -0.04169982278122092,
+        "ndcg10": 0.11647441464345518,
+        "ndcg10_gain": -0.6079677456772471,
+        "spearman_per_query": 0.5803902596355426,
+        "sign_agreement": 0.7446808510638298
+      },
+      "untrained Qwen2.5-VL-3B-Instruct.no_answer": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_first": {
+        "n": 53,
+        "reward_gain": -0.03066544937637617,
+        "ndcg10": 0.17221134091551762,
+        "ndcg10_gain": -0.5532718984890345,
+        "spearman_per_query": 0.5674891146589258,
+        "sign_agreement": 0.6590909090909091
+      },
+      "3b_full_5090": {
+        "n": 88,
+        "reward_gain": -0.019496182826432316,
+        "ndcg10": 0.35741187110261163,
+        "ndcg10_gain": -0.3592630194952435,
+        "spearman_per_query": 0.4599168750660421,
+        "sign_agreement": 0.7096774193548387
+      },
+      "3b_full_evqa_5090": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_full_evqa_append": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_full_evqa_append_b04": {
+        "n": 85,
+        "reward_gain": -0.020733800705741434,
+        "ndcg10": 0.13579254515871475,
+        "ndcg10_gain": -0.5708826356955353,
+        "spearman_per_query": 0.5862614813367207,
+        "sign_agreement": 0.6285714285714286
+      },
+      "3b_full_evqa_append_b04_seed1": {
+        "n": 88,
+        "reward_gain": -0.018865748223933308,
+        "ndcg10": 0.3436834886812272,
+        "ndcg10_gain": -0.37299140191662783,
+        "spearman_per_query": 0.5026769046528831,
+        "sign_agreement": 0.7142857142857143
+      },
+      "3b_full_evqa_append_seed1": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_full_evqa_noans_b04": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_full_evqa_noans_b04_seed1": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_full_evqa_seed1_5090": {
+        "n": 23,
+        "reward_gain": 0.028614186722299328,
+        "ndcg10": 0.2883412002310664,
+        "ndcg10_gain": -0.35839075230915796,
+        "spearman_per_query": 0.5573122529644269,
+        "sign_agreement": 0.3125
+      },
+      "3b_full_len_lr5e-6": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_full_r8b": {
+        "n": 88,
+        "reward_gain": -0.06922598369419575,
+        "ndcg10": 0.2041507991008152,
+        "ndcg10_gain": -0.5125240914970398,
+        "spearman_per_query": 0.5361910464583848,
+        "sign_agreement": 0.7808219178082192
+      },
+      "3b_full_retr_5090": {
+        "n": 56,
+        "reward_gain": -0.07786359371883529,
+        "ndcg10": 0.06419821820015989,
+        "ndcg10_gain": -0.5587048431869239,
+        "spearman_per_query": 0.5607655502392345,
+        "sign_agreement": 0.8043478260869565
+      },
+      "3b_full_seed1_5090": {
+        "n": 88,
+        "reward_gain": -0.013653830371119759,
+        "ndcg10": 0.3142843023834534,
+        "ndcg10_gain": -0.4023905882144016,
+        "spearman_per_query": 0.5240040858018387,
+        "sign_agreement": 0.625
+      },
+      "3b_len": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_len600": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_len_seed1": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_len_sol": {
+        "n": 0,
+        "reward_gain": NaN,
+        "ndcg10": NaN,
+        "ndcg10_gain": NaN,
+        "spearman_per_query": NaN,
+        "sign_agreement": NaN
+      },
+      "3b_lr2e-5": {
+        "n": 31,
+        "reward_gain": -0.032960790780282787,
+        "ndcg10": 0.1250668125300187,
+        "ndcg10_gain": -0.4390089488098673,
+        "spearman_per_query": 0.597983870967742,
+        "sign_agreement": 0.84
+      }
+    },
+    "spearman_across_rewriters": 0.9727272727272727
+  }
+}

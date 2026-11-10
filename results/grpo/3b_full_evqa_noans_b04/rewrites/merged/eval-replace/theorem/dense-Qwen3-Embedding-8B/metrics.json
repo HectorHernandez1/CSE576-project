@@ -1,0 +1,2129 @@
+{
+  "subset": "theorem",
+  "retriever": "dense-Qwen3-Embedding-8B",
+  "k": 100,
+  "rewrite_mode": "replace",
+  "rewrites": "/home/hector-hernandez/repo/CSE576-project/results/grpo/3b_full_evqa_noans_b04/rewrites/merged",
+  "by_category": {
+    "all": {
+      "ndcg_cut_10": 0.49394121632894333,
+      "recall_100": 0.8486545138888889,
+      "n_queries": 512
+    },
+    "Physics": {
+      "ndcg_cut_10": 0.5573721147885953,
+      "recall_100": 0.9495238095238095,
+      "n_queries": 70
+    },
+    "Energy_and_Power": {
+      "ndcg_cut_10": 0.4874185363748592,
+      "recall_100": 0.8480392156862745,
+      "n_queries": 34
+    },
+    "Finance": {
+      "ndcg_cut_10": 0.554403420329626,
+      "recall_100": 0.9141339869281045,
+      "n_queries": 68
+    },
+    "Math": {
+      "ndcg_cut_10": 0.47114570430023794,
+      "recall_100": 0.7483333333333333,
+      "n_queries": 60
+    },
+    "Accounting": {
+      "ndcg_cut_10": 0.6265052867055602,
+      "recall_100": 0.8725,
+      "n_queries": 60
+    },
+    "Marketing": {
+      "ndcg_cut_10": 0.4856405740909533,
+      "recall_100": 0.9393939393939394,
+      "n_queries": 11
+    },
+    "Mechanical_Engineering": {
+      "ndcg_cut_10": 0.3783974363029411,
+      "recall_100": 0.7854938271604938,
+      "n_queries": 54
+    },
+    "Electronics": {
+      "ndcg_cut_10": 0.39182643022944696,
+      "recall_100": 0.9060846560846562,
+      "n_queries": 63
+    },
+    "Materials": {
+      "ndcg_cut_10": 0.3226570033258462,
+      "recall_100": 0.6984126984126984,
+      "n_queries": 21
+    },
+    "Computer_Science": {
+      "ndcg_cut_10": 0.43360577747537515,
+      "recall_100": 0.788888888888889,
+      "n_queries": 30
+    },
+    "Economics": {
+      "ndcg_cut_10": 0.6625124039711001,
+      "recall_100": 0.8589743589743589,
+      "n_queries": 13
+    },
+    "Architecture_and_Engineering": {
+      "ndcg_cut_10": 0.5686805577602897,
+      "recall_100": 0.7712121212121211,
+      "n_queries": 22
+    },
+    "Manage": {
+      "ndcg_cut_10": 0.3971592582400792,
+      "recall_100": 0.5833333333333334,
+      "n_queries": 6
+    }
+  },
+  "per_query": {
+    "test_Physics_381": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.2640681225725909
+    },
+    "test_Energy_and_Power_231": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9469024295259745
+    },
+    "test_Finance_115": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5249810332008933
+    },
+    "test_Physics_177": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Math_16": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Accounting_315": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6774944350794181
+    },
+    "validation_Marketing_1": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Accounting_19": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9182162519778518
+    },
+    "test_Mechanical_Engineering_123": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Accounting_346": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Electronics_135": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_238": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8529278650606567
+    },
+    "test_Math_502": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Energy_and_Power_54": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6508205185601091
+    },
+    "test_Electronics_245": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Math_31": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Math_12": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Math_257": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3889580943680543
+    },
+    "validation_Mechanical_Engineering_25": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.3065735963827292
+    },
+    "test_Materials_6": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Computer_Science_12": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.19342640361727081
+    },
+    "test_Materials_253": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.19342640361727081
+    },
+    "test_Math_34": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6509209298071326
+    },
+    "test_Math_215": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Physics_28": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6552438651310554
+    },
+    "test_Math_469": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "dev_Accounting_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8318724637288826
+    },
+    "validation_Energy_and_Power_29": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Electronics_147": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Electronics_97": {
+      "recall_100": 0.3333333333333333,
+      "ndcg_cut_10": 0.2960819109658652
+    },
+    "validation_Energy_and_Power_20": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5307212739772434
+    },
+    "test_Accounting_370": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.2640681225725909
+    },
+    "test_Accounting_365": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8918195074012366
+    },
+    "test_Materials_383": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3228087653971817
+    },
+    "validation_Electronics_20": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "validation_Energy_and_Power_25": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.4808659172767282
+    },
+    "test_Computer_Science_50": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Accounting_13": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "validation_Mechanical_Engineering_23": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6713860725233041
+    },
+    "test_Computer_Science_9": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5912352048230277
+    },
+    "test_Finance_87": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3010299956639812
+    },
+    "test_Economics_112": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6380228380792293
+    },
+    "test_Computer_Science_175": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Finance_29": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "test_Marketing_76": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.7039180890341347
+    },
+    "test_Electronics_123": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3562071871080222
+    },
+    "validation_Architecture_and_Engineering_23": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.6257049680303419
+    },
+    "validation_Finance_18": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "validation_Math_17": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Mechanical_Engineering_240": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6713860725233041
+    },
+    "test_Accounting_307": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6240505200038379
+    },
+    "validation_Electronics_22": {
+      "recall_100": 0.3333333333333333,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Economics_190": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8854598815714874
+    },
+    "test_Physics_393": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3562071871080222
+    },
+    "test_Physics_292": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Physics_136": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Accounting_207": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5855700749881525
+    },
+    "validation_Energy_and_Power_3": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7653606369886217
+    },
+    "test_Computer_Science_103": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Architecture_and_Engineering_312": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Accounting_364": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Computer_Science_7": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_210": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5274486902992358
+    },
+    "test_Accounting_30": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Computer_Science_22": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.448643819352159
+    },
+    "test_Physics_174": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Computer_Science_29": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6240505200038379
+    },
+    "test_Math_287": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Mechanical_Engineering_230": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Electronics_158": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Marketing_3": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Physics_243": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "test_Accounting_121": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6684881776649958
+    },
+    "test_Electronics_141": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3333333333333333
+    },
+    "test_Electronics_49": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6508205185601091
+    },
+    "test_Math_345": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Physics_22": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.430624116386567
+    },
+    "test_Electronics_91": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.2716774977597197
+    },
+    "test_Mechanical_Engineering_307": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.14126697285982898
+    },
+    "test_Energy_and_Power_312": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.36926780146674987
+    },
+    "dev_Physics_3": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "test_Mechanical_Engineering_72": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.617319681505689
+    },
+    "validation_Mechanical_Engineering_22": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7039180890341347
+    },
+    "test_Finance_288": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6182885020492784
+    },
+    "test_Finance_199": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Materials_230": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Marketing_177": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Accounting_25": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8772153153380493
+    },
+    "test_Math_53": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "validation_Electronics_19": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Electronics_200": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_150": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Math_446": {
+      "recall_100": 0.75,
+      "ndcg_cut_10": 0.6366824387328317
+    },
+    "validation_Mechanical_Engineering_9": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.2890648263178879
+    },
+    "test_Finance_201": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7653606369886217
+    },
+    "validation_Accounting_23": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "dev_Math_3": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.38364913903790027
+    },
+    "test_Finance_300": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "test_Physics_265": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.13565197343244778
+    },
+    "validation_Electronics_23": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Math_411": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Mechanical_Engineering_320": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Math_248": {
+      "recall_100": 0.75,
+      "ndcg_cut_10": 0.5078961547485289
+    },
+    "test_Physics_397": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.23719771276929622
+    },
+    "test_Mechanical_Engineering_278": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Physics_165": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "validation_Finance_9": {
+      "recall_100": 0.7777777777777778,
+      "ndcg_cut_10": 0.26582000527739175
+    },
+    "test_Mechanical_Engineering_38": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Mechanical_Engineering_21": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.45560514958746035
+    },
+    "test_Accounting_345": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Electronics_94": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.715696758318853
+    },
+    "test_Finance_298": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Marketing_112": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Math_115": {
+      "recall_100": 0.8,
+      "ndcg_cut_10": 0.14606834984270645
+    },
+    "validation_Mechanical_Engineering_6": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Electronics_14": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Computer_Science_69": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Physics_2": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "validation_Physics_12": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Math_129": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7977228895450266
+    },
+    "test_Physics_252": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9279611693743142
+    },
+    "test_Finance_208": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6853652360705913
+    },
+    "validation_Physics_19": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Energy_and_Power_19": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Math_109": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Architecture_and_Engineering_22": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Mechanical_Engineering_62": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Physics_13": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Physics_187": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Physics_1": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Electronics_247": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Finance_349": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7315449642824575
+    },
+    "test_Electronics_178": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Energy_and_Power_230": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Energy_and_Power_202": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Math_22": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.43734888382569426
+    },
+    "test_Electronics_238": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "test_Physics_93": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3065735963827292
+    },
+    "test_Physics_275": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7328286204777911
+    },
+    "validation_Computer_Science_28": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Math_458": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Physics_24": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Finance_346": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.7653606369886217
+    },
+    "validation_Computer_Science_12": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Computer_Science_77": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_12": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9066276098484507
+    },
+    "test_Economics_182": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.18154179253735267
+    },
+    "test_Computer_Science_173": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Mechanical_Engineering_409": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Finance_1": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5531464700081437
+    },
+    "test_Accounting_264": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.779777442118739
+    },
+    "test_Mechanical_Engineering_186": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Computer_Science_95": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.18457569677956817
+    },
+    "test_Electronics_84": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "validation_Electronics_8": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6713860725233041
+    },
+    "test_Electronics_213": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.16716045496620227
+    },
+    "test_Finance_123": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7653606369886217
+    },
+    "test_Electronics_220": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.369453583111095
+    },
+    "test_Accounting_308": {
+      "recall_100": 0.8333333333333334,
+      "ndcg_cut_10": 0.6025971538276526
+    },
+    "test_Electronics_52": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7365896932159578
+    },
+    "test_Math_256": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Physics_23": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Energy_and_Power_24": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "test_Physics_395": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6509209298071326
+    },
+    "test_Materials_417": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.18457569677956817
+    },
+    "test_Computer_Science_8": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Architecture_and_Engineering_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Electronics_101": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8065735963827293
+    },
+    "test_Finance_294": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Accounting_251": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Physics_118": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Physics_14": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8665427526082052
+    },
+    "test_Mechanical_Engineering_322": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_266": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Manage_13": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Accounting_162": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Math_280": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6508205185601091
+    },
+    "dev_Physics_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Physics_375": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.5307212739772434
+    },
+    "validation_Economics_9": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Architecture_and_Engineering_493": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Mechanical_Engineering_16": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "validation_Math_21": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "dev_Mechanical_Engineering_2": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Electronics_68": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8318724637288826
+    },
+    "test_Finance_333": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "validation_Physics_27": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3333333333333333
+    },
+    "test_Finance_163": {
+      "recall_100": 0.75,
+      "ndcg_cut_10": 0.5855700749881525
+    },
+    "validation_Economics_16": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Finance_52": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8503449055347546
+    },
+    "validation_Accounting_3": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7868709706203587
+    },
+    "test_Accounting_15": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6934264036172708
+    },
+    "test_Mechanical_Engineering_347": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Physics_74": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Economics_108": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9066276098484507
+    },
+    "validation_Math_16": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Architecture_and_Engineering_307": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Marketing_135": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Accounting_227": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3010299956639812
+    },
+    "test_Physics_302": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Math_366": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "validation_Energy_and_Power_23": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Physics_294": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Physics_154": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7720911544214064
+    },
+    "test_Math_290": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.5205067333228022
+    },
+    "test_Mechanical_Engineering_276": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3562071871080222
+    },
+    "validation_Materials_7": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3010299956639812
+    },
+    "test_Electronics_149": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.17723928678404774
+    },
+    "validation_Accounting_24": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Mechanical_Engineering_420": {
+      "recall_100": 0.3333333333333333,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Architecture_and_Engineering_77": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7315682114753617
+    },
+    "validation_Energy_and_Power_1": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Materials_121": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Mechanical_Engineering_8": {
+      "recall_100": 0.75,
+      "ndcg_cut_10": 0.8048099750039491
+    },
+    "test_Math_266": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7653606369886217
+    },
+    "test_Finance_97": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "dev_Mechanical_Engineering_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9469024295259745
+    },
+    "test_Electronics_243": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.46927872602275644
+    },
+    "test_Energy_and_Power_86": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Marketing_109": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Math_242": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Computer_Science_356": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Math_289": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "test_Mechanical_Engineering_192": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Mechanical_Engineering_11": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3562071871080222
+    },
+    "validation_Mechanical_Engineering_29": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Finance_228": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.23719771276929622
+    },
+    "test_Physics_338": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3562071871080222
+    },
+    "test_Accounting_228": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6797310500037655
+    },
+    "test_Electronics_62": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Physics_369": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.17723928678404774
+    },
+    "test_Electronics_6": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3010299956639812
+    },
+    "test_Math_80": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Math_41": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Manage_115": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_58": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6843515475204855
+    },
+    "validation_Energy_and_Power_26": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.7039180890341347
+    },
+    "test_Finance_11": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Finance_290": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6525874238732422
+    },
+    "validation_Architecture_and_Engineering_7": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Architecture_and_Engineering_30": {
+      "recall_100": 0.8333333333333334,
+      "ndcg_cut_10": 0.4500112274528523
+    },
+    "test_Mechanical_Engineering_174": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_38": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Physics_144": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8772153153380493
+    },
+    "test_Physics_384": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Math_2": {
+      "recall_100": 0.3333333333333333,
+      "ndcg_cut_10": 0.15642624200758548
+    },
+    "test_Mechanical_Engineering_234": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Math_436": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Accounting_1": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Computer_Science_89": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Electronics_114": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7653606369886217
+    },
+    "validation_Finance_11": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Materials_319": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_106": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.6713860725233041
+    },
+    "validation_Materials_19": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_293": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Electronics_235": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Math_393": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Computer_Science_227": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Physics_180": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.20438239758848611
+    },
+    "validation_Manage_26": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8772153153380493
+    },
+    "validation_Energy_and_Power_2": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.876848805629635
+    },
+    "test_Physics_329": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Finance_3": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Computer_Science_266": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "validation_Materials_21": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7508679794281646
+    },
+    "test_Math_360": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Computer_Science_371": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Architecture_and_Engineering_21": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Accounting_17": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5601521372325761
+    },
+    "test_Energy_and_Power_276": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Mechanical_Engineering_4": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_62": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Energy_and_Power_20": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "test_Finance_206": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Energy_and_Power_28": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.617319681505689
+    },
+    "test_Electronics_159": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Mechanical_Engineering_18": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.46927872602275644
+    },
+    "test_Math_195": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Accounting_26": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9815441540827996
+    },
+    "test_Math_294": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Accounting_319": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.7653606369886217
+    },
+    "validation_Electronics_9": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3065735963827292
+    },
+    "test_Energy_and_Power_180": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.617319681505689
+    },
+    "validation_Physics_11": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.502373740777944
+    },
+    "validation_Physics_9": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5437713091520254
+    },
+    "test_Computer_Science_43": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Mechanical_Engineering_275": {
+      "recall_100": 0.8333333333333334,
+      "ndcg_cut_10": 0.41966500663677697
+    },
+    "test_Physics_82": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.15642624200758548
+    },
+    "validation_Math_19": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "dev_Finance_3": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7461976723150332
+    },
+    "test_Accounting_131": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8385465274895063
+    },
+    "test_Accounting_288": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "test_Finance_313": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.2960819109658652
+    },
+    "test_Electronics_93": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_88": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Accounting_34": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.6366824387328317
+    },
+    "test_Economics_83": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Accounting_8": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7837042816946693
+    },
+    "validation_Electronics_10": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.4328368532653788
+    },
+    "validation_Physics_7": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Physics_253": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.21840743681816419
+    },
+    "test_Accounting_9": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8072467605676945
+    },
+    "validation_Mechanical_Engineering_14": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "validation_Computer_Science_14": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Electronics_38": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7039180890341347
+    },
+    "validation_Economics_8": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Math_423": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5363781864793108
+    },
+    "test_Architecture_and_Engineering_457": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9325210919548239
+    },
+    "test_Finance_27": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Physics_192": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Accounting_233": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7653606369886217
+    },
+    "validation_Math_25": {
+      "recall_100": 0.75,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Accounting_170": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Accounting_201": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.1480409554829326
+    },
+    "test_Computer_Science_268": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "dev_Electronics_3": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "validation_Electronics_1": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Materials_98": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.18457569677956817
+    },
+    "test_Materials_326": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "test_Accounting_98": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9705437052559006
+    },
+    "test_Finance_64": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.5307212739772434
+    },
+    "test_Architecture_and_Engineering_416": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Electronics_205": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Computer_Science_318": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Physics_211": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9058653015743079
+    },
+    "test_Math_164": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_2": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Finance_82": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "test_Finance_191": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9709286432396583
+    },
+    "test_Mechanical_Engineering_271": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.21398626473452756
+    },
+    "test_Physics_299": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6257049680303419
+    },
+    "test_Finance_247": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7012899792965542
+    },
+    "validation_Materials_16": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.1480409554829326
+    },
+    "test_Finance_144": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.18457569677956817
+    },
+    "validation_Mechanical_Engineering_10": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.19342640361727081
+    },
+    "test_Finance_7": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Physics_388": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Energy_and_Power_139": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Energy_and_Power_33": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Math_200": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6039071644781281
+    },
+    "test_Mechanical_Engineering_81": {
+      "recall_100": 0.3333333333333333,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Math_504": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9060254355346823
+    },
+    "test_Electronics_171": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6096199500078984
+    },
+    "test_Finance_77": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Physics_157": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8270433092474515
+    },
+    "validation_Accounting_19": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7590336949805451
+    },
+    "test_Finance_48": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3065735963827292
+    },
+    "test_Economics_47": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_57": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9121559825872436
+    },
+    "test_Electronics_172": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Mechanical_Engineering_372": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.31546487678572877
+    },
+    "test_Electronics_224": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6164336326286644
+    },
+    "test_Economics_56": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8529278650606567
+    },
+    "validation_Computer_Science_10": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "validation_Computer_Science_8": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Physics_146": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Math_24": {
+      "recall_100": 0.75,
+      "ndcg_cut_10": 0.36331756126716835
+    },
+    "test_Electronics_115": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Physics_218": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Mechanical_Engineering_259": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.46845052016107697
+    },
+    "test_Mechanical_Engineering_359": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "dev_Mechanical_Engineering_1": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.6105456988825855
+    },
+    "test_Mechanical_Engineering_244": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Physics_8": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Physics_185": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Marketing_33": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Accounting_328": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Accounting_325": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Accounting_9": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.21840743681816419
+    },
+    "validation_Math_13": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3010299956639812
+    },
+    "test_Energy_and_Power_185": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8854598815714874
+    },
+    "test_Marketing_44": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3065735963827292
+    },
+    "test_Electronics_58": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Accounting_219": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6960167141575119
+    },
+    "validation_Finance_4": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Materials_358": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Computer_Science_317": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "test_Mechanical_Engineering_104": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Electronics_180": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Physics_98": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.17723928678404774
+    },
+    "test_Finance_335": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3333333333333333
+    },
+    "test_Accounting_101": {
+      "recall_100": 0.6,
+      "ndcg_cut_10": 0.7227265726449519
+    },
+    "test_Electronics_214": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "validation_Math_8": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Electronics_248": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Accounting_2": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.810582531061383
+    },
+    "test_Math_18": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Physics_15": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8940043068327738
+    },
+    "validation_Finance_19": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.892210845475489
+    },
+    "test_Accounting_85": {
+      "recall_100": 0.75,
+      "ndcg_cut_10": 0.5205067333228022
+    },
+    "test_Physics_163": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "validation_Energy_and_Power_27": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Energy_and_Power_371": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "validation_Accounting_1": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8248239677678635
+    },
+    "validation_Finance_6": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Mechanical_Engineering_24": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9469024295259745
+    },
+    "test_Energy_and_Power_68": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7653606369886217
+    },
+    "test_Math_460": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Physics_291": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.19342640361727081
+    },
+    "test_Math_185": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.19342640361727081
+    },
+    "test_Mechanical_Engineering_87": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.43067655807339306
+    },
+    "test_Architecture_and_Engineering_336": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.7039180890341347
+    },
+    "validation_Accounting_28": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8070380459557518
+    },
+    "test_Physics_171": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5
+    },
+    "validation_Mechanical_Engineering_19": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.2640681225725909
+    },
+    "test_Electronics_137": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.4367467095119258
+    },
+    "validation_Architecture_and_Engineering_4": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3333333333333333
+    },
+    "test_Electronics_67": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Electronics_227": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7653606369886217
+    },
+    "test_Architecture_and_Engineering_359": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.4911492931622974
+    },
+    "test_Mechanical_Engineering_341": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Manage_173": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Materials_314": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Finance_265": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8829374068620365
+    },
+    "validation_Accounting_10": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9325210919548239
+    },
+    "test_Finance_278": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8315546295836225
+    },
+    "validation_Finance_7": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Physics_400": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Math_382": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6462302129493456
+    },
+    "test_Computer_Science_153": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Architecture_and_Engineering_214": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Energy_and_Power_349": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Physics_386": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7844801364718913
+    },
+    "test_Math_137": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Math_293": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.370291336443826
+    },
+    "test_Mechanical_Engineering_195": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Energy_and_Power_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9197207891481876
+    },
+    "test_Manage_80": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7653606369886217
+    },
+    "test_Physics_18": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "validation_Finance_12": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6366824387328317
+    },
+    "test_Energy_and_Power_101": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_165": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.46927872602275644
+    },
+    "test_Electronics_174": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.2640681225725909
+    },
+    "test_Math_428": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "test_Mechanical_Engineering_392": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_207": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Electronics_160": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6105456988825855
+    },
+    "test_Accounting_209": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.46927872602275644
+    },
+    "validation_Materials_18": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Mechanical_Engineering_345": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Physics_5": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.46927872602275644
+    },
+    "validation_Electronics_28": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.21840743681816419
+    },
+    "test_Architecture_and_Engineering_86": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Math_300": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.1480409554829326
+    },
+    "test_Energy_and_Power_28": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3562071871080222
+    },
+    "test_Physics_353": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6052602440527057
+    },
+    "validation_Materials_23": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_53": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Electronics_236": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Economics_6": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Marketing_37": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.21840743681816419
+    },
+    "test_Mechanical_Engineering_55": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9674679834891693
+    },
+    "validation_Materials_20": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6309297535714575
+    },
+    "validation_Physics_29": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.14126697285982898
+    },
+    "test_Finance_100": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Physics_4": {
+      "recall_100": 0.8,
+      "ndcg_cut_10": 0.8687949224876582
+    },
+    "validation_Energy_and_Power_10": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Architecture_and_Engineering_20": {
+      "recall_100": 0.8,
+      "ndcg_cut_10": 0.2442584792702138
+    },
+    "validation_Energy_and_Power_22": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9270192549176082
+    },
+    "test_Electronics_116": {
+      "recall_100": 0.75,
+      "ndcg_cut_10": 0.3866989675979033
+    },
+    "test_Architecture_and_Engineering_533": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "validation_Economics_14": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.9217868789962071
+    },
+    "test_Computer_Science_123": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Physics_3": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Electronics_188": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3853585682515056
+    },
+    "validation_Accounting_27": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Mechanical_Engineering_64": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Physics_351": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6052602440527057
+    },
+    "test_Math_229": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Electronics_37": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_262": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7653606369886217
+    },
+    "test_Physics_34": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7039180890341347
+    },
+    "test_Electronics_22": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "validation_Materials_29": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Accounting_33": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7039180890341347
+    },
+    "validation_Architecture_and_Engineering_3": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8772153153380493
+    },
+    "test_Electronics_74": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Accounting_7": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6368547259115425
+    },
+    "test_Finance_6": {
+      "recall_100": 0.3,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Math_27": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Accounting_100": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Mechanical_Engineering_78": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.21840743681816419
+    },
+    "validation_Materials_17": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.31546487678572877
+    },
+    "test_Energy_and_Power_375": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.46927872602275644
+    },
+    "test_Computer_Science_363": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Finance_10": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "validation_Accounting_6": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Manage_35": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.7403795971138045
+    },
+    "test_Math_9": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.19342640361727081
+    },
+    "test_Finance_138": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8454256604216017
+    },
+    "validation_Accounting_21": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.23463936301137822
+    },
+    "test_Marketing_164": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6131471927654584
+    },
+    "test_Finance_128": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6719377023185354
+    },
+    "test_Accounting_256": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.3562071871080222
+    },
+    "validation_Electronics_13": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.15642624200758548
+    },
+    "validation_Materials_8": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Accounting_366": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.5249810332008933
+    },
+    "validation_Math_29": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "test_Economics_157": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Mechanical_Engineering_285": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Energy_and_Power_9": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Electronics_3": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.38685280723454163
+    },
+    "test_Architecture_and_Engineering_191": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.8772153153380493
+    },
+    "test_Math_138": {
+      "recall_100": 0.6,
+      "ndcg_cut_10": 0.16958010263680806
+    },
+    "test_Accounting_265": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Accounting_96": {
+      "recall_100": 0.6666666666666666,
+      "ndcg_cut_10": 0.15642624200758548
+    },
+    "validation_Architecture_and_Engineering_8": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 1.0
+    },
+    "test_Accounting_249": {
+      "recall_100": 0.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Finance_28": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.0
+    },
+    "validation_Electronics_15": {
+      "recall_100": 0.5,
+      "ndcg_cut_10": 0.3065735963827292
+    },
+    "dev_Physics_1": {
+      "recall_100": 1.0,
+      "ndcg_cut_10": 0.6509209298071326
+    }
+  }
+}

@@ -44,7 +44,8 @@ def main() -> None:
 
     from mmrqr.common.embedding import Qwen3Embedder
     from mmrqr.train.grpo.reward import EmbeddingReward
-    from mmrqr.train.grpo.run import load_training_examples, make_embedder, run_dir_for, targets_cache_path
+    from mmrqr.train.grpo.run import (load_training_examples, make_embedder, reward_targets_tag, run_dir_for,
+                                      targets_cache_path)
 
     data_dir = Path(cfg["paths"]["train_data"])
     data_dir = data_dir if data_dir.is_absolute() else REPO_ROOT / data_dir
@@ -52,7 +53,7 @@ def main() -> None:
     reward = EmbeddingReward(make_embedder(r, Qwen3Embedder), r["instruction"], r["score"], r["empty_completion_reward"])
     cache = targets_cache_path(r, run_dir_for(cfg))
     t0 = time.time()
-    n = reward.precompute(train_ex + dev_ex, cache=cache, tag=r["embedder"])
+    n = reward.precompute(train_ex + dev_ex, cache=cache, tag=reward_targets_tag(cfg))
     log.info("%s: %d targets (%d computed now, %.0f s); mean base cos %.3f", cache, len(reward.base_cos), n,
              time.time() - t0, sum(reward.base_cos.values()) / len(reward.base_cos))
 

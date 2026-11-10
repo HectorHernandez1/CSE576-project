@@ -88,6 +88,26 @@ rewrite:
     (1) Identify the essential problem in the query above (text and image(s)).
     (2) Think step by step to reason about what should be included in the relevant documents.
     (3) Draft an answer.
+  # Named alternatives to prompt_template. A GRPO run picks one with prompt.variant (configs/grpo*.yaml); the trainer
+  # records it in the run's resolved config and 03_eval_policy.sh scores the policy with the same prompt. The untrained
+  # model is scored with a variant through 01_prompted_vlm.py --prompt-variant <name> --out-name <slug>.<name>.
+  prompt_variants:
+    # BRIGHT's prompt without its third step: the rewrite reasons about the documents and drafts no answer
+    # (docs/evqa_tuning.md step 4: under the append-scored reward the 3B's drafted answers earned nothing, runs 22-25).
+    no_answer: |
+      {task}
+      (1) Identify the essential problem in the query above (text and image(s)).
+      (2) Think step by step to reason about what should be included in the relevant documents.
+    # WikiSeeker's format (review/ablations.md 5.3): the reasoning goes inside <think> tags and only the <answer> part is
+    # the query, embedded by the reward (configs/grpo*.yaml reward.completion_part answer) and sent to the retriever
+    # (eval_stage2.py --rewrite-part answer; 03_eval_policy.sh reads the part from the run's resolved config). A
+    # completion without a closed <answer> pair earns reward.empty_completion_reward (the format penalty).
+    think_answer: |
+      {task}
+      First, inside <think> and </think>: (1) identify the essential problem in the query above (text and image(s));
+      (2) think step by step to reason about what should be included in the relevant documents.
+      Then, inside <answer> and </answer>, write only the search query: the question restated with the names, terms and
+      facts the relevant documents contain. Write nothing outside the tags.
   tasks:
     knowledge: "Task: retrieve relevant documents that help answer the question."
     theorem: "Task: retrieve relevant theorems that are involved in solving the problem."
@@ -128,3 +148,33 @@ training_data:
       medicalsciences: health.stackexchange.com   # Medical Sciences SE was health.stackexchange.com in the dump
       psychology: cogsci.stackexchange.com        # Psychology & Neuroscience SE was cogsci.stackexchange.com
       # bioacoustics.stackexchange.com opened after the dump; it has no questions to exclude
+
+evqa_data:
+  # Second training set (review/suggestion.md): Encyclopedic-VQA from M2KR (PreFLMR, Lin et al. 2024), image +
+  # question -> the Wikipedia section that answers it. The gold section is the reward's positive document (the
+  # `answer` field), so the reward code is unchanged and only the targets move off StackExchange accepted answers.
+  # Questions are picked WikiSeeker-style by the gold section's rank under our own reward embedder (question +
+  # caption against the split's passage corpus), weighted toward the ones it ranks badly.
+  out_dir: data/evqa
+  m2kr_repo: BByrneLab/multi_task_multi_modal_knowledge_retrieval_benchmark_M2KR
+  images_repo: BByrneLab/M2KR_Images
+  # img_path prefix -> (archive in images_repo, member prefix inside it). The zip is read by range requests (only
+  # the pooled images move); the tar has no index, so it is streamed once and only the pooled members are kept.
+  archives:
+    inat: {file: EVQA/inat.zip, member_prefix: ""}
+    google-landmark: {file: EVQA/google-landmark.tar, member_prefix: "./"}
+  pool_train: 20000                 # candidates drawn from the 167k train questions (one per image), captioned, ranked
+  pool_dev: 512                     # candidates drawn from the valid split; dev.jsonl takes dev_size of them at random
+  dev_size: 256
+  seed: 0
+  max_image_side: 1024
+  download_workers: 8
+  # Hit-rank bins of the final train set: [lo, hi] gold ranks (inclusive), hi null = no upper bound (201+ is a miss
+  # in WikiSeeker's top 200). WikiSeeker's E-VQA counts (2604.05818): most questions are hard or currently missed,
+  # so GRPO groups vary in reward. A bin with fewer candidates than n gives what it has; the build prints the counts.
+  bins:
+    - {lo: 1, hi: 5, n: 500}
+    - {lo: 6, hi: 10, n: 1000}
+    - {lo: 11, hi: 20, n: 1000}
+    - {lo: 21, hi: 200, n: 2500}
+    - {lo: 201, hi: null, n: 2000}

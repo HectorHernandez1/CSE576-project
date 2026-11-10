@@ -15,8 +15,8 @@ import os
 import time
 from pathlib import Path
 
-from ...common.config import REPO_ROOT, model_slug
-from .data import load_examples, sample_examples, to_dataset
+from ...common.config import REPO_ROOT, model_slug, rewrite_template
+from .data import TARGETS, load_examples, sample_examples, to_dataset
 from .reward import EmbeddingReward
 
 log = logging.getLogger(__name__)
@@ -121,19 +121,38 @@ def train(cfg: dict, index_cfg: dict, smoke: bool = False, resume: bool = False)
 def load_training_examples(cfg: dict, index_cfg: dict, data_dir: Path, smoke: bool) -> tuple[list[dict], list[dict]]:
     """The train and dev examples of a run: captions in, prompts built, `data.max_*` and `data.train_sample` applied."""
     captions = load_captions(index_cfg)
-    instruction = index_cfg["rewrite"]["prompt_template"].format(task=cfg["prompt"]["task"]).strip()
+    instruction = rewrite_template(index_cfg, cfg["prompt"].get("variant")).format(task=cfg["prompt"]["task"]).strip()
     template = index_cfg["text_assembly"]["image_template"]
     d = cfg["data"]
     limit_train = 64 if smoke else d.get("max_train")
     limit_dev = 16 if smoke else d.get("max_dev")
-    train_ex = load_examples(data_dir, "train", captions, instruction, template, d.get("max_images"), limit_train)
-    dev_ex = load_examples(data_dir, "dev", captions, instruction, template, d.get("max_images"), limit_dev)
+    target = reward_target(cfg)
+    if target != "section":
+        log.info("reward target: %s (data.target); the targets cache is tagged with it", target)
+    train_ex = load_examples(data_dir, "train", captions, instruction, template, d.get("max_images"), limit_train, target)
+    dev_ex = load_examples(data_dir, "dev", captions, instruction, template, d.get("max_images"), limit_dev, target)
     if not train_ex:
         raise SystemExit(f"no training examples under {data_dir}; run scripts/train/01_build_stackexchange.py")
     if not smoke and d.get("train_sample"):
         train_ex = sample_examples(train_ex, int(d["train_sample"]), seed=int(d.get("sample_seed", 0)))
         log.info("train pool: a fixed sample of %d questions (data.train_sample, seed %s)", len(train_ex), d.get("sample_seed", 0))
     return train_ex, dev_ex
+
+
+def reward_target(cfg: dict) -> str:
+    """`data.target` (section, title or title_section; a config without the key means section)."""
+    target = cfg["data"].get("target") or "section"
+    if target not in TARGETS:
+        raise SystemExit(f"data.target must be one of {TARGETS}, got {target!r}")
+    return target
+
+
+def reward_targets_tag(cfg: dict) -> str:
+    """What a targets cache is keyed by: the reward embedder, plus the target when it is not the record's answer, so a
+    cache of section vectors is never read by a title run of the same embedder (`reward.targets_cache` shares caches)."""
+    target = reward_target(cfg)
+    embedder = cfg["reward"]["embedder"]
+    return embedder if target == "section" else f"{embedder} target={target}"
 
 
 def make_embedder(r: dict, Qwen3Embedder):
@@ -147,6 +166,40 @@ def targets_cache_path(r: dict, run_dir: Path) -> Path:
         p = Path(r["targets_cache"])
         return p if p.is_absolute() else REPO_ROOT / p
     return run_dir / "targets.npz"
+
+
+def copy_weights(model, saved) -> int:
+    """Copy every tensor of `saved` (a model loaded from a checkpoint) into the live `model`; refuse a partial match.
+    Returns the number of tensors copied."""
+    result = model.load_state_dict(saved.state_dict(), strict=False)
+    if result.missing_keys or result.unexpected_keys:
+        raise RuntimeError("the resumed checkpoint does not match the policy: "
+                           f"{len(result.missing_keys)} missing (e.g. {result.missing_keys[:3]}), "
+                           f"{len(result.unexpected_keys)} unexpected (e.g. {result.unexpected_keys[:3]})")
+    return len(saved.state_dict())
+
+
+def patch_resume_loader(trainer, full_weights: bool) -> None:
+    """Make a full fine-tune's `--resume` actually load the saved weights. HF Trainer's `_load_from_checkpoint`
+    (transformers 5.17) reads `model.safetensors` and calls `load_state_dict(strict=False)` with the names as saved,
+    but `save_pretrained` writes Qwen2.5-VL's original names (`model.layers.*`, `visual.*`) where the module has
+    `model.language_model.*` and `model.visual.*`: every key was "missing", nothing loaded, only a warning was logged,
+    and run 30 (Nov 9, 2026, the first resume of a finished Sol run) trained the base model under a step counter at
+    300 (KL 0.0001 where run 28 ended at 0.05). `from_pretrained` applies the name conversion, so the replacement
+    loads the checkpoint through it on the CPU, in the policy's dtype, and copies the tensors over, refusing a partial
+    load. A LoRA run keeps the Trainer's loader (it restores the adapter, whose names match)."""
+    if not full_weights:
+        return
+
+    def load(resume_from_checkpoint, model=None):
+        model = model if model is not None else trainer.model
+        saved = type(model).from_pretrained(str(resume_from_checkpoint), dtype=next(model.parameters()).dtype,
+                                            device_map="cpu")
+        n = copy_weights(model, saved)
+        del saved
+        log.info("resumed %d tensors from %s into the policy", n, resume_from_checkpoint)
+
+    trainer._load_from_checkpoint = load
 
 
 def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer, Qwen3Embedder) -> Path:
@@ -165,12 +218,20 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
         free_tokens = grpo["max_completion_length"] // 4
         log.info("length_free_tokens %s >= max_completion_length %s: using %s for this (smoke) run",
                  r.get("length_free_tokens"), grpo["max_completion_length"], free_tokens)
+    floor_tokens = r.get("length_floor_tokens", 0) or 0
+    if floor_tokens >= grpo["max_completion_length"]:  # the same for the floor (a smoke run's budget is 64 tokens)
+        floor_tokens = grpo["max_completion_length"] // 4
+        log.info("length_floor_tokens %s >= max_completion_length %s: using %s for this (smoke) run",
+                 r.get("length_floor_tokens"), grpo["max_completion_length"], floor_tokens)
     reward = EmbeddingReward(embedder, r["instruction"], r["score"], r["empty_completion_reward"],
                              length_penalty=r.get("length_penalty", 0.0),
                              length_free_tokens=free_tokens,
-                             max_completion_tokens=grpo["max_completion_length"])
+                             max_completion_tokens=grpo["max_completion_length"],
+                             length_floor_tokens=floor_tokens,
+                             length_floor_penalty=r.get("length_floor_penalty", 0.0) or 0.0,
+                             completion_part=r.get("completion_part") or "whole")
     t0 = time.time()
-    n = reward.precompute(train_ex + dev_ex, cache=targets_cache_path(r, run_dir), tag=r["embedder"])
+    n = reward.precompute(train_ex + dev_ex, cache=targets_cache_path(r, run_dir), tag=reward_targets_tag(cfg))
     log.info("reward targets ready (%d computed, %.0f s); mean base cos %.3f", n, time.time() - t0,
              sum(reward.base_cos.values()) / len(reward.base_cos))
 
@@ -186,6 +247,7 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
         processing_class=processor,
         peft_config=build_lora(policy),
     )
+    patch_resume_loader(trainer, full_weights=build_lora(policy) is None)
     (run_dir / "config.resolved.json").write_text(json.dumps({"grpo": cfg, "smoke": smoke}, indent=2, default=str))
     log.info("training %s: %d train / %d dev examples -> %s", policy["model"], len(train_ex), len(dev_ex), run_dir)
     trainer.train(resume_from_checkpoint=resume_from(run_dir, resume) or None)

@@ -27,6 +27,7 @@ prompt:
   # rewrite.prompt_template from index.yaml (BRIGHT's three steps, the v0 baseline prompt) with this task line.
   # StackExchange questions are all "help answer the question", i.e. MRMR's knowledge task.
   task: "Task: retrieve relevant documents that help answer the question."
+  variant: null                       # null = rewrite.prompt_template; or a name from rewrite.prompt_variants (no_answer)
 
 data:
   max_images: 4                       # questions with more images than this are skipped (prompt length)
@@ -34,6 +35,10 @@ data:
   max_dev: 256                        # dev examples scored during training (reward only, no retrieval)
   train_sample: null                  # null = train on every question; N = a fixed random sample of N (same on every machine),
                                       # so a big reward embedder's targets stay cheap (a 300-step run sees 600 questions)
+  target: section                     # the reward's positive document: section = the record's answer as built (StackExchange:
+                                      # the accepted answer; E-VQA: the gold Wikipedia section); title = the Wikipedia title in
+                                      # the E-VQA gold id (WikiWeb_<title>_<n>); title_section = that title above the section.
+                                      # title and title_section need the E-VQA set (docs/evqa_tuning.md step 5)
 
 reward:
   # The proposal's reward: cos(rewrite, accepted answer) - cos(original query, accepted answer), both under the
@@ -47,11 +52,18 @@ reward:
   device: null                        # null = the trainer's card; cuda:1 puts the embedder on the second card of a 2-GPU job
   targets_cache: null                 # null = runs/grpo/<run>/targets.npz; a path shares one embedder's targets across runs
   empty_completion_reward: -1.0
+  completion_part: whole              # whole = the completion is the query; answer = only its <answer> … </answer> text is (the
+                                      # think_answer prompt variant; a completion without a closed pair earns empty_completion_reward)
   # Length shaping (third run): up to length_penalty is subtracted from a rollout that fills the 500-token budget,
   # linearly from length_free_tokens. 0.05 is about one within-batch reward std of the second run, whose rollouts
   # raced to the cap around step 50 (84% clipped). 0 disables it (first two runs).
   length_penalty: 0.05
   length_free_tokens: 128
+  # The floor (Nov 9, 2026, E-VQA, docs/evqa_tuning.md step 8): up to length_floor_penalty is subtracted from a rollout
+  # shorter than length_floor_tokens, linearly down to zero tokens. On runs 28 and 29 the rollouts under 60 tokens lost
+  # 5 to 13 MRMR points in replace mode while the cosine gain was blind to length. 0 disables it (every run before).
+  length_floor_tokens: 0
+  length_floor_penalty: 0
 
 # Passed straight into trl.GRPOConfig (field names are TRL's). RQR settings: 16 samples per prompt, lr 1e-6,
 # KL 0.008, 500 completion tokens. Effective batch = per_device_train_batch_size x steps_per_generation = 32

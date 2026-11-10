@@ -7,6 +7,8 @@
 
 Writes results/grpo/<run>/report.md, curves.png and (with --examples) examples.jsonl. The report reads the latest
 checkpoint's trainer_state.json and the completions TRL logged, so it can be run while training is still going.
+A run trained on Sol and rendered on the desktop needs --data-dir data/<set> for --examples, since the resolved config
+keeps Sol's absolute paths.train_data.
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from mmrqr.common.config import REPO_ROOT, load_config
+from mmrqr.common.config import REPO_ROOT, load_config, rewrite_template
 from mmrqr.train.grpo.report import (
     completion_examples,
     load_completions,
@@ -26,7 +28,7 @@ from mmrqr.train.grpo.report import (
     plot_curves,
     render_report,
 )
-from mmrqr.train.grpo.run import load_captions, run_dir_for
+from mmrqr.train.grpo.run import load_captions, reward_target, reward_targets_tag, run_dir_for
 
 log = logging.getLogger("grpo_report")
 
@@ -46,7 +48,8 @@ def generate_worker(model: str, examples_file: Path, out_file: Path, max_pixels:
 
 
 def paired_examples(cfg: dict, index_cfg: dict, run_dir: Path, out_dir: Path, n: int) -> list[dict]:
-    """Untrained base vs merged policy on the first n dev questions with captioned images, both scored with the reward."""
+    """Untrained base vs merged policy on the first n dev questions with captioned images, both scored with the reward
+    (the run's own `data.target`, so a title_section run's examples are scored against title + section)."""
     from mmrqr.common.embedding import Qwen3Embedder
     from mmrqr.common.mrmr_data import read_jsonl
     from mmrqr.train.grpo.data import make_example
@@ -59,7 +62,7 @@ def paired_examples(cfg: dict, index_cfg: dict, run_dir: Path, out_dir: Path, n:
     if not data_dir.is_absolute():
         data_dir = REPO_ROOT / data_dir
     captions = load_captions(index_cfg)
-    instruction = index_cfg["rewrite"]["prompt_template"].format(task=cfg["prompt"]["task"]).strip()
+    instruction = rewrite_template(index_cfg, cfg["prompt"].get("variant")).format(task=cfg["prompt"]["task"]).strip()
     template = index_cfg["text_assembly"]["image_template"]
     recs = [r for r in read_jsonl(data_dir / "dev.jsonl")
             if len(r["images"]) <= (cfg["data"].get("max_images") or 99) and all(i["sha1"] in captions for i in r["images"])][:n]
@@ -68,7 +71,7 @@ def paired_examples(cfg: dict, index_cfg: dict, run_dir: Path, out_dir: Path, n:
                          "run scripts/grpo/01_caption_train_images.py first")
     examples = []
     for r in recs:
-        ex = make_example(r, data_dir, captions, instruction, template)
+        ex = make_example(r, data_dir, captions, instruction, template, reward_target(cfg))
         examples.append({**ex, "text": r["text"], "images": r["images"], "instruction": instruction, "data_dir": str(data_dir),
                          "prompt": None})
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -86,7 +89,7 @@ def paired_examples(cfg: dict, index_cfg: dict, run_dir: Path, out_dir: Path, n:
     r = cfg["reward"]
     embedder = Qwen3Embedder(r["embedder"], max_length=r["max_length"], batch_size=r["batch_size"])
     reward = EmbeddingReward(embedder, r["instruction"], r["score"], r["empty_completion_reward"])
-    reward.precompute(examples, cache=run_dir / "targets.npz")
+    reward.precompute(examples, cache=run_dir / "targets.npz", tag=reward_targets_tag(cfg))
     ids = [e["example_id"] for e in examples]
     cols = {"example_id": ids, "original_query": [e["original_query"] for e in examples], "answer": [e["answer"] for e in examples]}
     base_r = reward([rewrites["base"][i] for i in ids], **cols)
@@ -108,6 +111,8 @@ def main() -> None:
     p.add_argument("--config", default=str(REPO_ROOT / "configs" / "grpo.yaml"), help="only for paths/runs_dir; the run's own resolved config is used")
     p.add_argument("--index-config", default=None)
     p.add_argument("--out-dir", default=None, help="default: results/grpo/<run_name>")
+    p.add_argument("--data-dir", default=None,
+                   help="training-set directory for --examples when the run trained elsewhere (overrides paths.train_data of the run's resolved config, e.g. data/evqa for a Sol run rendered on the desktop)")
     p.add_argument("--examples", type=int, default=0, help="dev questions to rewrite with the untrained and trained policy (GPU)")
     p.add_argument("--every", type=int, default=10, help="row spacing of the training table")
     p.add_argument("--_generate", nargs=3, metavar=("MODEL", "EXAMPLES", "OUT"), help=argparse.SUPPRESS)
@@ -128,6 +133,8 @@ def main() -> None:
     run_dir = run_dir_for(base_cfg)
     resolved = run_dir / "config.resolved.json"
     cfg = json.loads(resolved.read_text())["grpo"] if resolved.exists() else base_cfg
+    if args.data_dir:
+        cfg["paths"]["train_data"] = args.data_dir
     out_dir = Path(args.out_dir) if args.out_dir else REPO_ROOT / "results" / "grpo" / args.run_name
     out_dir.mkdir(parents=True, exist_ok=True)
 

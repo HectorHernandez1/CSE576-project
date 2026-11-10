@@ -1,0 +1,401 @@
+{
+  "config": "/home/hector-hernandez/repo/CSE576-project/configs/grpo_sol_evqa.yaml",
+  "reward_embedder": "Qwen/Qwen3-Embedding-0.6B",
+  "score": "append",
+  "retriever": "Qwen/Qwen3-Embedding-8B",
+  "n_dev": 256,
+  "n_retrieval": 256,
+  "base_ndcg10": 0.25600325325595463,
+  "mrmr_knowledge_append": {
+    "untrained": 0.6849176497652814,
+    "untrained_noans": 0.6742941973209834,
+    "20": 0.6641827126193319,
+    "21": 0.6753525375647245,
+    "22": 0.6795052446889481,
+    "23": 0.6706466991497532,
+    "24": 0.6779343820706085,
+    "25": 0.6812780858741696,
+    "26": 0.6637335821546287,
+    "27": 0.6708798206466232
+  },
+  "targets": {
+    "section": {
+      "rewriters": {
+        "untrained": {
+          "n": 256,
+          "gain": -0.01588647038443014,
+          "ndcg10": 0.3063558654360823,
+          "ndcg10_gain": 0.05035261218012768,
+          "spearman_per_query": 0.2281650549324788,
+          "sign_agreement": 0.7666666666666667,
+          "ndcg10_replace": 0.26819958721270915,
+          "mrmr_knowledge_append": 0.6849176497652814
+        },
+        "untrained_noans": {
+          "n": 251,
+          "gain": -0.01923815757629881,
+          "ndcg10": 0.2572149514539587,
+          "ndcg10_gain": 0.003507279555885537,
+          "spearman_per_query": 0.07110681085183077,
+          "sign_agreement": 0.7021276595744681,
+          "ndcg10_replace": 0.1725195711610928,
+          "mrmr_knowledge_append": 0.6742941973209834
+        },
+        "20": {
+          "n": 256,
+          "gain": 0.008991118520498276,
+          "ndcg10": 0.31204997792561423,
+          "ndcg10_gain": 0.05604672466965961,
+          "spearman_per_query": 0.267518310826276,
+          "sign_agreement": 0.7758620689655172,
+          "ndcg10_replace": 0.2517713173043704,
+          "mrmr_knowledge_append": 0.6641827126193319
+        },
+        "21": {
+          "n": 256,
+          "gain": 0.0127910568844527,
+          "ndcg10": 0.33575983670007187,
+          "ndcg10_gain": 0.07975658344411725,
+          "spearman_per_query": 0.23461604486152435,
+          "sign_agreement": 0.7285714285714285,
+          "ndcg10_replace": 0.26956001348900466,
+          "mrmr_knowledge_append": 0.6753525375647245
+        },
+        "22": {
+          "n": 256,
+          "gain": 0.026861437945626676,
+          "ndcg10": 0.3892305122717422,
+          "ndcg10_gain": 0.13322725901578755,
+          "spearman_per_query": 0.5319953078507667,
+          "sign_agreement": 0.8247422680412371,
+          "ndcg10_replace": 0.3013843991637356,
+          "mrmr_knowledge_append": 0.6795052446889481
+        },
+        "23": {
+          "n": 256,
+          "gain": 0.0227830900112167,
+          "ndcg10": 0.360852600304865,
+          "ndcg10_gain": 0.1048493470489104,
+          "spearman_per_query": 0.40431091210803377,
+          "sign_agreement": 0.7857142857142857,
+          "ndcg10_replace": 0.26523750299911175,
+          "mrmr_knowledge_append": 0.6706466991497532
+        },
+        "24": {
+          "n": 256,
+          "gain": 0.00800582452211529,
+          "ndcg10": 0.33990360379920476,
+          "ndcg10_gain": 0.08390035054325012,
+          "spearman_per_query": 0.27440918974593725,
+          "sign_agreement": 0.7710843373493976,
+          "ndcg10_replace": 0.311378895372186,
+          "mrmr_knowledge_append": 0.6779343820706085
+        },
+        "25": {
+          "n": 256,
+          "gain": 0.014771100832149386,
+          "ndcg10": 0.37813735260569253,
+          "ndcg10_gain": 0.12213409934973789,
+          "spearman_per_query": 0.4003662165255206,
+          "sign_agreement": 0.7802197802197802,
+          "ndcg10_replace": 0.3607729477664724,
+          "mrmr_knowledge_append": 0.6812780858741696
+        },
+        "26": {
+          "n": 256,
+          "gain": 0.0043450596276670694,
+          "ndcg10": 0.300618633148704,
+          "ndcg10_gain": 0.04461537989274936,
+          "spearman_per_query": 0.2065346761272602,
+          "sign_agreement": 0.6727272727272727,
+          "ndcg10_replace": 0.23638819057241528,
+          "mrmr_knowledge_append": 0.6637335821546287
+        },
+        "27": {
+          "n": 256,
+          "gain": 0.005203232751227915,
+          "ndcg10": 0.31469222588683754,
+          "ndcg10_gain": 0.05868897263088294,
+          "spearman_per_query": 0.18199030098420688,
+          "sign_agreement": 0.7192982456140351,
+          "ndcg10_replace": 0.22705955852741444,
+          "mrmr_knowledge_append": 0.6708798206466232
+        },
+        "oracle: gold answer": {
+          "n": 256,
+          "gain": 0.0191322568571195,
+          "ndcg10": 0.3974662666465263,
+          "ndcg10_gain": 0.14146301339057166,
+          "spearman_per_query": 0.2403202964065003,
+          "sign_agreement": 0.8076923076923077,
+          "ndcg10_replace": 0.0919178920671069,
+          "mrmr_knowledge_append": NaN
+        },
+        "oracle: title": {
+          "n": 256,
+          "gain": 0.10966196563094854,
+          "ndcg10": 0.6928223656866981,
+          "ndcg10_gain": 0.43681911243074356,
+          "spearman_per_query": 0.705427443350881,
+          "sign_agreement": 0.9101123595505618,
+          "ndcg10_replace": 0.5367923747499797,
+          "mrmr_knowledge_append": NaN
+        }
+      },
+      "spearman_across_policies_mrmr_knowledge_append": 0.11515151515151514,
+      "spearman_across_policies_evqa_append": 0.9151515151515152
+    },
+    "title": {
+      "rewriters": {
+        "untrained": {
+          "n": 256,
+          "gain": -0.048765169573016465,
+          "ndcg10": 0.3063558654360823,
+          "ndcg10_gain": 0.05035261218012768,
+          "spearman_per_query": 0.22532616159304186,
+          "sign_agreement": 0.5833333333333334,
+          "ndcg10_replace": 0.26819958721270915,
+          "mrmr_knowledge_append": 0.6849176497652814
+        },
+        "untrained_noans": {
+          "n": 251,
+          "gain": -0.05017199560228097,
+          "ndcg10": 0.2572149514539587,
+          "ndcg10_gain": 0.003507279555885537,
+          "spearman_per_query": 0.06158907228229938,
+          "sign_agreement": 0.6170212765957447,
+          "ndcg10_replace": 0.1725195711610928,
+          "mrmr_knowledge_append": 0.6742941973209834
+        },
+        "20": {
+          "n": 256,
+          "gain": -0.03131583385402337,
+          "ndcg10": 0.31204997792561423,
+          "ndcg10_gain": 0.05604672466965961,
+          "spearman_per_query": 0.1743634126802472,
+          "sign_agreement": 0.5172413793103449,
+          "ndcg10_replace": 0.2517713173043704,
+          "mrmr_knowledge_append": 0.6641827126193319
+        },
+        "21": {
+          "n": 256,
+          "gain": -0.025452445552218705,
+          "ndcg10": 0.33575983670007187,
+          "ndcg10_gain": 0.07975658344411725,
+          "spearman_per_query": 0.13384641794460975,
+          "sign_agreement": 0.5428571428571428,
+          "ndcg10_replace": 0.26956001348900466,
+          "mrmr_knowledge_append": 0.6753525375647245
+        },
+        "22": {
+          "n": 256,
+          "gain": -0.012713256583083421,
+          "ndcg10": 0.3892305122717422,
+          "ndcg10_gain": 0.13322725901578755,
+          "spearman_per_query": 0.40379806591897455,
+          "sign_agreement": 0.6391752577319587,
+          "ndcg10_replace": 0.3013843991637356,
+          "mrmr_knowledge_append": 0.6795052446889481
+        },
+        "23": {
+          "n": 256,
+          "gain": -0.015485086827538908,
+          "ndcg10": 0.360852600304865,
+          "ndcg10_gain": 0.1048493470489104,
+          "spearman_per_query": 0.338924811169604,
+          "sign_agreement": 0.6071428571428571,
+          "ndcg10_replace": 0.26523750299911175,
+          "mrmr_knowledge_append": 0.6706466991497532
+        },
+        "24": {
+          "n": 256,
+          "gain": -0.039298582123592496,
+          "ndcg10": 0.33990360379920476,
+          "ndcg10_gain": 0.08390035054325012,
+          "spearman_per_query": 0.2255943865873197,
+          "sign_agreement": 0.5421686746987951,
+          "ndcg10_replace": 0.311378895372186,
+          "mrmr_knowledge_append": 0.6779343820706085
+        },
+        "25": {
+          "n": 256,
+          "gain": -0.03244465886382386,
+          "ndcg10": 0.37813735260569253,
+          "ndcg10_gain": 0.12213409934973789,
+          "spearman_per_query": 0.32990458342870216,
+          "sign_agreement": 0.5824175824175825,
+          "ndcg10_replace": 0.3607729477664724,
+          "mrmr_knowledge_append": 0.6812780858741696
+        },
+        "26": {
+          "n": 256,
+          "gain": -0.041208973503671587,
+          "ndcg10": 0.300618633148704,
+          "ndcg10_gain": 0.04461537989274936,
+          "spearman_per_query": 0.16183766308079647,
+          "sign_agreement": 0.6,
+          "ndcg10_replace": 0.23638819057241528,
+          "mrmr_knowledge_append": 0.6637335821546287
+        },
+        "27": {
+          "n": 256,
+          "gain": -0.02579723991220817,
+          "ndcg10": 0.31469222588683754,
+          "ndcg10_gain": 0.05868897263088294,
+          "spearman_per_query": 0.18035162508583197,
+          "sign_agreement": 0.5263157894736842,
+          "ndcg10_replace": 0.22705955852741444,
+          "mrmr_knowledge_append": 0.6708798206466232
+        },
+        "oracle: gold answer": {
+          "n": 256,
+          "gain": -0.026485005510039628,
+          "ndcg10": 0.3974662666465263,
+          "ndcg10_gain": 0.14146301339057166,
+          "spearman_per_query": 0.16934438658731973,
+          "sign_agreement": 0.32051282051282054,
+          "ndcg10_replace": 0.0919178920671069,
+          "mrmr_knowledge_append": NaN
+        },
+        "oracle: title": {
+          "n": 256,
+          "gain": 0.11956692137755454,
+          "ndcg10": 0.6928223656866981,
+          "ndcg10_gain": 0.43681911243074356,
+          "spearman_per_query": 0.13588564316777293,
+          "sign_agreement": 0.8820224719101124,
+          "ndcg10_replace": 0.5367923747499797,
+          "mrmr_knowledge_append": NaN
+        }
+      },
+      "spearman_across_policies_mrmr_knowledge_append": -0.07878787878787878,
+      "spearman_across_policies_evqa_append": 0.7575757575757575
+    },
+    "title_section": {
+      "rewriters": {
+        "untrained": {
+          "n": 256,
+          "gain": -0.009806134505197406,
+          "ndcg10": 0.3063558654360823,
+          "ndcg10_gain": 0.05035261218012768,
+          "spearman_per_query": 0.20852454795147626,
+          "sign_agreement": 0.6833333333333333,
+          "ndcg10_replace": 0.26819958721270915,
+          "mrmr_knowledge_append": 0.6849176497652814
+        },
+        "untrained_noans": {
+          "n": 251,
+          "gain": -0.012060991440161291,
+          "ndcg10": 0.2572149514539587,
+          "ndcg10_gain": 0.003507279555885537,
+          "spearman_per_query": 0.06087042306962625,
+          "sign_agreement": 0.6382978723404256,
+          "ndcg10_replace": 0.1725195711610928,
+          "mrmr_knowledge_append": 0.6742941973209834
+        },
+        "20": {
+          "n": 256,
+          "gain": 0.010560852126218379,
+          "ndcg10": 0.31204997792561423,
+          "ndcg10_gain": 0.05604672466965961,
+          "spearman_per_query": 0.26975423437857626,
+          "sign_agreement": 0.7931034482758621,
+          "ndcg10_replace": 0.2517713173043704,
+          "mrmr_knowledge_append": 0.6641827126193319
+        },
+        "21": {
+          "n": 256,
+          "gain": 0.015432172338478267,
+          "ndcg10": 0.33575983670007187,
+          "ndcg10_gain": 0.07975658344411725,
+          "spearman_per_query": 0.251052872510872,
+          "sign_agreement": 0.7571428571428571,
+          "ndcg10_replace": 0.26956001348900466,
+          "mrmr_knowledge_append": 0.6753525375647245
+        },
+        "22": {
+          "n": 256,
+          "gain": 0.037890703475568444,
+          "ndcg10": 0.3892305122717422,
+          "ndcg10_gain": 0.13322725901578755,
+          "spearman_per_query": 0.5015814545662622,
+          "sign_agreement": 0.7938144329896907,
+          "ndcg10_replace": 0.3013843991637356,
+          "mrmr_knowledge_append": 0.6795052446889481
+        },
+        "23": {
+          "n": 256,
+          "gain": 0.029936848324723542,
+          "ndcg10": 0.360852600304865,
+          "ndcg10_gain": 0.1048493470489104,
+          "spearman_per_query": 0.3930726424811169,
+          "sign_agreement": 0.75,
+          "ndcg10_replace": 0.26523750299911175,
+          "mrmr_knowledge_append": 0.6706466991497532
+        },
+        "24": {
+          "n": 256,
+          "gain": 0.016641681897453964,
+          "ndcg10": 0.33990360379920476,
+          "ndcg10_gain": 0.08390035054325012,
+          "spearman_per_query": 0.28277709430075526,
+          "sign_agreement": 0.7590361445783133,
+          "ndcg10_replace": 0.311378895372186,
+          "mrmr_knowledge_append": 0.6779343820706085
+        },
+        "25": {
+          "n": 256,
+          "gain": 0.026537718251347542,
+          "ndcg10": 0.37813735260569253,
+          "ndcg10_gain": 0.12213409934973789,
+          "spearman_per_query": 0.402454795147631,
+          "sign_agreement": 0.7912087912087912,
+          "ndcg10_replace": 0.3607729477664724,
+          "mrmr_knowledge_append": 0.6812780858741696
+        },
+        "26": {
+          "n": 256,
+          "gain": 0.010264793178066611,
+          "ndcg10": 0.300618633148704,
+          "ndcg10_gain": 0.04461537989274936,
+          "spearman_per_query": 0.23017137788967726,
+          "sign_agreement": 0.8,
+          "ndcg10_replace": 0.23638819057241528,
+          "mrmr_knowledge_append": 0.6637335821546287
+        },
+        "27": {
+          "n": 256,
+          "gain": 0.006706195999868214,
+          "ndcg10": 0.31469222588683754,
+          "ndcg10_gain": 0.05868897263088294,
+          "spearman_per_query": 0.17642123483634697,
+          "sign_agreement": 0.7192982456140351,
+          "ndcg10_replace": 0.22705955852741444,
+          "mrmr_knowledge_append": 0.6708798206466232
+        },
+        "oracle: gold answer": {
+          "n": 256,
+          "gain": 0.01880220347084105,
+          "ndcg10": 0.3974662666465263,
+          "ndcg10_gain": 0.14146301339057166,
+          "spearman_per_query": 0.24329294460975046,
+          "sign_agreement": 0.7692307692307693,
+          "ndcg10_replace": 0.0919178920671069,
+          "mrmr_knowledge_append": NaN
+        },
+        "oracle: title": {
+          "n": 256,
+          "gain": 0.1866855516564101,
+          "ndcg10": 0.6928223656866981,
+          "ndcg10_gain": 0.43681911243074356,
+          "spearman_per_query": 0.40101496337834736,
+          "sign_agreement": 0.898876404494382,
+          "ndcg10_replace": 0.5367923747499797,
+          "mrmr_knowledge_append": NaN
+        }
+      },
+      "spearman_across_policies_mrmr_knowledge_append": 0.1515151515151515,
+      "spearman_across_policies_evqa_append": 0.9272727272727272
+    }
+  }
+}

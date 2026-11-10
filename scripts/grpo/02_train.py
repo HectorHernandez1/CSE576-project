@@ -5,6 +5,9 @@
     nohup uv run python scripts/grpo/02_train.py > runs/grpo/3b_first/train.log 2>&1 &
     uv run python scripts/grpo/02_train.py --resume                     # continue from the last checkpoint
     uv run python scripts/grpo/02_train.py --run-name 3b_append --set reward.score=append grpo.max_steps=600
+    uv run python scripts/grpo/02_train.py --run-name <run>_s600 --resume --set ... grpo.max_steps=600
+        # continue a finished run under a new name: runs/grpo/<run>_s600/ holds its last checkpoint-N/, its
+        # config.resolved.json, completions/ and targets.npz first (docs/grpo_runs.md, runs 30 and 31)
 
 Needs the train extra installed (`uv sync --extra train`) and the training set built and captioned.
 """
@@ -39,18 +42,24 @@ def parse_override_value(raw: str):
     return value
 
 
-RESUME_MAY_CHANGE = {("grpo", "max_steps")}
+RESUME_MAY_CHANGE = {("grpo", "max_steps"), ("run_name",)}   # the step budget; the name of a continued run
 
 
 def refuse_changed_settings_on_resume(cfg: dict, resolved: Path) -> None:
     """A resumed run restores the optimizer and scheduler from the checkpoint and reuses its reward targets, so a
     `--set` that changes anything but the step budget would be half-applied and misrecorded. Compare against the
-    run's own resolved config and stop if they differ."""
+    run's own resolved config and stop if they differ. run.py writes that file as `{"grpo": <config>, "smoke": bool}`
+    (03_eval_policy.sh reads `["grpo"]`); until Nov 9, 2026 this read it as the bare config, so every real resume
+    was refused with the whole key list (runs 30 and 31, the first continuations of finished runs, hit it). A key the
+    config gained after the checkpoint was written is not a change while it is at its off value (0, false, null, ""):
+    run 30's second attempt was refused over `reward.length_floor_*`, added at 0 everywhere by commit 8116058."""
     import json
 
     if not resolved.exists():
         return
     old = json.load(open(resolved))
+    if set(old) == {"grpo", "smoke"}:   # the shape run.py writes; the bare config is accepted too
+        old = old["grpo"]
 
     def flat(d, prefix=()):
         for k, v in d.items():
@@ -63,7 +72,12 @@ def refuse_changed_settings_on_resume(cfg: dict, resolved: Path) -> None:
 
     a, b = dict(flat(old)), dict(flat({k: v for k, v in cfg.items() if k != "paths"}))
     a = {k: v for k, v in a.items() if k[0] != "paths"}
-    changed = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k) and k not in RESUME_MAY_CHANGE)
+
+    def new_and_off(k):   # a knob added to the config since the checkpoint, left off
+        return k not in a and b.get(k) in (0, 0.0, False, None, "")
+
+    changed = sorted(k for k in a.keys() | b.keys()
+                     if a.get(k) != b.get(k) and k not in RESUME_MAY_CHANGE and not new_and_off(k))
     if changed:
         raise SystemExit("--resume with changed settings (the checkpoint's optimizer state and reward targets would not "
                          f"match): {['.'.join(k) for k in changed]}. Use a new --run-name, or drop the --set.")

@@ -5,8 +5,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from mmrqr.common.config import REPO_ROOT, load_config
-from mmrqr.train.grpo.data import load_examples, make_example, to_dataset
+from mmrqr.common.config import REPO_ROOT, load_config, rewrite_template
+from mmrqr.train.grpo.data import load_examples, make_example, target_text, to_dataset, wiki_title
 from mmrqr.train.grpo.reward import EmbeddingReward, completion_text
 
 CAPS = {"aaa": "a raft under a print", "bbb": "a thin brim"}
@@ -123,6 +123,35 @@ def test_reward_append_mode_and_lazy_targets():
     assert "new" in reward.answer_emb  # computed on the fly for ids not precomputed
 
 
+def test_reward_embeds_only_the_answer_part_when_asked():
+    """review/ablations.md 5.3 / docs/evqa_tuning.md step 6: with reward.completion_part=answer the thinking stays out of
+    the query, and a completion without a closed <answer> pair is scored as empty (the format penalty)."""
+    emb = FakeEmbedder()
+    kw = dict(example_id=["e1"] * 3, original_query=["raft brim"] * 3, answer=["raft adhesion brim layer"] * 3)
+    whole = EmbeddingReward(emb, "inst")
+    answer_only = EmbeddingReward(emb, "inst", completion_part="answer")
+    completions = ["<think>print thin print</think><answer>adhesion layer</answer>", "<think>adhesion</think> no answer", "adhesion layer"]
+    r = answer_only(completions, **kw)
+    assert r[0] == pytest.approx(whole(["adhesion layer"], example_id=["e1"], original_query=["raft brim"], answer=["raft adhesion brim layer"])[0])
+    assert r[0] != pytest.approx(whole(completions[:1], example_id=["e1"], original_query=["raft brim"], answer=["raft adhesion brim layer"])[0])
+    assert r[1] == -1.0 and r[2] == -1.0                 # malformed: the empty-completion reward
+    metrics = {}
+    answer_only(completions, log_metric=lambda k, v: metrics.__setitem__(k, v), **kw)
+    assert metrics["reward/empty_frac"] == pytest.approx(2 / 3)
+    with pytest.raises(ValueError, match="completion_part"):
+        EmbeddingReward(emb, "inst", completion_part="draft")
+    for name in ("grpo.yaml", "grpo_sol.yaml", "grpo_sol_evqa.yaml"):
+        assert load_config(REPO_ROOT / "configs" / name)["reward"]["completion_part"] == "whole", name
+
+
+def test_think_answer_prompt_variant_asks_for_the_tags():
+    index_cfg = load_config()
+    v = rewrite_template(index_cfg, "think_answer")
+    assert "{task}" in v and "<think>" in v and "</think>" in v and "<answer>" in v and "</answer>" in v
+    assert "(1)" in v and "(2)" in v and "(3)" not in v and "draft" not in v.lower()
+    assert v.format(task="Task: x").strip().startswith("Task: x\n")
+
+
 def test_length_penalty_scales_from_free_tokens_to_the_cap_and_spares_empty_completions():
     emb = FakeEmbedder()
     kw = dict(example_id=["e1"] * 4, original_query=["raft brim print"] * 4, answer=["raft adhesion brim layer"] * 4)
@@ -139,6 +168,35 @@ def test_length_penalty_scales_from_free_tokens_to_the_cap_and_spares_empty_comp
     assert shaped(completions, **kw) == pytest.approx(r0)  # no ids passed (older TRL): no penalty
     with pytest.raises(ValueError):
         EmbeddingReward(emb, "inst", length_penalty=0.05, length_free_tokens=500, max_completion_tokens=500)
+
+
+def test_length_floor_penalty_ramps_to_the_floor_and_spares_empty_completions():
+    from mmrqr.train.grpo.reward import length_floor_penalty
+
+    assert length_floor_penalty(0, 60, 0.03) == pytest.approx(0.03) and length_floor_penalty(30, 60, 0.03) == pytest.approx(0.015)
+    assert length_floor_penalty(60, 60, 0.03) == 0.0 and length_floor_penalty(300, 60, 0.03) == 0.0
+    assert length_floor_penalty(10, 0, 0.03) == 0.0 and length_floor_penalty(10, 60, 0.0) == 0.0      # off
+    emb = FakeEmbedder()
+    kw = dict(example_id=["e1"] * 5, original_query=["raft brim print"] * 5, answer=["raft adhesion brim layer"] * 5)
+    plain = EmbeddingReward(emb, "inst")
+    floored = EmbeddingReward(emb, "inst", length_floor_tokens=60, length_floor_penalty=0.03, max_completion_tokens=500)
+    both = EmbeddingReward(emb, "inst", length_penalty=0.05, length_free_tokens=100, max_completion_tokens=500,
+                           length_floor_tokens=60, length_floor_penalty=0.03)
+    completions = ["raft adhesion brim layer"] * 4 + ["  "]
+    ids = [[0] * 20, [0] * 60, [0] * 300, [0] * 500, []]      # under the floor, at it, in the free zone, at the cap, empty
+    r0 = plain(completions, completion_ids=ids, **kw)
+    r1 = floored(completions, completion_ids=ids, **kw)
+    assert r1[0] == pytest.approx(r0[0] - 0.02)          # 20 of 60 tokens: two thirds of the penalty
+    assert r1[1] == pytest.approx(r0[1]) and r1[2] == pytest.approx(r0[2]) and r1[3] == pytest.approx(r0[3])
+    assert r1[4] == -1.0                                 # empty completions keep the fixed reward
+    r2 = both(completions, completion_ids=ids, **kw)
+    assert r2[0] == pytest.approx(r0[0] - 0.02) and r2[2] == pytest.approx(r0[2] - 0.025) and r2[3] == pytest.approx(r0[3] - 0.05)
+    assert floored(completions, **kw) == pytest.approx(r0)   # no ids passed: no shaping
+    logged = {}
+    floored(completions, completion_ids=ids, log_metric=lambda k, v: logged.__setitem__(k, v), **kw)
+    assert logged["reward/short_frac"] == pytest.approx(0.25) and logged["reward/length_penalty"] == pytest.approx(0.005)
+    with pytest.raises(ValueError):
+        EmbeddingReward(emb, "inst", length_floor_tokens=500, length_floor_penalty=0.03, max_completion_tokens=500)
 
 
 def test_resume_starts_fresh_without_a_checkpoint(tmp_path):
@@ -170,11 +228,20 @@ SOL_DIFFERENCES = {
 }
 
 
-def test_sol_config_only_differs_from_the_desktop_config_where_documented():
-    """The Sol config is the desktop recipe plus the documented Sol differences; any other difference is drift."""
-    desktop = load_config(REPO_ROOT / "configs" / "grpo.yaml")
-    sol = load_config(REPO_ROOT / "configs" / "grpo_sol.yaml")
+# Everything the E-VQA config (configs/grpo_sol_evqa.yaml, branch training-data-merge, Nov 2026) may set differently
+# from the Sol config: the data, the append-scored reward and run 6's recipe (no length shaping, masked truncations),
+# plus the KL weight that docs/evqa_tuning.md step 3 tunes. Anything else that differs is drift.
+EVQA_DIFFERENCES = {
+    ("run_name",),
+    ("paths", "train_data"),
+    ("reward", "score"),
+    ("reward", "length_penalty"),
+    ("grpo", "mask_truncated_completions"),
+    ("grpo", "beta"),
+}
 
+
+def _config_drift(base: dict, variant: dict, allowed_keys: set) -> set:
     def flatten(d, prefix=()):
         for k, v in d.items():
             if isinstance(v, dict) and k != "model_init_kwargs":
@@ -182,14 +249,51 @@ def test_sol_config_only_differs_from_the_desktop_config_where_documented():
             else:
                 yield prefix + (k,), v
 
-    a, b = dict(flatten(desktop)), dict(flatten(sol))
-    allowed = lambda k: any(k[: len(d)] == d for d in SOL_DIFFERENCES)   # a documented key or anything under it (lora.*)
+    a, b = dict(flatten(base)), dict(flatten(variant))
+    allowed = lambda k: any(k[: len(d)] == d for d in allowed_keys)   # a documented key or anything under it (lora.*)
     drift = {k for k in a.keys() | b.keys() if a.get(k) != b.get(k) and not allowed(k)}
     drift |= {k for k in a.keys() ^ b.keys() if not allowed(k)}   # a key present in one file only, even if null
+    return drift
+
+
+def test_prompt_variant_no_answer_is_the_three_step_prompt_without_the_answer_step():
+    """docs/evqa_tuning.md step 4: the no_answer variant keeps BRIGHT's steps (1) and (2) and drops (3). Every GRPO
+    config carries prompt.variant (null), so `--set prompt.variant=no_answer` is an accepted override and an old run's
+    resolved config (no such key) still compares equal on --resume."""
+    index_cfg = load_config()
+    base = rewrite_template(index_cfg)
+    assert base == index_cfg["rewrite"]["prompt_template"] and "(3) Draft an answer." in base
+    v = rewrite_template(index_cfg, "no_answer")
+    assert "{task}" in v and "(1) Identify the essential problem" in v and "(2) Think step by step" in v
+    assert "(3)" not in v and "answer" not in v.lower()
+    assert v.format(task="Task: x").strip().startswith("Task: x\n(1)")
+    assert rewrite_template(index_cfg, None) == rewrite_template(index_cfg, "") == base
+    with pytest.raises(KeyError):
+        rewrite_template(index_cfg, "nope")
+    for name in ["grpo.yaml", "grpo_sol.yaml", "grpo_sol_evqa.yaml"]:
+        cfg = load_config(REPO_ROOT / "configs" / name)
+        assert "variant" in cfg["prompt"] and cfg["prompt"]["variant"] is None, name
+
+
+def test_sol_config_only_differs_from_the_desktop_config_where_documented():
+    """The Sol config is the desktop recipe plus the documented Sol differences; any other difference is drift."""
+    desktop = load_config(REPO_ROOT / "configs" / "grpo.yaml")
+    sol = load_config(REPO_ROOT / "configs" / "grpo_sol.yaml")
+    drift = _config_drift(desktop, sol, SOL_DIFFERENCES)
     assert not drift, f"grpo_sol.yaml differs from grpo.yaml outside SOL_DIFFERENCES: {sorted(drift)}"
 
 
-@pytest.mark.parametrize("name", ["grpo.yaml", "grpo_sol.yaml"])
+def test_evqa_config_only_differs_from_the_sol_config_where_documented():
+    """The E-VQA config is run 6's Sol recipe plus the data, the append reward and the documented recipe switches."""
+    sol = load_config(REPO_ROOT / "configs" / "grpo_sol.yaml")
+    evqa = load_config(REPO_ROOT / "configs" / "grpo_sol_evqa.yaml")
+    drift = _config_drift(sol, evqa, EVQA_DIFFERENCES)
+    assert not drift, f"grpo_sol_evqa.yaml differs from grpo_sol.yaml outside EVQA_DIFFERENCES: {sorted(drift)}"
+    assert evqa["paths"]["train_data"].name == "evqa" and evqa["reward"]["score"] == "append"   # paths resolve to absolute
+    assert evqa["reward"]["length_penalty"] == 0 and evqa["grpo"]["mask_truncated_completions"] is True
+
+
+@pytest.mark.parametrize("name", ["grpo.yaml", "grpo_sol.yaml", "grpo_sol_evqa.yaml"])
 def test_grpo_yaml_matches_trl_and_peft_field_names(name):
     """Every key under grpo: must be a real GRPOConfig field; the LoRA regex must compile."""
     trl = pytest.importorskip("trl")
@@ -282,7 +386,7 @@ def test_set_override_exponent_numbers_are_floats():
     assert cfg["grpo"] == {"learning_rate": 5e-6, "seed": 1}
 
 
-@pytest.mark.parametrize("name", ["grpo.yaml", "grpo_sol.yaml"])
+@pytest.mark.parametrize("name", ["grpo.yaml", "grpo_sol.yaml", "grpo_sol_evqa.yaml"])
 def test_smoke_budget_is_compatible_with_the_length_penalty(name):
     """`--smoke` shrinks max_completion_length to 64 while the configs set length_free_tokens 128; the reward refuses
     free >= budget, so run.py scales the free zone down (the retrieval smoke on Sol died on this, Oct 25, 2026)."""
@@ -293,8 +397,12 @@ def test_smoke_budget_is_compatible_with_the_length_penalty(name):
     free = cfg["reward"].get("length_free_tokens", 0)
     if free >= g["max_completion_length"]:
         free = g["max_completion_length"] // 4
+    floor = cfg["reward"].get("length_floor_tokens", 0) or 0
+    if floor >= g["max_completion_length"]:
+        floor = g["max_completion_length"] // 4
     EmbeddingReward(FakeEmbedder(), "inst", length_penalty=cfg["reward"].get("length_penalty", 0.0),
-                    length_free_tokens=free, max_completion_tokens=g["max_completion_length"])  # must not raise
+                    length_free_tokens=free, max_completion_tokens=g["max_completion_length"],
+                    length_floor_tokens=floor, length_floor_penalty=cfg["reward"].get("length_floor_penalty", 0.0) or 0.0)  # must not raise
 
 
 def test_smoke_overrides_keep_explicitly_set_keys():
@@ -323,13 +431,63 @@ def test_resume_refuses_changed_settings(tmp_path):
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     resolved = tmp_path / "config.resolved.json"
     cfg = {"run_name": "r", "paths": {"x": "/a"}, "grpo": {"learning_rate": 1e-6, "max_steps": 300}, "reward": {"score": "rewrite"}}
-    resolved.write_text(json.dumps(cfg))
+    resolved.write_text(json.dumps({"grpo": cfg, "smoke": False}))    # the shape run.py writes (the bare config also passes)
     mod.refuse_changed_settings_on_resume(dict(cfg, paths={"x": "/elsewhere"}), resolved)          # paths may differ
     mod.refuse_changed_settings_on_resume({**cfg, "grpo": {"learning_rate": 1e-6, "max_steps": 600}}, resolved)  # allowed
+    mod.refuse_changed_settings_on_resume({**cfg, "run_name": "r_s600"}, resolved)                   # a continuation's new name
+    # a knob the config gained after the checkpoint passes while it is off (run 30 was refused over the floor keys at 0)
+    mod.refuse_changed_settings_on_resume({**cfg, "reward": {"score": "rewrite", "length_floor_tokens": 0, "length_floor_penalty": 0.0}}, resolved)
+    with pytest.raises(SystemExit):
+        mod.refuse_changed_settings_on_resume({**cfg, "reward": {"score": "rewrite", "length_floor_tokens": 60}}, resolved)
+    resolved.write_text(json.dumps(cfg))
+    mod.refuse_changed_settings_on_resume({**cfg, "grpo": {"learning_rate": 1e-6, "max_steps": 600}}, resolved)
+    resolved.write_text(json.dumps({"grpo": cfg, "smoke": False}))
     with pytest.raises(SystemExit):
         mod.refuse_changed_settings_on_resume({**cfg, "grpo": {"learning_rate": 5e-6, "max_steps": 300}}, resolved)
     with pytest.raises(SystemExit):
         mod.refuse_changed_settings_on_resume({**cfg, "reward": {"score": "append"}}, resolved)
+
+
+def test_full_weight_resume_loads_through_from_pretrained_and_refuses_a_partial_match(tmp_path):
+    """Run 30 (Nov 9, 2026): the Trainer's own resume loader matched no key of a Qwen2.5-VL checkpoint and trained the
+    base model; a full-weight resume goes through from_pretrained and copies every tensor, or stops."""
+    from types import SimpleNamespace
+    from mmrqr.train.grpo.run import copy_weights, patch_resume_loader
+
+    class Saved:
+        def __init__(self, keys): self.keys = keys
+        def state_dict(self): return {k: k for k in self.keys}
+
+    class Model:
+        loaded_from = None
+        keys = ("model.language_model.layers.0.w", "model.visual.blocks.0.w", "lm_head.weight")
+        def __init__(self): self.copied = None
+        def parameters(self): yield SimpleNamespace(dtype="float32")
+        @classmethod
+        def from_pretrained(cls, path, dtype, device_map):
+            cls.loaded_from = (path, dtype, device_map)
+            return Saved(cls.keys)
+        def load_state_dict(self, state, strict):
+            assert strict is False
+            self.copied = dict(state)
+            missing = [k for k in self.keys if k not in state]
+            unexpected = [k for k in state if k not in self.keys]
+            return SimpleNamespace(missing_keys=missing, unexpected_keys=unexpected)
+
+    model = Model()
+    assert copy_weights(model, Saved(Model.keys)) == 3
+    with pytest.raises(RuntimeError, match="1 missing"):
+        copy_weights(model, Saved(Model.keys[:2]))
+    with pytest.raises(RuntimeError, match="1 unexpected"):             # the Trainer's loader: the saved names
+        copy_weights(model, Saved(Model.keys + ("visual.blocks.0.w",)))
+
+    trainer = SimpleNamespace(model=model, _load_from_checkpoint="hf")
+    patch_resume_loader(trainer, full_weights=False)                     # LoRA keeps the Trainer's loader
+    assert trainer._load_from_checkpoint == "hf"
+    patch_resume_loader(trainer, full_weights=True)
+    trainer._load_from_checkpoint(tmp_path / "checkpoint-300")
+    assert Model.loaded_from == (str(tmp_path / "checkpoint-300"), "float32", "cpu")
+    assert set(model.copied) == set(Model.keys)
 
 
 def test_train_sample_is_a_fixed_subset_regardless_of_input_order():
@@ -367,6 +525,57 @@ def test_targets_cache_refuses_another_embedders_vectors(tmp_path):
 
 
 def test_both_configs_declare_the_shared_reward_keys():
-    for name in ("grpo.yaml", "grpo_sol.yaml"):
+    for name in ("grpo.yaml", "grpo_sol.yaml", "grpo_sol_evqa.yaml"):
         cfg = load_config(REPO_ROOT / "configs" / name)
         assert cfg["data"]["train_sample"] is None and cfg["reward"]["device"] is None and cfg["reward"]["targets_cache"] is None
+        assert cfg["data"]["target"] == "section", name   # so `--set data.target=title` is an accepted override
+
+
+EVQA_REC = {
+    "id": "evqa-EVQA_100", "source": "evqa", "split": "dev",
+    "text": "<image 1> What does this reptile eat?",
+    "images": [{"n": 1, "path": "images/c1a2.jpg", "sha1": "aaa"}],
+    "answer": {"id": "WikiWeb_Crotalus pyrrhus_6", "text": "The diet consists mostly of small mammals."},
+    "gold_answer": "small mammals", "question_type": "templated",
+}
+
+
+def test_reward_target_is_the_section_the_title_or_both():
+    """docs/evqa_tuning.md step 5: the gold id of an E-VQA record names the Wikipedia article, so the reward can pay
+    closeness to the title (naming the entity) instead of to the section (answer-shaped text)."""
+    assert wiki_title("WikiWeb_Crotalus pyrrhus_6") == "Crotalus pyrrhus"
+    assert wiki_title("WikiWeb_Boeing 747_8_12") == "Boeing 747_8"           # the last _<n> is the section number
+    with pytest.raises(ValueError, match="Wikipedia title"):
+        wiki_title(69)                                                       # a StackExchange answer id
+    a = EVQA_REC["answer"]
+    assert target_text(a) == target_text(a, "section") == a["text"]
+    assert target_text(a, "title") == "Crotalus pyrrhus"
+    assert target_text(a, "title_section") == "Crotalus pyrrhus\n\nThe diet consists mostly of small mammals."
+    with pytest.raises(ValueError, match="data.target"):
+        target_text(a, "lead")
+    with pytest.raises(ValueError, match="E-VQA"):
+        target_text(REC["answer"], "title")
+    ex = make_example(EVQA_REC, Path("/d"), CAPS, "T", target="title")
+    assert ex["answer"] == "Crotalus pyrrhus" and ex["example_id"] == "evqa-EVQA_100"
+    assert ex["original_query"] == "[Image 1: a raft under a print] What does this reptile eat?"   # the query is unchanged
+    assert make_example(EVQA_REC, Path("/d"), CAPS, "T")["answer"] == a["text"]                   # default: the section
+
+
+def test_load_examples_passes_the_target_through(tmp_path):
+    rec = dict(EVQA_REC, images=[{"n": 1, "path": "images/a.png", "sha1": "aaa"}])
+    _write_split(tmp_path, [rec])
+    assert load_examples(tmp_path, "train", CAPS, "T", target="title_section")[0]["answer"].startswith("Crotalus pyrrhus\n\n")
+    assert load_examples(tmp_path, "train", CAPS, "T")[0]["answer"] == rec["answer"]["text"]
+
+
+def test_targets_cache_tag_names_the_target_when_it_is_not_the_section():
+    """A shared `reward.targets_cache` written with section vectors must be refused by a title run of the same embedder."""
+    from mmrqr.train.grpo.run import reward_target, reward_targets_tag
+
+    assert reward_targets_tag({"data": {"target": "section"}, "reward": {"embedder": "E"}}) == "E"
+    assert reward_targets_tag({"data": {}, "reward": {"embedder": "E"}}) == "E"                  # an old resolved config
+    assert reward_targets_tag({"data": {"target": None}, "reward": {"embedder": "E"}}) == "E"
+    assert reward_targets_tag({"data": {"target": "title"}, "reward": {"embedder": "E"}}) == "E target=title"
+    assert reward_target({"data": {"target": "title_section"}}) == "title_section"
+    with pytest.raises(SystemExit, match="data.target"):
+        reward_target({"data": {"target": "lead"}})
