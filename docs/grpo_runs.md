@@ -227,9 +227,9 @@ Read:
 - **The rewrites are the untrained model's, slightly worse.** On MRMR knowledge run 32 writes a median 176 tokens, 4%
   one sentence, 69% with the prompt's numbered steps; run 33 203, 2%, 82%; the untrained 3B 185, 7%, 55%; runs 28 / 29
   78 / 125, 25% / 21%, 19% / 31%. By rewrite length against the untrained 3B in replace mode, run 32: 0–25 tokens
-  (n=17) -0.1, 25–60 (n=29) -0.9, 60–150 (n=158) **-7.1**, over 150 (n=351) -0.7; run 33: under 60 (n=16) +12.6 on 16
+  (n=17) -0.1, 25–60 (n=29) -0.9, 60–150 (n=158) **-7.1**, over 150 (n=351) -0.7; run 33: under 60 (n=16) +12.7 on 16
   queries, 60–150 (n=105) +0.6, over 150 (n=434) -0.4. The short bucket the floor was aimed at is empty (46 and 16
-  queries against 216 and 304 for runs 28 / 29), and the long rewrites that remain are not better than the untrained
+  queries against 195 and 148 for runs 28 / 29), and the long rewrites that remain are not better than the untrained
   model's; run 32's mid-length rewrites are 7 points worse.
 - **Design: the gain is gone.** 16.4 / 17.8 replace against runs 28 / 29's 26.6 / 29.5 and the untrained 15.2; -9 to
   -13 on the parents outside the CI on all four pairings; append 25.4 / 20.4 against 23.4 / 29.2 (+12 / +7 on the
