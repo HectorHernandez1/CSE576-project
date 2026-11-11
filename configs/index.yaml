@@ -92,6 +92,10 @@ rewrite:
   # records it in the run's resolved config and 03_eval_policy.sh scores the policy with the same prompt. The untrained
   # model is scored with a variant through 01_prompted_vlm.py --prompt-variant <name> --out-name <slug>.<name>.
   prompt_variants:
+    anchor_direct: |
+      {task}
+      Rewrite the question as a search query for finding relevant documents.
+      Keep the original intent and output only the search query.
     # BRIGHT's prompt without its third step: the rewrite reasons about the documents and drafts no answer
     # (docs/evqa_tuning.md step 4: under the append-scored reward the 3B's drafted answers earned nothing, runs 22-25).
     no_answer: |
@@ -114,6 +118,18 @@ rewrite:
     negation: "Task: given an image, retrieve descriptions that have contradictory information with the image."
     design: "Task: given a vehicle design, retrieve the design requirements that it violates."
     traffic: "Task: given a traffic case, retrieve the driving rule documents that it violates."
+
+anchor_guard:
+  # Kotte and Arora (2026), Algorithm 1. The NER checkpoint is an adaptation.
+  idf_threshold: 3.5
+  max_edit_ratio: 0.5
+  ner_model: en_core_web_sm
+  prompt_variant: anchor_direct
+  max_new_tokens: 100
+  temperature: 0.0
+  preservation_prompt: |
+    Include every string in this evidence list exactly as given: {anchors}
+    Preserve these details and their meaning in the search query.
 
 training_data:
   # MM-RQR training set (box 2): StackExchange questions with images paired with their accepted answer, from

@@ -1,14 +1,12 @@
 """Rewritten-query files and how they combine with the original query at retrieval time.
 
 A rewrite file is JSONL with at least {"query_id", "text"}; one file per subset
-(results/rewrites/<model>/<subset>.jsonl). Two ways to use a rewrite as the stage-2 query:
+(results/rewrites/<model>/<subset>.jsonl). Ways to use a rewrite as the stage-2 query:
 
     replace  the rewrite is the query (MRMR Appendix F.3 / BRIGHT: "replacing the original queries
              with MLLM-generated reasoning traces")
     append   original assembled query (text + query-image captions) + "\\n" + rewrite
-
-Only replace is reported and compared (README "Results: query rewriting"). Append is kept here because it is a
-one-line variant that may help once the rewriter is trained, but it is not scored by the eval scripts for now.
+    guarded use the rewrite only when it retains the detected evidence anchors
 """
 
 from __future__ import annotations
@@ -18,10 +16,11 @@ import logging
 from pathlib import Path
 
 from ..common.answer_tags import PARTS, completion_part
+from .anchor_guard import AnchorSet, guard_rewrite
 
 log = logging.getLogger(__name__)
 
-MODES = ("replace", "append")
+MODES = ("replace", "append", "guarded")
 
 
 def load_rewrites(path: str | Path, part: str = "whole") -> dict[str, str]:
@@ -48,10 +47,17 @@ def load_rewrites(path: str | Path, part: str = "whole") -> dict[str, str]:
     return out
 
 
-def apply_rewrite(original: str, rewrite: str | None, mode: str) -> str:
+def apply_rewrite(
+    original: str, rewrite: str | None, mode: str, *,
+    anchors: AnchorSet | None = None, max_edit_ratio: float = 0.5,
+) -> str:
     """Query text to retrieve with. A missing or empty rewrite falls back to the original query."""
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
+    if mode == "guarded":
+        if anchors is None:
+            raise ValueError("guarded mode requires evidence anchors for the original query")
+        return guard_rewrite(original, rewrite, anchors, max_edit_ratio).text
     rewrite = (rewrite or "").strip()
     if not rewrite:
         return original
