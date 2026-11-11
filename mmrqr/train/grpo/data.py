@@ -11,6 +11,9 @@ Each example carries what TRL's GRPOTrainer needs plus what the reward needs:
                     accepted answer; E-VQA: the gold Wikipedia section), or on E-VQA the Wikipedia title its gold id
                     carries (`title`), or that title above the section (`title_section`)
 
+    source          only in a mixed run (`data.sources`, configs/grpo_sol_mix.yaml): the name of the training set the
+                    example comes from; each source has its own `target` and its own share of the pool
+
 The prompt is the v0 baseline prompt (BRIGHT's three steps under a task line), built with the same
 `build_content` as the prompted rewriter so training and evaluation see identical inputs.
 """
@@ -113,6 +116,49 @@ def sample_examples(examples: list[dict], n: int | None, seed: int = 0) -> list[
 
     order = sorted(examples, key=lambda e: e["example_id"])
     return random.Random(seed).sample(order, n)
+
+
+def mix_counts(available: Mapping[str, int], shares: Mapping[str, float], size: int | None = None) -> dict[str, int]:
+    """How many examples each source gives a mixed pool of `size` at the given shares (fractions that sum to 1).
+
+    `size=None` is the largest pool the shares allow: the scarcest source is used whole (E-VQA's 7,000 questions at a
+    share of 0.5 make a pool of 14,000 with 7,000 of StackExchange's 70,548). Mixing by share and not by natural
+    proportion is the point: the two sets concatenated are 91% StackExchange. A size a source cannot fill is refused.
+    """
+    if set(available) != set(shares):
+        raise ValueError(f"sources {sorted(available)} and shares {sorted(shares)} name different sets")
+    if any(s <= 0 for s in shares.values()) or abs(sum(shares.values()) - 1.0) > 1e-6:
+        raise ValueError(f"shares must be positive and sum to 1, got {dict(shares)}")
+    if size is None:
+        size = int(min(available[name] / shares[name] for name in shares) + 1e-9)
+    counts = {name: int(round(shares[name] * size)) for name in shares}
+    short = {name: f"{counts[name]} wanted, {available[name]} there" for name in shares if counts[name] > available[name]}
+    if short:
+        raise ValueError(f"a mixed pool of {size} at shares {dict(shares)} needs more examples than a source has: {short}")
+    return counts
+
+
+def mix_examples(pools: Mapping[str, list[dict]], shares: Mapping[str, float], size: int | None = None,
+                 seed: int | None = 0) -> list[dict]:
+    """One pool from several training sets at fixed shares, every example tagged with its `source`.
+
+    Each source gives `mix_counts` examples: a fixed random sample (`sample_examples`, the same on every machine), or
+    with `seed=None` its first ones in file order (the dev rule, as `data.max_dev` cuts a single set). The pool lists
+    the sources one after the other in the order given; the trainer shuffles it with the run's seed, so the shares
+    hold per step in expectation, not exactly. An id that two sources share is refused: the reward's targets are keyed
+    by it.
+    """
+    counts = mix_counts({name: len(pool) for name, pool in pools.items()}, shares, size)
+    out: list[dict] = []
+    seen: dict[str, str] = {}
+    for name, pool in pools.items():
+        take = pool[: counts[name]] if seed is None else sample_examples(pool, counts[name], seed)
+        for e in take:
+            if e["example_id"] in seen:
+                raise ValueError(f"example id {e['example_id']!r} is in both {seen[e['example_id']]} and {name}")
+            seen[e["example_id"]] = name
+            out.append({**e, "source": name})
+    return out
 
 
 def to_dataset(examples: list[dict]):

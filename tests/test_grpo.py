@@ -293,7 +293,7 @@ def test_evqa_config_only_differs_from_the_sol_config_where_documented():
     assert evqa["reward"]["length_penalty"] == 0 and evqa["grpo"]["mask_truncated_completions"] is True
 
 
-@pytest.mark.parametrize("name", ["grpo.yaml", "grpo_sol.yaml", "grpo_sol_evqa.yaml"])
+@pytest.mark.parametrize("name", ["grpo.yaml", "grpo_sol.yaml", "grpo_sol_evqa.yaml", "grpo_sol_mix.yaml"])
 def test_grpo_yaml_matches_trl_and_peft_field_names(name):
     """Every key under grpo: must be a real GRPOConfig field; the LoRA regex must compile."""
     trl = pytest.importorskip("trl")
@@ -386,7 +386,7 @@ def test_set_override_exponent_numbers_are_floats():
     assert cfg["grpo"] == {"learning_rate": 5e-6, "seed": 1}
 
 
-@pytest.mark.parametrize("name", ["grpo.yaml", "grpo_sol.yaml", "grpo_sol_evqa.yaml"])
+@pytest.mark.parametrize("name", ["grpo.yaml", "grpo_sol.yaml", "grpo_sol_evqa.yaml", "grpo_sol_mix.yaml"])
 def test_smoke_budget_is_compatible_with_the_length_penalty(name):
     """`--smoke` shrinks max_completion_length to 64 while the configs set length_free_tokens 128; the reward refuses
     free >= budget, so run.py scales the free zone down (the retrieval smoke on Sol died on this, Oct 25, 2026)."""
@@ -579,3 +579,207 @@ def test_targets_cache_tag_names_the_target_when_it_is_not_the_section():
     assert reward_target({"data": {"target": "title_section"}}) == "title_section"
     with pytest.raises(SystemExit, match="data.target"):
         reward_target({"data": {"target": "lead"}})
+
+
+# ---------------------------------------------------------------- mixed training sets (data.sources; runs 34 and 35)
+
+# Everything the mixed config (configs/grpo_sol_mix.yaml, branch mixed-data, Nov 2026) may set differently from the
+# E-VQA config: the data (two sources instead of one directory) and the KL weight runs 28 and 29 passed with --set.
+MIX_DIFFERENCES = {("run_name",), ("paths", "train_data"), ("data", "sources"), ("grpo", "beta")}
+
+MIX_EVQA_REC = {"id": "evqa-EVQA_1", "text": "<image 1> What does this snake eat?",
+            "images": [{"n": 1, "path": "images/a.png", "sha1": "aaa"}],
+            "answer": {"id": "WikiWeb_Crotalus pyrrhus_6", "text": "It eats small mammals."}}
+
+
+def _pool(prefix, n):
+    return [{"example_id": f"{prefix}-{i:03d}", "original_query": "q", "answer": "a"} for i in range(n)]
+
+
+def test_mix_counts_takes_the_largest_pool_the_shares_allow():
+    from mmrqr.train.grpo.data import mix_counts
+
+    half = {"stackexchange": 0.5, "evqa": 0.5}
+    assert mix_counts({"stackexchange": 70548, "evqa": 7000}, half) == {"stackexchange": 7000, "evqa": 7000}
+    assert mix_counts({"stackexchange": 70548, "evqa": 7000}, half, size=600) == {"stackexchange": 300, "evqa": 300}
+    assert mix_counts({"stackexchange": 100, "evqa": 30}, {"stackexchange": 0.75, "evqa": 0.25}) == {"stackexchange": 90, "evqa": 30}
+    with pytest.raises(ValueError, match="more examples than a source has"):
+        mix_counts({"stackexchange": 100, "evqa": 30}, half, size=100)        # 50 wanted from a set of 30
+    with pytest.raises(ValueError, match="sum to 1"):
+        mix_counts({"stackexchange": 100, "evqa": 30}, {"stackexchange": 0.5, "evqa": 0.4})
+    with pytest.raises(ValueError, match="sum to 1"):
+        mix_counts({"stackexchange": 100, "evqa": 30}, {"stackexchange": 1.0, "evqa": 0.0})
+    with pytest.raises(ValueError, match="different sets"):
+        mix_counts({"stackexchange": 100}, half)
+
+
+def test_mix_examples_holds_the_ratio_tags_the_source_and_is_the_same_on_every_machine():
+    from mmrqr.train.grpo.data import mix_examples
+
+    se, ev = _pool("se", 200), _pool("evqa", 20)
+    half = {"stackexchange": 0.5, "evqa": 0.5}
+    mixed = mix_examples({"stackexchange": se, "evqa": ev}, half, seed=0)
+    by = {name: [e["example_id"] for e in mixed if e["source"] == name] for name in half}
+    assert len(mixed) == 40 and len(by["stackexchange"]) == 20 and len(by["evqa"]) == 20      # not 200 : 20
+    assert set(by["evqa"]) == {e["example_id"] for e in ev}                                   # the scarce set whole
+    assert "source" not in se[0]                                                              # the pools are not modified
+    again = mix_examples({"stackexchange": list(reversed(se)), "evqa": ev}, half, seed=0)     # file order differs: same sample
+    assert sorted(e["example_id"] for e in again) == sorted(e["example_id"] for e in mixed)
+    other = mix_examples({"stackexchange": se, "evqa": ev}, half, seed=1)
+    assert {e["example_id"] for e in other if e["source"] == "stackexchange"} != set(by["stackexchange"])
+    quarter = mix_examples({"stackexchange": se, "evqa": ev}, {"stackexchange": 0.75, "evqa": 0.25}, size=40, seed=0)
+    assert sum(e["source"] == "evqa" for e in quarter) == 10 and len(quarter) == 40
+    dev = mix_examples({"stackexchange": se, "evqa": ev}, half, size=16, seed=None)           # the dev rule: the first ones
+    assert [e["example_id"] for e in dev] == [f"se-{i:03d}" for i in range(8)] + [f"evqa-{i:03d}" for i in range(8)]
+    with pytest.raises(ValueError, match="in both stackexchange and evqa"):
+        mix_examples({"stackexchange": se, "evqa": se[:20]}, half, seed=None)
+
+
+def test_precompute_writes_each_cache_with_its_own_ids_only(tmp_path):
+    """A mixed run calls precompute once per source; the second source's cache must not take in the first one's rows
+    (it carries another tag: a title_section cache with section vectors in it would poison the next run that reads it)."""
+    se = [{"example_id": f"se-{i}", "original_query": "raft brim", "answer": f"raft adhesion {i}"} for i in range(3)]
+    ev = [{"example_id": f"evqa-{i}", "original_query": "brim", "answer": f"layer thin {i}"} for i in range(2)]
+    reward = EmbeddingReward(FakeEmbedder(), "inst")
+    assert reward.precompute(se, cache=tmp_path / "targets_stackexchange.npz", tag="E") == 3
+    assert reward.precompute(ev, cache=tmp_path / "targets_evqa.npz", tag="E target=title_section") == 2
+    assert sorted(np.load(tmp_path / "targets_stackexchange.npz")["ids"]) == ["se-0", "se-1", "se-2"]
+    assert sorted(np.load(tmp_path / "targets_evqa.npz")["ids"]) == ["evqa-0", "evqa-1"]
+    # a cache that already holds some ids keeps them and gains the new ones, still without the other source's
+    more = ev + [{"example_id": "evqa-9", "original_query": "brim", "answer": "print"}]
+    fresh = EmbeddingReward(FakeEmbedder(), "inst")
+    assert fresh.precompute(se, cache=tmp_path / "targets_stackexchange.npz", tag="E") == 0
+    assert fresh.precompute(more, cache=tmp_path / "targets_evqa.npz", tag="E target=title_section") == 1
+    assert sorted(np.load(tmp_path / "targets_evqa.npz")["ids"]) == ["evqa-0", "evqa-1", "evqa-9"]
+    assert len(fresh.answer_emb) == 6
+
+
+def test_reward_logs_per_source_share_mean_and_length():
+    emb = FakeEmbedder()
+    reward = EmbeddingReward(emb, "inst", sources=["stackexchange", "evqa"])
+    logged = {}
+    cols = dict(example_id=["s", "s", "e", "e"], original_query=["raft brim"] * 4, answer=["raft adhesion brim layer"] * 4,
+                source=["stackexchange", "stackexchange", "evqa", "evqa"], completion_ids=[[1] * 10, [1] * 30, [1] * 4, [1] * 6],
+                log_metric=lambda k, v: logged.setdefault(k, []).append(v))
+    r = reward(["raft adhesion brim layer", "thin", "adhesion", "layer"], **cols)
+    assert logged["reward/stackexchange_frac"] == [0.5] and logged["reward/evqa_frac"] == [0.5]
+    assert logged["reward/stackexchange"] == [pytest.approx((r[0] + r[1]) / 2)] and logged["reward/evqa"] == [pytest.approx((r[2] + r[3]) / 2)]
+    assert logged["reward/stackexchange_tokens"] == [20.0] and logged["reward/evqa_tokens"] == [5.0]
+    # a batch from one source: the other's share is logged as 0 (so the mean share is right), its means are not logged
+    logged.clear()
+    reward(["thin", "layer"], **{**cols, "example_id": ["e", "e"], "original_query": ["raft brim"] * 2, "answer": ["raft adhesion brim layer"] * 2,
+                                 "source": ["evqa", "evqa"], "completion_ids": [[1] * 4, [1] * 6]})
+    assert logged["reward/stackexchange_frac"] == [0.0] and logged["reward/evqa_frac"] == [1.0]
+    assert "reward/stackexchange" not in logged and "reward/stackexchange_tokens" not in logged
+    # a run on one training set passes no source column and logs none of this
+    logged.clear()
+    EmbeddingReward(emb, "inst")(["thin"], example_id=["s"], original_query=["raft brim"], answer=["raft adhesion brim layer"],
+                                 log_metric=lambda k, v: logged.setdefault(k, []).append(v))
+    assert not any("stackexchange" in k or "evqa" in k for k in logged)
+
+
+def _mixed_cfg(tmp_path, **data):
+    return {"paths": {}, "prompt": {"task": "T", "variant": None}, "reward": {"embedder": "E", "targets_cache": None},
+            "data": {"max_images": 4, "max_train": None, "max_dev": 4, "train_sample": None, "target": "section",
+                     "sources": {"stackexchange": {"dir": str(tmp_path / "se"), "target": "section", "share": 0.5},
+                                 "evqa": {"dir": str(tmp_path / "evqa"), "target": "title_section", "share": 0.5}}, **data}}
+
+
+def _write_mixed_sets(tmp_path, n_se=12, n_evqa=4):
+    for name, base, n in (("se", REC, n_se), ("evqa", MIX_EVQA_REC, n_evqa)):
+        (tmp_path / name).mkdir()
+        for split in ("train", "dev"):
+            _write_split(tmp_path / name, [{**base, "id": f"{name}-{split}-{i:02d}"} for i in range(n)], split)
+
+
+def test_mixed_run_loads_both_sets_at_the_configured_shares_with_each_sets_target(tmp_path, monkeypatch):
+    from mmrqr.train.grpo import run
+
+    _write_mixed_sets(tmp_path)
+    monkeypatch.setattr(run, "load_captions", lambda index_cfg: CAPS)
+    cfg = _mixed_cfg(tmp_path)
+    sources = run.data_sources(cfg)
+    assert [(s["name"], s["target"], s["share"]) for s in sources] == [("stackexchange", "section", 0.5), ("evqa", "title_section", 0.5)]
+    assert sources[1]["dir"] == tmp_path / "evqa" and run.train_data_dir(cfg) is None
+    train, dev = run.load_training_examples(cfg, load_config(None), None, smoke=False)
+    assert len(train) == 8 and sum(e["source"] == "evqa" for e in train) == 4          # all 4 of E-VQA, 4 of the 12 others
+    assert len(dev) == 4 and [e["source"] for e in dev] == ["stackexchange"] * 2 + ["evqa"] * 2
+    for e in train + dev:                                                              # each set against its own target
+        if e["source"] == "evqa":
+            assert e["answer"] == "Crotalus pyrrhus\n\nIt eats small mammals." and e["images"][0].startswith(str(tmp_path / "evqa"))
+        else:
+            assert e["answer"] == REC["answer"]["text"] and e["images"][0].startswith(str(tmp_path / "se"))
+    # the pool size is data.train_sample; a size a set cannot fill, or data.max_train, is refused
+    small, _ = run.load_training_examples(_mixed_cfg(tmp_path, train_sample=4), load_config(None), None, smoke=False)
+    assert len(small) == 4 and sum(e["source"] == "evqa" for e in small) == 2
+    with pytest.raises(SystemExit, match="more examples than a source has"):
+        run.load_training_examples(_mixed_cfg(tmp_path, train_sample=20), load_config(None), None, smoke=False)
+    with pytest.raises(SystemExit, match="max_train"):
+        run.load_training_examples(_mixed_cfg(tmp_path, max_train=6), load_config(None), None, smoke=False)
+
+
+def test_mixed_pool_is_one_dataset_with_a_source_column(tmp_path, monkeypatch):
+    """The two record layouts make one `datasets.Dataset` (prompts with one and with two image slots side by side),
+    with `source` as a column, so TRL hands it to the reward with the other columns."""
+    pytest.importorskip("datasets")
+    from mmrqr.train.grpo import run
+
+    _write_mixed_sets(tmp_path)
+    monkeypatch.setattr(run, "load_captions", lambda index_cfg: CAPS)
+    train, _ = run.load_training_examples(_mixed_cfg(tmp_path), load_config(None), None, smoke=False)
+    ds = to_dataset(train)
+    assert len(ds) == 8 and sorted(set(ds["source"])) == ["evqa", "stackexchange"]
+    row = next(r for r in ds if r["source"] == "evqa")
+    assert len(row["images"]) == 1 and row["images"][0].size == (64, 48) and row["answer"].startswith("Crotalus pyrrhus")
+
+
+def test_mixed_run_keeps_one_targets_cache_per_source_tagged_with_its_target(tmp_path, monkeypatch):
+    from mmrqr.train.grpo import run
+
+    _write_mixed_sets(tmp_path)
+    monkeypatch.setattr(run, "load_captions", lambda index_cfg: CAPS)
+    cfg = _mixed_cfg(tmp_path)
+    train, dev = run.load_training_examples(cfg, load_config(None), None, smoke=False)
+    run_dir = tmp_path / "run"
+    reward = EmbeddingReward(FakeEmbedder(), "inst")
+    assert run.precompute_targets(reward, train + dev, cfg, run_dir) == 12
+    se, ev = np.load(run_dir / "targets_stackexchange.npz"), np.load(run_dir / "targets_evqa.npz")
+    assert all(i.startswith("se-") for i in se["ids"]) and len(se["ids"]) == 6 and str(se["embedder"]) == "E"
+    assert all(i.startswith("evqa-") for i in ev["ids"]) and len(ev["ids"]) == 6 and str(ev["embedder"]) == "E target=title_section"
+    assert run.precompute_targets(EmbeddingReward(FakeEmbedder(), "inst"), train + dev, cfg, run_dir) == 0   # a restart loads both
+    with pytest.raises(SystemExit, match="one cache per source"):
+        run.precompute_targets(reward, train, {**cfg, "reward": {"embedder": "E", "targets_cache": "x.npz"}}, run_dir)
+    # a run on one set is unchanged: its single cache, the run's tag
+    single = {"data": {"target": "section"}, "reward": {"embedder": "E"}}
+    ex = [{"example_id": "e1", "original_query": "raft", "answer": "brim"}]
+    assert run.precompute_targets(EmbeddingReward(FakeEmbedder(), "inst"), ex, single, run_dir) == 1
+    assert list(np.load(run_dir / "targets.npz")["ids"]) == ["e1"]
+
+
+def test_data_sources_refuses_what_it_cannot_run():
+    from mmrqr.train.grpo.run import data_sources
+
+    assert data_sources({"data": {}}) is None and data_sources({"data": {"sources": None}}) is None
+    one = {"evqa": {"dir": "data/evqa", "target": "title_section", "share": 1.0}}
+    with pytest.raises(SystemExit, match="at least two"):
+        data_sources({"data": {"sources": one}})
+    with pytest.raises(SystemExit, match="target must be one of"):
+        data_sources({"data": {"sources": {**one, "se": {"dir": "data/stackexchange", "target": "lead", "share": 0.5}}}})
+    with pytest.raises(SystemExit, match="not a usable name"):
+        data_sources({"data": {"sources": {**one, "Stack Exchange": {"dir": "data/stackexchange", "share": 0.5}}}})
+    rel = data_sources({"data": {"sources": {**one, "se": {"dir": "data/stackexchange", "share": 0.5}}}})
+    assert rel[1]["dir"] == REPO_ROOT / "data/stackexchange" and rel[1]["target"] == "section"   # relative to the repo root
+
+
+def test_mix_config_is_runs_28_and_29_recipe_on_the_two_sets():
+    """configs/grpo_sol_mix.yaml is the E-VQA config as runs 28 and 29 ran it, with the data changed to the 50/50 mix."""
+    from mmrqr.train.grpo.run import data_sources
+
+    evqa = load_config(REPO_ROOT / "configs" / "grpo_sol_evqa.yaml")
+    mix = load_config(REPO_ROOT / "configs" / "grpo_sol_mix.yaml")
+    drift = _config_drift(evqa, mix, MIX_DIFFERENCES)
+    assert not drift, f"grpo_sol_mix.yaml differs from grpo_sol_evqa.yaml outside MIX_DIFFERENCES: {sorted(drift)}"
+    assert "train_data" not in mix["paths"] and mix["grpo"]["beta"] == 0.04 and mix["reward"]["score"] == "append"
+    assert [(s["name"], s["dir"], s["target"], s["share"]) for s in data_sources(mix)] == [
+        ("stackexchange", REPO_ROOT / "data/stackexchange", "section", 0.5), ("evqa", REPO_ROOT / "data/evqa", "title_section", 0.5)]
+    assert mix["data"]["max_train"] is None and mix["data"]["train_sample"] is None    # the largest pool: all of E-VQA
