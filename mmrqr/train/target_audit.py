@@ -186,6 +186,27 @@ def load_stackexchange_pairs(
     ]
 
 
+def load_evqa_pairs(
+    path: str | Path,
+    captions: Mapping[str, str],
+    image_template: str,
+    limit: int | None = None,
+    seed: int = 0,
+) -> list[TargetPair]:
+    """E-VQA image-question -> gold-Wikipedia-section pairs used by GRPO."""
+    records = _sample_jsonl(Path(path), limit, seed)
+    return [
+        TargetPair(
+            pair_id=str(record["id"]),
+            dataset="evqa",
+            query=query_text(record, captions, image_template),
+            target=str(record["answer"]["text"]),
+        )
+        for record in records
+        if str(record.get("text", "")).strip() and str(record.get("answer", {}).get("text", "")).strip()
+    ]
+
+
 def load_mrmr_pairs(
     data_dir: str | Path,
     subset: str,
@@ -221,7 +242,7 @@ def load_mrmr_pairs(
 
 
 def summarize_pairs(pairs: Iterable[TargetPair]) -> dict[str, dict]:
-    """Aggregate pair metrics separately for StackExchange and each MRMR subset."""
+    """Aggregate pair metrics separately for each dataset and MRMR subset."""
     grouped: dict[str, list[dict]] = {}
     for pair in pairs:
         label = pair.dataset if pair.subset is None else f"{pair.dataset}/{pair.subset}"
@@ -246,10 +267,14 @@ def render_markdown(summary: Mapping[str, dict]) -> str:
     def median(group: Mapping, field: str) -> float:
         return float(group["metrics"][field].get("median", float("nan")))
 
+    description = "Each MRMR row is one query–positive-document pair; StackExchange rows pair a question with its accepted answer."
+    if "evqa" in summary:
+        description += " E-VQA rows pair an image-question with its gold Wikipedia section."
+
     lines = [
         "# Training-target alignment audit",
         "",
-        "Each MRMR row is one query–positive-document pair; StackExchange rows pair a question with its accepted answer.",
+        description,
         "Image placeholders are replaced with the same cached captions used by the retrieval and training pipelines.",
         "",
         "| dataset | pairs | query words | target words | target/query | Jaccard | query terms retained | numbers retained | target <100 words |",

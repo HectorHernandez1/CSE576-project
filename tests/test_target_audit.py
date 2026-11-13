@@ -6,6 +6,7 @@ from mmrqr.train.target_audit import (
     TargetPair,
     extract_numbers,
     jaccard_similarity,
+    load_evqa_pairs,
     load_mrmr_pairs,
     load_stackexchange_pairs,
     number_retention,
@@ -101,6 +102,29 @@ def test_stackexchange_loader_uses_captions_and_is_deterministic(tmp_path):
     assert all(pair.dataset == "stackexchange" and pair.subset is None for pair in first)
 
 
+def test_evqa_loader_uses_gold_wikipedia_section_and_captions(tmp_path):
+    path = tmp_path / "train.jsonl"
+    _write_jsonl(
+        path,
+        [
+            {
+                "id": "evqa-1",
+                "text": "<image 1> What landmark is this?",
+                "images": [{"n": 1, "sha1": "landmark"}],
+                "answer": {"id": "wiki-1", "text": "A gold Wikipedia section about the landmark."},
+                "gold_answer": "Example landmark",
+            }
+        ],
+    )
+
+    pairs = load_evqa_pairs(path, {"landmark": "a stone tower"}, "[Image {n}: {caption}]")
+
+    assert len(pairs) == 1
+    assert pairs[0].dataset == "evqa" and pairs[0].subset is None
+    assert "[Image 1: a stone tower]" in pairs[0].query
+    assert pairs[0].target == "A gold Wikipedia section about the landmark."
+
+
 def test_mrmr_loader_keeps_one_pair_per_positive_qrel(tmp_path):
     subset_dir = tmp_path / "knowledge"
     _write_jsonl(
@@ -135,13 +159,15 @@ def test_mrmr_loader_keeps_one_pair_per_positive_qrel(tmp_path):
 def test_summary_and_markdown_keep_groups_separate():
     pairs = [
         TargetPair("s1", "stackexchange", "short query", "short answer"),
+        TargetPair("e1", "evqa", "short query", "a gold Wikipedia section"),
         TargetPair("q1:d1", "mrmr", "short query", "a much longer gold document", "knowledge"),
     ]
     summary = summarize_pairs(pairs)
     markdown = render_markdown(summary)
 
-    assert set(summary) == {"stackexchange", "mrmr/knowledge"}
+    assert set(summary) == {"stackexchange", "evqa", "mrmr/knowledge"}
     assert summary["stackexchange"]["pairs"] == 1
     assert summary["mrmr/knowledge"]["metrics"]["target_words"]["median"] == 5
     assert "| stackexchange |" in markdown
+    assert "| evqa |" in markdown
     assert "| mrmr/knowledge |" in markdown
