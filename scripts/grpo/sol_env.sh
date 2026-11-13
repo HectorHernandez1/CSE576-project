@@ -1,6 +1,6 @@
 # Sourced by the Sol job scripts (sol_train.sbatch, sol_index.sbatch, sol_eval.sbatch) and by sol_fetch.sh, from the
 # repo root. Sets the environment every job needs and points this clone at the shared data copy named in
-# configs/sol.env: data/stackexchange, data/mrmr, artifacts/{captions,embeddings,index,reward_targets} become symlinks into it
+# configs/sol.env: data/{stackexchange,evqa,mrmr}, artifacts/{captions,embeddings,index,reward_targets} become symlinks into it
 # when they do not exist here yet, and HF_HOME is the shared hf/. In the clone that *is* the shared copy nothing is
 # linked. Runs, results and logs stay in the submitting clone.
 set -a; . configs/sol.env; set +a
@@ -34,7 +34,7 @@ export TRITON_CACHE_DIR="/scratch/$USER/.triton"
 export VLLM_CACHE_ROOT="/scratch/$USER/.vllm"
 mkdir -p logs runs/grpo data artifacts
 if [[ $(realpath .) != $(realpath "$MMRQR_SHARED") ]]; then
-  for d in data/stackexchange data/mrmr artifacts/captions artifacts/embeddings artifacts/index artifacts/reward_targets; do
+  for d in data/stackexchange data/evqa data/mrmr artifacts/captions artifacts/embeddings artifacts/index artifacts/reward_targets; do
     [[ -L $d && ! -e $d ]] && rm -f "$d"   # a link left over from an older shared-copy location
     if [[ ! -e $d && -d $MMRQR_SHARED/$d ]]; then ln -s "$MMRQR_SHARED/$d" "$d"; echo "linked $d -> $MMRQR_SHARED/$d"; fi
   done

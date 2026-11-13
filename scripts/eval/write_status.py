@@ -29,12 +29,15 @@ RW_HEAD_START, RW_HEAD_END = "<!-- rewrite-headline:start -->", "<!-- rewrite-he
 # Prompted-VLM rewriting (box 3 baseline): rows in this order, retrievers shown, and the original-query row.
 REWRITERS = ["Qwen2-VL-2B-Instruct", "Qwen2.5-VL-3B-Instruct", "Qwen2.5-VL-7B-Instruct"]
 REWRITE_RETRIEVERS = ["dense-Qwen3-Embedding-4B", "bm25"]
-# Only replace (the paper's setting) is reported. The append mode (rewrite added to the original query) stays in
-# the code (mmrqr/rewrite/rewrites.py) but is not scored or compared; see README "Next".
-REWRITE_MODES = ["replace"]
-# The README shows only these rewriters and GRPO runs; docs/results.md shows every one found under results/.
+# Replace (the rewrite is the query, the paper's setting) is the headline. Append (original query + captions, then
+# the rewrite) is scored for every trained policy since Nov 7, 2026 (03_eval_policy.sh, 8B and BM25) and shown in
+# the full table wherever it was measured; the untrained 3B's append row (68.5 knowledge under the 8B) is the bar.
+REWRITE_MODES = ["replace", "append"]
+HEADLINE_MODES = ["replace"]
+# The README shows the main rewriters and selected GRPO/VGPO runs; docs/results.md shows all found results.
 HEADLINE_REWRITERS = ["Qwen2.5-VL-3B-Instruct", "Qwen2.5-VL-7B-Instruct"]
 HEADLINE_GRPO_RUNS = ["3b_len", "3b_full", "3b_full_len", "3b_full_len_lr5e-6", "3b_full_len200", "3b_full_retr"]   # the desktop holder and the Sol full-weight runs
+HEADLINE_VGPO_RUNS = ["vgpo_trl_sol_full", "vgpo_trl_sol_seed1"]   # run 18 and its second seed
 BASE_CAPTIONER = "Qwen2-VL-2B-Instruct"
 # MRMR Appendix F.3, Tables 9 and 10 (nDCG@10 of two *multimodal* retrievers on raw images, no captions);
 # knowledge/theorem are means of the four category groups printed there. Only those two subsets were run.
@@ -93,6 +96,15 @@ def collect_rewrite_results(results_dir: Path) -> dict[str, dict[str, dict[str, 
         all_ = m["by_category"]["all"]
         out.setdefault(f"GRPO {run}", {}).setdefault(mode_dir.removeprefix("eval-"), {}).setdefault(m["retriever"], {})[subset] = {
             "ndcg": 100 * all_["ndcg_cut_10"], "recall": 100 * all_["recall_100"], "n": all_["n_queries"]}
+    # TRL VGPO policies use the same rewrite/evaluation layout, nested under results/vgpo/trl/<run>/.
+    for metrics in sorted((results_dir / "vgpo" / "trl").glob("*/rewrites/merged/eval-*/*/*/metrics.json")):
+        tag_dir = metrics.parent
+        subset, mode_dir = tag_dir.parent.name, tag_dir.parent.parent.name
+        run = tag_dir.parent.parent.parent.parent.parent.name
+        m = json.loads(metrics.read_text())
+        all_ = m["by_category"]["all"]
+        out.setdefault(f"VGPO TRL {run}", {}).setdefault(mode_dir.removeprefix("eval-"), {}).setdefault(m["retriever"], {})[subset] = {
+            "ndcg": 100 * all_["ndcg_cut_10"], "recall": 100 * all_["recall_100"], "n": all_["n_queries"]}
     return out
 
 
@@ -101,32 +113,41 @@ def _cell(r: dict | None) -> str:
 
 
 def rewrite_table(base: dict[str, dict[str, dict[str, dict]]], rewrites: dict, *, rewriters: list[str] = REWRITERS,
-                  grpo_runs: list[str] | None = None, paper: bool = True) -> str:
-    """Second results table: query rewriting (prompted VLMs, GRPO policies) vs the original query, per retriever.
+                  grpo_runs: list[str] | None = None, vgpo_runs: list[str] | None = None,
+                  modes: list[str] = REWRITE_MODES, paper: bool = True) -> str:
+    """Second results table: query rewriting (prompted VLMs and trained GRPO/VGPO policies), per retriever.
 
-    `rewriters` are shown in that order ("pending" when unscored); GRPO rows are every `GRPO <run>` found, or only
-    `grpo_runs` when given; `paper` appends MRMR's reference rows. The README gets the headline version
-    (HEADLINE_REWRITERS, HEADLINE_GRPO_RUNS, no paper rows), docs/results.md the full one."""
-    lines = [f"nDCG@10 / Recall@100 (x100). Same index as above (captions from {BASE_CAPTIONER}); the stage-1 "
-             "rewrite *replaces* the original query (the paper's setting). Rewriter prompt: BRIGHT's three steps "
+    `rewriters` are shown in that order ("pending" when unscored in replace mode); GRPO and VGPO rows are all found
+    unless their run lists are given. A row for a mode other than replace appears only where it was scored. The
+    README gets the headline version (replace only); docs/results.md gets all discovered rows in every mode."""
+    intro = (f"nDCG@10 / Recall@100 (x100). Same index as above (captions from {BASE_CAPTIONER}); the stage-1 "
+             "rewrite *replaces* the original query (the paper's setting)")
+    if "append" in modes:
+        intro += ("; `(append)` rows keep the original query and captions and add the rewrite after them (8B and BM25 "
+                  "only; scored for every trained policy since Nov 7, 2026, earlier runs where archived)")
+    lines = [intro + ". Rewriter prompt: BRIGHT's three steps "
              "(identify the problem, reason about the relevant documents, draft an answer), greedy, max 1,024 new tokens.",
              ""]
-    # Retrievers: the configured ones, then any other a rewriter was scored with (the 8B index for GRPO policies).
+    # Retrievers: the configured ones, then any other rewriter was scored with (the 8B index for trained policies).
     extra_tags = sorted({tag for rw in rewrites.values() for mode in rw.values() for tag in mode} - set(REWRITE_RETRIEVERS))
     if grpo_runs is None:
         grpo_rows = [rw for rw in rewrites if rw.startswith("GRPO ")]
     else:
         grpo_rows = [f"GRPO {run}" for run in grpo_runs if f"GRPO {run}" in rewrites]
+    if vgpo_runs is None:
+        vgpo_rows = [rw for rw in rewrites if rw.startswith("VGPO TRL ")]
+    else:
+        vgpo_rows = [f"VGPO TRL {run}" for run in vgpo_runs if f"VGPO TRL {run}" in rewrites]
     for tag in REWRITE_RETRIEVERS + extra_tags:
         lines.append(f"| {label(tag)}, query = | " + " | ".join(SUBSETS) + " |")
         lines.append("|---|" + "---:|" * len(SUBSETS))
         base_tag = base.get(BASE_CAPTIONER, {}).get(tag, {})
         lines.append("| original query (no rewrite) | " + " | ".join(_cell(base_tag.get(s)) for s in SUBSETS) + " |")
-        for rw in rewriters + grpo_rows:
-            for mode in REWRITE_MODES:
+        for rw in rewriters + grpo_rows + vgpo_rows:
+            for mode in modes:
                 per = rewrites.get(rw, {}).get(mode, {}).get(tag, {})
-                if not per and tag in extra_tags:
-                    continue  # only rewriters actually scored with an extra retriever get a row there
+                if not per and (tag in extra_tags or mode != "replace"):
+                    continue  # extra retrievers and non-replace modes get a row only where they were scored
                 if not per and rw not in rewrites:
                     lines.append(f"| {rw.removesuffix('-Instruct')} ({mode}) | " + " | ".join("pending" for _ in SUBSETS) + " |")
                     continue
@@ -189,12 +210,14 @@ def render_status(steps: dict, table: str, rw_table: str) -> str:
     lines.append("## Results so far (stage 2 only: original query + captions)")
     lines.append("")
     lines.append(table)
-    lines.append("## Results so far (prompted-VLM query rewriting, row 2)")
+    lines.append("## Results so far (query rewriting: prompted and trained policies)")
     lines.append("")
     lines.append(rw_table)
-    lines.append("Per-category and per-query numbers: `results/<captioner>/<subset>/<retriever>/metrics.json` and "
-                 "`results/rewrites/<rewriter>/eval-<mode>/<subset>/<retriever>/metrics.json`; rewrites in "
-                 "`results/rewrites/<rewriter>/<subset>.jsonl`. Logs: `logs/`.")
+    lines.append("Per-category and per-query numbers: `results/<captioner>/<subset>/<retriever>/metrics.json`, "
+                 "`results/rewrites/<rewriter>/eval-<mode>/<subset>/<retriever>/metrics.json`, "
+                 "`results/grpo/<run>/rewrites/merged/eval-<mode>/<subset>/<retriever>/metrics.json`, and "
+                 "`results/vgpo/trl/<run>/rewrites/merged/eval-<mode>/<subset>/<retriever>/metrics.json`. "
+                 "Logs: `logs/`.")
     return "\n".join(lines) + "\n"
 
 
@@ -235,7 +258,8 @@ def main() -> None:
     rewrites = collect_rewrite_results(cfg["paths"]["results_dir"])
     table = results_table(base)
     rw_table = rewrite_table(base, rewrites)
-    rw_headline = rewrite_table(base, rewrites, rewriters=HEADLINE_REWRITERS, grpo_runs=HEADLINE_GRPO_RUNS, paper=False)
+    rw_headline = rewrite_table(base, rewrites, rewriters=HEADLINE_REWRITERS, grpo_runs=HEADLINE_GRPO_RUNS,
+                                vgpo_runs=HEADLINE_VGPO_RUNS, modes=HEADLINE_MODES, paper=False)
     (REPO_ROOT / "STATUS.md").write_text(render_status(steps, table, rw_table))
     patch_markers(REPO_ROOT / "docs" / "results.md", [(MARK_START, MARK_END, table), (RW_START, RW_END, rw_table)])
     patch_markers(REPO_ROOT / "README.md", [(MARK_START, MARK_END, table), (RW_HEAD_START, RW_HEAD_END, rw_headline)])

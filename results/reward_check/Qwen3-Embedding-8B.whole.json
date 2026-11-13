@@ -1,0 +1,348 @@
+{
+  "knowledge": {
+    "rewriters": {
+      "untrained Qwen2.5-VL-3B-Instruct": {
+        "n": 555,
+        "reward_gain": -0.017786260311667985,
+        "ndcg10": 0.6435893205183784,
+        "ndcg10_gain": 0.00789765834312793,
+        "spearman_per_query": 0.5498381663485681,
+        "sign_agreement": 0.7370242214532872
+      },
+      "untrained Qwen2.5-VL-3B-Instruct.no_answer": {
+        "n": 553,
+        "reward_gain": -0.018454857419832705,
+        "ndcg10": 0.6321164001561598,
+        "ndcg10_gain": -0.0040660094410625925,
+        "spearman_per_query": 0.5734798531887398,
+        "sign_agreement": 0.7933333333333333
+      },
+      "3b_first": {
+        "n": 555,
+        "reward_gain": -0.020713728532060847,
+        "ndcg10": 0.6342574170387315,
+        "ndcg10_gain": -0.0014342451365187733,
+        "spearman_per_query": 0.5357138896161829,
+        "sign_agreement": 0.7714285714285715
+      },
+      "3b_full_5090": {
+        "n": 555,
+        "reward_gain": -0.0013431554710542834,
+        "ndcg10": 0.6800096167960624,
+        "ndcg10_gain": 0.044317954620811936,
+        "spearman_per_query": 0.5275195123440715,
+        "sign_agreement": 0.781021897810219
+      },
+      "3b_full_evqa_5090": {
+        "n": 555,
+        "reward_gain": -0.02376683813494605,
+        "ndcg10": 0.5966894249395169,
+        "ndcg10_gain": -0.03900223723573343,
+        "spearman_per_query": 0.6071381591185242,
+        "sign_agreement": 0.8113207547169812
+      },
+      "3b_full_evqa_append": {
+        "n": 555,
+        "reward_gain": -0.022021174779883378,
+        "ndcg10": 0.6284539884754579,
+        "ndcg10_gain": -0.007237673699792482,
+        "spearman_per_query": 0.6269618162431709,
+        "sign_agreement": 0.8306709265175719
+      },
+      "3b_full_evqa_append_b04": {
+        "n": 555,
+        "reward_gain": -0.02018328934639424,
+        "ndcg10": 0.6334976067438023,
+        "ndcg10_gain": -0.0021940554314481674,
+        "spearman_per_query": 0.5529839373695696,
+        "sign_agreement": 0.8111888111888111
+      },
+      "3b_full_evqa_append_b04_seed1": {
+        "n": 555,
+        "reward_gain": -0.014811198373098631,
+        "ndcg10": 0.6468417476914613,
+        "ndcg10_gain": 0.01115008551621083,
+        "spearman_per_query": 0.5455524350155937,
+        "sign_agreement": 0.7864768683274022
+      },
+      "3b_full_evqa_append_seed1": {
+        "n": 555,
+        "reward_gain": -0.03715645085583936,
+        "ndcg10": 0.5734774147189539,
+        "ndcg10_gain": -0.06221424745629647,
+        "spearman_per_query": 0.6313244106636828,
+        "sign_agreement": 0.8085106382978723
+      },
+      "3b_full_evqa_noans_b04": {
+        "n": 555,
+        "reward_gain": -0.030332200886966944,
+        "ndcg10": 0.5912516373570683,
+        "ndcg10_gain": -0.04444002481818201,
+        "spearman_per_query": 0.5925154305280529,
+        "sign_agreement": 0.8108108108108109
+      },
+      "3b_full_evqa_noans_b04_seed1": {
+        "n": 555,
+        "reward_gain": -0.04089835519726212,
+        "ndcg10": 0.5559052050310811,
+        "ndcg10_gain": -0.07978645714416942,
+        "spearman_per_query": 0.6294307007316383,
+        "sign_agreement": 0.819620253164557
+      },
+      "3b_full_evqa_seed1_5090": {
+        "n": 555,
+        "reward_gain": -0.016130537304792317,
+        "ndcg10": 0.6268137853230585,
+        "ndcg10_gain": -0.00887787685219191,
+        "spearman_per_query": 0.6283316638717517,
+        "sign_agreement": 0.8099688473520249
+      },
+      "3b_full_len_lr5e-6": {
+        "n": 555,
+        "reward_gain": -0.011740872317606264,
+        "ndcg10": 0.6217549658727194,
+        "ndcg10_gain": -0.013936696302531106,
+        "spearman_per_query": 0.5277146533334363,
+        "sign_agreement": 0.8007246376811594
+      },
+      "3b_full_r8b": {
+        "n": 555,
+        "reward_gain": -0.014301235262338105,
+        "ndcg10": 0.6543014632049449,
+        "ndcg10_gain": 0.018609801029694437,
+        "spearman_per_query": 0.5550674535013417,
+        "sign_agreement": 0.7986348122866894
+      },
+      "3b_full_retr_5090": {
+        "n": 555,
+        "reward_gain": -0.02513294195806658,
+        "ndcg10": 0.6221649502098254,
+        "ndcg10_gain": -0.01352671196542498,
+        "spearman_per_query": 0.5941401547510161,
+        "sign_agreement": 0.8013698630136986
+      },
+      "3b_full_seed1_5090": {
+        "n": 555,
+        "reward_gain": -0.010908148686091105,
+        "ndcg10": 0.6602805817122925,
+        "ndcg10_gain": 0.024588919537042012,
+        "spearman_per_query": 0.5219050674184039,
+        "sign_agreement": 0.7692307692307693
+      },
+      "3b_len": {
+        "n": 555,
+        "reward_gain": -0.011021856144741849,
+        "ndcg10": 0.671367065168518,
+        "ndcg10_gain": 0.03567540299326758,
+        "spearman_per_query": 0.5503710837554953,
+        "sign_agreement": 0.7878787878787878
+      },
+      "3b_len600": {
+        "n": 555,
+        "reward_gain": -0.017029484059359577,
+        "ndcg10": 0.636527957159216,
+        "ndcg10_gain": 0.0008362949839655654,
+        "spearman_per_query": 0.568497575829472,
+        "sign_agreement": 0.791970802919708
+      },
+      "3b_len_seed1": {
+        "n": 555,
+        "reward_gain": -0.01416067349481153,
+        "ndcg10": 0.6350593491375691,
+        "ndcg10_gain": -0.0006323130376812431,
+        "spearman_per_query": 0.5522352417607332,
+        "sign_agreement": 0.7797202797202797
+      },
+      "3b_len_sol": {
+        "n": 555,
+        "reward_gain": -0.016388778992601345,
+        "ndcg10": 0.6236600570967841,
+        "ndcg10_gain": -0.012031605078466451,
+        "spearman_per_query": 0.5690737331103016,
+        "sign_agreement": 0.8120567375886525
+      },
+      "3b_lr2e-5": {
+        "n": 555,
+        "reward_gain": -0.012557918987832628,
+        "ndcg10": 0.6660399526130505,
+        "ndcg10_gain": 0.030348290437800053,
+        "spearman_per_query": 0.541912634396337,
+        "sign_agreement": 0.7560137457044673
+      }
+    },
+    "spearman_across_rewriters": 0.7870129870129869
+  },
+  "design": {
+    "rewriters": {
+      "untrained Qwen2.5-VL-3B-Instruct": {
+        "n": 88,
+        "reward_gain": -0.013712888075546785,
+        "ndcg10": 0.15224345011447052,
+        "ndcg10_gain": -0.5644314404833846,
+        "spearman_per_query": 0.6064245711669192,
+        "sign_agreement": 0.6578947368421053
+      },
+      "untrained Qwen2.5-VL-3B-Instruct.no_answer": {
+        "n": 88,
+        "reward_gain": -0.0069943442940711975,
+        "ndcg10": 0.24771336013897713,
+        "ndcg10_gain": -0.46896153045887795,
+        "spearman_per_query": 0.5374238314958967,
+        "sign_agreement": 0.6617647058823529
+      },
+      "3b_first": {
+        "n": 88,
+        "reward_gain": 0.0019881447607820683,
+        "ndcg10": 0.1967057124100289,
+        "ndcg10_gain": -0.5199691781878262,
+        "spearman_per_query": 0.6696664435912791,
+        "sign_agreement": 0.6805555555555556
+      },
+      "3b_full_5090": {
+        "n": 88,
+        "reward_gain": 0.02281443097374656,
+        "ndcg10": 0.35741187110261163,
+        "ndcg10_gain": -0.3592630194952435,
+        "spearman_per_query": 0.4571871367686944,
+        "sign_agreement": 0.43548387096774194
+      },
+      "3b_full_evqa_5090": {
+        "n": 88,
+        "reward_gain": 0.01903008364818313,
+        "ndcg10": 0.5430833596379866,
+        "ndcg10_gain": -0.17359153095986846,
+        "spearman_per_query": 0.6168151879116622,
+        "sign_agreement": 0.6666666666666666
+      },
+      "3b_full_evqa_append": {
+        "n": 88,
+        "reward_gain": 0.013450902632691643,
+        "ndcg10": 0.420181704181771,
+        "ndcg10_gain": -0.29649318641608413,
+        "spearman_per_query": 0.6502060512134128,
+        "sign_agreement": 0.7931034482758621
+      },
+      "3b_full_evqa_append_b04": {
+        "n": 88,
+        "reward_gain": 0.007647271860729565,
+        "ndcg10": 0.1652541629373949,
+        "ndcg10_gain": -0.5514207276604602,
+        "spearman_per_query": 0.5744426050508965,
+        "sign_agreement": 0.4857142857142857
+      },
+      "3b_full_evqa_append_b04_seed1": {
+        "n": 88,
+        "reward_gain": 0.01849561353976076,
+        "ndcg10": 0.3436834886812272,
+        "ndcg10_gain": -0.37299140191662783,
+        "spearman_per_query": 0.500616392518756,
+        "sign_agreement": 0.47619047619047616
+      },
+      "3b_full_evqa_append_seed1": {
+        "n": 88,
+        "reward_gain": -0.021936498243700375,
+        "ndcg10": 0.45248970792463955,
+        "ndcg10_gain": -0.2641851826732155,
+        "spearman_per_query": 0.5936564404212603,
+        "sign_agreement": 0.8627450980392157
+      },
+      "3b_full_evqa_noans_b04": {
+        "n": 88,
+        "reward_gain": -0.04569091376933185,
+        "ndcg10": 0.17896153911883664,
+        "ndcg10_gain": -0.5377133514790184,
+        "spearman_per_query": 0.581962593779719,
+        "sign_agreement": 0.7746478873239436
+      },
+      "3b_full_evqa_noans_b04_seed1": {
+        "n": 88,
+        "reward_gain": -0.032802029766819694,
+        "ndcg10": 0.2332934387122963,
+        "ndcg10_gain": -0.4833814518855588,
+        "spearman_per_query": 0.4896269944700787,
+        "sign_agreement": 0.8055555555555556
+      },
+      "3b_full_evqa_seed1_5090": {
+        "n": 88,
+        "reward_gain": 0.009241423823616722,
+        "ndcg10": 0.3812385434880036,
+        "ndcg10_gain": -0.33543634710985154,
+        "spearman_per_query": 0.49205734211545926,
+        "sign_agreement": 0.625
+      },
+      "3b_full_len_lr5e-6": {
+        "n": 88,
+        "reward_gain": 0.035161941227587784,
+        "ndcg10": 0.6337517820678428,
+        "ndcg10_gain": -0.08292310853001236,
+        "spearman_per_query": 0.06514388362509246,
+        "sign_agreement": 0.4772727272727273
+      },
+      "3b_full_r8b": {
+        "n": 88,
+        "reward_gain": -0.06454484096982262,
+        "ndcg10": 0.2041507991008152,
+        "ndcg10_gain": -0.5125240914970398,
+        "spearman_per_query": 0.6078334683526471,
+        "sign_agreement": 0.8082191780821918
+      },
+      "3b_full_retr_5090": {
+        "n": 88,
+        "reward_gain": -0.09020898558876732,
+        "ndcg10": 0.22764858907593002,
+        "ndcg10_gain": -0.48902630152192506,
+        "spearman_per_query": 0.6782959388538622,
+        "sign_agreement": 0.90625
+      },
+      "3b_full_seed1_5090": {
+        "n": 88,
+        "reward_gain": 0.015569739043712616,
+        "ndcg10": 0.3142843023834534,
+        "ndcg10_gain": -0.4023905882144016,
+        "spearman_per_query": 0.5369835511253568,
+        "sign_agreement": 0.4375
+      },
+      "3b_len": {
+        "n": 88,
+        "reward_gain": 0.034720979292284355,
+        "ndcg10": 0.5729163077182517,
+        "ndcg10_gain": -0.14375858287960333,
+        "spearman_per_query": 0.32372935085062177,
+        "sign_agreement": 0.3877551020408163
+      },
+      "3b_len600": {
+        "n": 88,
+        "reward_gain": -0.012442061846906488,
+        "ndcg10": 0.3730958272928241,
+        "ndcg10_gain": -0.34357906330503096,
+        "spearman_per_query": 0.5089817195590153,
+        "sign_agreement": 0.5737704918032787
+      },
+      "3b_len_seed1": {
+        "n": 88,
+        "reward_gain": -0.035789649256251076,
+        "ndcg10": 0.3790305446653965,
+        "ndcg10_gain": -0.3376443459324586,
+        "spearman_per_query": 0.21283153111901662,
+        "sign_agreement": 0.5849056603773585
+      },
+      "3b_len_sol": {
+        "n": 88,
+        "reward_gain": -0.06446572528644041,
+        "ndcg10": 0.3125273332446434,
+        "ndcg10_gain": -0.4041475573532117,
+        "spearman_per_query": 0.5112887887006446,
+        "sign_agreement": 0.8135593220338984
+      },
+      "3b_lr2e-5": {
+        "n": 88,
+        "reward_gain": -0.014868435195901177,
+        "ndcg10": 0.2860329388756679,
+        "ndcg10_gain": -0.4306419517221872,
+        "spearman_per_query": 0.5207283998450214,
+        "sign_agreement": 0.6557377049180327
+      }
+    },
+    "spearman_across_rewriters": 0.5610389610389611
+  }
+}

@@ -12,7 +12,7 @@
 #SBATCH -G a100:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
-#SBATCH --time=03:00:00              # rewrite ~1,400 queries with the 3B, then score with the 8B and the 4B embedder
+#SBATCH --time=03:00:00              # rewrite ~1,400 queries with the 3B, score 8B (replace + append) and 4B (replace); ~30 min
 #SBATCH --output=logs/sol_%x_%j.log
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")/../..}"

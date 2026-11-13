@@ -11,6 +11,10 @@ results/**
 !results/grpo/*/report.md
 !results/grpo/*/curves.png
 !results/grpo/*/examples.jsonl
+!results/grpo/*/compare_*.json
+!results/vgpo/trl/*/report.md
+!results/vgpo/trl/*/curves.png
+!results/vgpo/trl/*/examples.jsonl
 !results/reward_check/*.json
 !results/data_audit/*.json
 !results/data_audit/*.md
@@ -33,3 +37,6 @@ __pycache__/
 
 # Downloaded papers stay local; the index Research_papers/README.md has the links
 Research_papers/*.pdf
+
+# Downloaded VGPO checkpoints and tensor weights
+/vgpo/

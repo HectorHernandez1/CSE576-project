@@ -2,10 +2,12 @@
 
 Sol trains all the weights of the 3B (RQR's own setup; the 5090 can only fit a LoRA) and scores the result on MRMR.
 One shared copy of the data lives in Hector's scratch, named in `configs/sol.env`; every job script sources
-`scripts/grpo/sol_env.sh`, which links that copy into whichever clone submits the job, so a teammate's whole setup is
-clone, `uv sync`, `sbatch` ([team.md](team.md)). Weights and MRMR are downloaded on Sol; the training set is streamed
-from the desktop through the laptop, because the Linux desktop cannot join the VPN. Nothing has run on Sol yet (Oct 23, 2026): the job scripts follow the cluster docs
-of Oct 2026, and the first session will show what else needs a fix.
+`scripts/grpo/sol_env.sh`, which links that copy and the shared Python env into whichever clone submits the job, so a
+teammate's whole setup is clone, `sol_check.sh`, `sbatch` (no `uv sync`; [team.md](team.md)). Weights and MRMR are
+downloaded on Sol; the training set is streamed from the desktop through the laptop, because the Linux desktop cannot
+join the VPN. The first session ran Oct 23 to 24, 2026 and the acceptance check below passed; runs 6 onward trained
+there ([grpo_runs.md](grpo_runs.md)). The commands below are the ones that worked, and the section "Failures so far"
+lists what broke and the guard that now catches it.
 
 ## First session, in order
 
@@ -53,6 +55,27 @@ last checkpoint, so at most 50 steps are lost; `squeue --me` shows the follow-up
 
 ## Config and memory
 
+### VGPO (TRL)
+
+The full-fine-tune Sol config is `configs/vgpo_trl_sol.yaml`; it keeps VGPO runs under `runs/vgpo/trl/<run>/`.
+Claim a VGPO row in the Queue table in `docs/grpo_runs.md` before submission. Use the separate wrappers because the
+GRPO Sol wrapper calls `scripts/grpo/02_train.py` and assumes `runs/grpo/`:
+
+```bash
+scripts/grpo/sol_check.sh
+sbatch scripts/vgpo_trl/sol_train.sbatch --smoke
+squeue --me; tail -f logs/sol_vgpo_<jobname>_<jobid>.log
+# after a successful smoke:
+sbatch scripts/vgpo_trl/sol_train.sbatch
+```
+
+The training wrapper resumes checkpoints, preserves steps 100 and 200 for MRMR selection, and submits the VGPO
+evaluation wrapper after a clean finish. `sol_eval.sbatch` for GRPO does not handle VGPO's separate output path.
+Confirm `artifacts/captions/Qwen2-VL-2B-Instruct/captions.jsonl` includes the StackExchange image hashes; if not,
+run `scripts/grpo/01_caption_train_images.py` in an A100 allocation before training. The first VGPO smoke and full training run completed on Sol (full job 123063). After three startup failures, the
+corrected evaluation job 206168 completed in 22 minutes and wrote 15 metrics files to
+`results/vgpo/trl/vgpo_trl_sol_full/` (five subsets x 4B, 8B, and BM25). The results directory is synced into this checkout; checkpoints remain separately under `runs/vgpo/trl/`.
+
 `configs/grpo_sol.yaml` is run 3's recipe (length penalty 0.05 from 128 tokens, truncated rollouts unmasked, KL weight
 0.008) and differs from `grpo.yaml` in the places marked "Sol:" in the file: `policy.lora: null`
 (full fine-tuning), RQR's learning rate 1e-6, Adafactor, fp32 master weights (`model_init_kwargs: {dtype: float32}`; at learning rate 1e-6 a bf16 weight
@@ -69,6 +92,15 @@ checkpointing, 16 GB for vLLM, plus the frozen reference model the KL term needs
   card for 16 h, so a 12 h training job plus a 3 h eval fit side by side), at most 4 GPUs per job. The 7B on four
   cards for 10 to 15 h does not fit (4 cards x 4 h is the cap) and needs a faculty-sponsored research account with
   the public QOS. `sacctmgr -nP show assoc user=$USER format=account,qos` prints the untruncated account names.
+- **Individual (research) account, how to get one (Sandipan, email of Nov 7, 2026).** Request an "HPC Account" at
+  https://docs.rc.asu.edu/voyager-request-account: ask for Sol access with Dr. Gupta as sponsor; if a justification
+  is asked for, say you collaborate with a student from the CORAL Lab (Sandipan De) on a research project that needs
+  A100 GPUs. Then email Dr. Gupta for the approval with Sandipan in copy; he follows up. **Accounting caution:** once
+  the user is tagged with the individual account it is likely to become the default account for every `sbatch`, and
+  the usage then lands on the PI's allocation. Test and debug on the class account (`--account=<class account>`,
+  `sacctmgr` above prints its name) and use the sponsored account only for the large jobs once the bugs are out;
+  our sbatch scripts pass `--qos=class` and inherit the default account, so check `squeue -o "%a"` on the first job
+  after the account change. Status Nov 7, 2026: not requested yet.
 - **Partition.** The class QOS is accepted only on `public` (7 days for public QOS, 24 h for ours). `htc` and
   `lightwork` take only the public QOS, so eval, smoke and download jobs all go to `public` too. `general` is
   privately owned nodes.
@@ -111,6 +143,9 @@ new row *and* a new guard before anyone depends on it.
 | Oct 25 | independent review of the pipeline found 17 latent faults of the same classes | nobody but the owner had run anything; every seam was untested | fixed in commits e36604d, 00cc96f, 960c954 (wrapper carries account/time/name, finished-run guard, `--run-name=`, stale links, `--set` surprises, `--resume` guard, pytest path, retrieval cache tag, report); the review is the model for the next one |
 | Oct 26 | run 15's two-GPU job died at start-up: `CUDA error: invalid device ordinal` | `sbatch -G a100:2` without `--nodes=1` allocated one A100 on each of two nodes (sg003, sg004); the single process saw one card and `reward.device=cuda:1` pointed at nothing | `#SBATCH --nodes=1` in `sol_train.sbatch`; check `sacct -o AllocTRES,NodeList` when a multi-GPU job misbehaves |
 | Oct 26 | a 2-byte file named `0` (content `8`) appears untracked in the clone's root | written during the eval job's first minutes of imports (00:14 to 00:21 for job 66608395; the same at run 9's eval), before vLLM starts; the writer is not found yet | harmless; delete it, do not commit it; still open |
+| Nov 3 | the E-VQA build sat silent for many minutes on the landmarks tar, then finished in 50 s on a rerun | a slow CDN connection: the 120 s timeout fires only when *no* bytes arrive, so a trickle never ends; the stream logged nothing until done | the tar stream logs `GB streamed, MB/s` every 256 MB; Ctrl+C and rerun, fetched images are reused (`image_index.jsonl`) |
+| Nov 3 | (avoided) the captioner in a teammate's clone would append to the owner's read-only caption cache | `sol_env.sh` links `artifacts/captions` to the shared copy when the clone has none | a clone that captions new images makes its own `artifacts/captions` *before* sourcing `sol_env.sh` (next section) |
+| Nov 9 | the first continuation of a finished run (run 30, `--resume` under a new run name) was refused twice, then resumed with no weights loaded | (1) the resume settings check read `config.resolved.json` as the bare config while `run.py` writes `{grpo, smoke}`, and then listed the two `reward.length_floor_*` keys the configs gained after the checkpoint, at 0, as changes; (2) transformers 5.17's `Trainer._load_from_checkpoint` calls `load_state_dict(strict=False)` with the saved names, and `save_pretrained` writes Qwen2.5-VL's original names (`model.layers.*`, `visual.*`) where the module has `model.language_model.*` / `model.visual.*`: every key "missing", only a warning, and the job trained the base model under a step counter at 300 (KL 0.0001 where the run had ended at 0.05) | `test_resume_refuses_changed_settings` (the written shape, `run_name`, a new key at its off value passes, a set one refuses); `patch_resume_loader` in `run.py` loads a full-weight checkpoint through `from_pretrained` and raises on any missing or unexpected key, `test_full_weight_resume_loads_through_from_pretrained_and_refuses_a_partial_match`; and a resumed run's first logged KL must sit in the range it ended at, not near 0 |
 
 **Before a new kind of job is submitted** (new script, new branch, new account, new machine): run it as a smoke
 first (`--smoke`), from the clone and account it will really run from, and read the first 50 lines of its log.
@@ -125,3 +160,85 @@ From then on `scripts/grpo/sol_env.sh`, sourced by every job
 script, links the five data directories into the submitting clone and sets `HF_HOME`; a teammate never copies or
 links by hand. Nobody writes into the shared copy; reads refresh its 90-day clock. Runs, results and logs stay in
 each owner's clone.
+
+## A teammate's own clone (Nov 2026, from building the E-VQA set)
+
+What Sai's first session added to the steps above. The E-VQA build itself is `review/SOL-build-evqa-dataset.md`.
+
+- **Cloning the private repo.** Sol's git first tries a graphical password box (`gnome-ssh-askpass ... cannot open
+  display`); harmless, `unset SSH_ASKPASS` silences it. Over HTTPS GitHub refuses the account password: use an SSH key
+  (step 2 above, `git@github.com:` URL) or a classic token with only the `repo` scope as the password. Save the token
+  once with `git config --global credential.helper store` (plain text in `~/.git-credentials`; `chmod 600` it).
+  Clone the branch you need with `-b <branch>`: a bare clone gives `main`.
+- **`artifacts/` and `data/` are not in a fresh clone** (`.gitignore`). `sol_env.sh` creates them and links the six
+  shared folders, but only the ones that do not exist yet. A clone that writes captions (any new training set) makes
+  its own cache first, so the captioner never writes into the owner's read-only copy:
+  ```bash
+  mkdir -p artifacts/captions && cp -r /scratch/hehernan/CSE576-project/artifacts/captions/* artifacts/captions/
+  . scripts/grpo/sol_env.sh && ls -la artifacts/ | grep captions   # a directory, not "captions -> ..."
+  ```
+  Already linked? `rm artifacts/captions` (no trailing slash: removes the link only), then the two lines above.
+- **Source `sol_env.sh`, do not execute it**: `. scripts/grpo/sol_env.sh`, once per new shell and inside every
+  `salloc`. It only sets variables (shared venv, `HF_HOME`, `PYTHONPATH` = this clone first, offline flags, caches)
+  and links data; `./sol_env.sh` would set them in a child shell that exits. `HF_HUB_OFFLINE=1` stops model loading
+  from the network only: the E-VQA builder downloads over plain HTTP and works under it.
+- **An `salloc` shell is a job.** The prompt changes from `sol-login05` to a node (`sc007`), and fairshare counts the
+  held CPUs/GPUs/memory for every minute until `exit`, busy or idle. Chain the exit so the node is released when the
+  work ends, or run one command as a job without an interactive shell:
+  ```bash
+  uv run python scripts/train/03_build_evqa.py pool; exit       # ; exits whether it succeeded or not
+  srun -p public -q class -c 8 --mem=32G -t 0-2 bash -c '. scripts/grpo/sol_env.sh && uv run python ...'
+  ```
+  Start long interactive work inside `tmux` on the login node (`tmux new -s evqa`; detach Ctrl+B D; `tmux attach -t
+  evqa`), so a sleeping laptop or a dropped VPN does not kill the job. GPU jobs: prefer `sbatch`, since an idle card on
+  the class QOS is cancelled. `squeue --me` lists what you hold; `myquota` shows scratch use (100 TB, 90-day purge).
+- **Is a silent job moving?** From a second terminal: `ssh sol.asu.edu`, `ssh <node>` (allowed while you have a job
+  there), then compare `grep rchar /proc/<pid>/io` ten seconds apart (`pgrep -u $USER -f <script>` gives the pid).
+  Growing by ~100 MB per 10 s is a healthy download; a few MB means a crawling connection (Ctrl+C, rerun); flat means
+  stuck.
+
+## Sharing your own clone with named teammates only (Nov 2026)
+
+`scripts/grpo/sol_share.sh <user>...` gives the named users read access to your clone (and pass-through on
+`/scratch/$USER`, no listing) with POSIX ACLs: no group change, nothing opened to other Sol users, never write.
+Files written later inherit it. `--revoke <user>` takes it back, `--show` lists who has access. Your primary group
+(e.g. a research group) keeps whatever access it had; remove it with `chmod -R g-rwx` on the clone if needed.
+
+## Adding a new training set to the shared copy (E-VQA, Nov 2026)
+
+A data set built in a teammate's clone (here Sai's `data/evqa`, built Nov 3–4) reaches everyone the same way the
+StackExchange set does: one copy in the shared folder, linked by `sol_env.sh`. A training set needs **its captions
+too**: the reward's baseline query and `sample` read them, and every clone's `artifacts/captions` links to the shared
+cache, so captions that live only in the builder's own cache are invisible to everyone else (their runs warn "images
+without captions" and the baseline reads `[Image 1]`).
+
+1. **The builder opens their copy** (read-only; "others" is every Sol user, fine for public data and captions):
+   ```bash
+   chmod o+x /scratch/vmanda12 /scratch/vmanda12/CSE576-project /scratch/vmanda12/CSE576-project/data /scratch/vmanda12/CSE576-project/artifacts
+   chmod -R o+rX /scratch/vmanda12/CSE576-project/data/evqa /scratch/vmanda12/CSE576-project/artifacts/captions
+   ```
+2. **The owner of the shared copy (Hector) copies the set and merges the captions** (appends only the sha1s the
+   shared cache lacks):
+   ```bash
+   cp -r /scratch/vmanda12/CSE576-project/data/evqa /scratch/hehernan/CSE576-project/data/
+   python3 - <<'EOF'
+   import json
+   mine = "/scratch/vmanda12/CSE576-project/artifacts/captions/Qwen2-VL-2B-Instruct/captions.jsonl"
+   shared = "/scratch/hehernan/CSE576-project/artifacts/captions/Qwen2-VL-2B-Instruct/captions.jsonl"
+   have = {json.loads(l)["sha1"] for l in open(shared) if l.strip()}
+   new = [l for l in open(mine) if l.strip() and json.loads(l)["sha1"] not in have]
+   open(shared, "a").writelines(new); print(f"appended {len(new)} captions")
+   EOF
+   chmod -R o+rX /scratch/hehernan/CSE576-project/data/evqa /scratch/hehernan/CSE576-project/artifacts/captions
+   ```
+   Expect about 20,459 appended. Don't run this while a captioning job writes to the shared cache.
+3. **Nothing else for teammates:** `sol_env.sh` links `data/evqa` into every clone (added to its link list Nov 4,
+   2026; it links only folders the shared copy has, so the line is a no-op until step 2). A clone that already has a
+   real `data/evqa` folder (the builder's own) keeps it.
+4. **Check from a teammate's clone:** `. scripts/grpo/sol_env.sh` prints `linked data/evqa -> /scratch/hehernan/...`;
+   then `wc -l data/evqa/train.jsonl` gives 7000.
+
+Until step 2, a teammate can link the builder's copy by hand before sourcing `sol_env.sh`:
+`ln -s /scratch/vmanda12/CSE576-project/data/evqa data/evqa` and
+`mkdir -p artifacts && ln -s /scratch/vmanda12/CSE576-project/artifacts/captions artifacts/captions`. Data in a
+personal scratch is purged for everyone after 90 days unaccessed, so step 2 is the lasting fix.
