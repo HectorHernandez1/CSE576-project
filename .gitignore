@@ -16,6 +16,8 @@ results/**
 !results/vgpo/trl/*/curves.png
 !results/vgpo/trl/*/examples.jsonl
 !results/reward_check/*.json
+!results/data_audit/*.json
+!results/data_audit/*.md
 logs/
 
 # python / uv
