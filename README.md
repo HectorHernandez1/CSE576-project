@@ -390,6 +390,8 @@ append score, 68.5 under the 8B, which no trained run has beaten outside the pai
 | 31 `3b_full_evqa_titlesec_b04_s600_seed1` (Sol, scored on the 5090) | run 29 continued the same way (seed 1) | +0.018 (E-VQA dev, append scale) | 62.6 | 34.9 |
 | 32 `3b_full_evqa_floor_b04` (Sol, scored on the 5090) | run 28's recipe with a floor on rollout length in the reward (0.03 charged to rollouts under 60 tokens, linearly) | -0.010 (E-VQA dev, append scale, penalty included) | 61.9 | 16.4 |
 | 33 `3b_full_evqa_floor_b04_seed1` (Sol, scored on the 5090) | run 32 with seed 1 | -0.007 (E-VQA dev, append scale, penalty included) | 64.5 | 17.8 |
+| 34 `3b_full_mix_titlesec_b04` (Sol, scored on the 5090, branch `mixed-data`) | runs 28 and 29's recipe on StackExchange and E-VQA mixed half and half (7,000 questions of each, each set with its own reward target) | -0.003 (128 + 128 dev questions of the two sets, append scale) | 63.4 | 30.3 |
+| 35 `3b_full_mix_titlesec_b04_seed1` (Sol, scored on the 5090, branch `mixed-data`) | run 34 with seed 1 | -0.004 (128 + 128 dev questions of the two sets, append scale) | 64.6 | 28.2 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation; knowledge and design are MRMR nDCG@10 (x100) under the 8B
