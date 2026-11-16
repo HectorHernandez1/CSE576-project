@@ -308,8 +308,8 @@ the image eats" (-0.023 against +0.008). The New Museum question: run 34 answers
   under the append-scored reward at KL 0.04 (one pair) would separate the reward's scoring from the E-VQA half in the
   replace-mode loss (data and KL weight held as here); a mix weighted toward StackExchange (share 0.8 / 0.2) would test whether the knowledge queries
   still route to the E-VQA style. Each needs an offline reward check first ([evqa_tuning.md](evqa_tuning.md)).
-- The mixed loader (`data.sources`), the per-source targets caches and the per-source reward metrics stay on the
-  branch `mixed-data`; a merge to `main` waits for Hector.
+- The mixed loader (`data.sources`), the per-source targets caches and the per-source reward metrics were merged to
+  `main` from the branch `mixed-data` on Nov 15, 2026 (PR 7).
 
 ## Runs 32 and 33 (Nov 9, 2026, Sol, Hector, branch `training-data-merge`): a floor on rollout length on runs 28 and 29's recipe, two seeds; the rollouts stay long, the dev reward stays negative, MRMR knowledge lands on or under the untrained 3B and the design gain is gone
 
