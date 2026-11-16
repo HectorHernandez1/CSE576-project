@@ -21,6 +21,11 @@ run's rollouts raced to the 500-token cap around step 50 (84% clipped), so lengt
 `length_floor_tokens`, linearly down to zero tokens (`length_floor_penalty`), an empty rollout keeping
 `empty_completion_reward`. On E-VQA (runs 28 and 29, Nov 2026) the rollouts under 60 tokens lost 5 to 13 MRMR points
 in replace mode while the cosine gain was blind to their length (docs/evqa_tuning.md step 8).
+
+A mixed run (`data.sources`, two training sets in one pool) passes `sources`, the names of its training sets: each
+call then also logs, per source, its share of the batch (`reward/<source>_frac`), its mean reward (`reward/<source>`)
+and its mean rollout length (`reward/<source>_tokens`), so the curves show what each set does to the policy. The
+targets of each source live in a cache of their own (`precompute` writes only the ids of the cache it is given).
 """
 
 from __future__ import annotations
@@ -83,6 +88,7 @@ class EmbeddingReward:
         length_floor_tokens: int = 0,
         length_floor_penalty: float = 0.0,
         completion_part: str = "whole",
+        sources: Iterable[str] = (),
     ):
         if score not in SCORE_MODES:
             raise ValueError(f"score must be one of {SCORE_MODES}, got {score!r}")
@@ -102,6 +108,7 @@ class EmbeddingReward:
         self.max_completion_tokens = max_completion_tokens
         self.length_floor_tokens = length_floor_tokens
         self.length_floor_penalty = length_floor_penalty
+        self.sources = tuple(sources)
         self.answer_emb: dict[str, np.ndarray] = {}
         self.base_cos: dict[str, float] = {}
 
@@ -112,8 +119,12 @@ class EmbeddingReward:
 
         `tag` names the embedder the targets came from; a cache written under another tag is refused (an 8B cache
         read by a 0.6B run, or the other way round, would score every rollout against the wrong vectors).
+
+        The cache is written with its own ids only, what it held plus what is computed now: a mixed run calls this
+        once per source, each with its own cache and tag, and the second cache must not take in the first one's rows.
         """
         examples = [e for e in examples if e["example_id"] not in self.answer_emb]
+        own: list[str] = []   # the ids the cache file holds
         if cache and cache.exists():
             # Read each array once: an NpzFile re-reads the whole array on every `z[key]`, and a row view keeps
             # that copy alive, so indexing inside the loop grew by ~150 MB per example and OOM-killed the run.
@@ -128,6 +139,7 @@ class EmbeddingReward:
             for eid, a, c in zip(ids, answer_emb, base_cos):
                 self.answer_emb[str(eid)] = a
                 self.base_cos[str(eid)] = float(c)
+            own = [str(eid) for eid in ids]
             examples = [e for e in examples if e["example_id"] not in self.answer_emb]
             log.info("reward targets: %d loaded from %s, %d to compute", len(ids), cache, len(examples))
         if examples:
@@ -138,7 +150,7 @@ class EmbeddingReward:
                 self.base_cos[e["example_id"]] = float(a @ o)
             if cache:
                 cache.parent.mkdir(parents=True, exist_ok=True)
-                ids = list(self.answer_emb)
+                ids = list(dict.fromkeys(own + [e["example_id"] for e in examples]))
                 np.savez(cache, ids=np.array(ids), answer_emb=np.stack([self.answer_emb[i] for i in ids]),
                          base_cos=np.array([self.base_cos[i] for i in ids], dtype=np.float32),
                          embedder=np.array(tag or ""))
@@ -160,7 +172,8 @@ class EmbeddingReward:
                 + length_floor_penalty(len(ids), self.length_floor_tokens, self.length_floor_penalty)
                 for ids in completion_ids]
 
-    def __call__(self, completions, example_id, original_query, answer, completion_ids=None, **kwargs) -> list[float]:
+    def __call__(self, completions, example_id, original_query, answer, completion_ids=None, source=None,
+                 **kwargs) -> list[float]:
         missing = [e for e in set(example_id) if e not in self.answer_emb]
         if missing:  # targets not precomputed for these (e.g. eval set): do it now, no cache
             idx = {e: i for i, e in enumerate(example_id)}
@@ -193,4 +206,12 @@ class EmbeddingReward:
         for i in todo:  # empty completions keep their fixed reward
             if penalties:
                 rewards[i] -= penalties[i]
+        if callable(log_metric) and self.sources and source is not None:
+            for name in self.sources:   # every source on every call (a share of 0 is a value), the means only when present
+                rows = [i for i, s in enumerate(source) if s == name]
+                log_metric(f"reward/{name}_frac", len(rows) / len(texts))
+                if rows:
+                    log_metric(f"reward/{name}", float(np.mean([rewards[i] for i in rows])))
+                    if completion_ids is not None:
+                        log_metric(f"reward/{name}_tokens", float(np.mean([len(completion_ids[i]) for i in rows])))
         return rewards

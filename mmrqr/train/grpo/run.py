@@ -12,11 +12,12 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import time
 from pathlib import Path
 
 from ...common.config import REPO_ROOT, model_slug, rewrite_template
-from .data import TARGETS, load_examples, sample_examples, to_dataset
+from .data import TARGETS, load_examples, mix_examples, sample_examples, to_dataset
 from .reward import EmbeddingReward
 
 log = logging.getLogger(__name__)
@@ -118,12 +119,80 @@ def train(cfg: dict, index_cfg: dict, smoke: bool = False, resume: bool = False)
     return _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer, Qwen3Embedder)
 
 
-def load_training_examples(cfg: dict, index_cfg: dict, data_dir: Path, smoke: bool) -> tuple[list[dict], list[dict]]:
-    """The train and dev examples of a run: captions in, prompts built, `data.max_*` and `data.train_sample` applied."""
+SOURCE_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")   # a source's name is part of a file name and of metric names
+
+
+def data_sources(cfg: dict) -> list[dict] | None:
+    """`data.sources` of a mixed run as [{name, dir, target, share}], directories resolved against the repo root; None
+    for a run on `paths.train_data` alone (every run before run 34). The config names each training set with its
+    directory, the reward target its records are scored against and its share of the pool:
+
+        data:
+          sources:
+            stackexchange: {dir: data/stackexchange, target: section, share: 0.5}
+            evqa: {dir: data/evqa, target: title_section, share: 0.5}
+    """
+    sources = cfg["data"].get("sources")
+    if not sources:
+        return None
+    if len(sources) < 2:
+        raise SystemExit("data.sources mixes training sets and needs at least two; a single set is paths.train_data")
+    out = []
+    for name, s in sources.items():
+        if not SOURCE_NAME_RE.match(str(name)):
+            raise SystemExit(f"data.sources: {name!r} is not a usable name (lower-case letters, digits, underscores)")
+        target = s.get("target") or "section"
+        if target not in TARGETS:
+            raise SystemExit(f"data.sources.{name}.target must be one of {TARGETS}, got {target!r}")
+        d = Path(s["dir"])
+        out.append({"name": name, "dir": d if d.is_absolute() else REPO_ROOT / d, "target": target, "share": float(s["share"])})
+    return out
+
+
+def train_data_dir(cfg: dict) -> Path | None:
+    """`paths.train_data` resolved against the repo root; None for a mixed run, whose sets are in `data.sources`."""
+    if data_sources(cfg):
+        return None
+    data_dir = Path(cfg["paths"]["train_data"])
+    return data_dir if data_dir.is_absolute() else REPO_ROOT / data_dir
+
+
+def load_mixed_examples(cfg: dict, sources: list[dict], captions, instruction: str, template: str,
+                        smoke: bool) -> tuple[list[dict], list[dict]]:
+    """Train and dev pools of a mixed run. Train: `data.train_sample` examples (null = the largest pool the shares
+    allow), a fixed sample of each source under `data.sample_seed`. Dev: `data.max_dev` examples, the first ones of
+    each source's dev file. A smoke run mixes 64 and 16 from the first 64 records of each source."""
+    d = cfg["data"]
+    if d.get("max_train"):
+        raise SystemExit("data.max_train does not apply to a mixed run (data.sources); data.train_sample sets the pool size")
+    shares = {s["name"]: s["share"] for s in sources}
+    pools = {split: {s["name"]: load_examples(s["dir"], split, captions, instruction, template, d.get("max_images"),
+                                              64 if smoke else None, s["target"]) for s in sources}
+             for split in ("train", "dev")}
+    for s in sources:
+        if not pools["train"][s["name"]]:
+            raise SystemExit(f"no training examples under {s['dir']} (data.sources.{s['name']})")
+    try:
+        train_ex = mix_examples(pools["train"], shares, 64 if smoke else d.get("train_sample"), seed=int(d.get("sample_seed", 0)))
+        dev_ex = mix_examples(pools["dev"], shares, 16 if smoke else d.get("max_dev"), seed=None)
+    except ValueError as e:
+        raise SystemExit(f"data.sources: {e}")
+    for split, ex in (("train", train_ex), ("dev", dev_ex)):
+        log.info("mixed %s pool: %d examples, %s", split, len(ex),
+                 ", ".join(f"{s['name']} {sum(e['source'] == s['name'] for e in ex)} (target {s['target']})" for s in sources))
+    return train_ex, dev_ex
+
+
+def load_training_examples(cfg: dict, index_cfg: dict, data_dir: Path | None, smoke: bool) -> tuple[list[dict], list[dict]]:
+    """The train and dev examples of a run: captions in, prompts built, `data.max_*` and `data.train_sample` applied.
+    A mixed run (`data.sources`) builds its pools from its own directories and `data_dir` is not read."""
     captions = load_captions(index_cfg)
     instruction = rewrite_template(index_cfg, cfg["prompt"].get("variant")).format(task=cfg["prompt"]["task"]).strip()
     template = index_cfg["text_assembly"]["image_template"]
     d = cfg["data"]
+    sources = data_sources(cfg)
+    if sources:
+        return load_mixed_examples(cfg, sources, captions, instruction, template, smoke)
     limit_train = 64 if smoke else d.get("max_train")
     limit_dev = 16 if smoke else d.get("max_dev")
     target = reward_target(cfg)
@@ -147,10 +216,11 @@ def reward_target(cfg: dict) -> str:
     return target
 
 
-def reward_targets_tag(cfg: dict) -> str:
+def reward_targets_tag(cfg: dict, target: str | None = None) -> str:
     """What a targets cache is keyed by: the reward embedder, plus the target when it is not the record's answer, so a
-    cache of section vectors is never read by a title run of the same embedder (`reward.targets_cache` shares caches)."""
-    target = reward_target(cfg)
+    cache of section vectors is never read by a title run of the same embedder (`reward.targets_cache` shares caches).
+    `target` is one source's target in a mixed run; without it the run's `data.target`."""
+    target = target or reward_target(cfg)
     embedder = cfg["reward"]["embedder"]
     return embedder if target == "section" else f"{embedder} target={target}"
 
@@ -166,6 +236,22 @@ def targets_cache_path(r: dict, run_dir: Path) -> Path:
         p = Path(r["targets_cache"])
         return p if p.is_absolute() else REPO_ROOT / p
     return run_dir / "targets.npz"
+
+
+def precompute_targets(reward, examples: list[dict], cfg: dict, run_dir: Path) -> int:
+    """Embed the reward's targets for `examples`, through the run's cache; returns how many were computed now.
+    A mixed run keeps one cache per source, runs/grpo/<run>/targets_<source>.npz, each tagged with that source's
+    target (an earlier run's targets.npz of the same set, target and embedder can be copied there)."""
+    sources = data_sources(cfg)
+    r = cfg["reward"]
+    if not sources:
+        return reward.precompute(examples, cache=targets_cache_path(r, run_dir), tag=reward_targets_tag(cfg))
+    if r.get("targets_cache"):
+        raise SystemExit("reward.targets_cache names one file; a mixed run (data.sources) keeps one cache per source "
+                         "under the run, runs/grpo/<run>/targets_<source>.npz")
+    return sum(reward.precompute([e for e in examples if e.get("source") == s["name"]],
+                                 cache=run_dir / f"targets_{s['name']}.npz", tag=reward_targets_tag(cfg, s["target"]))
+               for s in sources)
 
 
 def copy_weights(model, saved) -> int:
@@ -205,10 +291,7 @@ def patch_resume_loader(trainer, full_weights: bool) -> None:
 def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer, Qwen3Embedder) -> Path:
     run_dir = run_dir_for(cfg)
     run_dir.mkdir(parents=True, exist_ok=True)
-    data_dir = Path(cfg["paths"]["train_data"])
-    if not data_dir.is_absolute():
-        data_dir = REPO_ROOT / data_dir
-    train_ex, dev_ex = load_training_examples(cfg, index_cfg, data_dir, smoke)
+    train_ex, dev_ex = load_training_examples(cfg, index_cfg, train_data_dir(cfg), smoke)
 
     grpo = smoke_overrides(cfg["grpo"], keep=set(cfg.get("_set_keys", {}).get("grpo", ()))) if smoke else cfg["grpo"]
     r = cfg["reward"]
@@ -229,9 +312,10 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
                              max_completion_tokens=grpo["max_completion_length"],
                              length_floor_tokens=floor_tokens,
                              length_floor_penalty=r.get("length_floor_penalty", 0.0) or 0.0,
-                             completion_part=r.get("completion_part") or "whole")
+                             completion_part=r.get("completion_part") or "whole",
+                             sources=[s["name"] for s in data_sources(cfg) or []])
     t0 = time.time()
-    n = reward.precompute(train_ex + dev_ex, cache=targets_cache_path(r, run_dir), tag=reward_targets_tag(cfg))
+    n = precompute_targets(reward, train_ex + dev_ex, cfg, run_dir)
     log.info("reward targets ready (%d computed, %.0f s); mean base cos %.3f", n, time.time() - t0,
              sum(reward.base_cos.values()) / len(reward.base_cos))
 

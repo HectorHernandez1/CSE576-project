@@ -70,6 +70,7 @@ has to beat the holder by more than the noise floor (1 point on knowledge, 4 on 
 | the title + section reward target on E-VQA (not a winner; the campaign's best E-VQA pair) | runs 28 and 29 `3b_full_evqa_titlesec_b04`, `3b_full_evqa_titlesec_b04_seed1` | 63.7, 65.2 | 26.6, 29.5 | run 24's recipe (KL 0.04, append-scored reward) with the reward's target changed from the gold section to the Wikipedia title followed by the section (`data.target=title_section`, passed its offline check first), two seeds, scored on the 5090: append-mode knowledge 68.4 / 68.4 against the untrained 3B's 68.5 (-0.1 [-1.5, +1.2] and -0.1 [-1.7, +1.5]) and run 11's 5090 copy (+0.1 on both); replace mode 63.7 / 65.2, the first E-VQA pair inside the untrained floor's CI on both seeds (-0.6 [-2.6, +1.4], +0.9 [-1.3, +3.0]). The first pair whose dev reward turned positive (appended rewrite above the question's cosine from step 250 on both seeds), and its rewrites of 60 tokens or more beat the untrained 3B by 1 to 4 points in replace mode while the shorter ones lose 5 to 8: the lever pays for naming the entity as designed, and the gain is cancelled by the short rewrites. Fifth pair on E-VQA with no run above the untrained model in append mode; the campaign closes here |
 | training length on the title-target recipe (not a winner) | runs 30 and 31 `3b_full_evqa_titlesec_b04_s600`, `_seed1` | 63.2, 62.6 | 34.0, 34.9 | runs 28 and 29 resumed from step 300 to 600, nothing else changed, scored on the 5090: the dev reward more than doubled (+0.016 / +0.018) while knowledge stayed inside the CI of the parents and the bar in append mode (68.1 / 67.5) and run 31 lost 2.6 on run 29 in replace mode; design the campaign's highest. Training length is not the lever; the dev reward and MRMR part ways past step 300 ("Runs 30 and 31") |
 | a floor on rollout length on the title-target recipe (not a winner) | runs 32 and 33 `3b_full_evqa_floor_b04`, `_seed1` | 61.9, 64.5 | 16.4, 17.8 | runs 28 and 29's recipe with 0.03 of reward charged to rollouts under 60 tokens (passed its offline check first), two seeds, scored on the 5090: the rollouts stayed long (median 138 / 149 tokens, 22% / 18% under 60) and the dev reward never turned positive (-0.010 / -0.007 at step 300, KL 0.016 / 0.019); knowledge 66.6 / 67.2 in append mode, under runs 28 / 29 and the bar (run 32 outside the CI), design back at the untrained 15.2. The reward's only free direction was length and the floor closed it ("Runs 32 and 33") |
+| StackExchange and E-VQA mixed half and half (not a winner) | runs 34 and 35 `3b_full_mix_titlesec_b04`, `_seed1` | 63.4, 64.6 | 30.3, 28.2 | runs 28 and 29's recipe on a pool of 7,000 E-VQA and 7,000 StackExchange questions, each set with its own reward target, two seeds, scored on the 5090: knowledge 68.0 / 67.5 in append mode against the untrained 3B's 68.5 (-0.5 [-2.0, +1.0], -1.0 [-2.4, +0.4]) and inside the CI of runs 28 and 29 in both modes; in replace mode under run 6's 5090 copy (68.0) by -4.6 [-6.8, -2.4] and -3.4 [-5.6, -1.2]. On knowledge queries the policy writes runs 28 and 29's short rewrites (median 82 / 83 tokens against 206 / 189 for runs 6 and 11), on theorem queries it writes long and keeps the untrained score; the StackExchange half of the dev reward stayed negative (-0.012). Eighth pair with E-VQA in the pool and none above the untrained model in append mode ("Runs 34 and 35") |
 | highest design of a trained rewriter (not a winner) | run 8 `3b_full_len_lr5e-6` | 62.2 | 63.4 | 65-token restatements of the question: design nears the no-rewrite ceiling, knowledge falls below the untrained model; dev gain 0.000 with KL spikes to 14 |
 | the retriever as the reward (not a winner) | run 15 `3b_full_r8b` | 65.4 | 20.4 | the dev reward rose at all six evals while MRMR fell below run 6 on every subset: the training targets (StackExchange accepted answers) are the gap, not the embedder; the policy learned to commit to a short answer |
 | run 3's recipe replayed on Sol (not a winner) | run 16 `3b_len_sol` | 62.4 | 31.3 | the same LoRA recipe and seed on an A100 shortened twice as far (45-token restatements against run 3's 96) and lost the drafted-answer content: knowledge and BM25 below the untrained model, the best dev reward of any length-shaped run; run 3's result is a trajectory, not a recipe |
@@ -141,6 +142,174 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 31 | `3b_full_evqa_titlesec_b04_s600_seed1` | Hector (Sol, branch `training-data-merge`) | run 29 continued the same way (run 30 with seed 1); submitted after run 30 resumes cleanly. Success: knowledge above 68.5 in append mode outside the paired CI on both seeds, not below 64.4 in replace mode, with runs 28 and 29 as the paired base; scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_titlesec_b04_s600_seed1 --set grpo.beta=0.04 data.target=title_section grpo.seed=1 grpo.max_steps=600` | done Nov 9, 2026 (job 818636; scored on the 5090): knowledge 62.6 replace / 67.5 append, -2.6 on run 29 in replace mode outside the CI; design 34.9 / 36.0. Not a win; see "Runs 30 and 31" |
 | 32 | `3b_full_evqa_floor_b04` | Hector (Sol, branch `training-data-merge`) | run 28 with a floor on rollout length in the reward (`reward.length_floor_tokens=60 reward.length_floor_penalty=0.03`, [evqa_tuning.md](evqa_tuning.md) step 8): up to 0.03 is subtracted from a rollout under 60 tokens, linearly to zero tokens. Runs 28 and 29's rewrites of 60 tokens or more beat the untrained 3B in replace mode and the shorter ones lose 5 to 13 points while the reward's correlation with length was zero; passed its offline check first ("Reward check (Nov 9, 2026)" above: per-query agreement with MRMR up on 10 of 11 E-VQA policies in replace mode, across-policy ordering +0.16 → +0.92). KL 0.04, append-scored reward and the title_section target stay; 300 steps; a smoke first (new reward term). Success: knowledge above 68.5 in append mode outside the paired CI on both seeds, not below 64.4 in replace mode, with runs 28 and 29 as the paired base; scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_floor_b04 --set grpo.beta=0.04 data.target=title_section reward.length_floor_tokens=60 reward.length_floor_penalty=0.03` | done Nov 9, 2026 (job 820799, 3 h 30 min, class account; scored on the 5090): knowledge 61.9 replace / 66.6 append, under the untrained bar outside the CI in both modes (-2.5 / -1.8) and -1.7 on runs 28 and 29 in append mode; design 16.4 / 25.4, the parents' design gain gone. Not a win; see "Runs 32 and 33" |
 | 33 | `3b_full_evqa_floor_b04_seed1` | Hector (Sol, branch `training-data-merge`) | run 32 with seed 1. Success: knowledge above 68.5 in append mode outside the paired CI on both seeds, not below 64.4 in replace mode, with runs 28 and 29 as the paired base; scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_floor_b04_seed1 --set grpo.beta=0.04 data.target=title_section reward.length_floor_tokens=60 reward.length_floor_penalty=0.03 grpo.seed=1` | done Nov 9, 2026 (job 820801, 3 h 30 min, class account; scored on the 5090): knowledge 64.5 replace / 67.2 append, on the untrained floor in replace mode (+0.2), -1.2 on runs 28 and 29 in append mode; design 17.8 / 20.4. Not a win; see "Runs 32 and 33" |
+| 34 | `3b_full_mix_titlesec_b04` | Hector (Sol, branch `mixed-data`) | StackExchange and E-VQA mixed in one training pool, runs 28 and 29's recipe (append-scored reward, KL 0.04, constant LR 1e-6, 300 steps, no length shaping, masked truncations; `configs/grpo_sol_mix.yaml`). Hector asked for this pair on Nov 11, 2026 and waived the offline reward check for it (the reward is unchanged, only the data is new). Each set keeps the target its best run used: StackExchange its accepted answer (`section`, run 6), E-VQA the Wikipedia title above the gold section (`title_section`, runs 28 and 29). Half the pool each (`data.sources`, share 0.5 / 0.5): the two sets concatenated are 91% StackExchange (70,548 against 7,000). The pool is all 7,000 E-VQA questions plus a fixed sample of 7,000 StackExchange questions (`data.sample_seed` 0); the trainer shuffles it with the run's seed, so the 600 questions a 300-step run draws are half and half in expectation, not exactly, and `reward/<source>_frac` logs what each run drew. Dev: the first 128 dev questions of each set. One difference from the plan: each run embeds its own reward targets (14,256 texts under the 0.6B, minutes) into `runs/grpo/<run>/targets_<source>.npz` instead of copying run 6's and run 28's caches, since run 6's cache predates the embedder tag. New code (the two-source loader, one targets cache per source, per-source reward metrics), so a smoke first. Success: knowledge above 68.5 in append mode (the untrained 3B) outside the paired CI on both seeds and not below 64.4 in replace mode; against the StackExchange-only pair (runs 6 and 11, 5090 copies: 68.0 / 66.0 replace, 68.7 / 68.2 append) a gain outside the paired CI on both seeds; noise floor 1 point. Sol trains, the 5090 scores | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_mix.yaml` | done: smoke 1070504 passed Nov 11, 2026 (19.5 min); Sol job 1070635 ran Nov 13 (4 h 48 min, no restarts, class account) from the Sol checkout `/scratch/hehernan/CSE576-project-mixed` at 31a8382; scored on the 5090 Nov 14. Knowledge 63.4 replace, 68.0 append: not a win ("Runs 34 and 35") |
+| 35 | `3b_full_mix_titlesec_b04_seed1` | Hector (Sol, branch `mixed-data`) | run 34 with seed 1 (the same pool, another draw from it). Success as row 34 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_mix.yaml --run-name 3b_full_mix_titlesec_b04_seed1 --set grpo.seed=1` | done: Sol job 1070636 ran Nov 13 (4 h 41 min, no restarts, class account), same checkout; scored on the 5090 Nov 14. Knowledge 64.6 replace, 67.5 append: not a win ("Runs 34 and 35") |
+
+## Runs 34 and 35 (Nov 11 to 14, 2026, Sol, Hector, branch `mixed-data`): StackExchange and E-VQA mixed half and half on runs 28 and 29's recipe, two seeds; knowledge lands where runs 28 and 29 did, under the StackExchange-only pair in replace mode, and no run passes the untrained 3B in append mode
+
+Hector asked for this pair on Nov 11, 2026 and waived the offline reward check for it (the reward is unchanged, only
+the data is new). Queue rows 34 and 35: `configs/grpo_sol_mix.yaml`, runs 28 and 29's recipe (KL 0.04, append-scored
+reward, constant LR 1e-6, 300 steps, no length shaping) on a pool of all 7,000 E-VQA questions plus a fixed sample of
+7,000 of the 70,548 StackExchange questions (`data.sources`, share 0.5 / 0.5, `data.sample_seed` 0). Each set keeps
+the reward target of its best run: StackExchange the accepted answer (`section`, run 6), E-VQA the Wikipedia title
+above the gold section (`title_section`, runs 28 and 29). Dev: the first 128 dev questions of each set. New code (the
+two-source loader, one targets cache per source, the per-source reward metrics), so a smoke first: 1070504, 19.5 min,
+passed Nov 11. Jobs 1070635 (seed 0, 4 h 48 min) and 1070636 (seed 1, 4 h 41 min) ran Nov 13, `MMRQR_NO_EVAL=1`, no
+restarts, both billed `class_cse57669240fall2026`, from the Sol checkout `/scratch/hehernan/CSE576-project-mixed`.
+Merged policies pulled to the desktop and scored there in both modes on Nov 14 (14:18 to 14:58 MST), reports rendered
+on the 5090 too.
+
+### Question
+
+Run 6's recipe on StackExchange gives the best knowledge score in replace mode and long rewrites; the title-target
+recipe on E-VQA gives the only positive dev reward and short rewrites that name the entity. Does one policy trained on
+both, half and half, keep the first and gain the second: knowledge above the untrained 3B's 68.5 in append mode, and
+above runs 6 and 11?
+
+### Training (checkpoint-300 `trainer_state.json`)
+
+The mix held. Of the 600 questions each run drew, StackExchange was 50.3% (run 34) and 53.7% (run 35)
+(`reward/stackexchange_frac`, mean over the 300 steps). Mean cosine of the captioned question to its target over the
+pool 0.558.
+
+| | run 34 (seed 0) | run 35 (seed 1) |
+|---|---|---|
+| train reward, steps 1–50 → 251–300 | -0.018 → -0.006 | -0.018 → -0.008 |
+| KL, steps 1–50 → 251–300 | 0.011 → 0.029 | 0.002 → 0.064 |
+| mean rollout length (tokens) | 167 → 191 | 250 → 115 |
+| StackExchange rollouts (tokens) | 282 → 269 | 327 → 165 |
+| E-VQA rollouts (tokens) | 94 → 90 | 129 → 64 |
+| rollouts cut at the 500-token cap | 11% → 15% | 23% → 8% |
+| dev reward, step 50 → 300 | -0.014 → **-0.003** | -0.014 → **-0.004** |
+| dev reward, E-VQA half | -0.011 → +0.007 | -0.011 → +0.000 |
+| dev reward, StackExchange half | -0.020 → -0.012 | -0.017 → -0.012 |
+| dev rewrite length at step 300, E-VQA / StackExchange (tokens) | 70 / 215 | 77 / 201 |
+| dev KL at step 300 | 0.020 | 0.025 |
+
+The E-VQA half reaches the level runs 28 and 29 reached on E-VQA alone (+0.007 / +0.005) on one seed and zero on the
+other. The StackExchange half rises by 0.005 to 0.008 and stays negative: appended to the question, the rewrite still
+lowers the cosine to the accepted answer at step 300 on both seeds. The two seeds took different routes to the same
+dev numbers: run 34's rollouts kept their length, run 35's halved on both sources.
+
+### Result (MRMR nDCG@10 × 100, 8B retriever, all rows scored on the 5090)
+
+Replace mode (the paper's setting):
+
+| run | knowledge | theorem | negation | design | traffic | BM25 knowledge | 4B knowledge |
+|---|---|---|---|---|---|---|---|
+| 34 mixed, seed 0 | 63.4 | 49.9 | 5.6 | 30.3 | 50.7 | 49.6 | 62.7 |
+| 35 mixed, seed 1 | 64.6 | 49.6 | 6.6 | 28.2 | 49.8 | 52.0 | 64.3 |
+| 6 StackExchange only, seed 0 (5090 copy) | **68.0** | 49.4 | 7.4 | 35.7 | 51.9 | 58.6 | 68.3 |
+| 11 StackExchange only, seed 1 (5090 copy) | 66.0 | 49.1 | 8.1 | 31.4 | 51.9 | 55.8 | 66.3 |
+| 28 E-VQA only, title + section target, seed 0 | 63.7 | 47.2 | 8.4 | 26.6 | 50.6 | 49.8 | 62.7 |
+| 29 E-VQA only, title + section target, seed 1 | 65.2 | 48.9 | 10.2 | 29.5 | 52.7 | 54.7 | 65.7 |
+| untrained 3B | 64.4 | 49.8 | 5.3 | 15.2 | 50.1 | 52.6 | 64.1 |
+
+Append mode (original query + rewrite):
+
+| run | knowledge | theorem | negation | design | traffic | BM25 knowledge |
+|---|---|---|---|---|---|---|
+| 34 mixed, seed 0 | 68.0 | 49.4 | 10.8 | 28.3 | 51.4 | 51.8 |
+| 35 mixed, seed 1 | 67.5 | 49.0 | 10.8 | 30.0 | 52.5 | 50.6 |
+| 6 StackExchange only, seed 0 (5090 copy) | **68.7** | 49.3 | 12.1 | 32.1 | 55.3 | 56.5 |
+| 11 StackExchange only, seed 1 (5090 copy) | 68.2 | 48.7 | 11.3 | 29.2 | 54.0 | 56.2 |
+| 28 E-VQA only, title + section target, seed 0 | 68.4 | 47.1 | 12.0 | 23.4 | 52.0 | 51.5 |
+| 29 E-VQA only, title + section target, seed 1 | 68.4 | 47.7 | 11.9 | 29.2 | 55.3 | 53.5 |
+| untrained 3B | 68.5 | 48.2 | 11.1 | 13.3 | 53.8 | 54.2 |
+
+Paired differences on knowledge (per-query bootstrap, 4,000 resamples, 95% CI, `scripts/eval/compare_runs.py`; the
+JSONs are `results/grpo/3b_full_mix_titlesec_b04/compare_vs_{untrained,6_11,28_29}_{replace,append}.json`, in git):
+
+| mode | 34 − untrained | 35 − untrained | 34 − 6 | 34 − 11 | 35 − 6 | 35 − 11 |
+|---|---|---|---|---|---|---|
+| replace | -0.9 [-3.1, +1.1] | +0.3 [-2.0, +2.4] | **-4.6** [-6.8, -2.4] | **-2.6** [-4.8, -0.4] | **-3.4** [-5.6, -1.2] | -1.4 [-3.6, +0.8] |
+| append | -0.5 [-2.0, +1.0] | -1.0 [-2.4, +0.4] | -0.7 [-2.2, +0.8] | -0.2 [-1.8, +1.3] | -1.2 [-2.6, +0.3] | -0.7 [-2.2, +0.8] |
+
+| mode | 34 − 28 | 34 − 29 | 35 − 28 | 35 − 29 | seed noise 35 − 34 |
+|---|---|---|---|---|---|
+| replace | -0.3 [-2.3, +1.6] | -1.8 [-3.9, +0.4] | +0.9 [-1.4, +3.2] | -0.6 [-2.7, +1.5] | +1.2 [-1.2, +3.4] |
+| append | -0.4 [-1.8, +1.1] | -0.4 [-1.8, +1.1] | -0.9 [-2.3, +0.5] | -0.8 [-2.2, +0.5] | -0.5 [-2.1, +1.1] |
+
+Under the 4B in replace mode the same: 62.7 / 64.3; against the untrained 3B -1.4 [-3.6, +0.7] and +0.2 [-2.2, +2.4];
+against run 6's copy **-5.6** [-7.9, -3.4] and **-4.0** [-6.3, -1.9]; against run 11's copy **-3.6** [-5.8, -1.4] and
+**-2.0** [-4.1, -0.0].
+
+Other subsets, 34 and 35 in that order. Theorem against runs 28 / 29: replace **+2.7** [+1.2, +4.3] / +1.0 and
+**+2.5** [+1.1, +3.9] / +0.7; append **+2.3** [+1.1, +3.5] / **+1.8** [+0.5, +3.1] and **+1.9** [+0.7, +3.1] / **+1.3**
+[+0.1, +2.5]; against the untrained 3B and runs 6 and 11 inside every CI (replace +0.1 and -0.1 on the untrained 3B).
+Design against the untrained 3B: replace **+15.1** [+8.0, +22.6] and **+13.0** [+6.2, +20.2], append **+15.0** [+9.1,
++21.8] and **+16.7** [+10.2, +23.4]; against runs 6 and 11 replace -5.4 / -1.1 and **-7.6** [-14.6, -0.5] / -3.2,
+append inside every CI; against runs 28 and 29 inside every CI except 35 − 28 in append mode, **+6.6** [+1.0, +12.5].
+Negation in replace mode against runs 28 / 29: **-2.9** [-5.5, -0.4] / **-4.6** [-7.7, -1.8] and -1.9 / **-3.6** [-6.4,
+-0.9]; against run 11 **-2.6** [-5.0, -0.4] (run 34); against the untrained 3B +0.2 and +1.2; append mode inside every
+CI. Traffic inside every CI in both modes against all five baselines (80 queries).
+
+Read:
+- **Knowledge: not a win.** Append mode 68.0 / 67.5 against the 68.5 bar: both seeds under it, inside the CI (-0.5,
+  -1.0). Replace mode 63.4 / 64.6: on the untrained floor (64.4), inside the CI. The success rule in Queue row 34
+  (above 68.5 in append mode outside the CI on both seeds; a gain on runs 6 and 11 outside the CI) is met by neither
+  seed on either count.
+- **Against the StackExchange-only pair the mix loses in replace mode**: -4.6, -2.6 and -3.4 outside the CI, -1.4
+  inside it (run 35 on run 11); the same under the 4B on all four pairings. In append mode the four differences are
+  -0.2 to -1.2, all inside the CI. BM25 knowledge is 4 to 9 under runs 6 and 11 in replace mode (49.6 / 52.0 against
+  58.6 / 55.8).
+- **Against the E-VQA-only pair the mix is the same policy on knowledge**: all eight differences inside the CI (-1.8
+  to +0.9). On MRMR knowledge runs 34 / 35 write a median 82 / 83 tokens, 28% / 30% one sentence, 28% / 39% with the
+  prompt's numbered steps; runs 28 / 29 78 / 125, 25% / 21%, 19% / 31%; runs 6 / 11 (5090 copies) 206 / 189, 0% / 4%,
+  100% / 77%; the untrained 3B 185, 7%, 55%. Half the training questions being StackExchange did not keep run 6's
+  rewrites on the knowledge queries.
+- **The short rewrites lose, the long ones do not**, as in runs 28 and 29. Against the untrained 3B in replace mode by
+  the mixed run's rewrite length, run 34: 0–25 tokens (n=126) -2.5, 25–60 (n=96) -3.8, 60–150 (n=136) -0.8, over 150
+  (n=197) +1.3; run 35: (n=82) -4.1, (n=150) -4.8, (n=112) +4.2, (n=211) +3.5. Against run 6's copy: -10.7, -7.0, -1.2,
+  -1.9 and -9.0, -6.4, -2.0, +0.2. 40% / 42% of the knowledge rewrites are under 60 tokens.
+- **Theorem is what the StackExchange half kept.** 49.9 / 49.6 replace, the untrained level (49.8) and runs 6 and 11's
+  (49.4 / 49.1), +2.5 to +2.7 on run 28 outside the CI and +1.3 to +2.3 on both of runs 28 and 29 in append mode. On
+  theorem queries the mixed runs write a median 649 / 686 tokens (untrained 742), 4% / 5% one sentence.
+- **Design keeps the gain of every pair that moved**: +13 to +17 on the untrained 3B in both modes, inside the CI of
+  run 11 and, but for one pairing in the mix's favor, of runs 28 and 29; run 35 is 7.6 under run 6 in replace mode. Negation in replace mode falls back from
+  runs 28 and 29's 8.4 / 10.2 to the untrained level (5.6 / 6.6 against 5.3).
+
+Examples (`results/grpo/3b_full_mix_titlesec_b04{,_seed1}/examples.jsonl`, the same two dev questions of each set,
+greedy, rewards on this recipe's scale). The two StackExchange questions (3D printing, under-extrusion): both runs cut
+the untrained model's multi-step rewrite to its first one or two sentences ("The essential problem is that the
+extrusion is not consistent."); on the first that is paid +0.005 on both runs against the untrained -0.034, on the
+second +0.001 / +0.008 against +0.027. "What does this reptile eat?": run 34 names the rattlesnake and its prey in
+three sentences (+0.023 against the untrained +0.019); run 35 stops after step (1), "identifying what the reptile in
+the image eats" (-0.023 against +0.008). The New Museum question: run 34 answers "The museum was built in 1979."
+(+0.037 against the untrained +0.140, which names the museum); run 35 keeps the untrained answer (+0.126 against
++0.134).
+
+### Why
+
+- **Which rewrite a query gets follows what the query looks like, and MRMR knowledge looks like E-VQA.** In training
+  the policy held two styles at once: StackExchange rollouts of 165 to 269 tokens and E-VQA rollouts of 64 to 90 at the
+  end, and on the dev sets 201 to 215 against 70 to 77. A knowledge query is an image with a short question, as an
+  E-VQA question is; a theorem query is a long problem statement, as a StackExchange question is. On knowledge the
+  mixed runs write what runs 28 and 29 wrote (median 82 / 83 tokens against 78 / 125) and score what they scored; on
+  theorem they write long and score what runs 6 and 11 scored. The mix did not transfer run 6's rewrites to the
+  knowledge queries; it routed them to the E-VQA style.
+- **The StackExchange half never paid.** Its dev reward rose from -0.020 / -0.017 to -0.012 on both seeds and stayed
+  negative: under the append-scored reward the rewrite added to a StackExchange question still lowers the cosine to the
+  accepted answer. On the two StackExchange examples above the policy's change is to add less: the rewrite cut to its
+  first sentences. Runs 6 and 11 trained on the rewrite-scored reward at KL 0.008 (`reward.score=rewrite`,
+  `grpo.beta=0.008`), so this pair is also the first time StackExchange was trained under append scoring and KL 0.04;
+  the 2.6 to 4.6 points lost to them in replace mode are the sum of the E-VQA half and those two changes, and this pair
+  does not separate them.
+- **The E-VQA half reproduced runs 28 and 29, short rewrites included.** Its dev reward reached +0.007 on seed 0 with
+  half the E-VQA questions those runs saw, and the knowledge rewrites under 60 tokens lose 2.5 to 4.8 to the untrained
+  3B as theirs did (5 to 8). The reward is still blind to length on E-VQA ("Reward check (Nov 9, 2026)"), and
+  mixing in a set with long targets did not change what it pays on the E-VQA questions.
+
+### Next
+
+- Eighth pair trained with E-VQA in the pool (runs 20 to 35) and none above the untrained 3B's 68.5 in append mode; run
+  6 on StackExchange alone remains the best full-weight run in replace mode (68.0 on the 5090, 67.7 on Sol).
+- Nothing is queued. What this pair leaves open, if the data question is taken further: the StackExchange half alone
+  under the append-scored reward at KL 0.04 (one pair) would separate the reward's scoring from the E-VQA half in the
+  replace-mode loss (data and KL weight held as here); a mix weighted toward StackExchange (share 0.8 / 0.2) would test whether the knowledge queries
+  still route to the E-VQA style. Each needs an offline reward check first ([evqa_tuning.md](evqa_tuning.md)).
+- The mixed loader (`data.sources`), the per-source targets caches and the per-source reward metrics stay on the
+  branch `mixed-data`; a merge to `main` waits for Hector.
 
 ## Runs 32 and 33 (Nov 9, 2026, Sol, Hector, branch `training-data-merge`): a floor on rollout length on runs 28 and 29's recipe, two seeds; the rollouts stay long, the dev reward stays negative, MRMR knowledge lands on or under the untrained 3B and the design gain is gone
 

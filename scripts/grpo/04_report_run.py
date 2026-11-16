@@ -8,7 +8,8 @@
 Writes results/grpo/<run>/report.md, curves.png and (with --examples) examples.jsonl. The report reads the latest
 checkpoint's trainer_state.json and the completions TRL logged, so it can be run while training is still going.
 A run trained on Sol and rendered on the desktop needs --data-dir data/<set> for --examples, since the resolved config
-keeps Sol's absolute paths.train_data.
+keeps Sol's absolute paths.train_data. A mixed run (data.sources) needs no --data-dir: its sets' directories are kept as
+written in the config, relative to the repo root, and --examples splits the questions between the sets.
 """
 
 from __future__ import annotations
@@ -28,7 +29,8 @@ from mmrqr.train.grpo.report import (
     plot_curves,
     render_report,
 )
-from mmrqr.train.grpo.run import load_captions, reward_target, reward_targets_tag, run_dir_for
+from mmrqr.train.grpo.run import (data_sources, load_captions, precompute_targets, reward_target, reward_targets_tag,
+                                  run_dir_for)
 
 log = logging.getLogger("grpo_report")
 
@@ -58,22 +60,27 @@ def paired_examples(cfg: dict, index_cfg: dict, run_dir: Path, out_dir: Path, n:
     merged = run_dir / "merged"
     if not merged.exists():
         raise SystemExit(f"no merged policy at {merged}; the run has not finished")
-    data_dir = Path(cfg["paths"]["train_data"])
-    if not data_dir.is_absolute():
-        data_dir = REPO_ROOT / data_dir
     captions = load_captions(index_cfg)
     instruction = rewrite_template(index_cfg, cfg["prompt"].get("variant")).format(task=cfg["prompt"]["task"]).strip()
     template = index_cfg["text_assembly"]["image_template"]
-    recs = [r for r in read_jsonl(data_dir / "dev.jsonl")
-            if len(r["images"]) <= (cfg["data"].get("max_images") or 99) and all(i["sha1"] in captions for i in r["images"])][:n]
-    if len(recs) < n:
-        raise SystemExit(f"only {len(recs)} of the requested {n} dev questions have all their images captioned; "
-                         "run scripts/grpo/01_caption_train_images.py first")
+    sources = data_sources(cfg)
+    if sources:   # a mixed run: the n questions are split between its sets, each scored against its own target
+        per = [n // len(sources) + (i < n % len(sources)) for i in range(len(sources))]
+        parts = [(s["name"], s["dir"], s["target"], k) for s, k in zip(sources, per)]
+    else:
+        data_dir = Path(cfg["paths"]["train_data"])
+        parts = [(None, data_dir if data_dir.is_absolute() else REPO_ROOT / data_dir, reward_target(cfg), n)]
     examples = []
-    for r in recs:
-        ex = make_example(r, data_dir, captions, instruction, template, reward_target(cfg))
-        examples.append({**ex, "text": r["text"], "images": r["images"], "instruction": instruction, "data_dir": str(data_dir),
-                         "prompt": None})
+    for name, data_dir, target, k in parts:
+        recs = [r for r in read_jsonl(data_dir / "dev.jsonl")
+                if len(r["images"]) <= (cfg["data"].get("max_images") or 99) and all(i["sha1"] in captions for i in r["images"])][:k]
+        if len(recs) < k:
+            raise SystemExit(f"only {len(recs)} of the requested {k} dev questions under {data_dir} have all their images "
+                             "captioned; run scripts/grpo/01_caption_train_images.py first")
+        for r in recs:
+            ex = make_example(r, data_dir, captions, instruction, template, target)
+            examples.append({**ex, "text": r["text"], "images": r["images"], "instruction": instruction, "data_dir": str(data_dir),
+                             "prompt": None, **({"source": name} if name else {})})
     out_dir.mkdir(parents=True, exist_ok=True)
     ex_file = out_dir / "examples.input.json"
     ex_file.write_text(json.dumps(examples))
@@ -89,7 +96,10 @@ def paired_examples(cfg: dict, index_cfg: dict, run_dir: Path, out_dir: Path, n:
     r = cfg["reward"]
     embedder = Qwen3Embedder(r["embedder"], max_length=r["max_length"], batch_size=r["batch_size"])
     reward = EmbeddingReward(embedder, r["instruction"], r["score"], r["empty_completion_reward"])
-    reward.precompute(examples, cache=run_dir / "targets.npz", tag=reward_targets_tag(cfg))
+    if sources:
+        precompute_targets(reward, examples, cfg, run_dir)
+    else:
+        reward.precompute(examples, cache=run_dir / "targets.npz", tag=reward_targets_tag(cfg))
     ids = [e["example_id"] for e in examples]
     cols = {"example_id": ids, "original_query": [e["original_query"] for e in examples], "answer": [e["answer"] for e in examples]}
     base_r = reward([rewrites["base"][i] for i in ids], **cols)
