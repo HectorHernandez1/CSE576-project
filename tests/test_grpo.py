@@ -783,3 +783,57 @@ def test_mix_config_is_runs_28_and_29_recipe_on_the_two_sets():
     assert [(s["name"], s["dir"], s["target"], s["share"]) for s in data_sources(mix)] == [
         ("stackexchange", REPO_ROOT / "data/stackexchange", "section", 0.5), ("evqa", REPO_ROOT / "data/evqa", "title_section", 0.5)]
     assert mix["data"]["max_train"] is None and mix["data"]["train_sample"] is None    # the largest pool: all of E-VQA
+
+
+# Everything the 7B config (configs/grpo_sol_7b_mix.yaml, branch 7b-run, Nov 2026) may set differently from the mixed
+# config of runs 34 and 35: the policy, the LoRA and its three settings (configs/grpo.yaml's), vLLM's share of the card.
+SEVEN_B_DIFFERENCES = {
+    ("run_name",),
+    ("policy", "model"),
+    ("policy", "lora"),
+    ("grpo", "model_init_kwargs"),
+    ("grpo", "learning_rate"),
+    ("grpo", "optim"),
+    ("grpo", "vllm_gpu_memory_utilization"),
+}
+
+
+def test_7b_config_is_the_mixed_recipe_with_the_desktop_lora_on_the_7b():
+    """configs/grpo_sol_7b_mix.yaml is runs 34 and 35's recipe and data with the 7B as the policy, trained through the
+    LoRA of configs/grpo.yaml (the adapter, its learning rate, bf16 base, the default optimizer), for 300 steps."""
+    from mmrqr.train.grpo.run import data_sources
+
+    mix = load_config(REPO_ROOT / "configs" / "grpo_sol_mix.yaml")
+    big = load_config(REPO_ROOT / "configs" / "grpo_sol_7b_mix.yaml")
+    desktop = load_config(REPO_ROOT / "configs" / "grpo.yaml")
+    drift = _config_drift(mix, big, SEVEN_B_DIFFERENCES)
+    assert not drift, f"grpo_sol_7b_mix.yaml differs from grpo_sol_mix.yaml outside SEVEN_B_DIFFERENCES: {sorted(drift)}"
+    assert big["policy"]["model"] == "Qwen/Qwen2.5-VL-7B-Instruct" and big["policy"]["lora"] == desktop["policy"]["lora"]
+    for key in ("model_init_kwargs", "learning_rate"):
+        assert big["grpo"][key] == desktop["grpo"][key], key
+    assert "optim" not in big["grpo"] and "optim" not in desktop["grpo"]      # AdamW, the trainer's default
+    assert big["grpo"]["max_steps"] == 300 and big["grpo"]["beta"] == 0.04 and big["reward"]["score"] == "append"
+    assert [(s["name"], s["target"], s["share"]) for s in data_sources(big)] == [
+        ("stackexchange", "section", 0.5), ("evqa", "title_section", 0.5)]
+
+
+def test_7b_launcher_submits_a_smoke_then_the_run_on_the_class_account_without_the_sol_eval():
+    """scripts/grpo/sol_7b.sh --dry-run prints what a teammate's one command submits: a smoke, then the training job
+    behind it (afterok, cancelled if the smoke fails), both on the class account, the run without the Sol evaluation."""
+    import subprocess
+
+    def dry(*args):
+        out = subprocess.run(["bash", str(REPO_ROOT / "scripts" / "grpo" / "sol_7b.sh"), "--dry-run", *args],
+                             capture_output=True, text=True, cwd=REPO_ROOT)
+        assert out.returncode == 0, out.stderr
+        return [l for l in out.stdout.splitlines() if "sbatch --parsable" in l]
+
+    smoke, train = dry()
+    acct, cfg = "--account=class_cse57669240fall2026", "--config configs/grpo_sol_7b_mix.yaml"
+    assert acct in smoke and cfg in smoke and smoke.endswith("--smoke") and "--job-name=mmrqr-smoke" in smoke
+    assert train.startswith("MMRQR_NO_EVAL=1 sbatch") and acct in train and cfg in train and "--time=16:00:00" in train
+    assert "--dependency=afterok:" in train and "--kill-on-invalid-dep=yes" in train and "--smoke" not in train
+    (seed1,) = dry("--seed", "1", "--no-smoke")
+    assert seed1.endswith("--run-name 7b_lora_mix_titlesec_b04_seed1 --set grpo.seed=1") and "afterok" not in seed1
+    bad = subprocess.run(["bash", str(REPO_ROOT / "scripts" / "grpo" / "sol_7b.sh"), "--nope"], capture_output=True, cwd=REPO_ROOT)
+    assert bad.returncode == 2

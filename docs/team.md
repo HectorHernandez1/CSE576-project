@@ -105,7 +105,7 @@ The Queue in `grpo_runs.md` is the live version; this is the split agreed on Oct
 | member 3 | run 11 `3b_full_s1`: run 6 with `grpo.seed=1` | how much of a 2-point move is seed noise; every later comparison needs this |
 | member 4 | the dropped-term penalty in `mmrqr/train/grpo/reward.py` (PR), then run 12 | code first: a term that pays for keeping the question's identifying words; the cheap proxy for the retrieval reward |
 | member 5 | the retrieval reward ([retrieval_reward.md](retrieval_reward.md), PR), then run 13 | the reward that ranks the accepted answer among the site's answers; the biggest change and, after runs 4, 7 and 8, the priority |
-| whoever has a research account | run 14, the 7B on four A100s with DeepSpeed ZeRO | needs `-q public` (7 days, 4 cards); the ZeRO config is not written yet; blocked until the 3B runs are good |
+| Siddharth (branch `7b-run`, Nov 18, 2026) | Queue rows 14 and 36, the 7B with a LoRA on the mixed data | one command, `scripts/grpo/sol_7b.sh` ([sol.md](sol.md) "The 7B run"); one A100 on the class account. The full-weight 7B on four A100s (DeepSpeed ZeRO, research account) is still not written |
 
 Members 2 and 3 can submit now: the Sol baseline is run 6 and their commands are one `--set` away from it. Members 4 and 5 start
 with the code and a smoke run (`--smoke`), and their runs follow once run 6 has shown the full-weight baseline.

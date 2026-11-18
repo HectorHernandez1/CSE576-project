@@ -1,0 +1,115 @@
+# GRPO on ASU Sol for the 7B policy (Qwen2.5-VL-7B) on StackExchange and E-VQA mixed half and half (Queue row 14,
+# branch 7b-run, Nov 18, 2026). This is configs/grpo_sol_mix.yaml (runs 34 and 35: append-scored reward, no length
+# shaping, masked truncations, KL weight 0.04, the 50/50 pool with each set's reward target) with the policy changed;
+# tests/test_grpo.py keeps the two files equal outside SEVEN_B_DIFFERENCES. Siddharth submits it with one command:
+#   scripts/grpo/sol_7b.sh               # a 3-step smoke, then the 300-step run behind it (seed 0)
+#   scripts/grpo/sol_7b.sh --seed 1      # the second seed, after the first has finished
+#
+# What differs from grpo_sol_mix.yaml and why (every line marked "7B:"):
+# - policy.model: the 7B. Its weights must be in the shared hf/ (configs/sol.env); sol_fetch.sh --7b downloads them.
+# - policy.lora: a rank-16 LoRA on the language model, the adapter of runs 1 to 4 and 16 (configs/grpo.yaml). GRPO is
+#   unchanged (16 rollouts per question, the same reward, the same KL term); only the set of trained weights differs.
+#   Training every weight of the 7B does not fit one 80 GB A100: fp32 weights 33 GB + gradients 33 GB + the frozen
+#   reference copy for the KL term 33 GB + vLLM's bf16 copy 17 GB. With a LoRA the base stays frozen in bf16 (17 GB),
+#   the reference is the same base with the adapter off (no second copy), and the class account's one card for 16 h
+#   is enough. The multi-card full fine-tune (DeepSpeed ZeRO, four cards) is not written.
+# - grpo.model_init_kwargs, grpo.learning_rate, no grpo.optim: the LoRA settings of configs/grpo.yaml. bf16 base (PEFT
+#   keeps the adapter in fp32), 2e-5 (run 1: 1e-6 moves an adapter nowhere), AdamW (the adapter's Adam states are small).
+# - grpo.vllm_gpu_memory_utilization 0.35: 28 GB of the card for vLLM, the 7B's 17 GB of bf16 weights plus the KV cache
+#   (the 3B runs give it 16 GB for 7.5 GB of weights).
+# Memory on the card: base 17 GB + vLLM 28 GB + activations at batch 2 with gradient checkpointing. If it runs out:
+# --set grpo.per_device_train_batch_size=1 grpo.gradient_accumulation_steps=32 grpo.steps_per_generation=32.
+# The comparison this run supports: the untrained 7B (knowledge 69.2 replace, README) and the 3B on the same data and
+# recipe (runs 34 and 35, full weights); model size and LoRA change together against runs 34 and 35.
+# The run logs reward/<source>, reward/<source>_frac and reward/<source>_tokens beside the usual metrics, and keeps its
+# reward targets in runs/grpo/<run>/targets_<source>.npz, one cache per source.
+
+run_name: 7b_lora_mix_titlesec_b04
+
+paths:
+                                      # mix: no train_data, the sets are data.sources below
+  runs_dir: runs/grpo
+
+policy:
+  model: Qwen/Qwen2.5-VL-7B-Instruct    # 7B: the larger policy (grpo_sol_mix.yaml: the 3B)
+  max_pixels: 1003520
+  lora:                               # 7B: the rank-16 adapter of configs/grpo.yaml (grpo_sol_mix.yaml: null, every weight)
+    r: 16
+    alpha: 32
+    dropout: 0.05
+    # Language-model projections only; the vision tower (module path contains "visual") stays frozen.
+    target_modules: "^(?!.*visual).*\\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)$"
+
+prompt:
+  task: "Task: retrieve relevant documents that help answer the question."
+  variant: null                       # null = rewrite.prompt_template; runs 26+ set no_answer (--set prompt.variant=no_answer)
+
+data:
+  max_images: 4
+  max_train: null                     # must stay null in a mixed run; train_sample sets the pool size
+  max_dev: 256
+  train_sample: null                  # one set: null = train on every question; N = a fixed random sample of N (same on every machine),
+                                      # so a big reward embedder's targets stay cheap (a 300-step run sees 600 questions)
+  sources:                            # mix: the training sets of the pool, linked into the clone by sol_env.sh
+    stackexchange: {dir: data/stackexchange, target: section, share: 0.5}
+    evqa: {dir: data/evqa, target: title_section, share: 0.5}
+  target: section                     # not read in a mixed run (each source has its target); for one set it is the reward's positive document: section = the record's answer as built (StackExchange:
+                                      # the accepted answer; E-VQA: the gold Wikipedia section); title = the Wikipedia title in
+                                      # the E-VQA gold id (WikiWeb_<title>_<n>); title_section = that title above the section.
+                                      # title and title_section need the E-VQA set (docs/evqa_tuning.md step 5)
+
+reward:
+  embedder: Qwen/Qwen3-Embedding-0.6B
+  instruction: "Retrieve relevant documents that help answer the question."
+  score: append                       # E-VQA: pay only what the rewrite adds to the question (grpo_sol.yaml: rewrite)
+  max_length: 2048
+  batch_size: 32
+  device: null                        # null = the trainer's card; cuda:1 puts the embedder on the second card of a 2-GPU job
+  targets_cache: null                 # null = runs/grpo/<run>/targets.npz; a path shares one embedder's targets across runs
+  empty_completion_reward: -1.0
+  completion_part: whole              # whole = the completion is the query; answer = only its <answer> … </answer> text is (the
+                                      # think_answer prompt variant; a completion without a closed pair earns empty_completion_reward)
+  # Run 3's length shaping (the fix for design): up to length_penalty is subtracted from a rollout that fills the
+  # 500-token budget, linearly from length_free_tokens. Missing from this file until Oct 24, 2026: the first Sol run
+  # (3b_full, job 66510556) trained without it and its rollouts stayed at the cap.
+  length_penalty: 0                   # E-VQA: run 6's recipe, no length shaping (grpo_sol.yaml: 0.05)
+  length_free_tokens: 128
+  # The floor (Nov 9, 2026, E-VQA, docs/evqa_tuning.md step 8): up to length_floor_penalty is subtracted from a rollout
+  # shorter than length_floor_tokens, linearly down to zero tokens. On runs 28 and 29 the rollouts under 60 tokens lost
+  # 5 to 13 MRMR points in replace mode while the cosine gain was blind to length. 0 disables it (every run before).
+  length_floor_tokens: 0
+  length_floor_penalty: 0
+
+grpo:
+  model_init_kwargs: {dtype: bfloat16}  # 7B: bf16 base under the LoRA, as configs/grpo.yaml (grpo_sol_mix.yaml: float32)
+  learning_rate: 2.0e-5                 # 7B: the LoRA rate of configs/grpo.yaml (grpo_sol_mix.yaml: 1e-6, right for full weights only)
+  beta: 0.04                            # runs 28, 29, 34 and 35's KL weight
+  num_generations: 16
+  max_completion_length: 500
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 16
+  steps_per_generation: 16
+  temperature: 1.0
+  bf16: true
+  gradient_checkpointing: true
+  lr_scheduler_type: constant
+  warmup_steps: 0
+  max_steps: 300
+  logging_steps: 1
+  save_steps: 50
+  save_total_limit: 3                 # a LoRA checkpoint is the adapter and its optimizer state, well under 1 GB
+  eval_strategy: steps
+  eval_steps: 50
+  per_device_eval_batch_size: 16
+  num_generations_eval: 4
+  mask_truncated_completions: true    # E-VQA: run 6's recipe, a capped rollout gets no gradient (grpo_sol.yaml: false)
+  log_completions: true
+  num_completions_to_print: 2
+  report_to: none
+  seed: 0
+  use_vllm: true
+  vllm_mode: colocate
+  vllm_gpu_memory_utilization: 0.35   # 7B: 28 GB of an 80 GB card, the 7B's 17 GB of weights + KV cache (grpo_sol_mix.yaml: 0.2)
+  vllm_max_model_length: 12288
+  vllm_importance_sampling_correction: true
+  torch_empty_cache_steps: 1

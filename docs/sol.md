@@ -242,3 +242,42 @@ Until step 2, a teammate can link the builder's copy by hand before sourcing `so
 `ln -s /scratch/vmanda12/CSE576-project/data/evqa data/evqa` and
 `mkdir -p artifacts && ln -s /scratch/vmanda12/CSE576-project/artifacts/captions artifacts/captions`. Data in a
 personal scratch is purged for everyone after 90 days unaccessed, so step 2 is the lasting fix.
+
+## The 7B run (branch `7b-run`, Nov 18, 2026)
+
+Queue rows 14 and 36: the 7B policy trained with GRPO through a LoRA on StackExchange and E-VQA mixed half and half,
+300 steps, one A100 (`configs/grpo_sol_7b_mix.yaml`, whose header has the memory arithmetic). Siddharth submits it from
+his own clone and account; the data, the weights and the Python environment are the shared copy in Hector's scratch.
+
+**Hector, once, before anyone submits** (the 7B weights, 17 GB, into the shared `hf/`; compute nodes reach the
+internet, the login node kills the download):
+
+```bash
+cd /scratch/hehernan/CSE576-project && git fetch origin && git switch 7b-run && git pull
+salloc -p public -q class -A class_cse57669240fall2026 -c 4 --mem=16G -t 0-1
+scripts/grpo/sol_fetch.sh --7b; exit
+```
+
+**Siddharth, on a Sol login node, from the repo root of his clone** (no clone yet: `git clone
+https://github.com/HectorHernandez1/CSE576-project.git /scratch/$USER/CSE576-project`, then `cd` into it; `uv` once
+with `curl -LsSf https://astral.sh/uv/install.sh | sh`):
+
+```bash
+git fetch origin && git switch 7b-run && git pull
+scripts/grpo/sol_7b.sh
+```
+
+The script prints one line per check and submits nothing while one fails. It then gives Hector read access to the
+clone, submits a 3-step smoke (1 h limit) and the 300-step run behind it (`--dependency=afterok`, 16 h limit), both on
+`class_cse57669240fall2026`, and prints the job ids and the run's path to send to Hector. The run resumes and
+resubmits itself like every training job here and does not submit an MRMR evaluation.
+
+- `scripts/grpo/sol_7b.sh status`: the queue, the step, the last 25 steps' reward, KL and length, the latest dev
+  eval, errors, and the last lines of the newest log. This is the report to paste to Hector.
+- `scripts/grpo/sol_7b.sh --seed 1`: the second seed, after the first run has finished.
+- 16 h on one card is the class QOS's whole per-user allowance (960 GPU-minutes running), so no other GPU job of
+  Siddharth's runs beside it; `--time 12:00:00` leaves room, and a run that hits its limit continues in the next job.
+- Out of memory at the first steps: `scancel` the job and tell Hector; the fallback settings are in the config's header.
+
+**Afterwards (Hector):** the merged policy (`runs/grpo/7b_lora_mix_titlesec_b04/merged`, about 17 GB in bf16) is pulled
+from Siddharth's clone to the 5090 with `scripts/grpo/sol_pull.sh` and scored there in both modes.
