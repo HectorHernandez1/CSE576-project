@@ -3,7 +3,7 @@
 # shaping, masked truncations, KL weight 0.04, the 50/50 pool with each set's reward target) with the policy changed;
 # tests/test_grpo.py keeps the two files equal outside SEVEN_B_DIFFERENCES. Siddharth submits it with one command:
 #   scripts/grpo/sol_7b.sh               # a 3-step smoke, then the 300-step run behind it (seed 0)
-#   scripts/grpo/sol_7b.sh --seed 1      # the second seed, after the first has finished
+#   scripts/grpo/sol_7b.sh --seed 1      # the second seed, beside the first
 #
 # What differs from grpo_sol_mix.yaml and why (every line marked "7B:"):
 # - policy.model: the 7B. Its weights must be in the shared hf/ (configs/sol.env); sol_fetch.sh --7b downloads them.
@@ -11,13 +11,15 @@
 #   unchanged (16 rollouts per question, the same reward, the same KL term); only the set of trained weights differs.
 #   Training every weight of the 7B does not fit one 80 GB A100: fp32 weights 33 GB + gradients 33 GB + the frozen
 #   reference copy for the KL term 33 GB + vLLM's bf16 copy 17 GB. With a LoRA the base stays frozen in bf16 (17 GB),
-#   the reference is the same base with the adapter off (no second copy), and the class account's one card for 16 h
-#   is enough. The multi-card full fine-tune (DeepSpeed ZeRO, four cards) is not written.
+#   the reference is the same base with the adapter off (no second copy), and one card is enough (the class account allows one
+#   for 16 h). The multi-card full fine-tune (DeepSpeed ZeRO, four cards) is not written.
 # - grpo.model_init_kwargs, grpo.learning_rate, no grpo.optim: the LoRA settings of configs/grpo.yaml. bf16 base (PEFT
 #   keeps the adapter in fp32), 2e-5 (run 1: 1e-6 moves an adapter nowhere), AdamW (the adapter's Adam states are small).
 # - grpo.vllm_gpu_memory_utilization 0.35: 28 GB of the card for vLLM, the 7B's 17 GB of bf16 weights plus the KV cache
 #   (the 3B runs give it 16 GB for 7.5 GB of weights).
-# Memory on the card: base 17 GB + vLLM 28 GB + activations at batch 2 with gradient checkpointing. If it runs out:
+# Memory on the card: base 17 GB + vLLM 28 GB + activations at batch 2 with gradient checkpointing. Measured Nov 18,
+# 2026 on two steps at these settings (job 1920771, an A100, nvidia-smi every 45 s): a peak near 49 GB, 52 s a step,
+# rollouts of 308 and 386 tokens. A question with four large images can need more. If it runs out:
 # --set grpo.per_device_train_batch_size=1 grpo.gradient_accumulation_steps=32 grpo.steps_per_generation=32.
 # The comparison this run supports: the untrained 7B (knowledge 69.2 replace, README) and the 3B on the same data and
 # recipe (runs 34 and 35, full weights); model size and LoRA change together against runs 34 and 35.

@@ -831,7 +831,7 @@ def test_7b_launcher_submits_a_smoke_then_the_run_on_the_class_account_without_t
     smoke, train = dry()
     acct, cfg = "--account=class_cse57669240fall2026", "--config configs/grpo_sol_7b_mix.yaml"
     assert acct in smoke and cfg in smoke and smoke.endswith("--smoke") and "--job-name=mmrqr-smoke" in smoke
-    assert train.startswith("MMRQR_NO_EVAL=1 sbatch") and acct in train and cfg in train and "--time=16:00:00" in train
+    assert train.startswith("MMRQR_NO_EVAL=1 sbatch") and acct in train and cfg in train and "--time=8:00:00" in train
     assert "--dependency=afterok:" in train and "--kill-on-invalid-dep=yes" in train and "--smoke" not in train
     (seed1,) = dry("--seed", "1", "--no-smoke")
     assert seed1.endswith("--run-name 7b_lora_mix_titlesec_b04_seed1 --set grpo.seed=1") and "afterok" not in seed1
