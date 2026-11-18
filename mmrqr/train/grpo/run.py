@@ -61,6 +61,19 @@ def build_lora(policy_cfg: dict):
                       target_modules=lora["target_modules"], task_type="CAUSAL_LM")
 
 
+def model_init_kwargs(policy_cfg: dict, grpo: dict) -> dict:
+    """`grpo.model_init_kwargs`, plus the placement of a policy too large for one card. `policy.max_memory` lists the
+    weight budget of each card in order ([11GiB, 24GiB]); the layers are then laid out card after card (device_map
+    sequential), one process, no distributed training. TRL loads the frozen reference model with the same arguments,
+    so it gets the same layout, and the gradients sit beside their weights: a card carries about three times its
+    budget. vLLM takes its share (grpo.vllm_gpu_memory_utilization) on the first card."""
+    kw = dict(grpo.get("model_init_kwargs") or {})
+    split = policy_cfg.get("max_memory")
+    if split:
+        kw.update(device_map="sequential", max_memory={i: m for i, m in enumerate(split)})
+    return kw
+
+
 def vllm_engine_kwargs(cfg: dict) -> dict:
     """Engine settings the trainer's `GRPOConfig` has no field for.
 
@@ -319,7 +332,8 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
     log.info("reward targets ready (%d computed, %.0f s); mean base cos %.3f", n, time.time() - t0,
              sum(reward.base_cos.values()) / len(reward.base_cos))
 
-    args = GRPOConfig(output_dir=str(run_dir / "checkpoints"), run_name=cfg["run_name"], **grpo)
+    args = GRPOConfig(output_dir=str(run_dir / "checkpoints"), run_name=cfg["run_name"],
+                      **{**grpo, "model_init_kwargs": model_init_kwargs(cfg["policy"], grpo)})
     policy = cfg["policy"]
     processor = load_processor(AutoProcessor, policy)
     trainer = GRPOTrainer(
