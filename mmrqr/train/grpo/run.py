@@ -66,10 +66,17 @@ def model_init_kwargs(policy_cfg: dict, grpo: dict) -> dict:
     weight budget of each card in order ([11GiB, 24GiB]); the layers are then laid out card after card (device_map
     sequential), one process, no distributed training. TRL loads the frozen reference model with the same arguments,
     so it gets the same layout, and the gradients sit beside their weights: a card carries about three times its
-    budget. vLLM takes its share (grpo.vllm_gpu_memory_utilization) on the first card."""
+    budget. vLLM takes its share (grpo.vllm_gpu_memory_utilization) on the first card. A card that is not the last
+    gets its budget minus the largest block (the 7B's output layer, 2 GiB in fp32): 15GiB places 12.4 GiB. On the
+    command line the list is written without brackets (`--set policy.max_memory=15GiB,24GiB`)."""
     kw = dict(grpo.get("model_init_kwargs") or {})
     split = policy_cfg.get("max_memory")
+    if isinstance(split, str):
+        split = [part.strip() for part in split.split(",")]
     if split:
+        bad = [m for m in split if not re.fullmatch(r"\d+(\.\d+)?\s*(GiB|GB|MiB|MB)", str(m))]
+        if bad or len(split) < 2:
+            raise ValueError(f"policy.max_memory must list a size per card, like [15GiB, 24GiB]; got {split!r}")
         kw.update(device_map="sequential", max_memory={i: m for i, m in enumerate(split)})
     return kw
 
@@ -94,6 +101,17 @@ def log_gpu_layout(trainer) -> None:
     for i in range(torch.cuda.device_count()):
         free, total = torch.cuda.mem_get_info(i)
         log.info("cuda:%d before the first step: %.1f of %.1f GiB in use", i, (total - free) / 2**30, total / 2**30)
+
+
+def log_gpu_peak() -> None:
+    """One line per card after training: the most this process had allocated on it (weights, gradients, reference
+    model, reward embedder, activations, and vLLM, which runs in this process)."""
+    import torch
+
+    for i in range(torch.cuda.device_count() if torch.cuda.is_available() else 0):
+        log.info("cuda:%d peak during training: %.1f GiB allocated, %.1f GiB reserved of %.1f GiB", i,
+                 torch.cuda.max_memory_allocated(i) / 2**30, torch.cuda.max_memory_reserved(i) / 2**30,
+                 torch.cuda.mem_get_info(i)[1] / 2**30)
 
 
 def vllm_engine_kwargs(cfg: dict) -> dict:
@@ -372,6 +390,7 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
     (run_dir / "config.resolved.json").write_text(json.dumps({"grpo": cfg, "smoke": smoke}, indent=2, default=str))
     log.info("training %s: %d train / %d dev examples -> %s", policy["model"], len(train_ex), len(dev_ex), run_dir)
     trainer.train(resume_from_checkpoint=resume_from(run_dir, resume) or None)
+    log_gpu_peak()
 
     merged_dir = run_dir / "merged"
     if build_lora(policy) is None:  # full fine-tuning: the trained weights are the policy

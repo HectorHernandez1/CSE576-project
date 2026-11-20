@@ -817,6 +817,51 @@ def test_7b_config_is_the_mixed_recipe_with_the_desktop_lora_on_the_7b():
         ("stackexchange", "section", 0.5), ("evqa", "title_section", 0.5)]
 
 
+# Everything the full-weight 7B config (configs/grpo_sol_7b_full_mix.yaml) may set differently from the mixed config
+# of runs 34 and 35: the policy, its split over two cards, the reward embedder's card, vLLM's share of the first card.
+SEVEN_B_FULL_DIFFERENCES = {
+    ("run_name",),
+    ("policy", "model"),
+    ("policy", "max_memory"),
+    ("reward", "device"),
+    ("grpo", "vllm_gpu_memory_utilization"),
+}
+
+
+def test_7b_full_config_is_the_mixed_recipe_with_every_weight_of_the_7b_over_two_cards():
+    """configs/grpo_sol_7b_full_mix.yaml is runs 34 and 35's recipe unchanged (full fine-tuning, fp32, Adafactor at
+    1e-6, KL 0.04, 300 steps) with the 7B as the policy, its layers split over two cards, the embedder on the second."""
+    from mmrqr.train.grpo.run import build_lora, model_init_kwargs
+
+    mix = load_config(REPO_ROOT / "configs" / "grpo_sol_mix.yaml")
+    big = load_config(REPO_ROOT / "configs" / "grpo_sol_7b_full_mix.yaml")
+    drift = _config_drift(mix, big, SEVEN_B_FULL_DIFFERENCES)
+    assert not drift, f"grpo_sol_7b_full_mix.yaml differs from grpo_sol_mix.yaml outside SEVEN_B_FULL_DIFFERENCES: {sorted(drift)}"
+    assert big["policy"]["model"] == "Qwen/Qwen2.5-VL-7B-Instruct" and build_lora(big["policy"]) is None
+    assert big["reward"]["device"] == "cuda:1" and len(big["policy"]["max_memory"]) == 2
+    kw = model_init_kwargs(big["policy"], big["grpo"])
+    assert kw == {"dtype": "float32", "device_map": "sequential", "max_memory": {0: "15GiB", 1: "24GiB"}}
+
+
+def test_model_init_kwargs_adds_the_card_split_only_when_the_policy_has_one():
+    """policy.max_memory turns into device_map sequential plus a budget per card; without it TRL's arguments pass
+    through untouched (every 3B config). A --set value is a string: sizes separated by commas. Anything that is not
+    a size per card is refused before a model loads (Nov 20, 2026, job 2077452: a bracketed --set value reached
+    accelerate one character at a time)."""
+    from mmrqr.train.grpo.run import model_init_kwargs
+
+    grpo = {"model_init_kwargs": {"dtype": "float32"}}
+    assert model_init_kwargs({"model": "m"}, grpo) == {"dtype": "float32"}
+    assert model_init_kwargs({"max_memory": None}, {}) == {}
+    want = {"dtype": "float32", "device_map": "sequential", "max_memory": {0: "14GiB", 1: "24GiB"}}
+    assert model_init_kwargs({"max_memory": ["14GiB", "24GiB"]}, grpo) == want
+    assert model_init_kwargs({"max_memory": "14GiB, 24GiB"}, grpo) == want
+    assert grpo == {"model_init_kwargs": {"dtype": "float32"}}          # the config is not modified
+    for bad in ("[22GiB, 24GiB]", ["22GiB"], ["22", "24GiB"], "22GiB"):
+        with pytest.raises(ValueError, match="policy.max_memory"):
+            model_init_kwargs({"max_memory": bad}, grpo)
+
+
 def test_7b_launcher_submits_a_smoke_then_the_run_on_the_class_account_without_the_sol_eval():
     """scripts/grpo/sol_7b.sh --dry-run prints what a teammate's one command submits: a smoke, then the training job
     behind it (afterok, cancelled if the smoke fails), both on the class account, the run without the Sol evaluation."""

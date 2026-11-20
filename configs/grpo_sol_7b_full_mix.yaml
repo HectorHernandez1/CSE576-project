@@ -9,11 +9,15 @@
 # What differs from grpo_sol_mix.yaml and why (every line marked "7B:"):
 # - policy.model: the 7B. Its weights are in the shared hf/ (configs/sol.env; scripts/grpo/sol_fetch.sh --7b).
 # - policy.max_memory: the 7B does not fit one 80 GB A100 with every weight trained (fp32 weights 31 GiB + gradients
-#   31 GiB + the frozen reference copy for the KL term 31 GiB + vLLM 28 GiB), so one process spreads the layers over
-#   two cards (mmrqr/train/grpo/run.py model_init_kwargs): the first card holds the first 11 GiB of the weights, the
-#   second the rest. Each card then carries its share three times (weights, gradients, reference) and the first one
-#   vLLM as well: about 33 + 28 GiB on the first card, about 60 GiB on the second, plus activations. No distributed
-#   training, no DeepSpeed: `sbatch -G a100:2`, which the class account allows for 8 h at a time (960 GPU-minutes).
+#   31 GiB + the frozen reference copy for the KL term 31 GiB + vLLM 27 GiB), so one process spreads the layers over
+#   two cards (mmrqr/train/grpo/run.py model_init_kwargs). Each card carries its share of the weights three times
+#   (weights, gradients, reference); the first one vLLM as well, the second the reward embedder and the output layer's
+#   logits. [15GiB, 24GiB] puts 12.4 GiB on the first card (the vision tower, the embeddings, 9 of the 28 layers) and
+#   18.5 GiB on the second: about 27 + 37 GiB and 2 + 56 GiB before activations. Measured Nov 19, 2026 with
+#   [11GiB, 24GiB] (job 2070661: 8.9 and 22.0 GiB placed, 44.9 and 45.6 GiB in use before the first step): the second
+#   card ran out at the first step, 66 GiB of weights, gradients and reference plus more than 10 GiB of working memory.
+#   No distributed training, no DeepSpeed: `sbatch -G a100:2`, which the class account allows for 8 h at a time
+#   (960 GPU-minutes).
 # - reward.device cuda:1: the 0.6B reward embedder on the second card.
 # - grpo.vllm_gpu_memory_utilization 0.35: 28 GiB of the first card for vLLM, the 7B's 17 GB of bf16 weights plus the
 #   KV cache (the 3B runs give it 16 GB for 7.5 GB of weights).
@@ -29,7 +33,7 @@ paths:
 
 policy:
   model: Qwen/Qwen2.5-VL-7B-Instruct    # 7B: the larger policy (grpo_sol_mix.yaml: the 3B)
-  max_memory: [11GiB, 24GiB]            # 7B: the weight budget of each card, in order; two A100s (see the note above)
+  max_memory: [15GiB, 24GiB]            # 7B: the weight budget of each card, in order; two A100s (see the note above)
   max_pixels: 1003520
   lora: null                          # Sol: full fine-tuning (every parameter, RQR's setup); grpo.yaml trains a rank-16 LoRA
 
