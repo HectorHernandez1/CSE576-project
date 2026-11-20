@@ -74,6 +74,28 @@ def model_init_kwargs(policy_cfg: dict, grpo: dict) -> dict:
     return kw
 
 
+def log_gpu_layout(trainer) -> None:
+    """One line per card before the first step: the policy's and the reference model's weights on it and everything in
+    use (vLLM's share and the reward embedder included). The gradients come on top of the policy's weights at the first
+    backward pass; a two-card run (policy.max_memory) is sized from these lines."""
+    import torch
+
+    if not torch.cuda.is_available():
+        return
+
+    def weights(model) -> dict:
+        out: dict = {}
+        for prm in model.parameters():
+            out[str(prm.device)] = out.get(str(prm.device), 0) + prm.numel() * prm.element_size()
+        return {d: round(n / 2**30, 1) for d, n in sorted(out.items())}
+
+    log.info("policy weights (GiB): %s; reference model: %s", weights(trainer.model),
+             weights(trainer.ref_model) if getattr(trainer, "ref_model", None) is not None else "none")
+    for i in range(torch.cuda.device_count()):
+        free, total = torch.cuda.mem_get_info(i)
+        log.info("cuda:%d before the first step: %.1f of %.1f GiB in use", i, (total - free) / 2**30, total / 2**30)
+
+
 def vllm_engine_kwargs(cfg: dict) -> dict:
     """Engine settings the trainer's `GRPOConfig` has no field for.
 
@@ -346,6 +368,7 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
         peft_config=build_lora(policy),
     )
     patch_resume_loader(trainer, full_weights=build_lora(policy) is None)
+    log_gpu_layout(trainer)
     (run_dir / "config.resolved.json").write_text(json.dumps({"grpo": cfg, "smoke": smoke}, indent=2, default=str))
     log.info("training %s: %d train / %d dev examples -> %s", policy["model"], len(train_ex), len(dev_ex), run_dir)
     trainer.train(resume_from_checkpoint=resume_from(run_dir, resume) or None)
