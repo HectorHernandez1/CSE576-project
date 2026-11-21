@@ -264,7 +264,10 @@ scripts/grpo/sol_7b.sh --steps-per-job 100 --no-smoke
 scripts/grpo/sol_7b.sh --steps-per-job 100 --no-smoke --seed 1
 ```
 
-Submitted Nov 21, 2026: job 2164141 (seed 0) and job 2164142 (seed 1); each run's later jobs are submitted by the one before.
+Submitted Nov 21, 2026: job 2165623 (seed 0) and job 2165624 (seed 1); each run's later jobs are submitted by the one before.
+The first submission (jobs 2164141 and 2164142) died in seconds: the job listed the run's checkpoints before there were any,
+and `ls` on a missing directory under `set -o pipefail` ended the script. Fixed with a test that runs the job script against
+stubbed `uv`, `sbatch` and `squeue` (`test_sol_train_cuts_a_run_into_jobs_at_checkpoints`).
 The 3-step test is skipped: the same settings passed on this account in jobs 2084091, 2084092 and 2149727. The jobs
 ask for 96 GB of RAM (job 2149727 reached its 64 GB). On `7b-run` the launcher is unchanged (Siddharth's command, one
 8 h job at a time); rows 14 and 36 are Hector's now, so nothing is submitted from `7b-run` without asking him.
