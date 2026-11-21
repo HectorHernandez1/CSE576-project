@@ -1,24 +1,29 @@
 #!/usr/bin/env bash
-# The 7B GRPO run on Sol in one command (Queue row 14, configs/grpo_sol_7b_mix.yaml: the 7B with a LoRA on StackExchange
-# and E-VQA mixed half and half, 300 steps). From the repo root of your clone on a Sol login node:
+# The 7B GRPO run on Sol in one command (Queue row 14, configs/grpo_sol_7b_full_mix.yaml: every weight of the 7B
+# trained on StackExchange and E-VQA mixed half and half, 300 steps, two A100s). From the repo root of your clone on a
+# Sol login node:
 #   git fetch origin && git switch 7b-run && git pull
-#   scripts/grpo/sol_7b.sh               # checks, then a 3-step smoke and the 300-step run queued behind it (seed 0)
+#   scripts/grpo/sol_7b.sh               # checks, then a 3-step test and the 300-step run queued behind it (seed 0)
 #   scripts/grpo/sol_7b.sh status        # queue, step, reward, KL, length, errors: paste the output to Hector
-#   scripts/grpo/sol_7b.sh --seed 1      # the second seed; it can run beside seed 0 (run it after the first command)
+#   scripts/grpo/sol_7b.sh --seed 1      # the second seed; queue it any time, Slurm starts it when seed 0 is done
 #   scripts/grpo/sol_7b.sh --dry-run     # print the sbatch commands and the checks, submit nothing
-# Options: --time H:MM:SS (default 8:00:00), --no-smoke, --force (submit a run this clone already started).
+# Options: --time H:MM:SS (default 8:00:00), --no-smoke, --force (submit a run this clone already started),
+# --lora (the adapter-only run on one A100, configs/grpo_sol_7b_mix.yaml: the fallback, tested Nov 18, 2026).
 # What it does: checks the branch, the class account, uv, the shared data and the 7B weights in Hector's scratch
 # (configs/sol.env); gives Hector read access to this clone (sol_share.sh), so he can pull the trained policy to the
-# 5090 for MRMR scoring; submits the smoke (1 h limit) and the training job with --dependency=afterok on it, so a
-# failed smoke cancels the run instead of burning its hours. Every job goes on the CSE 576 class account. The
-# training job is one A100 for 8 h: a 2-step test at the real settings (Nov 18, 2026, job 1920771) took 52 s a step
-# and peaked near 49 GB of the card's 80, so 300 steps and their six dev evals need about 6 h. Two 8 h jobs are the
-# class QOS's whole per-user allowance (960 GPU-minutes running), so both seeds fit side by side and nothing else of
-# yours runs beside them. A job resumes from its last checkpoint and resubmits itself if it dies or runs out of time
-# (sol_train.sbatch), and it does not submit an MRMR evaluation (MMRQR_NO_EVAL=1: scoring is on the 5090).
+# 5090 for MRMR scoring; submits the 3-step test (1 h limit) and the training job with --dependency=afterok on it, so
+# a failed test cancels the run instead of burning its hours. Every job goes on the CSE 576 class account.
+# The training job is two A100s for 8 h, the class QOS's whole per-user allowance (960 GPU-minutes running): nothing
+# else of yours runs beside it, and a second seed waits in the queue until the first is done. Measured Nov 21, 2026
+# (jobs 2084091 and 2084092, 3 steps at the real settings): 69 s a step, 19 min from job start to the first step,
+# peak 70.5 and 67.2 GiB of the two 79 GiB cards. 300 steps are 5.8 h plus six dev evals: the run may need a second
+# 8 h job for its last steps. A job resumes from its last checkpoint (every 50 steps) and resubmits itself if it dies
+# or runs out of time (sol_train.sbatch), and it does not submit an MRMR evaluation (MMRQR_NO_EVAL=1: scoring is on
+# the 5090). The 3-step test of the full-weight run is the run itself cut to 3 steps (the same memory as the real
+# thing, which --smoke's larger batch of short rollouts is not); --lora keeps the usual --smoke.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-cfg=configs/grpo_sol_7b_mix.yaml
+cfg=configs/grpo_sol_7b_full_mix.yaml; gpus=2       # every weight, two A100s; --lora: the adapter-only run, one A100
 account=class_cse57669240fall2026      # the CSE 576 class account, passed explicitly: a default account may be another course
 owner=hehernan                         # gets read access to this clone
 branch=7b-run
@@ -28,6 +33,7 @@ while (( $# )); do
   case $1 in
     status)     cmd=status ;;
     --seed)     seed=${2:?--seed needs a number}; shift ;;
+    --lora)     cfg=configs/grpo_sol_7b_mix.yaml; gpus=1 ;;
     --time)     limit=${2:?--time needs H:MM:SS}; shift ;;
     --dry-run)  dry=1 ;;
     --no-smoke) smoke=0 ;;
@@ -78,12 +84,14 @@ elif (( smoke )) && wait_for=$(squeue --me -h -n mmrqr-smoke -o %i 2>/dev/null |
   smoke=0; pass "smoke job $wait_for is in the queue: this run starts after it passes"
 fi
 
-sb=(sbatch --parsable --account="$account")
-smoke_cmd=("${sb[@]}" --time=1:00:00 --job-name=mmrqr-smoke scripts/grpo/sol_train.sbatch --config "$cfg" --smoke)
+sb=(sbatch --parsable --account="$account" -G "a100:$gpus")
+smoke_cmd=("${sb[@]}" --time=1:00:00 --job-name=mmrqr-smoke scripts/grpo/sol_train.sbatch --config "$cfg")
+if (( gpus > 1 )); then smoke_cmd+=(--run-name "${base}_smoke" --set grpo.max_steps=3 grpo.eval_strategy=no)   # the real settings, 3 steps
+else smoke_cmd+=(--smoke); fi
 train_tail=(scripts/grpo/sol_train.sbatch --config "$cfg" ${extra[@]+"${extra[@]}"})
 if (( dry )); then
   echo "== dry run, nothing submitted"
-  (( smoke )) && echo "${smoke_cmd[*]}"
+  (( smoke )) && echo "MMRQR_NO_EVAL=1 ${smoke_cmd[*]}"
   echo "MMRQR_NO_EVAL=1 ${sb[*]} --time=$limit$( (( smoke )) || [[ -n $wait_for ]] && echo " --dependency=afterok:${wait_for:-<smoke job>} --kill-on-invalid-dep=yes") ${train_tail[*]}"
   exit 0
 fi
@@ -99,12 +107,12 @@ mkdir -p logs
 dep=()
 [[ -n $wait_for ]] && dep=(--dependency=afterok:"$wait_for" --kill-on-invalid-dep=yes)
 if (( smoke )); then
-  sid=$("${smoke_cmd[@]}"); sid=${sid%%;*}
-  echo "  smoke job $sid (3 steps, log logs/sol_mmrqr-smoke_$sid.log)"
+  sid=$(MMRQR_NO_EVAL=1 "${smoke_cmd[@]}"); sid=${sid%%;*}
+  echo "  test job $sid (3 steps, log logs/sol_mmrqr-smoke_$sid.log)"
   dep=(--dependency=afterok:"$sid" --kill-on-invalid-dep=yes)
 fi
 jid=$(MMRQR_NO_EVAL=1 "${sb[@]}" --time="$limit" --comment="mmrqr:$run" ${dep[@]+"${dep[@]}"} "${train_tail[@]}"); jid=${jid%%;*}
-echo "  training job $jid: run $run, $limit, log logs/sol_mmrqr-grpo_$jid.log$( (( ${#dep[@]} )) && echo ' (starts after the smoke passes)')"
+echo "  training job $jid: run $run, $gpus A100 for $limit, log logs/sol_mmrqr-grpo_$jid.log$( (( ${#dep[@]} )) && echo ' (starts after the 3-step test passes)')"
 echo
 echo "Send Hector the job id(s) above and this path: $(pwd -P)/runs/grpo/$run"
 echo "To see how it is going: scripts/grpo/sol_7b.sh status"

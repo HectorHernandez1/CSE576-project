@@ -3,8 +3,8 @@
 # at 1e-6, fp32 master weights, Adafactor, append-scored reward, no length shaping, masked truncations, KL weight 0.04,
 # the 50/50 pool with each set's reward target) with the policy changed; tests/test_grpo.py keeps the two files equal
 # outside SEVEN_B_FULL_DIFFERENCES. Siddharth submits it with one command:
-#   scripts/grpo/sol_7b.sh               # a 3-step smoke, then the 300-step run behind it (seed 0), two A100s
-#   scripts/grpo/sol_7b.sh --seed 1      # the second seed, after the first has finished
+#   scripts/grpo/sol_7b.sh               # a 3-step test, then the 300-step run behind it (seed 0), two A100s
+#   scripts/grpo/sol_7b.sh --seed 1      # the second seed; Slurm starts it when the first has finished
 #
 # What differs from grpo_sol_mix.yaml and why (every line marked "7B:"):
 # - policy.model: the 7B. Its weights are in the shared hf/ (configs/sol.env; scripts/grpo/sol_fetch.sh --7b).
@@ -16,6 +16,8 @@
 #   18.5 GiB on the second: about 27 + 37 GiB and 2 + 56 GiB before activations. Measured Nov 19, 2026 with
 #   [11GiB, 24GiB] (job 2070661: 8.9 and 22.0 GiB placed, 44.9 and 45.6 GiB in use before the first step): the second
 #   card ran out at the first step, 66 GiB of weights, gradients and reference plus more than 10 GiB of working memory.
+#   With [15GiB, 24GiB] three steps ran (Nov 21, 2026, job 2084091): 69 s a step, peaks 70.5 and 67.2 GiB of 79.3;
+#   [14GiB, 24GiB] (job 2084092, 11.5 and 19.4 GiB placed) peaked at 67.4 and 70.2 GiB.
 #   No distributed training, no DeepSpeed: `sbatch -G a100:2`, which the class account allows for 8 h at a time
 #   (960 GPU-minutes).
 # - reward.device cuda:1: the 0.6B reward embedder on the second card.

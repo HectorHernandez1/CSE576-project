@@ -863,8 +863,9 @@ def test_model_init_kwargs_adds_the_card_split_only_when_the_policy_has_one():
 
 
 def test_7b_launcher_submits_a_smoke_then_the_run_on_the_class_account_without_the_sol_eval():
-    """scripts/grpo/sol_7b.sh --dry-run prints what a teammate's one command submits: a smoke, then the training job
-    behind it (afterok, cancelled if the smoke fails), both on the class account, the run without the Sol evaluation."""
+    """scripts/grpo/sol_7b.sh --dry-run prints what a teammate's one command submits: a 3-step test, then the training
+    job behind it (afterok, cancelled if the test fails), both on the class account, neither with the Sol evaluation.
+    The default is every weight on two A100s; --lora is the adapter-only run on one."""
     import subprocess
 
     def dry(*args):
@@ -873,12 +874,18 @@ def test_7b_launcher_submits_a_smoke_then_the_run_on_the_class_account_without_t
         assert out.returncode == 0, out.stderr
         return [l for l in out.stdout.splitlines() if "sbatch --parsable" in l]
 
-    smoke, train = dry()
-    acct, cfg = "--account=class_cse57669240fall2026", "--config configs/grpo_sol_7b_mix.yaml"
-    assert acct in smoke and cfg in smoke and smoke.endswith("--smoke") and "--job-name=mmrqr-smoke" in smoke
-    assert train.startswith("MMRQR_NO_EVAL=1 sbatch") and acct in train and cfg in train and "--time=8:00:00" in train
-    assert "--dependency=afterok:" in train and "--kill-on-invalid-dep=yes" in train and "--smoke" not in train
-    (seed1,) = dry("--seed", "1", "--no-smoke")
-    assert seed1.endswith("--run-name 7b_lora_mix_titlesec_b04_seed1 --set grpo.seed=1") and "afterok" not in seed1
+    acct = "--account=class_cse57669240fall2026"
+    for flags, cfg, cards, run in (((), "configs/grpo_sol_7b_full_mix.yaml", "-G a100:2", "7b_full_mix_titlesec_b04"),
+                                   (("--lora",), "configs/grpo_sol_7b_mix.yaml", "-G a100:1", "7b_lora_mix_titlesec_b04")):
+        smoke, train = dry(*flags)
+        cfg = f"--config {cfg}"
+        assert acct in smoke and cfg in smoke and "--job-name=mmrqr-smoke" in smoke and smoke.startswith("MMRQR_NO_EVAL=1 ")
+        # the full-weight test is the run cut to 3 steps (--smoke's batch of 4 is not what the two cards were sized for)
+        assert smoke.endswith("--smoke" if flags else f"--run-name {run}_smoke --set grpo.max_steps=3 grpo.eval_strategy=no")
+        assert train.startswith("MMRQR_NO_EVAL=1 sbatch") and acct in train and cfg in train and "--time=8:00:00" in train
+        assert cards in smoke and cards in train        # two cards x 8 h is the class QOS's 960 GPU-minutes
+        assert "--dependency=afterok:" in train and "--kill-on-invalid-dep=yes" in train and "--smoke" not in train
+        (seed1,) = dry(*flags, "--seed", "1", "--no-smoke")
+        assert seed1.endswith(f"--run-name {run}_seed1 --set grpo.seed=1") and "afterok" not in seed1
     bad = subprocess.run(["bash", str(REPO_ROOT / "scripts" / "grpo" / "sol_7b.sh"), "--nope"], capture_output=True, cwd=REPO_ROOT)
     assert bad.returncode == 2

@@ -245,9 +245,10 @@ personal scratch is purged for everyone after 90 days unaccessed, so step 2 is t
 
 ## The 7B run (branch `7b-run`, Nov 18, 2026)
 
-Queue rows 14 and 36: the 7B policy trained with GRPO through a LoRA on StackExchange and E-VQA mixed half and half,
-300 steps, one A100 (`configs/grpo_sol_7b_mix.yaml`, whose header has the memory arithmetic). Siddharth submits it from
-his own clone and account; the data, the weights and the Python environment are the shared copy in Hector's scratch.
+Queue rows 14 and 36: the 7B policy trained with GRPO, every weight, on StackExchange and E-VQA mixed half and half,
+300 steps, two A100s in one process (`configs/grpo_sol_7b_full_mix.yaml`, whose header has the memory arithmetic).
+Siddharth submits it from his own clone and account; the data, the weights and the Python environment are the shared
+copy in Hector's scratch.
 
 **Hector, once, before anyone submits** (the 7B weights, 16 GB, into the shared `hf/`; compute nodes reach the
 internet, the login node kills the download). Done Nov 18, 2026, job 1918914:
@@ -268,20 +269,31 @@ scripts/grpo/sol_7b.sh
 ```
 
 The script prints one line per check and submits nothing while one fails. It then gives Hector read access to the
-clone, submits a 3-step smoke (1 h limit) and the 300-step run behind it (`--dependency=afterok`, 8 h limit), both on
-`class_cse57669240fall2026`, and prints the job ids and the run's path to send to Hector. The run resumes and
-resubmits itself like every training job here and does not submit an MRMR evaluation.
+clone, submits a 3-step test at the real settings (1 h limit) and the 300-step run behind it (`--dependency=afterok`,
+8 h limit), both on two A100s and on `class_cse57669240fall2026`, and prints the job ids and the run's path to send to
+Hector. The run resumes and resubmits itself like every training job here and does not submit an MRMR evaluation.
 
 - `scripts/grpo/sol_7b.sh status`: the queue, the step, the last 25 steps' reward, KL and length, the latest dev
   eval, errors, and the last lines of the newest log. This is the report to paste to Hector.
-- `scripts/grpo/sol_7b.sh --seed 1`: the second seed; run it right after the first command, the two jobs fit side
-  by side.
-- Two 8 h jobs are the class QOS's whole per-user allowance (960 GPU-minutes running), so no other GPU job of
-  Siddharth's runs beside them; a run that hits its limit continues in the next job.
-- Tested on Hector's account, Nov 18, 2026, from a second clone on this branch: the smoke passed (job 1918915, 16 min),
-  and two steps at the real settings (job 1920771) took 52 s each with a peak near 49 GB of the card's 80. 300 steps
-  and six dev evals should take about 6 h.
-- Out of memory at the first steps: `scancel` the job and tell Hector; the fallback settings are in the config's header.
+- `scripts/grpo/sol_7b.sh --seed 1`: the second seed. It can be queued at any time; Slurm starts it when the first
+  run is done, because one run is the class QOS's whole per-user allowance (two cards for 8 h, 960 GPU-minutes
+  running). No other GPU job of Siddharth's runs beside it.
+- A two-card job waits longer in the queue than a one-card job: Hector's tests waited 3 to 22 h (Nov 19 and 20, 2026).
+- Tested on Hector's account from a second clone on this branch, three steps at the real settings (Nov 21, 2026, jobs
+  2084091 and 2084092): 69 s a step, 19 min from job start to the first step, peak 70.5 and 67.2 GiB of the two
+  79 GiB cards. 300 steps are 5.8 h plus six dev evals, so the run finishes in one 8 h job or needs a second for its
+  last steps (it resubmits itself). The run logs each card's weights and memory before the first step and its peak
+  at the end (`policy weights (GiB)`, `cuda:N before the first step`, `cuda:N peak during training`).
+- How the split was found: with `[11GiB, 24GiB]` the second card held 22.0 GiB of the weights, carried three times
+  (weights, gradients, reference copy), and ran out at the first step (jobs 1922148 and 2070661). A card that is not
+  the last places its budget minus 2 GiB, so `[15GiB, 24GiB]` places 12.4 GiB on the first card. To try another split
+  without editing the file: `--set policy.max_memory=14GiB,24GiB` (no brackets, no spaces).
+- Not tested on the 7B yet: a dev eval (every 50 steps) and a resume from a checkpoint.
+- Out of memory: the job resubmits itself from the last checkpoint; if it happens before step 50 it stops for good.
+  Either way tell Hector and paste `scripts/grpo/sol_7b.sh status`.
+- The fallback is the same run through a LoRA on one A100, `scripts/grpo/sol_7b.sh --lora`
+  (`configs/grpo_sol_7b_mix.yaml`): smoke job 1918915 passed, two steps at the real settings (job 1920771) took 52 s
+  each with a peak near 49 GB.
 
-**Afterwards (Hector):** the merged policy (`runs/grpo/7b_lora_mix_titlesec_b04/merged`, about 17 GB in bf16) is pulled
+**Afterwards (Hector):** the trained policy (`runs/grpo/7b_full_mix_titlesec_b04/merged`, 33 GB in fp32) is pulled
 from Siddharth's clone to the 5090 with `scripts/grpo/sol_pull.sh` and scored there in both modes.
