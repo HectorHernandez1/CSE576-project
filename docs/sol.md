@@ -264,6 +264,7 @@ scripts/grpo/sol_7b.sh --steps-per-job 100 --no-smoke
 scripts/grpo/sol_7b.sh --steps-per-job 100 --no-smoke --seed 1
 ```
 
+Submitted Nov 21, 2026: job 2164141 (seed 0) and job 2164142 (seed 1); each run's later jobs are submitted by the one before.
 The 3-step test is skipped: the same settings passed on this account in jobs 2084091, 2084092 and 2149727. The jobs
 ask for 96 GB of RAM (job 2149727 reached its 64 GB). On `7b-run` the launcher is unchanged (Siddharth's command, one
 8 h job at a time); rows 14 and 36 are Hector's now, so nothing is submitted from `7b-run` without asking him.
