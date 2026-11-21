@@ -110,6 +110,9 @@ echo "trainer exited with status $status"
 if (( status == 75 )); then     # --stop-after: this job's steps are done and saved (02_train.py STOPPED_EARLY)
   now_at=$(last_checkpoint)
   if (( now_at > began_at )); then
+    if [[ $resubmitted == 1 ]]; then   # the time-limit signal came first: its job is the next job, a second would train beside it
+      echo "steps $began_at to $now_at done; the job submitted at the time-limit signal resumes from checkpoint-$now_at"; exit 0
+    fi
     echo "steps $began_at to $now_at done; submitting the next job, which resumes from checkpoint-$now_at"
     sbatch --export=ALL,MMRQR_RESTARTS="$restarts" --dependency=afterany:"${SLURM_JOB_ID:-0}" "${own[@]}" scripts/grpo/sol_train.sbatch ${args[@]+"${args[@]}"}
     exit 0

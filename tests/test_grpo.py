@@ -980,6 +980,11 @@ def test_sol_train_cuts_a_run_into_jobs_at_checkpoints(tmp_path):
     status, _, sbatch, log = _run_sol_train(tmp_path / "c", "exit 75", chunk, checkpoints=(100,))
     assert status == 1 and not sbatch and "without a new checkpoint" in log
 
+    # a job that reaches its checkpoint after the time-limit signal already submitted the next job submits no second one
+    status, _, sbatch, log = _run_sol_train(tmp_path / "f", "kill -USR1 $PPID; sleep 2; " + save.format(200) + "; exit 75", chunk, checkpoints=(100,))
+    assert status == 0 and len(sbatch.strip().splitlines()) == 1 and "MMRQR_RESTARTS=1" in sbatch, log
+    assert "the job submitted at the time-limit signal resumes from checkpoint-200" in log
+
     # the last job: the trainer finishes the run, nothing more is submitted (MMRQR_NO_EVAL: no Sol evaluation either)
     status, trainer, sbatch, log = _run_sol_train(tmp_path / "d", 'mkdir -p "$RUN_DIR/merged"; exit 0', chunk, checkpoints=(150, 200))
     assert status == 0 and "--resume" in trainer and "--stop-after 100" in trainer and not sbatch, log
