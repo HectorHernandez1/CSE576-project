@@ -924,3 +924,67 @@ def test_stop_after_ends_a_job_at_the_first_checkpoint_past_its_share_and_never_
     assert '--stop-after "$MMRQR_STEPS_PER_JOB"' in sbatch and f"status == {STOPPED_EARLY}" in sbatch
     train_py = (REPO_ROOT / "scripts" / "grpo" / "02_train.py").read_text()
     assert "raise SystemExit(STOPPED_EARLY)" in train_py
+
+
+def _run_sol_train(tmp_path, trainer: str, env: dict, checkpoints=(), args=("--config", "configs/x.yaml")):
+    """Run scripts/grpo/sol_train.sbatch in a scratch repo with uv, sbatch, squeue and nvidia-smi replaced by stubs:
+    `trainer` is the shell body that stands in for 02_train.py (its arguments are in "$@", the run directory is
+    $RUN_DIR). Returns (exit status, the trainer's arguments, the sbatch calls, stdout)."""
+    import os
+    import subprocess
+
+    repo = tmp_path / "repo"
+    (repo / "scripts" / "grpo").mkdir(parents=True)
+    (repo / "scripts" / "grpo" / "sol_train.sbatch").write_text((REPO_ROOT / "scripts" / "grpo" / "sol_train.sbatch").read_text())
+    (repo / "scripts" / "grpo" / "sol_env.sh").write_text("")
+    run_dir = repo / "runs" / "grpo" / "r1"
+    for c in checkpoints:
+        (run_dir / "checkpoints" / f"checkpoint-{c}").mkdir(parents=True)
+        (run_dir / "checkpoints" / f"checkpoint-{c}" / "trainer_state.json").write_text("{}")
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    stubs = {
+        "uv": f'''if [[ "$3" == -c ]]; then echo r1; exit 0; fi
+shift 3; echo "$@" > "{tmp_path}/trainer_args"; export RUN_DIR="{run_dir}"
+{trainer}''',
+        "sbatch": f'echo "$@" >> "{tmp_path}/sbatch_calls"; echo "Submitted batch job 2"',
+        "squeue": "exit 0", "nvidia-smi": "exit 0",
+    }
+    for name, body in stubs.items():
+        (bin_dir / name).write_text("#!/usr/bin/env bash\n" + body + "\n")
+        (bin_dir / name).chmod(0o755)
+    out = subprocess.run(["bash", "scripts/grpo/sol_train.sbatch", *args], cwd=repo, capture_output=True, text=True, timeout=120,
+                         env={"PATH": f"{bin_dir}:{os.environ['PATH']}", "SLURM_SUBMIT_DIR": str(repo), "SLURM_JOB_ID": "1",
+                              "SLURM_JOB_ACCOUNT": "acct", "SLURM_GPUS_ON_NODE": "2", "SLURM_MEM_PER_NODE": "98304", **env})
+    read = lambda f: (tmp_path / f).read_text() if (tmp_path / f).exists() else ""
+    return out.returncode, read("trainer_args"), read("sbatch_calls"), out.stdout + out.stderr
+
+
+def test_sol_train_cuts_a_run_into_jobs_at_checkpoints(tmp_path):
+    """MMRQR_STEPS_PER_JOB: a job passes --stop-after to the trainer and, when the trainer stops at a new checkpoint
+    (status 75), submits the next job with the same cards, memory and arguments and ends cleanly. The first job of a
+    run has no checkpoint to list (Nov 21, 2026, jobs 2164141 and 2164142 died there in seconds: `ls` on a missing
+    directory under `set -o pipefail`). A stop without a new checkpoint is an error, not another job."""
+    chunk = {"MMRQR_STEPS_PER_JOB": "100", "MMRQR_NO_EVAL": "1"}
+    save = 'mkdir -p "$RUN_DIR/checkpoints/checkpoint-{0}" && echo "{{}}" > "$RUN_DIR/checkpoints/checkpoint-{0}/trainer_state.json"'
+    status, trainer, sbatch, log = _run_sol_train(tmp_path / "a", save.format(100) + "; exit 75", chunk)
+    assert status == 0, log
+    assert "--stop-after 100" in trainer and "--resume" not in trainer
+    assert "--dependency=afterany:1" in sbatch and "-G a100:2" in sbatch and "--mem=98304M" in sbatch and "--account=acct" in sbatch
+    assert sbatch.strip().endswith("scripts/grpo/sol_train.sbatch --config configs/x.yaml") and "MMRQR_RESTARTS=0" in sbatch
+    assert "steps 0 to 100 done" in log
+
+    status, trainer, sbatch, log = _run_sol_train(tmp_path / "b", save.format(200) + "; exit 75", chunk, checkpoints=(50, 100))
+    assert status == 0 and "--resume" in trainer and "steps 100 to 200 done" in log and "afterany" in sbatch, log
+
+    status, _, sbatch, log = _run_sol_train(tmp_path / "c", "exit 75", chunk, checkpoints=(100,))
+    assert status == 1 and not sbatch and "without a new checkpoint" in log
+
+    # the last job: the trainer finishes the run, nothing more is submitted (MMRQR_NO_EVAL: no Sol evaluation either)
+    status, trainer, sbatch, log = _run_sol_train(tmp_path / "d", 'mkdir -p "$RUN_DIR/merged"; exit 0', chunk, checkpoints=(150, 200))
+    assert status == 0 and "--resume" in trainer and "--stop-after 100" in trainer and not sbatch, log
+
+    # without the variable nothing changes: no --stop-after, a first job with no checkpoint runs to the end
+    status, trainer, sbatch, log = _run_sol_train(tmp_path / "e", 'mkdir -p "$RUN_DIR/merged"; exit 0', {"MMRQR_NO_EVAL": "1"})
+    assert status == 0 and "--stop-after" not in trainer and not sbatch, log
+

@@ -58,8 +58,11 @@ own=(--account="${SLURM_JOB_ACCOUNT:-}" --job-name="${SLURM_JOB_NAME:-mmrqr-grpo
 limit=$(squeue -h -j "${SLURM_JOB_ID:-0}" -o %l 2>/dev/null); [[ -n $limit ]] && own+=(--time="$limit")
 [[ -n ${SLURM_MEM_PER_NODE:-} ]] && own+=(--mem="${SLURM_MEM_PER_NODE}M")       # and with the memory it was given
 tag=$(squeue -h -j "${SLURM_JOB_ID:-0}" -o %k 2>/dev/null); [[ $tag == mmrqr:* ]] && own+=(--comment="$tag")
-last_checkpoint() { ls -d "runs/grpo/$run/checkpoints/checkpoint-"* 2>/dev/null | sed 's/.*checkpoint-//' | sort -n | tail -1; }
-began_at=$(last_checkpoint); began_at=${began_at:-0}
+last_checkpoint() {   # the newest checkpoint's step, 0 when there is none (`ls` fails then, and pipefail is on)
+  local n; n=$( { ls -d "runs/grpo/$run/checkpoints/checkpoint-"* 2>/dev/null || true; } | sed 's/.*checkpoint-//' | sort -n | tail -1)
+  echo "${n:-0}"
+}
+began_at=$(last_checkpoint)
 stop=()
 [[ -n ${MMRQR_STEPS_PER_JOB:-} ]] && (( ! smoke )) && stop=(--stop-after "$MMRQR_STEPS_PER_JOB")
 
@@ -105,7 +108,7 @@ wait $child; status=$?
 while kill -0 $child 2>/dev/null; do wait $child; status=$?; done   # wait again if a trapped signal interrupted it
 echo "trainer exited with status $status"
 if (( status == 75 )); then     # --stop-after: this job's steps are done and saved (02_train.py STOPPED_EARLY)
-  now_at=$(last_checkpoint); now_at=${now_at:-0}
+  now_at=$(last_checkpoint)
   if (( now_at > began_at )); then
     echo "steps $began_at to $now_at done; submitting the next job, which resumes from checkpoint-$now_at"
     sbatch --export=ALL,MMRQR_RESTARTS="$restarts" --dependency=afterany:"${SLURM_JOB_ID:-0}" "${own[@]}" scripts/grpo/sol_train.sbatch ${args[@]+"${args[@]}"}
