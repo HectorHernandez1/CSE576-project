@@ -887,5 +887,40 @@ def test_7b_launcher_submits_a_smoke_then_the_run_on_the_class_account_without_t
         assert "--dependency=afterok:" in train and "--kill-on-invalid-dep=yes" in train and "--smoke" not in train
         (seed1,) = dry(*flags, "--seed", "1", "--no-smoke")
         assert seed1.endswith(f"--run-name {run}_seed1 --set grpo.seed=1") and "afterok" not in seed1
-    bad = subprocess.run(["bash", str(REPO_ROOT / "scripts" / "grpo" / "sol_7b.sh"), "--nope"], capture_output=True, cwd=REPO_ROOT)
-    assert bad.returncode == 2
+    assert "--mem=96G" in dry("--no-smoke")[0] and "--mem" not in dry("--lora", "--no-smoke")[0]
+    # --steps-per-job: jobs of N steps that end at a checkpoint, 4 h each, so two runs fit the 960 GPU-minutes
+    (cut,) = dry("--steps-per-job", "100", "--no-smoke", "--seed", "1")
+    assert cut.startswith("MMRQR_NO_EVAL=1 MMRQR_STEPS_PER_JOB=100 sbatch") and "--time=4:00:00" in cut and "-G a100:2" in cut
+    assert "MMRQR_STEPS_PER_JOB" not in dry("--no-smoke")[0]
+    for wrong in (["--nope"], ["--steps-per-job", "70"], ["--steps-per-job", "x"]):     # 70 is not a checkpoint step
+        bad = subprocess.run(["bash", str(REPO_ROOT / "scripts" / "grpo" / "sol_7b.sh"), "--dry-run", *wrong],
+                             capture_output=True, cwd=REPO_ROOT)
+        assert bad.returncode == 2, wrong
+
+
+def test_stop_after_ends_a_job_at_the_first_checkpoint_past_its_share_and_never_cuts_the_last_step():
+    """`--stop-after N` (MMRQR_STEPS_PER_JOB in sol_train.sbatch): the job stops at the first checkpoint at least N
+    steps after the step it started from, fresh or resumed, with that checkpoint saved; the run's last step is left to
+    finish and merge as usual."""
+    from types import SimpleNamespace as NS
+
+    from mmrqr.train.grpo.run import STOPPED_EARLY, stop_at_checkpoint
+
+    def stops_at(start, steps, max_steps=300, save_steps=50):
+        cb = stop_at_checkpoint(object, steps)
+        for step in range(start + 1, max_steps + 1):
+            control = NS(should_save=False, should_training_stop=False)
+            cb.on_step_end(NS(save_steps=save_steps), NS(global_step=step, max_steps=max_steps), control)
+            if control.should_training_stop:
+                assert control.should_save
+                return step
+        return None
+
+    assert stops_at(0, 100) == 100 and stops_at(100, 100) == 200      # a fresh job, then one resumed from step 100
+    assert stops_at(200, 100) is None                                  # the last job runs to step 300 and merges
+    assert stops_at(50, 100) == 150 and stops_at(100, 60) == 200      # only ever at a checkpoint step
+    assert stops_at(0, 1000) is None
+    sbatch = (REPO_ROOT / "scripts" / "grpo" / "sol_train.sbatch").read_text()
+    assert '--stop-after "$MMRQR_STEPS_PER_JOB"' in sbatch and f"status == {STOPPED_EARLY}" in sbatch
+    train_py = (REPO_ROOT / "scripts" / "grpo" / "02_train.py").read_text()
+    assert "raise SystemExit(STOPPED_EARLY)" in train_py

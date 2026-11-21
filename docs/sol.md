@@ -250,6 +250,24 @@ Queue rows 14 and 36: the 7B policy trained with GRPO, every weight, on StackExc
 Siddharth submits it from his own clone and account; the data, the weights and the Python environment are the shared
 copy in Hector's scratch.
 
+**Branch `7b-hector` (Nov 21, 2026): Hector runs both seeds himself, cut into jobs of 100 steps.** One 8 h job does
+not finish the run (5.8 h of steps, 2.1 h of dev evals, 19 min to the first step), and the class QOS caps a user at
+960 GPU-minutes running. `MMRQR_STEPS_PER_JOB=100` (`scripts/grpo/sol_7b.sh --steps-per-job 100`) makes each job train
+100 steps past the checkpoint it started from, stop right after that step's dev eval and checkpoint
+(`02_train.py --stop-after`, exit status 75) and submit the next job; no step is trained twice. A job is about 3 h
+under a 4 h limit, so the two seeds' jobs together are exactly the 960 GPU-minutes and train side by side. A job that
+dies or hits its limit still resubmits itself from the last checkpoint as before. From
+`/scratch/hehernan/CSE576-7b-hector`:
+
+```bash
+scripts/grpo/sol_7b.sh --steps-per-job 100 --no-smoke
+scripts/grpo/sol_7b.sh --steps-per-job 100 --no-smoke --seed 1
+```
+
+The 3-step test is skipped: the same settings passed on this account in jobs 2084091, 2084092 and 2149727. The jobs
+ask for 96 GB of RAM (job 2149727 reached its 64 GB). On `7b-run` the launcher is unchanged (Siddharth's command, one
+8 h job at a time); rows 14 and 36 are Hector's now, so nothing is submitted from `7b-run` without asking him.
+
 **Hector, once, before anyone submits** (the 7B weights, 16 GB, into the shared `hf/`; compute nodes reach the
 internet, the login node kills the download). Done Nov 18, 2026, job 1918914:
 

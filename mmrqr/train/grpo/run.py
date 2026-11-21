@@ -159,17 +159,47 @@ def load_processor(AutoProcessor, policy: dict):
     return processor
 
 
-def train(cfg: dict, index_cfg: dict, smoke: bool = False, resume: bool = False) -> Path:
-    """Train one run; returns the merged-model directory. Heavy imports happen here, not at module load."""
+STOPPED_EARLY = 75   # 02_train.py's exit status when --stop-after ended the job at a checkpoint before the last step
+
+
+def stop_at_checkpoint(base, steps: int):
+    """A trainer callback that ends this job at the first checkpoint at least `steps` steps after the one it started
+    from (`--stop-after`), so a run longer than one job's time limit is cut at checkpoints and no step is trained
+    twice. The step's dev eval and its checkpoint are still written (the trainer does both after `on_step_end`).
+    The last step of the run is never cut: the run then finishes as usual. `base` is transformers' TrainerCallback."""
+
+    class StopAtCheckpoint(base):
+        start = None
+
+        def on_step_end(self, args, state, control, **kwargs):
+            if self.start is None:
+                self.start = state.global_step - 1          # the step this job began from (0, or the checkpoint's)
+            if (state.global_step - self.start >= steps and state.global_step % args.save_steps == 0
+                    and state.global_step < state.max_steps):
+                log.info("--stop-after %d: stopping at step %d of %d, after its checkpoint", steps, state.global_step,
+                         state.max_steps)
+                control.should_save = True
+                control.should_training_stop = True
+            return control
+
+    return StopAtCheckpoint()
+
+
+def train(cfg: dict, index_cfg: dict, smoke: bool = False, resume: bool = False,
+          stop_after: int | None = None) -> Path | None:
+    """Train one run; returns the merged-model directory, or None when `stop_after` ended this job at a checkpoint
+    before the run's last step (nothing is merged; `--resume` continues). Heavy imports happen here, not at module
+    load."""
     os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")  # see index/captioning.py
-    from transformers import AutoProcessor
+    from transformers import AutoProcessor, TrainerCallback
     from trl import GRPOConfig, GRPOTrainer
 
     from ...common.embedding import Qwen3Embedder
 
     if cfg["grpo"].get("use_vllm", True):
         patch_vllm_engine(vllm_engine_kwargs(cfg))
-    return _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer, Qwen3Embedder)
+    callbacks = [stop_at_checkpoint(TrainerCallback, stop_after)] if stop_after else []
+    return _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer, Qwen3Embedder, callbacks)
 
 
 SOURCE_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")   # a source's name is part of a file name and of metric names
@@ -341,7 +371,8 @@ def patch_resume_loader(trainer, full_weights: bool) -> None:
     trainer._load_from_checkpoint = load
 
 
-def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer, Qwen3Embedder) -> Path:
+def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer, Qwen3Embedder,
+           callbacks=()) -> Path | None:
     run_dir = run_dir_for(cfg)
     run_dir.mkdir(parents=True, exist_ok=True)
     train_ex, dev_ex = load_training_examples(cfg, index_cfg, train_data_dir(cfg), smoke)
@@ -384,6 +415,7 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
         eval_dataset=to_dataset(dev_ex) if dev_ex and grpo.get("eval_strategy", "no") != "no" else None,
         processing_class=processor,
         peft_config=build_lora(policy),
+        callbacks=list(callbacks) or None,
     )
     patch_resume_loader(trainer, full_weights=build_lora(policy) is None)
     log_gpu_layout(trainer)
@@ -391,6 +423,10 @@ def _train(cfg, index_cfg, smoke, resume, AutoProcessor, GRPOConfig, GRPOTrainer
     log.info("training %s: %d train / %d dev examples -> %s", policy["model"], len(train_ex), len(dev_ex), run_dir)
     trainer.train(resume_from_checkpoint=resume_from(run_dir, resume) or None)
     log_gpu_peak()
+    if trainer.state.global_step < trainer.state.max_steps:   # --stop-after: this job's share is done, the run is not
+        log.info("step %d of %d: not merging; the next job resumes from the checkpoint", trainer.state.global_step,
+                 trainer.state.max_steps)
+        return None
 
     merged_dir = run_dir / "merged"
     if build_lora(policy) is None:  # full fine-tuning: the trained weights are the policy

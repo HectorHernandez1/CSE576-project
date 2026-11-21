@@ -19,7 +19,7 @@ from pathlib import Path
 import logging
 
 from mmrqr.common.config import REPO_ROOT, load_config
-from mmrqr.train.grpo.run import run_dir_for, train
+from mmrqr.train.grpo.run import STOPPED_EARLY, run_dir_for, train
 
 log = logging.getLogger("grpo")
 
@@ -105,6 +105,9 @@ def main() -> None:
     p.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE", help="override any config key, e.g. grpo.max_steps=600")
     p.add_argument("--smoke", action="store_true", help="3 tiny steps on 64 examples to prove the loop runs")
     p.add_argument("--resume", action="store_true", help="resume from the last checkpoint of this run")
+    p.add_argument("--stop-after", type=int, default=None, metavar="STEPS",
+                   help="end this job at the first checkpoint at least STEPS steps after its start (exit status 75, "
+                        "nothing merged); --resume continues. For a run longer than one job's time limit")
     p.add_argument("-v", "--verbose", action="store_true")
     args = p.parse_args()
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
@@ -119,7 +122,10 @@ def main() -> None:
     log.info("run %s -> %s", cfg["run_name"], run_dir_for(cfg))
     if args.resume:
         refuse_changed_settings_on_resume(cfg, run_dir_for(cfg) / "config.resolved.json")
-    merged = train(cfg, index_cfg, smoke=args.smoke, resume=args.resume)
+    merged = train(cfg, index_cfg, smoke=args.smoke, resume=args.resume, stop_after=args.stop_after)
+    if merged is None:
+        print(f"\nstopped at a checkpoint (--stop-after {args.stop_after}); continue with --resume")
+        raise SystemExit(STOPPED_EARLY)
     print(f"\nmerged policy: {merged}\nnext: scripts/grpo/03_eval_policy.sh {cfg['run_name']}")
 
 
