@@ -265,6 +265,13 @@ scripts/grpo/sol_7b.sh --steps-per-job 100 --no-smoke --seed 1
 ```
 
 Submitted Nov 21, 2026: job 2165623 (seed 0) and job 2165624 (seed 1); each run's later jobs are submitted by the one before.
+Both runs reached step 200 on Nov 21 (jobs 2172109 and 2174050 resumed from checkpoint-100 after 4.5 h and 3.5 h in the
+queue). Their last jobs (2201134 and 2201036) then waited more than a day: the class account's fair-share factor for
+Hector had fallen to 0.17 after about 20 GPU-hours, with every A100 in use. On Nov 22, with the professor's OK, the same
+two jobs were queued a second time on Hector's other class account (`class_cse59827694spring2026`, fair-share 0.94:
+jobs 2264419 and 2264420), the first pair left in the queue. `sol_train.sbatch` keeps a run to one job: the job that
+starts cancels the run's other jobs, and a job that finds an older one running leaves. The class QOS limits (two
+running jobs, 960 GPU-minutes) are per user, across both accounts.
 The first submission (jobs 2164141 and 2164142) died in seconds: the job listed the run's checkpoints before there were any,
 and `ls` on a missing directory under `set -o pipefail` ended the script. Fixed with a test that runs the job script against
 stubbed `uv`, `sbatch` and `squeue` (`test_sol_train_cuts_a_run_into_jobs_at_checkpoints`).
