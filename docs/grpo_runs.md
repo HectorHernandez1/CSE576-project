@@ -71,6 +71,7 @@ has to beat the holder by more than the noise floor (1 point on knowledge, 4 on 
 | training length on the title-target recipe (not a winner) | runs 30 and 31 `3b_full_evqa_titlesec_b04_s600`, `_seed1` | 63.2, 62.6 | 34.0, 34.9 | runs 28 and 29 resumed from step 300 to 600, nothing else changed, scored on the 5090: the dev reward more than doubled (+0.016 / +0.018) while knowledge stayed inside the CI of the parents and the bar in append mode (68.1 / 67.5) and run 31 lost 2.6 on run 29 in replace mode; design the campaign's highest. Training length is not the lever; the dev reward and MRMR part ways past step 300 ("Runs 30 and 31") |
 | a floor on rollout length on the title-target recipe (not a winner) | runs 32 and 33 `3b_full_evqa_floor_b04`, `_seed1` | 61.9, 64.5 | 16.4, 17.8 | runs 28 and 29's recipe with 0.03 of reward charged to rollouts under 60 tokens (passed its offline check first), two seeds, scored on the 5090: the rollouts stayed long (median 138 / 149 tokens, 22% / 18% under 60) and the dev reward never turned positive (-0.010 / -0.007 at step 300, KL 0.016 / 0.019); knowledge 66.6 / 67.2 in append mode, under runs 28 / 29 and the bar (run 32 outside the CI), design back at the untrained 15.2. The reward's only free direction was length and the floor closed it ("Runs 32 and 33") |
 | StackExchange and E-VQA mixed half and half (not a winner) | runs 34 and 35 `3b_full_mix_titlesec_b04`, `_seed1` | 63.4, 64.6 | 30.3, 28.2 | runs 28 and 29's recipe on a pool of 7,000 E-VQA and 7,000 StackExchange questions, each set with its own reward target, two seeds, scored on the 5090: knowledge 68.0 / 67.5 in append mode against the untrained 3B's 68.5 (-0.5 [-2.0, +1.0], -1.0 [-2.4, +0.4]) and inside the CI of runs 28 and 29 in both modes; in replace mode under run 6's 5090 copy (68.0) by -4.6 [-6.8, -2.4] and -3.4 [-5.6, -1.2]. On knowledge queries the policy writes runs 28 and 29's short rewrites (median 82 / 83 tokens against 206 / 189 for runs 6 and 11), on theorem queries it writes long and keeps the untrained score; the StackExchange half of the dev reward stayed negative (-0.012). Eighth pair with E-VQA in the pool and none above the untrained model in append mode ("Runs 34 and 35") |
+| the 7B policy, every weight, on the mixed recipe (not a winner: training changed nothing) | runs 14 and 36 `7b_full_mix_titlesec_b04`, `_seed1` | 68.5, 70.4 | 56.1, 55.9 | runs 34 and 35's recipe and data with Qwen2.5-VL-7B as the policy, full fine-tuning in fp32 over two A100s, two seeds, scored on the 5090: knowledge against the untrained 7B (69.6 replace / 70.9 append under the 8B) -1.1 [-2.5, +0.2] and +0.8 [-0.8, +2.3] in replace mode, -0.5 [-1.7, +0.7] and +0.2 [-1.2, +1.6] in append mode (70.4 / 71.1); every other subset inside the CI too. KL stayed at 0.002 to 0.004 and the dev reward did not move (-0.015 → -0.015, -0.016 → -0.014): the policy is the untrained 7B. Both seeds are above the untrained 3B's 68.5 in append mode outside the CI (+1.9 [+0.3, +3.5], +2.6 [+0.9, +4.3]), as the untrained 7B is (+2.4 [+0.7, +4.0]): the gain is the model's size, not the training ("Runs 14 and 36") |
 | highest design of a trained rewriter (not a winner) | run 8 `3b_full_len_lr5e-6` | 62.2 | 63.4 | 65-token restatements of the question: design nears the no-rewrite ceiling, knowledge falls below the untrained model; dev gain 0.000 with KL spikes to 14 |
 | the retriever as the reward (not a winner) | run 15 `3b_full_r8b` | 65.4 | 20.4 | the dev reward rose at all six evals while MRMR fell below run 6 on every subset: the training targets (StackExchange accepted answers) are the gap, not the embedder; the policy learned to commit to a short answer |
 | run 3's recipe replayed on Sol (not a winner) | run 16 `3b_len_sol` | 62.4 | 31.3 | the same LoRA recipe and seed on an A100 shortened twice as far (45-token restatements against run 3's 96) and lost the drafted-answer content: knowledge and BM25 below the untrained model, the best dev reward of any length-shaped run; run 3's result is a trajectory, not a recipe |
@@ -125,7 +126,7 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 15 | `3b_full_r8b` | Hector (Sol) | run 6's recipe with the MRMR retriever itself as the reward embedder (Qwen3-Embedding-8B instead of the 0.6B): removes the proxy-embedder gap that every failed run optimised against; no length penalty; the 8B on a second A100; a fixed pool of 8,000 questions so the targets embed in minutes (a 300-step run sees 600) | `sbatch -G a100:2 -t 7:00:00 scripts/grpo/sol_train.sbatch --run-name 3b_full_r8b --set reward.embedder=Qwen/Qwen3-Embedding-8B reward.batch_size=8 reward.device=cuda:1 reward.targets_cache=artifacts/reward_targets/Qwen3-Embedding-8B.npz data.train_sample=8000` | running since Oct 26, 06:19 (job 66618217; the first attempt, 66617964, got one card on each of two nodes and died at start-up); targets for the 8,256-question pool embedded in 10 min, mean base cos 0.644; the offline reward check favours the 8B (section above); done Oct 26, 2026: 5 h 53 min on two A100s (sg008), scored on the 5090 at 12:53: 8B knowledge 65.4, design 20.4, BM25 knowledge 52.2 (run 6 on the same card 68.0 / 35.7 / 58.6); dev reward -0.079 -> -0.041 at every eval while MRMR fell |
 | 16 | `3b_len_sol` | Hector (Sol) | the professor's ask (Oct 27, 2026): run 3's recipe unchanged on an A100, so the project's best run is reproduced card for card before its recipe is changed again. LoRA r=16 at 2e-5, bf16, AdamW, run 3's length shaping (0.05 from 128 tokens), KL weight 0.008, 300 steps, seed 0: `configs/grpo.yaml` is run 4's file (600 steps, KL 0.02), so those two keys are set back; the three keys added since (`train_sample`, `device`, `targets_cache`) are null and change nothing. Scored on Sol by the eval job and on the 5090, where run 3 was scored | `sbatch scripts/grpo/sol_train.sbatch --config configs/grpo.yaml --run-name 3b_len_sol --set grpo.beta=0.008 grpo.max_steps=300` | done Oct 28, 2026: job 66751909 on sg239, 5 h 48 min (19 min of it embedding the 70k targets), no restarts; scored on the 5090 at 04:51: 8B knowledge 62.4, design 31.3, BM25 knowledge 44.3 (run 3 on the same card 67.1 / 57.3 / 54.8); dev reward -0.083 -> -0.008, run 3's -0.084 -> -0.022; MRMR rewrites 45 tokens on knowledge against run 3's 96 |
 | 17 | `3b_len_seed1` | Hector (5090) | run 16 showed run 3's recipe does not reproduce on an A100; this asks whether run 3 itself was one lucky draw: run 3's recipe on run 3's card, only the seed changed (0 -> 1). Same keys set back as run 16 (`grpo.beta=0.008`, `grpo.max_steps=300`); whisper-server (4 GB) stays resident | `scripts/launch.sh train_3b_len_seed1 uv run python scripts/grpo/02_train.py --run-name 3b_len_seed1 --set grpo.beta=0.008 grpo.max_steps=300 grpo.seed=1` | done Oct 29, 2026: 3 h 34 min on the 5090, no restarts; scored on the 5090 at 09:10: 8B knowledge 63.5, design 37.9, BM25 knowledge 50.8 (run 3: 67.1 / 57.3 / 54.8); dev reward -0.090 -> -0.008, the same final value as run 16 |
-| 14 | `7b_full_mix_titlesec_b04` (claimed Nov 18, 2026 as the LoRA run `7b_lora_mix_titlesec_b04`; the row was `7b_full` before) | Hector (Sol, branch `7b-hector`; claimed Nov 18, 2026 for Siddharth on `7b-run`, taken over Nov 21, 2026) | the 7B policy (Qwen2.5-VL-7B) on runs 34 and 35's recipe and data, every weight trained: StackExchange and E-VQA half and half, each set against its own reward target, append-scored reward, KL weight 0.04, no length shaping, full fine-tuning in fp32 with Adafactor at 1e-6, 300 steps (`configs/grpo_sol_7b_full_mix.yaml`). Against runs 34 and 35 only the policy's size changes. Every weight of the 7B does not fit one 80 GB A100 (fp32 weights 31 GiB + gradients 31 GiB + the reference copy 31 GiB + vLLM 27 GiB), so one process spreads the layers over two A100s (`policy.max_memory`, no distributed training). Question: does the larger policy pass its own untrained level where the 3B on this recipe stayed on the untrained 3B? Bars under the 8B: the untrained 7B, knowledge 69.2 replace / 70.0 append, design 58.8 / 47.4; runs 34 and 35, knowledge 63.4 / 64.6 replace, 68.0 / 67.5 append. Two A100s, 8 h limit (the class QOS's 960 GPU-minutes), `MMRQR_NO_EVAL=1`, scored on the 5090 in both modes. Hector lifted the Oct 24, 2026 block on the 7B on Nov 18, 2026. The LoRA version on one A100 (`configs/grpo_sol_7b_mix.yaml`, `scripts/grpo/sol_7b.sh --lora`) stays as the fallback | from a clone on the branch (`/scratch/hehernan/CSE576-7b-hector`): `scripts/grpo/sol_7b.sh --steps-per-job 100 --no-smoke` (account `class_cse57669240fall2026`, two A100s, 96 GB of RAM, 4 h a job; each job trains 100 steps, stops at its checkpoint and submits the next: three jobs) | claimed Nov 18, 2026; submitted Nov 21, 2026 (job ids in docs/sol.md "The 7B run"). Ready: the 7B weights are in the shared copy (job 1918914). Tested on Hector's account from a second clone on the branch, all on `class_cse57669240fall2026`: with 8.9 GiB of the weights on the first card the second ran out of memory at the first step (jobs 1922148 and 2070661); with 12.4 GiB (`[15GiB, 24GiB]`, job 2084091) and with 11.5 GiB (job 2084092) three steps at the real settings ran, 69 s a step, peaks 70.5 / 67.2 and 67.4 / 70.2 GiB of the two 79 GiB cards, 19 min from job start to the first step. 300 steps are 5.8 h plus six dev evals: one 8 h job or two. A dev eval and a resume from a checkpoint passed in job 2149727 (64 dev questions in 5.3 min, so 21 min for the 256; 729 tensors resumed; the job reached its 64 GB of RAM, hence 96 GB). One 8 h job would not have finished the run (5.8 h of steps, 2.1 h of dev evals, 19 min to the first step), so it is cut at checkpoints into three jobs of 100 steps (`MMRQR_STEPS_PER_JOB`, `02_train.py --stop-after`), each about 3 h under a 4 h limit: two such jobs are the class QOS's 960 GPU-minutes, so both seeds train side by side. The LoRA fallback: smoke job 1918915, two steps in job 1920771 (52 s each, peak near 49 GB) |
+| 14 | `7b_full_mix_titlesec_b04` (claimed Nov 18, 2026 as the LoRA run `7b_lora_mix_titlesec_b04`; the row was `7b_full` before) | Hector (Sol, branch `7b-hector`; claimed Nov 18, 2026 for Siddharth on `7b-run`, taken over Nov 21, 2026) | the 7B policy (Qwen2.5-VL-7B) on runs 34 and 35's recipe and data, every weight trained: StackExchange and E-VQA half and half, each set against its own reward target, append-scored reward, KL weight 0.04, no length shaping, full fine-tuning in fp32 with Adafactor at 1e-6, 300 steps (`configs/grpo_sol_7b_full_mix.yaml`). Against runs 34 and 35 only the policy's size changes. Every weight of the 7B does not fit one 80 GB A100 (fp32 weights 31 GiB + gradients 31 GiB + the reference copy 31 GiB + vLLM 27 GiB), so one process spreads the layers over two A100s (`policy.max_memory`, no distributed training). Question: does the larger policy pass its own untrained level where the 3B on this recipe stayed on the untrained 3B? Bars under the 8B: the untrained 7B, knowledge 69.2 replace / 70.0 append, design 58.8 / 47.4; runs 34 and 35, knowledge 63.4 / 64.6 replace, 68.0 / 67.5 append. Two A100s, 8 h limit (the class QOS's 960 GPU-minutes), `MMRQR_NO_EVAL=1`, scored on the 5090 in both modes. Hector lifted the Oct 24, 2026 block on the 7B on Nov 18, 2026. The LoRA version on one A100 (`configs/grpo_sol_7b_mix.yaml`, `scripts/grpo/sol_7b.sh --lora`) stays as the fallback | from a clone on the branch (`/scratch/hehernan/CSE576-7b-hector`): `scripts/grpo/sol_7b.sh --steps-per-job 100 --no-smoke` (account `class_cse57669240fall2026`, two A100s, 96 GB of RAM, 4 h a job; each job trains 100 steps, stops at its checkpoint and submits the next: three jobs) | done Nov 23, 2026: three jobs of 100 steps a seed (2165623, 2172109, 2264419: 2 h 35 min, 2 h 24 min, 2 h 27 min), no restarts; the first two on `class_cse57669240fall2026`, the last on `class_cse59827694spring2026` after a day in the queue ([sol.md](sol.md)); scored on the 5090 Nov 23. Knowledge 68.5 replace, 70.4 append, against the untrained 7B's 69.6 / 70.9 under the 8B (scored the same night; the 69.2 / 70.0 and 58.8 / 47.4 in this row's bars are its 4B-retriever scores): inside the CI, training changed nothing ("Runs 14 and 36"). Claimed Nov 18, 2026; submitted Nov 21, 2026 (job ids in docs/sol.md "The 7B run"). Ready: the 7B weights are in the shared copy (job 1918914). Tested on Hector's account from a second clone on the branch, all on `class_cse57669240fall2026`: with 8.9 GiB of the weights on the first card the second ran out of memory at the first step (jobs 1922148 and 2070661); with 12.4 GiB (`[15GiB, 24GiB]`, job 2084091) and with 11.5 GiB (job 2084092) three steps at the real settings ran, 69 s a step, peaks 70.5 / 67.2 and 67.4 / 70.2 GiB of the two 79 GiB cards, 19 min from job start to the first step. 300 steps are 5.8 h plus six dev evals: one 8 h job or two. A dev eval and a resume from a checkpoint passed in job 2149727 (64 dev questions in 5.3 min, so 21 min for the 256; 729 tensors resumed; the job reached its 64 GB of RAM, hence 96 GB). One 8 h job would not have finished the run (5.8 h of steps, 2.1 h of dev evals, 19 min to the first step), so it is cut at checkpoints into three jobs of 100 steps (`MMRQR_STEPS_PER_JOB`, `02_train.py --stop-after`), each about 3 h under a 4 h limit: two such jobs are the class QOS's 960 GPU-minutes, so both seeds train side by side. The LoRA fallback: smoke job 1918915, two steps in job 1920771 (52 s each, peak near 49 GB) |
 | 18 | `vgpo_trl_sol_full` | hjuvale (Sol, `vgpo-policy`) | Main TRL VGPO run on Sol; test whether visual-focus advantage shaping improves retrieval rewrites against the full-weight GRPO baseline | `sbatch scripts/vgpo_trl/sol_train.sbatch` | done Nov 1, 2026: training job 123063 (Oct 31, about 6 h), eval job 206168 (Nov 1, 22 min) after three eval submissions failed at start-up; 8B knowledge 58.4, design 25.0, BM25 knowledge 40.8 (run 7: 65.2 / 44.6 / 52.1); the row was added after the run, not claimed before it |
 | 19 | `vgpo_trl_sol_seed1` | Hector (Sol, `vgpo-review`) | run 18 with seed 1, nothing else changed: is VGPO's 7-point knowledge gap to run 7 larger than the seed spread? (runs 16 and 17 moved run 3's recipe by 4 knowledge and 19 design points on a seed alone.) Also the first run of the branch with the review fixes: tests, the report step in `sol_eval.sbatch`, the tables | `sbatch scripts/vgpo_trl/sol_train.sbatch --run-name vgpo_trl_sol_seed1 --set grpo.seed=1` | done Nov 2, 2026: training job 301700 on sg018, 5 h 47 min, no restarts, submitted after the whole suite passed on the Sol login node (81 tests); eval and report job 316283 done at 12:47; 8B knowledge 60.3, design 26.5, BM25 knowledge 42.4 (run 18: 58.4 / 25.0 / 40.8; run 7: 65.2 / 44.6 / 52.1); dev reward -0.080 -> -0.018 (run 18 -0.027, run 7 -0.020) |
 | 20 | `3b_full_evqa` | Sai (Sol, branch `training-data`) | run 6's recipe on the E-VQA training set (`data/evqa`, 7,000 hit-rank-sampled questions, the gold Wikipedia section as the reward's target, [training_set.md](training_set.md)): reference-document targets instead of accepted answers fix run 15's answer-committing | `sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --run-name 3b_full_evqa --set paths.train_data=data/evqa reward.length_penalty=0 grpo.mask_truncated_completions=true` | done Nov 5, 2026: 8B knowledge 60.0, design 53.5 (job 511444 on sg005, 2 h 32 min training, no restarts; eval job 519211, 24 min); claimed here after the run, not before it |
@@ -144,7 +145,150 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 33 | `3b_full_evqa_floor_b04_seed1` | Hector (Sol, branch `training-data-merge`) | run 32 with seed 1. Success: knowledge above 68.5 in append mode outside the paired CI on both seeds, not below 64.4 in replace mode, with runs 28 and 29 as the paired base; scored on the 5090 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_evqa.yaml --run-name 3b_full_evqa_floor_b04_seed1 --set grpo.beta=0.04 data.target=title_section reward.length_floor_tokens=60 reward.length_floor_penalty=0.03 grpo.seed=1` | done Nov 9, 2026 (job 820801, 3 h 30 min, class account; scored on the 5090): knowledge 64.5 replace / 67.2 append, on the untrained floor in replace mode (+0.2), -1.2 on runs 28 and 29 in append mode; design 17.8 / 20.4. Not a win; see "Runs 32 and 33" |
 | 34 | `3b_full_mix_titlesec_b04` | Hector (Sol, branch `mixed-data`) | StackExchange and E-VQA mixed in one training pool, runs 28 and 29's recipe (append-scored reward, KL 0.04, constant LR 1e-6, 300 steps, no length shaping, masked truncations; `configs/grpo_sol_mix.yaml`). Hector asked for this pair on Nov 11, 2026 and waived the offline reward check for it (the reward is unchanged, only the data is new). Each set keeps the target its best run used: StackExchange its accepted answer (`section`, run 6), E-VQA the Wikipedia title above the gold section (`title_section`, runs 28 and 29). Half the pool each (`data.sources`, share 0.5 / 0.5): the two sets concatenated are 91% StackExchange (70,548 against 7,000). The pool is all 7,000 E-VQA questions plus a fixed sample of 7,000 StackExchange questions (`data.sample_seed` 0); the trainer shuffles it with the run's seed, so the 600 questions a 300-step run draws are half and half in expectation, not exactly, and `reward/<source>_frac` logs what each run drew. Dev: the first 128 dev questions of each set. One difference from the plan: each run embeds its own reward targets (14,256 texts under the 0.6B, minutes) into `runs/grpo/<run>/targets_<source>.npz` instead of copying run 6's and run 28's caches, since run 6's cache predates the embedder tag. New code (the two-source loader, one targets cache per source, per-source reward metrics), so a smoke first. Success: knowledge above 68.5 in append mode (the untrained 3B) outside the paired CI on both seeds and not below 64.4 in replace mode; against the StackExchange-only pair (runs 6 and 11, 5090 copies: 68.0 / 66.0 replace, 68.7 / 68.2 append) a gain outside the paired CI on both seeds; noise floor 1 point. Sol trains, the 5090 scores | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_mix.yaml` | done: smoke 1070504 passed Nov 11, 2026 (19.5 min); Sol job 1070635 ran Nov 13 (4 h 48 min, no restarts, class account) from the Sol checkout `/scratch/hehernan/CSE576-project-mixed` at 31a8382; scored on the 5090 Nov 14. Knowledge 63.4 replace, 68.0 append: not a win ("Runs 34 and 35") |
 | 35 | `3b_full_mix_titlesec_b04_seed1` | Hector (Sol, branch `mixed-data`) | run 34 with seed 1 (the same pool, another draw from it). Success as row 34 | `MMRQR_NO_EVAL=1 sbatch -t 7:00:00 scripts/grpo/sol_train.sbatch --config configs/grpo_sol_mix.yaml --run-name 3b_full_mix_titlesec_b04_seed1 --set grpo.seed=1` | done: Sol job 1070636 ran Nov 13 (4 h 41 min, no restarts, class account), same checkout; scored on the 5090 Nov 14. Knowledge 64.6 replace, 67.5 append: not a win ("Runs 34 and 35") |
-| 36 | `7b_full_mix_titlesec_b04_seed1` | Hector (Sol, branch `7b-hector`; taken over from Siddharth Nov 21, 2026) | row 14 with seed 1 (two seeds per condition), submitted with row 14 and trained beside it: two 4 h two-card jobs are the class QOS's 960 GPU-minutes | from the same clone: `scripts/grpo/sol_7b.sh --steps-per-job 100 --no-smoke --seed 1` | claimed Nov 18, 2026; submitted Nov 21, 2026 |
+| 36 | `7b_full_mix_titlesec_b04_seed1` | Hector (Sol, branch `7b-hector`; taken over from Siddharth Nov 21, 2026) | row 14 with seed 1 (two seeds per condition), submitted with row 14 and trained beside it: two 4 h two-card jobs are the class QOS's 960 GPU-minutes | from the same clone: `scripts/grpo/sol_7b.sh --steps-per-job 100 --no-smoke --seed 1` | done Nov 23, 2026: jobs 2165624, 2174050, 2264420 (2 h 31 min, 2 h 11 min, 2 h 16 min), no restarts, accounts as row 14; scored on the 5090 Nov 23. Knowledge 70.4 replace, 71.1 append, inside the CI of the untrained 7B (69.6 / 70.9): not a win ("Runs 14 and 36"). Claimed Nov 18, 2026; submitted Nov 21, 2026 |
+
+## Runs 14 and 36 (Nov 21 to 23, 2026, Sol, Hector, branch `7b-hector`): every weight of the 7B on runs 34 and 35's recipe, two seeds; the trained 7B scores what the untrained 7B scores on every subset, and the 7B, trained or not, is above the untrained 3B's 68.5 in append mode
+
+Queue rows 14 and 36: `configs/grpo_sol_7b_full_mix.yaml`, runs 34 and 35's recipe and data (StackExchange and E-VQA
+half and half, each set against its own reward target, append-scored reward under the 0.6B, KL weight 0.04, Adafactor
+at a constant 1e-6, 300 steps, no length shaping) with Qwen2.5-VL-7B as the policy, every weight trained in fp32. The
+weights, their gradients and the reference copy do not fit one 80 GB A100, so one process spreads the layers over two
+(`policy.max_memory: [15GiB, 24GiB]`); peaks 72.3 to 74.5 GiB on the first card and 67.8 to 68.7 GiB on the second, of
+79.3. The class QOS allows a user 960 GPU-minutes running, one two-card job of 8 h or two of 4 h, so for both seeds
+to train side by side each run was cut at checkpoints into three jobs of 100 steps (`MMRQR_STEPS_PER_JOB=100`,
+`02_train.py --stop-after`): each job stops after its checkpoint and dev eval and submits the next, which resumes from
+the checkpoint (729 tensors). Seed 0: jobs 2165623, 2172109, 2264419 (2 h 35 min, 2 h 24 min, 2 h 27 min); seed 1:
+2165624, 2174050, 2264420 (2 h 31 min, 2 h 11 min, 2 h 16 min); no restarts, 51 s and 49 s a step. The first two jobs
+of each seed billed `class_cse57669240fall2026`; the last waited more than a day there (fair-share 0.17) and ran on
+`class_cse59827694spring2026` with the professor's OK ([sol.md](sol.md) "The 7B run"). `MMRQR_NO_EVAL=1`. The merged
+policies (33 GB each, fp32) were pulled to the desktop on Nov 22 to 23 (sha256 equal on both sides) and scored there
+in both modes on Nov 23 (02:26 to 02:42 and 03:43 to 03:59 MST, 16 min a run); vLLM loads a float32 checkpoint as
+float16, so it fits the 5090 with the usual rewrite settings (27.7 GB of the card in use while rewriting). Checkpoints 100, 200 and 300 of both runs are kept on
+Sol (`runs/grpo/<run>/keep/`, `checkpoints/`) and are not scored.
+
+The pair's own bar, the untrained 7B, had been scored under the 4B and BM25 only (Oct 1, 2026). Its Oct 1 rewrites
+were scored under the 8B in both modes on Nov 23 (`results/rewrites/Qwen2.5-VL-7B-Instruct/eval-{replace,append}/`):
+knowledge 69.6 replace / 70.9 append, design 55.2 / 45.3. The 69.2 / 70.0 and 58.8 / 47.4 that Queue row 14 gives as
+its 8B bars are its 4B scores.
+
+### Question
+
+Runs 34 and 35 left the 3B on the untrained 3B. Does the larger policy on the same recipe and data pass its own
+untrained level?
+
+### Training (checkpoint-300 `trainer_state.json`)
+
+The draw was the one runs 34 and 35 had (the same seeds and pool): StackExchange 50.3% (seed 0) and 53.7% (seed 1) of
+the 600 questions.
+
+| | run 14 (seed 0) | run 36 (seed 1) |
+|---|---|---|
+| train reward, steps 1–50 → 251–300 | -0.020 → -0.005 | -0.021 → -0.021 |
+| KL, median of steps 1–50 → 251–300 | 0.001 → 0.003 | 0.001 → 0.004 |
+| mean rollout length (tokens) | 364 → 412 | 403 → 378 |
+| StackExchange rollouts (tokens) | 453 → 480 | 474 → 466 |
+| E-VQA rollouts (tokens) | 305 → 323 | 300 → 304 |
+| rollouts cut at the token cap | 28% → 50% | 49% → 38% |
+| dev reward, step 50 → 300 | -0.015 → **-0.015** | -0.016 → **-0.014** |
+| dev reward, E-VQA half | -0.008 → -0.005 | -0.008 → -0.007 |
+| dev reward, StackExchange half | -0.024 → -0.027 | -0.025 → -0.023 |
+| dev rewrite length at step 300, E-VQA / StackExchange (tokens) | 279 / 462 | 302 / 463 |
+| dev KL at step 300 | 0.004 | 0.004 |
+
+Nothing moved. The dev reward at the six evals stays between -0.017 and -0.012 on seed 0 and between -0.016 and -0.010
+on seed 1, with no trend; the dev rewrites keep their length. KL is a tenth of what runs 34 and 35 reached (0.029 /
+0.064 over the last 50 steps, dev 0.020 / 0.025). One step of seed 1 logged a KL of 12,302 (step 282, gradient norm 9.3
+against a median of 0.2) and step 194 logged 0.15; the step after each is back at 0.004 or under and the dev KL at
+step 300 is 0.004, so the run did not leave the reference.
+
+### Result (MRMR nDCG@10 × 100, 8B retriever, all rows scored on the 5090)
+
+Replace mode (the paper's setting):
+
+| run | knowledge | theorem | negation | design | traffic | BM25 knowledge | 4B knowledge |
+|---|---|---|---|---|---|---|---|
+| 14 7B mixed, seed 0 | 68.5 | 51.8 | 8.5 | 56.1 | 52.2 | 61.1 | 68.1 |
+| 36 7B mixed, seed 1 | **70.4** | 51.9 | 8.9 | 55.9 | 50.5 | 61.5 | 69.6 |
+| untrained 7B | 69.6 | 51.4 | 9.4 | 55.2 | 54.4 | 61.4 | 69.2 |
+| 34 3B mixed, seed 0 | 63.4 | 49.9 | 5.6 | 30.3 | 50.7 | 49.6 | 62.7 |
+| 35 3B mixed, seed 1 | 64.6 | 49.6 | 6.6 | 28.2 | 49.8 | 52.0 | 64.3 |
+| untrained 3B | 64.4 | 49.8 | 5.3 | 15.2 | 50.1 | 52.6 | 64.1 |
+
+Append mode (original query + rewrite):
+
+| run | knowledge | theorem | negation | design | traffic | BM25 knowledge |
+|---|---|---|---|---|---|---|
+| 14 7B mixed, seed 0 | 70.4 | 49.3 | 9.7 | 42.0 | 53.7 | 59.8 |
+| 36 7B mixed, seed 1 | **71.1** | 49.1 | 10.9 | 43.5 | 52.4 | 59.9 |
+| untrained 7B | 70.9 | 49.0 | 10.7 | 45.3 | 56.2 | 60.8 |
+| 34 3B mixed, seed 0 | 68.0 | 49.4 | 10.8 | 28.3 | 51.4 | 51.8 |
+| 35 3B mixed, seed 1 | 67.5 | 49.0 | 10.8 | 30.0 | 52.5 | 50.6 |
+| untrained 3B | 68.5 | 48.2 | 11.1 | 13.3 | 53.8 | 54.2 |
+
+Paired differences (per-query bootstrap, 4,000 resamples, 95% CI, `scripts/eval/compare_runs.py`; the JSONs are
+`results/grpo/7b_full_mix_titlesec_b04/compare_vs_{untrained7b,untrained3b,34_35}_{replace,append}.json` and
+`compare_vs_untrained7b_replace_4b.json`, in git). Against the untrained 7B:
+
+| subset, mode | 14 − untrained 7B | 36 − untrained 7B | seed noise 36 − 14 |
+|---|---|---|---|
+| knowledge, replace | -1.1 [-2.5, +0.2] | +0.8 [-0.8, +2.3] | **+1.9** [+0.5, +3.4] |
+| knowledge, append | -0.5 [-1.7, +0.7] | +0.2 [-1.2, +1.6] | +0.7 [-0.5, +1.9] |
+| knowledge, replace, 4B | -1.0 [-2.4, +0.3] | +0.4 [-1.1, +1.9] | **+1.5** [+0.0, +2.9] |
+| theorem, replace | +0.4 [-0.7, +1.5] | +0.5 [-0.9, +1.8] | +0.1 [-1.2, +1.4] |
+| theorem, append | +0.3 [-0.7, +1.3] | +0.1 [-1.0, +1.2] | -0.2 [-1.3, +0.8] |
+| negation, replace | -0.9 [-3.3, +1.5] | -0.5 [-2.6, +1.4] | +0.4 [-1.3, +2.2] |
+| negation, append | -1.0 [-2.7, +0.6] | +0.2 [-1.3, +1.7] | +1.2 [-0.6, +3.1] |
+| design, replace | +0.8 [-6.5, +7.9] | +0.7 [-6.3, +7.5] | -0.1 [-5.2, +5.1] |
+| design, append | -3.3 [-9.7, +3.0] | -1.8 [-7.3, +3.8] | +1.5 [-4.0, +7.2] |
+| traffic, replace | -2.2 [-7.0, +2.2] | -4.0 [-8.8, +0.5] | -1.7 [-5.9, +2.1] |
+| traffic, append | -2.5 [-7.4, +2.0] | -3.8 [-9.0, +1.0] | -1.3 [-5.1, +2.2] |
+
+Knowledge against the untrained 3B and runs 34 and 35:
+
+| mode | 14 − untrained 3B | 36 − untrained 3B | untrained 7B − untrained 3B | 14 − 34 | 14 − 35 | 36 − 34 | 36 − 35 |
+|---|---|---|---|---|---|---|---|
+| replace | **+4.1** [+2.1, +6.2] | **+6.0** [+3.8, +8.3] | +5.2 | **+5.1** [+2.7, +7.5] | **+3.9** [+1.7, +6.1] | **+7.0** [+4.4, +9.6] | **+5.8** [+3.5, +8.1] |
+| append | **+1.9** [+0.3, +3.5] | **+2.6** [+0.9, +4.3] | **+2.4** [+0.7, +4.0] | **+2.4** [+0.8, +4.0] | **+2.9** [+1.3, +4.5] | **+3.1** [+1.4, +4.9] | **+3.6** [+1.9, +5.3] |
+
+Read:
+- **Against its own untrained level: no change.** All 22 differences to the untrained 7B above are inside the CI.
+  Knowledge moves by -1.1 and +0.8 in replace mode and -0.5 and +0.2 in append mode, the two seeds on opposite sides of
+  zero; the seed-to-seed difference in replace mode (+1.9, outside its CI) is larger than either seed's distance to
+  the untrained model. Traffic is 2 to 4 under the untrained 7B on both seeds in both modes, inside the CI (80
+  queries).
+- **The rewrites are the untrained 7B's.** Median tokens on knowledge 342 / 358 against 352, 97% / 99% with the
+  prompt's numbered steps against 99%, none of one sentence; theorem 722 / 736 against 746, negation 269 / 320 against
+  299, design 720 / 736 against 735, traffic 394 / 422 against 387. On 68% (seed 0) and 63% (seed 1) of the knowledge
+  queries the trained policy's nDCG@10 equals the untrained 7B's in replace mode (wins / losses 82 / 96 and 109 / 96
+  of 555). One difference in how the two were written: the untrained 7B's rewrites are from Oct 1, 2026, in its
+  bfloat16; the trained policies ran in float16.
+- **Above the 68.5 bar in append mode, by the model's size.** Both seeds are above the untrained 3B outside the CI
+  (+1.9, +2.6), the first trained pair that is; the untrained 7B is +2.4 [+0.7, +4.0] above it without training.
+  Against runs 34 and 35, the same recipe on the 3B, +3.9 to +7.0 in replace mode and +2.4 to +3.6 in append mode,
+  all outside the CI; design +26 to +28 in replace mode and +12 to +15 in append mode.
+
+### Why
+
+- **The policy did not move.** KL 0.002 to 0.004 against 0.03 to 0.06 for runs 34 and 35 on the same recipe, learning
+  rate and number of steps; the dev reward flat at all six evals on both seeds. The same step size on 8.3 billion
+  weights changed the 7B's rewrites less than it changed the 3B's.
+- **Where the 3B moved, it moved toward shorter rewrites, and the 7B's stayed long.** Runs 34 and 35 ended at 90 / 64
+  tokens on E-VQA rollouts; the 7B's are 323 / 304 at the end and 305 / 300 at the start, and 38% to 50% of its
+  rollouts are cut at the token cap, so a large share of what the reward scores is a truncated rewrite.
+- **The reward gave no direction on the dev sets.** The E-VQA half stays at -0.005 to -0.008 and the StackExchange half
+  at -0.023 to -0.027: appended to the question, the 7B's rewrite lowers the cosine to the target on both sets at
+  every eval, as the 3B's did on StackExchange in runs 34 and 35.
+
+### Next
+
+- Nothing is queued. The 7B result is the untrained 7B: the rows to quote for a 7B rewriter are the untrained ones
+  (69.6 replace / 70.9 append on knowledge under the 8B).
+- Not scored: checkpoints 100 and 200 of both runs (kept on Sol, 31 GB each). With KL at 0.002 to 0.004 throughout
+  they are closer to the untrained 7B than step 300 is.
+- If the 7B is trained again, the lever is how far it moves, not the data: a larger learning rate or more steps, or a
+  smaller KL weight (0.04 here against run 6's 0.008), each after an offline reward check ([evqa_tuning.md](evqa_tuning.md)).
+- The chunked jobs (`MMRQR_STEPS_PER_JOB`, one job per run in `sol_train.sbatch`) are on branch `7b-hector`, not on
+  `main`.
 
 ## Runs 34 and 35 (Nov 11 to 14, 2026, Sol, Hector, branch `mixed-data`): StackExchange and E-VQA mixed half and half on runs 28 and 29's recipe, two seeds; knowledge lands where runs 28 and 29 did, under the StackExchange-only pair in replace mode, and no run passes the untrained 3B in append mode
 

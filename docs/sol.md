@@ -279,6 +279,15 @@ The 3-step test is skipped: the same settings passed on this account in jobs 208
 ask for 96 GB of RAM (job 2149727 reached its 64 GB). On `7b-run` the launcher is unchanged (Siddharth's command, one
 8 h job at a time); rows 14 and 36 are Hector's now, so nothing is submitted from `7b-run` without asking him.
 
+Both runs finished on Nov 22, 2026 (seed 1 at 20:15, seed 0 at 20:21 MST; jobs 2264420 and 2264419, 2 h 16 min and
+2 h 27 min): each resumed from checkpoint-200, moved it to `keep/`, wrote `merged/` (33 GB, fp32) and exited 0, and
+each cancelled its older twin on the first class account when it started. To the 5090: a merged 7B policy is 33 GB,
+and through the laptop with the desktop on Wi-Fi it took 3.3 h (4 to 6 MB/s; two pulls side by side carried 6 MB/s
+against 4 for one). `sol_pull.sh` is one tar stream, which starts over if it breaks, so the big file was pulled by
+byte offset instead (`ssh sol "tail -c +$((have+1)) model.safetensors" | ssh desktop "cat >> model.safetensors"`,
+repeated until the sizes match), the small files as a tar, then `sha256sum` on both sides. Results:
+[grpo_runs.md](grpo_runs.md) "Runs 14 and 36".
+
 **Hector, once, before anyone submits** (the 7B weights, 16 GB, into the shared `hf/`; compute nodes reach the
 internet, the login node kills the download). Done Nov 18, 2026, job 1918914:
 
