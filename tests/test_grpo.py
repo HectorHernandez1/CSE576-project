@@ -948,7 +948,9 @@ def _run_sol_train(tmp_path, trainer: str, env: dict, checkpoints=(), args=("--c
 shift 3; echo "$@" > "{tmp_path}/trainer_args"; export RUN_DIR="{run_dir}"
 {trainer}''',
         "sbatch": f'echo "$@" >> "{tmp_path}/sbatch_calls"; echo "Submitted batch job 2"',
-        "squeue": "exit 0", "nvidia-smi": "exit 0",
+        # squeue: the job's own tag (-o %k), the user's jobs as "id state tag" lines from $TWINS (--me), else nothing
+        "squeue": 'case "$*" in *"-o %k"*) echo "${TAG:-}" ;; *--me*) printf "%s" "${TWINS:-}" ;; esac',
+        "scancel": f'echo "$@" >> "{tmp_path}/scancel_calls"', "nvidia-smi": "exit 0",
     }
     for name, body in stubs.items():
         (bin_dir / name).write_text("#!/usr/bin/env bash\n" + body + "\n")
@@ -993,3 +995,21 @@ def test_sol_train_cuts_a_run_into_jobs_at_checkpoints(tmp_path):
     status, trainer, sbatch, log = _run_sol_train(tmp_path / "e", 'mkdir -p "$RUN_DIR/merged"; exit 0', {"MMRQR_NO_EVAL": "1"})
     assert status == 0 and "--stop-after" not in trainer and not sbatch, log
 
+
+def test_sol_train_lets_one_job_of_a_run_train(tmp_path):
+    """A run queued twice (Nov 22, 2026: the same job on two class accounts, whichever starts first): the job that
+    starts cancels the run's other jobs and trains; a job that finds an older job of its run running leaves without
+    training or submitting anything. Jobs of other runs are left alone, and a job without a tag checks nothing."""
+    done = 'mkdir -p "$RUN_DIR/merged"; exit 0'
+    env = {"MMRQR_NO_EVAL": "1", "SLURM_JOB_ID": "5", "TAG": "mmrqr:r1"}
+    cancelled = lambda d: (tmp_path / d / "scancel_calls").read_text().split() if (tmp_path / d / "scancel_calls").exists() else []
+
+    twins = "5 R mmrqr:r1\n7 PD mmrqr:r1\n8 PD mmrqr:other\n9 R mmrqr:r1\n"
+    status, trainer, _, log = _run_sol_train(tmp_path / "a", done, {**env, "TWINS": twins}, checkpoints=(200,))
+    assert status == 0 and "--resume" in trainer and cancelled("a") == ["7", "9"], log
+
+    status, trainer, sbatch, log = _run_sol_train(tmp_path / "b", done, {**env, "TWINS": "3 R mmrqr:r1\n7 PD mmrqr:r1\n"}, checkpoints=(200,))
+    assert status == 0 and not trainer and not sbatch and not cancelled("b") and "job 3 is already running" in log, log
+
+    status, trainer, _, log = _run_sol_train(tmp_path / "c", done, {**env, "TAG": "", "TWINS": "3 R mmrqr:r1\n"}, checkpoints=(200,))
+    assert status == 0 and trainer and not cancelled("c"), log

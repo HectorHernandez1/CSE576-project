@@ -58,6 +58,16 @@ own=(--account="${SLURM_JOB_ACCOUNT:-}" --job-name="${SLURM_JOB_NAME:-mmrqr-grpo
 limit=$(squeue -h -j "${SLURM_JOB_ID:-0}" -o %l 2>/dev/null); [[ -n $limit ]] && own+=(--time="$limit")
 [[ -n ${SLURM_MEM_PER_NODE:-} ]] && own+=(--mem="${SLURM_MEM_PER_NODE}M")       # and with the memory it was given
 tag=$(squeue -h -j "${SLURM_JOB_ID:-0}" -o %k 2>/dev/null); [[ $tag == mmrqr:* ]] && own+=(--comment="$tag")
+# One job per run. A run may sit in the queue twice (Nov 22, 2026: the 7B's last jobs waited a day on one class account
+# and were queued again on the second): the job that starts first cancels the run's other jobs, and a job that finds
+# an older job of its run already running leaves. The run's name is the tag sol_7b.sh gives the job (squeue %k).
+if [[ $tag == mmrqr:* && -n ${SLURM_JOB_ID:-} ]]; then
+  twins=$(squeue --me -h -o "%i %t %k" 2>/dev/null | awk -v me="$SLURM_JOB_ID" -v tag="$tag" '$1 != me && $3 == tag {print $1, $2}')
+  older=$(awk -v me="$SLURM_JOB_ID" '$2 == "R" && $1 + 0 < me + 0 {print $1}' <<<"$twins" | head -1)
+  if [[ -n $older ]]; then echo "job $older is already running $tag: leaving the run to it"; exit 0; fi
+  drop=$(awk '{print $1}' <<<"$twins" | xargs)
+  if [[ -n $drop ]]; then echo "this job runs $tag: cancelling its other jobs ($drop)"; scancel $drop || true; fi
+fi
 last_checkpoint() {   # the newest checkpoint's step, 0 when there is none (`ls` fails then, and pipefail is on)
   local n; n=$( { ls -d "runs/grpo/$run/checkpoints/checkpoint-"* 2>/dev/null || true; } | sed 's/.*checkpoint-//' | sort -n | tail -1)
   echo "${n:-0}"
