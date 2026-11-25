@@ -101,12 +101,13 @@ set +e
 uv run python scripts/grpo/02_train.py --config "$cfg" ${resume[@]+"${resume[@]}"} ${stop[@]+"${stop[@]}"} ${args[@]+"${args[@]}"} &
 child=$!
 # Keep every 100th checkpoint (the mentor's rule: score checkpoints on MRMR, the dev reward picks the wrong one).
-# save_total_limit keeps only the last 3, so checkpoint-100 would be deleted at step 250: move 100 and 200 into
-# keep/ once a later checkpoint exists (a rename on the same filesystem; the trainer resumes from checkpoints/ and
-# never looks there, so the newest checkpoint stays: a job cut at step 100 leaves it for the next job to resume from).
+# save_total_limit keeps only the last 3, so checkpoint-100 would be deleted at step 250: move every 100th one
+# (100 and 200 of a 300-step run, 100 to 500 of a 600-step run) into keep/ once a later checkpoint exists (a rename on
+# the same filesystem; the trainer resumes from checkpoints/ and never looks there, so the newest checkpoint stays: a
+# job cut at step 100 leaves it for the next job to resume from).
 ( while kill -0 $child 2>/dev/null; do
-    for c in 100 200; do
-      d="runs/grpo/$run/checkpoints/checkpoint-$c"
+    for d in "runs/grpo/$run/checkpoints/checkpoint-"*00; do
+      c=${d##*checkpoint-}
       if [[ -d $d && -f $d/trainer_state.json && ! -e runs/grpo/$run/keep/checkpoint-$c ]] && (( $(last_checkpoint) > c )); then
         sleep 120   # let the save finish
         mkdir -p "runs/grpo/$run/keep" && mv "$d" "runs/grpo/$run/keep/checkpoint-$c" && echo "kept checkpoint-$c in runs/grpo/$run/keep/"

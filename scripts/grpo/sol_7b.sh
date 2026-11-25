@@ -8,6 +8,8 @@
 #   scripts/grpo/sol_7b.sh --seed 1      # the second seed; queue it any time, Slurm starts it when seed 0 is done
 #   scripts/grpo/sol_7b.sh --dry-run     # print the sbatch commands and the checks, submit nothing
 # Options: --time H:MM:SS (default 8:00:00), --no-smoke, --force (submit a run this clone already started),
+# --config FILE (another full-weight 7B recipe on the same two cards; its run_name names the run and its 3-step test:
+#   scripts/grpo/sol_7b.sh --config configs/grpo_sol_7b_full_se.yaml --steps-per-job 100     # rows 37 and 38),
 # --lora (the adapter-only run on one A100, configs/grpo_sol_7b_mix.yaml: the fallback, tested Nov 18, 2026),
 # --steps-per-job N (cut the run into jobs of N steps, each ending at a checkpoint and submitting the next; the
 # time limit then defaults to 4:00:00, so two runs share the class allowance and both seeds train side by side).
@@ -36,12 +38,13 @@ owner=hehernan                         # gets read access to this clone
 branch=7b-hector                       # this branch; Siddharth's is 7b-run
 mem=96G                                # job 2149727 reached its 64 GB of RAM (a resume holds the checkpoint on the CPU)
 seed=0; dry=0; smoke=1; cmd=submit; limit=""; force=0; per_job=""
-usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 while (( $# )); do
   case $1 in
     status)     cmd=status ;;
     --seed)     seed=${2:?--seed needs a number}; shift ;;
     --lora)     cfg=configs/grpo_sol_7b_mix.yaml; gpus=1 ;;
+    --config)   cfg=${2:?--config needs a file}; shift ;;
     --steps-per-job) per_job=${2:?--steps-per-job needs a number}; shift ;;
     --time)     limit=${2:?--time needs H:MM:SS}; shift ;;
     --dry-run)  dry=1 ;;
@@ -52,6 +55,7 @@ while (( $# )); do
   shift
 done
 [[ $seed =~ ^[0-9]+$ ]] || { echo "--seed takes a number" >&2; exit 2; }
+[[ -f $cfg ]] || { echo "no config $cfg" >&2; exit 2; }
 [[ -z $per_job || $per_job =~ ^[1-9][0-9]*$ ]] || { echo "--steps-per-job takes a number of steps" >&2; exit 2; }
 every=$(sed -n 's/^ *save_steps: *\([0-9]*\).*/\1/p' "$cfg")
 if [[ -n $per_job ]] && (( per_job % every )); then echo "--steps-per-job must be a multiple of the checkpoint interval ($every steps)" >&2; exit 2; fi

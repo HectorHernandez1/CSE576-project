@@ -843,6 +843,41 @@ def test_7b_full_config_is_the_mixed_recipe_with_every_weight_of_the_7b_over_two
     assert kw == {"dtype": "float32", "device_map": "sequential", "max_memory": {0: "15GiB", 1: "24GiB"}}
 
 
+# Everything the second full-weight 7B config (configs/grpo_sol_7b_full_se.yaml, rows 37 and 38, Nov 24, 2026) may set
+# differently from the Sol config (StackExchange, the rewrite-scored reward, KL 0.008, unmasked truncations): the 7B
+# over two cards as in SEVEN_B_FULL_DIFFERENCES, run 6's reward without length shaping and its shared targets, three
+# times the learning rate, twice the steps.
+SEVEN_B_FULL_SE_DIFFERENCES = SEVEN_B_FULL_DIFFERENCES | {
+    ("reward", "length_penalty"),
+    ("reward", "targets_cache"),
+    ("grpo", "learning_rate"),
+    ("grpo", "max_steps"),
+}
+
+
+def test_7b_full_se_config_is_the_sol_recipe_on_the_7b_at_three_times_the_rate_for_600_steps():
+    """configs/grpo_sol_7b_full_se.yaml: the four changes Hector asked for after runs 14 and 36, in one run. The rate
+    (3e-6), capped rollouts unmasked, run 6's data and reward (StackExchange alone, rewrite-scored, KL 0.008, no length
+    shaping), 600 steps; the cards are the mixed 7B run's."""
+    from mmrqr.train.grpo.run import data_sources, model_init_kwargs, targets_cache_path
+
+    sol = load_config(REPO_ROOT / "configs" / "grpo_sol.yaml")
+    mix = load_config(REPO_ROOT / "configs" / "grpo_sol_7b_full_mix.yaml")
+    big = load_config(REPO_ROOT / "configs" / "grpo_sol_7b_full_se.yaml")
+    drift = _config_drift(sol, big, SEVEN_B_FULL_SE_DIFFERENCES)
+    assert not drift, f"grpo_sol_7b_full_se.yaml differs from grpo_sol.yaml outside SEVEN_B_FULL_SE_DIFFERENCES: {sorted(drift)}"
+    assert big["grpo"]["learning_rate"] == 3e-6 and big["grpo"]["max_steps"] == 600                    # changes 1 and 4
+    assert big["grpo"]["mask_truncated_completions"] is False                                         # change 2
+    assert data_sources(big) is None and big["paths"]["train_data"].name == "stackexchange"           # change 3
+    assert big["reward"]["score"] == "rewrite" and big["grpo"]["beta"] == 0.008 and big["reward"]["length_penalty"] == 0
+    for section, key in (("policy", "model"), ("policy", "max_memory"), ("reward", "device"),
+                         ("grpo", "vllm_gpu_memory_utilization"), ("grpo", "save_steps")):
+        assert big[section][key] == mix[section][key], key                  # the two cards as runs 14 and 36 used them
+    assert model_init_kwargs(big["policy"], big["grpo"]) == model_init_kwargs(mix["policy"], mix["grpo"])
+    # one targets file for the 3-step test and both seeds, inside the clone
+    assert targets_cache_path(big["reward"], REPO_ROOT / "runs/grpo/x") == REPO_ROOT / "runs/grpo/targets_stackexchange_0.6B.npz"
+
+
 def test_model_init_kwargs_adds_the_card_split_only_when_the_policy_has_one():
     """policy.max_memory turns into device_map sequential plus a budget per card; without it TRL's arguments pass
     through untouched (every 3B config). A --set value is a string: sizes separated by commas. Anything that is not
@@ -892,10 +927,44 @@ def test_7b_launcher_submits_a_smoke_then_the_run_on_the_class_account_without_t
     (cut,) = dry("--steps-per-job", "100", "--no-smoke", "--seed", "1")
     assert cut.startswith("MMRQR_NO_EVAL=1 MMRQR_STEPS_PER_JOB=100 sbatch") and "--time=4:00:00" in cut and "-G a100:2" in cut
     assert "MMRQR_STEPS_PER_JOB" not in dry("--no-smoke")[0]
+    # --config: another full-weight recipe on the same two cards, named by its run_name (rows 37 and 38)
+    se = "configs/grpo_sol_7b_full_se.yaml"
+    smoke, train = dry("--config", se, "--steps-per-job", "100")
+    assert smoke.endswith(f"--config {se} --run-name 7b_full_lr3e-6_s600_smoke --set grpo.max_steps=3 grpo.eval_strategy=no")
+    assert train.endswith(f"scripts/grpo/sol_train.sbatch --config {se}") and "-G a100:2" in train and "--mem=96G" in train
+    assert train.startswith("MMRQR_NO_EVAL=1 MMRQR_STEPS_PER_JOB=100 sbatch") and acct in train and "--time=4:00:00" in train
+    (seed1,) = dry("--config", se, "--steps-per-job", "100", "--seed", "1", "--no-smoke")
+    assert seed1.endswith(f"--config {se} --run-name 7b_full_lr3e-6_s600_seed1 --set grpo.seed=1")
+    missing = subprocess.run(["bash", str(REPO_ROOT / "scripts" / "grpo" / "sol_7b.sh"), "--dry-run", "--config", "configs/nope.yaml"],
+                             capture_output=True, cwd=REPO_ROOT)
+    assert missing.returncode == 2
     for wrong in (["--nope"], ["--steps-per-job", "70"], ["--steps-per-job", "x"]):     # 70 is not a checkpoint step
         bad = subprocess.run(["bash", str(REPO_ROOT / "scripts" / "grpo" / "sol_7b.sh"), "--dry-run", *wrong],
                              capture_output=True, cwd=REPO_ROOT)
         assert bad.returncode == 2, wrong
+
+
+def test_sol_job_keeps_every_100th_checkpoint_but_the_newest(tmp_path):
+    """sol_train.sbatch moves every 100th checkpoint into keep/ once a later one exists (save_total_limit would delete
+    it): 100 and 200 of a 300-step run, 100 to 500 of a 600-step run. The newest checkpoint stays, the next job
+    resumes from it. The loop is cut out of the job script and run on a made-up run folder."""
+    import re
+    import subprocess
+
+    text = (REPO_ROOT / "scripts" / "grpo" / "sol_train.sbatch").read_text()
+    fn = re.search(r"^last_checkpoint\(\) \{.*?^\}", text, re.S | re.M).group(0)
+    loop = re.search(r'^    for d in "runs/grpo/\$run/checkpoints/checkpoint-"\*00; do.*?^    done', text, re.S | re.M).group(0)
+    ck = tmp_path / "runs" / "grpo" / "r" / "checkpoints"
+    for step in (300, 350, 400, 450, 500):
+        (ck / f"checkpoint-{step}").mkdir(parents=True)
+        (ck / f"checkpoint-{step}" / "trainer_state.json").write_text("{}")
+    script = f"set -euo pipefail\nrun=r\nsleep() {{ :; }}\n{fn}\n{loop}\n"
+    out = subprocess.run(["bash", "-c", script], cwd=tmp_path, capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    assert sorted(p.name for p in (tmp_path / "runs/grpo/r/keep").iterdir()) == ["checkpoint-300", "checkpoint-400"]
+    assert sorted(p.name for p in ck.iterdir()) == ["checkpoint-350", "checkpoint-450", "checkpoint-500"]
+    empty = subprocess.run(["bash", "-c", script.replace("run=r", "run=none")], cwd=tmp_path, capture_output=True, text=True)
+    assert empty.returncode == 0, empty.stderr           # no checkpoint yet: nothing to move, no error
 
 
 def test_stop_after_ends_a_job_at_the_first_checkpoint_past_its_share_and_never_cuts_the_last_step():
