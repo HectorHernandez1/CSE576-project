@@ -297,6 +297,12 @@ account, 0.61 on the second), so on Nov 25 at 19:17 it was queued a second time 
 starts cancels the other). Hector's rule for these two runs (Nov 24): a job goes on the second account only after 24 h
 in the queue.
 
+The copy on the second account started first (Nov 25, 23:01, under 4 h in its queue), cancelled 2364205 and ran steps 1
+to 100 (2 h 37 min, peaks 73.9 and 69.4 GiB reserved). A job submits its successor on the account it ran on, so seed 1's
+second job (2413620) landed on the second account with no wait behind it. Slurm does not let a user change a pending
+job's account (`scontrol update ... Account=` is refused), so on Nov 26 at 02:48 the same job was submitted on the first
+class account (2437736) and 2413620 cancelled: the 24 h rule holds per job, not per run.
+
 ```bash
 MMRQR_NO_EVAL=1 MMRQR_STEPS_PER_JOB=100 sbatch --parsable --account=class_cse59827694spring2026 -G a100:2 --mem=96G \
   --time=4:00:00 --comment=mmrqr:7b_full_lr3e-6_s600_seed1 scripts/grpo/sol_train.sbatch \
