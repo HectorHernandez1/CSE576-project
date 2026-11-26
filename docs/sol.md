@@ -303,6 +303,12 @@ second job (2413620) landed on the second account with no wait behind it. Slurm 
 job's account (`scontrol update ... Account=` is refused), so on Nov 26 at 02:48 the same job was submitted on the first
 class account (2437736) and 2413620 cancelled: the 24 h rule holds per job, not per run.
 
+Nov 26, 2026: Hector dropped the 24 h wait for these two runs ("you have to use the second account"). From then on a
+waiting job of rows 37 and 38 is queued on both class accounts at once, one copy each, and the copy that starts cancels
+the other. First pair under the new rule, at 11:13: seed 0's third job (2452766 on the first account, 2456243 on the
+second) and seed 1's third job (2455556 and 2456256). Both runs were at step 200 of 600 (seed 0's second job 2393930
+waited 16.5 h on the first account, seed 1's second job 2437736 5.3 h).
+
 ```bash
 MMRQR_NO_EVAL=1 MMRQR_STEPS_PER_JOB=100 sbatch --parsable --account=class_cse59827694spring2026 -G a100:2 --mem=96G \
   --time=4:00:00 --comment=mmrqr:7b_full_lr3e-6_s600_seed1 scripts/grpo/sol_train.sbatch \
