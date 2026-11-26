@@ -288,6 +288,21 @@ byte offset instead (`ssh sol "tail -c +$((have+1)) model.safetensors" | ssh des
 repeated until the sizes match), the small files as a tar, then `sha256sum` on both sides. Results:
 [grpo_runs.md](grpo_runs.md) "Runs 14 and 36".
 
+**Rows 37 and 38** (`configs/grpo_sol_7b_full_se.yaml`, six jobs of 100 steps per seed), submitted Nov 24, 2026 at 19:15
+on the first class account: the 3-step test (job 2364202) passed on Nov 25 (22 min, 75 s a step, peaks 70.9 and 67.4 GiB),
+seed 0's first job (2364203) ran steps 1 to 100 that morning (2 h 49 min, peak 78.1 GiB reserved of 79.3 on the first
+card) and queued its second (2393930). Seed 1's first job (2364205) waited 24 h (fair-share 0.20 on the first class
+account, 0.61 on the second), so on Nov 25 at 19:17 it was queued a second time on `class_cse59827694spring2026` (job
+2407928, the same `--comment=mmrqr:7b_full_lr3e-6_s600_seed1`; the first copy stays in the queue and the one that
+starts cancels the other). Hector's rule for these two runs (Nov 24): a job goes on the second account only after 24 h
+in the queue.
+
+```bash
+MMRQR_NO_EVAL=1 MMRQR_STEPS_PER_JOB=100 sbatch --parsable --account=class_cse59827694spring2026 -G a100:2 --mem=96G \
+  --time=4:00:00 --comment=mmrqr:7b_full_lr3e-6_s600_seed1 scripts/grpo/sol_train.sbatch \
+  --config configs/grpo_sol_7b_full_se.yaml --run-name 7b_full_lr3e-6_s600_seed1 --set grpo.seed=1
+```
+
 **Hector, once, before anyone submits** (the 7B weights, 16 GB, into the shared `hf/`; compute nodes reach the
 internet, the login node kills the download). Done Nov 18, 2026, job 1918914:
 
