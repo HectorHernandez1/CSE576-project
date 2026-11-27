@@ -309,6 +309,27 @@ the other. First pair under the new rule, at 11:13: seed 0's third job (2452766 
 second) and seed 1's third job (2455556 and 2456256). Both runs were at step 200 of 600 (seed 0's second job 2393930
 waited 16.5 h on the first account, seed 1's second job 2437736 5.3 h).
 
+Both copies on the second account started within 15 minutes (11:19 and 11:27) and cancelled their twins. From there each
+job chained its successor on the second account and the runs finished on it: no first-account copies were added after
+Nov 26 14:47, because the ASU VPN on the Mac was down until Nov 27 14:47 and nobody could reach the login node. The
+chain needs no one: every job submitted the next.
+
+| steps | seed 0 (`7b_full_lr3e-6_s600`) | wait, run | seed 1 (`7b_full_lr3e-6_s600_seed1`) | wait, run |
+|---|---|---|---|---|
+| 1 to 100 | 2364203 (first account) | 15 h, 2 h 49 min | 2407928 (second) | 4 h on the second (27.8 h on the first), 2 h 37 min |
+| 101 to 200 | 2393930 (first) | 16.5 h, 2 h 43 min | 2437736 (first) | 5.3 h, 2 h 53 min |
+| 201 to 300 | 2456243 (second) | 6 min, 4 h 00 min | 2456256 (second) | 13 min, 3 h 50 min |
+| 301 to 400 | 2468794 (second) | 6.6 h, 2 h 44 min | 2468847 (second) | 4.1 h, 2 h 51 min |
+| 401 to 500 | 2480935 (second) | 3.4 h, 2 h 44 min | 2475399 (second) | 16 min, 2 h 51 min |
+| 501 to 600 | 2484531 (second) | 2 min, 2 h 46 min | 2481439 (second) | 3.0 h, 2 h 37 min |
+
+Seed 1 finished Nov 27 at 06:59, seed 0 at 09:26, each with `merged/` (31 GB) and checkpoints 100 to 500 in `keep/`; no
+out-of-memory error in 12 jobs (highest peak 78.1 GiB reserved of 79.3 on the first card, job 2364203). The two third
+jobs started 7 minutes apart and took 53 and 46 minutes from job start to the policy on the cards, against 17 minutes
+for a later job (2468794); both logs show the same times for the caption cache (11:51:58) and the loaded policy
+(12:13:04), so the shared scratch stalled, not one job. Seed 0's job ended 2 seconds inside its 4 h limit. A 7B job of
+100 steps needs `--time=5:00:00` to survive such a stall. Hector's fair-share on the second class account went from 0.61 (Nov 25) to 0.03 (Nov 27).
+
 ```bash
 MMRQR_NO_EVAL=1 MMRQR_STEPS_PER_JOB=100 sbatch --parsable --account=class_cse59827694spring2026 -G a100:2 --mem=96G \
   --time=4:00:00 --comment=mmrqr:7b_full_lr3e-6_s600_seed1 scripts/grpo/sol_train.sbatch \
