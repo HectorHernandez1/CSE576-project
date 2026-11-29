@@ -383,3 +383,43 @@ Hector. The run resumes and resubmits itself like every training job here and do
 
 **Afterwards (Hector):** the trained policy (`runs/grpo/7b_full_mix_titlesec_b04/merged`, 33 GB in fp32) is pulled
 from Siddharth's clone to the 5090 with `scripts/grpo/sol_pull.sh` and scored there in both modes.
+
+## Five 7B experiments (Nov 29, 2026, branch `7b-hector`)
+
+Rows 37 and 38 moved the 7B (KL 0.1) and left MRMR knowledge on the untrained 7B. Five runs follow, each rows 37 and 38's
+recipe (`configs/grpo_sol_7b_full_se.yaml`) with one change, 300 steps, two seeds, one person per experiment on their
+own class allowance (Queue rows 39 to 48 in [grpo_runs.md](grpo_runs.md)):
+
+| letter | run | change | why |
+|---|---|---|---|
+| A | `7b_full_se_cap1024` | rollout cap 500 → 1,024 tokens (batch 1, 32 accumulation steps) | 64% to 82% of rows 37 and 38's rollouts were cut at 500 tokens; scoring allows 1,024 |
+| B | `7b_full_se_len300` | length penalty 0.05 past 300 tokens | the same problem from the other side: the policy is paid to finish inside the cap |
+| C | `7b_full_se_append` | `reward.score` append | the reward measures the mode the bar is measured in; never trained on StackExchange |
+| D | `7b_full_se_b04` | KL weight 0.008 → 0.04 | the KL rose to 0.1 with spikes while the train reward fell |
+| E | `7b_full_se_append_b04` | C and D together | runs 14 and 36's reward and KL at the rate that moves the 7B |
+
+On a Sol login node, in your own clone (ASU VPN on), from your own branch:
+
+```bash
+git fetch origin && git switch -c 7b-<your name> origin/7b-hector
+scripts/grpo/sol_7b.sh --exp A --name "Your Name"      # your letter; add --dry-run first to see what it will do
+scripts/grpo/sol_7b.sh status                          # once or twice a day; paste the output to Hector
+```
+
+The one command runs the checks, writes your name into your two Queue rows (one commit on your branch, pushed), queues
+a 3-step test (1 h) and both seeds behind it. Each seed is a chain of 4 h jobs on two A100s, 100 steps a job (A: 50),
+each job submitting the next; the two seeds side by side are the class QOS's whole allowance (960 GPU-minutes), so
+nothing else of yours runs meanwhile. No job scores anything on Sol (`MMRQR_NO_EVAL=1`).
+
+- The reward targets are in the shared copy (`artifacts/reward_targets/stackexchange_Qwen3-Embedding-0.6B.npz`, run 6's
+  file, md5 `9b7ebc62…`, placed Nov 29, 2026); `sol_env.sh` links the folder into the clone, nothing is embedded.
+- Experiment A is the one unmeasured recipe: read the peak memory of the two cards and the seconds per step from the
+  3-step test's log before the run starts. If a job of 50 steps does not fit 4 h, `scancel` it and tell Hector.
+- Stop and tell Hector, instead of letting it run: an out-of-memory error; a job that says "not resubmitting"; the mean
+  rollout length under 40 tokens (C and E: the one-sentence collapse of runs 22 and 23); the KL above 1 on 20 steps
+  in a row (single steps above 1 recover: 15 of them in rows 37 and 38).
+- Done: `runs/grpo/<run>/merged` exists for both seeds. Send Hector the two paths and the last `status` output, and
+  delete nothing: the launcher has given him read access to the clone, he pulls the two policies (33 GB each) to the
+  5090 and scores them there.
+- Do not push to `main`, `7b-hector` or `7b-run`, and open no pull request: your branch holds only your claim.
+

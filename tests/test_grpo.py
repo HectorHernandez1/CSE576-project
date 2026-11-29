@@ -878,6 +878,88 @@ def test_7b_full_se_config_is_the_sol_recipe_on_the_7b_at_three_times_the_rate_f
     assert targets_cache_path(big["reward"], REPO_ROOT / "runs/grpo/x") == REPO_ROOT / "runs/grpo/targets_stackexchange_0.6B.npz"
 
 
+# The five single-change experiments of Nov 29, 2026 (Queue rows 39 to 48, scripts/grpo/sol_7b.sh --exp A to E): each
+# config is rows 37 and 38's (configs/grpo_sol_7b_full_se.yaml) with its own change, half the steps, its own name and
+# the reward targets read from the shared copy.
+SEVEN_B_EXPERIMENT_COMMON = {("run_name",), ("grpo", "max_steps"), ("reward", "targets_cache")}
+SEVEN_B_EXPERIMENTS = {
+    "A": ("cap1024", {("grpo", "max_completion_length"): 1024, ("grpo", "per_device_train_batch_size"): 1,
+                      ("grpo", "gradient_accumulation_steps"): 32, ("grpo", "steps_per_generation"): 32}),
+    "B": ("len300", {("reward", "length_penalty"): 0.05, ("reward", "length_free_tokens"): 300}),
+    "C": ("append", {("reward", "score"): "append"}),
+    "D": ("b04", {("grpo", "beta"): 0.04}),
+    "E": ("append_b04", {("reward", "score"): "append", ("grpo", "beta"): 0.04}),
+}
+
+
+def test_7b_experiment_configs_are_rows_37_and_38_with_one_change_each():
+    """configs/grpo_sol_7b_full_se_<tag>.yaml: nothing differs from rows 37 and 38's config but the experiment's own
+    keys, 300 steps, the name and the shared targets file; every experiment still trains on 2 questions x 16 rollouts
+    per optimizer step, and each has its two Queue rows."""
+    from mmrqr.train.grpo.run import targets_cache_path
+
+    base = load_config(REPO_ROOT / "configs" / "grpo_sol_7b_full_se.yaml")
+    queue = (REPO_ROOT / "docs" / "grpo_runs.md").read_text()
+    for letter, (tag, changes) in SEVEN_B_EXPERIMENTS.items():
+        cfg = load_config(REPO_ROOT / "configs" / f"grpo_sol_7b_full_se_{tag}.yaml")
+        drift = _config_drift(base, cfg, SEVEN_B_EXPERIMENT_COMMON | set(changes))
+        assert not drift, f"experiment {letter} differs from grpo_sol_7b_full_se.yaml outside its own keys: {sorted(drift)}"
+        assert cfg["run_name"] == f"7b_full_se_{tag}" and cfg["grpo"]["max_steps"] == 300
+        for (section, key), value in changes.items():
+            assert cfg[section][key] == value != base[section][key], (letter, key)
+        g = cfg["grpo"]
+        assert g["num_generations"] == 16 and g["per_device_train_batch_size"] * g["gradient_accumulation_steps"] == 32
+        assert g["per_device_train_batch_size"] * g["steps_per_generation"] == 32          # one generation per step
+        assert g["max_steps"] % g["save_steps"] == 0 and cfg["reward"]["length_free_tokens"] < g["max_completion_length"]
+        assert targets_cache_path(cfg["reward"], REPO_ROOT / "runs/grpo/x") == \
+            REPO_ROOT / "artifacts/reward_targets/stackexchange_Qwen3-Embedding-0.6B.npz"
+        for run in (cfg["run_name"], cfg["run_name"] + "_seed1"):
+            assert f"| `{run}` | " in queue, f"no Queue row for {run}"
+
+
+def test_7b_launcher_runs_an_experiment_by_its_letter(tmp_path):
+    """scripts/grpo/sol_7b.sh --exp <letter>: one command for both seeds of an experiment, a 3-step test first, jobs of
+    100 steps (A: 50) on two A100s on the class account, no Sol evaluation. The two Queue rows are claimed with --name
+    before anything is submitted; a run whose rows have no owner is refused without it."""
+    import os
+    import subprocess
+
+    def run(*args, queue=None):
+        env = dict(os.environ, **({"MMRQR_QUEUE": str(queue)} if queue else {}))
+        return subprocess.run(["bash", str(REPO_ROOT / "scripts" / "grpo" / "sol_7b.sh"), "--dry-run", *args],
+                              capture_output=True, text=True, cwd=REPO_ROOT, env=env)
+
+    def jobs(out):
+        assert out.returncode == 0, out.stderr
+        return [l for l in out.stdout.splitlines() if "sbatch --parsable" in l]
+
+    acct = "--account=class_cse57669240fall2026"
+    for letter, (tag, _) in SEVEN_B_EXPERIMENTS.items():
+        cfg, run_name, per_job = f"configs/grpo_sol_7b_full_se_{tag}.yaml", f"7b_full_se_{tag}", 50 if letter == "A" else 100
+        smoke, seed0, seed1 = jobs(run("--exp", letter))
+        assert smoke.endswith(f"--config {cfg} --run-name {run_name}_smoke --set grpo.max_steps=3 grpo.eval_strategy=no")
+        assert seed0.endswith(f"scripts/grpo/sol_train.sbatch --config {cfg}") and "--dependency=afterok:" in seed0
+        assert seed1.endswith(f"--config {cfg} --run-name {run_name}_seed1 --set grpo.seed=1")
+        for job in (seed0, seed1):
+            assert job.startswith(f"MMRQR_NO_EVAL=1 MMRQR_STEPS_PER_JOB={per_job} sbatch") and acct in job
+            assert "-G a100:2" in job and "--mem=96G" in job and "--time=4:00:00" in job
+    assert jobs(run("--exp", "b")) == jobs(run("--exp", "B"))
+    (one,) = jobs(run("--exp", "C", "--seed", "1", "--no-smoke", "--steps-per-job", "50"))
+    assert one.startswith("MMRQR_NO_EVAL=1 MMRQR_STEPS_PER_JOB=50 sbatch") and one.endswith("--set grpo.seed=1")
+    assert run("--exp", "F").returncode == 2
+    # the claim: open rows need --name; claimed rows need nothing
+    row = "| 45 | `7b_full_se_b04` | {} | the hypothesis | the command | {} |\n"
+    open_rows, claimed = tmp_path / "open.md", tmp_path / "claimed.md"
+    open_rows.write_text(row.format("open (experiment D)", "open"))
+    claimed.write_text(row.format("Someone (Sol, branch `7b-someone`)", "claimed"))
+    assert "have no owner yet" in run("--exp", "D", queue=open_rows).stdout
+    named = run("--exp", "D", "--name", "Someone", queue=open_rows).stdout
+    assert "would claim the Queue rows of 7b_full_se_b04 for Someone" in named and "have no owner yet" not in named
+    again = run("--exp", "D", queue=claimed).stdout
+    assert "Queue rows of 7b_full_se_b04 are claimed" in again and "would claim" not in again
+    assert open_rows.read_text() == row.format("open (experiment D)", "open")              # a dry run changes nothing
+
+
 def test_model_init_kwargs_adds_the_card_split_only_when_the_policy_has_one():
     """policy.max_memory turns into device_map sequential plus a budget per card; without it TRL's arguments pass
     through untouched (every 3B config). A --set value is a string: sizes separated by commas. Anything that is not
