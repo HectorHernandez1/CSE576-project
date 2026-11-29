@@ -411,6 +411,9 @@ a 3-step test (1 h) and both seeds behind it. Each seed is a chain of 4 h jobs o
 steps in 5 h jobs, so its second seed starts about 2 h after the first), each job submitting the next; the two seeds
 are the class QOS's whole allowance (960 GPU-minutes running), so nothing else of yours runs meanwhile. No job scores anything on Sol (`MMRQR_NO_EVAL=1`).
 
+- The claim is a git commit, and a new Sol account has no git name or email: the checks say so and give the two
+  `git config --global` lines. Nov 29, 2026: Hector's own submit of B failed there ("unable to auto-detect email
+  address") after the rows were edited; the check now comes first, and a failed commit puts the rows back.
 - The reward targets are in the shared copy (`artifacts/reward_targets/stackexchange_Qwen3-Embedding-0.6B.npz`, run 6's
   file, md5 `9b7ebc62…`, placed Nov 29, 2026); `sol_env.sh` links the folder into the clone, nothing is embedded.
 - Experiment A is the one unmeasured recipe: read the peak memory of the two cards and the seconds per step from the

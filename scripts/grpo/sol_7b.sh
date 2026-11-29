@@ -121,7 +121,11 @@ if [[ -n $exp ]]; then   # an experiment runs from the runner's own 7b-* branch 
   # The two Queue rows of the experiment are claimed before any job (docs/team.md): --name writes the owner and
   # "claimed" into them, commits and pushes, once; seed 1's submit finds them claimed.
   if grep -q "^| [0-9]* | \`$base\` | open (experiment" "$rows"; then
-    if [[ -n $name ]]; then claim=1; pass "Queue rows of $base are open: claimed for $name before the jobs go in"
+    if [[ -n $name ]]; then
+      claim=1; pass "Queue rows of $base are open: claimed for $name before the jobs go in"
+      # the claim is a commit, and a new Sol account has no git name or email (Nov 29, 2026: Hector's own had none)
+      if [[ -n $(git config user.name || true) && -n $(git config user.email || true) ]]; then pass "git name and email set"
+      else fail "git has no name or email here, and the claim is a commit: git config --global user.name \"Your Name\" && git config --global user.email \"<your GitHub email>\""; fi
     else fail "the Queue rows of $base have no owner yet: add --name \"Your Name\""; fi
   elif grep -q "^| [0-9]* | \`$base\` | " "$rows"; then pass "Queue rows of $base are claimed"
   else fail "no Queue row for $base in $rows: is this branch cut from origin/7b-hector?"; fi
@@ -181,7 +185,8 @@ if (( claim )); then
   WHO=$name BR=$now BASE=$base perl -pi -e \
     's/^(\| \d+ \| `\Q$ENV{BASE}\E(?:_seed1)?` \| )open \(experiment \w\)( \|.*\| )open \|$/$1$ENV{WHO} (Sol, branch `$ENV{BR}`)$2claimed |/' "$rows"
   git commit -q -m "train: experiment $(echo "$exp" | tr a-e A-E) ($base, both seeds) claimed by $name on branch $now" -- "$rows" \
-    || { echo "  git commit failed: set git config user.name and user.email, then run this again" >&2; exit 1; }
+    || { git checkout -q -- "$rows" 2>/dev/null || true      # the rows go back to open: a second try must claim again
+         echo "  git commit failed, nothing was submitted and the Queue rows are as they were: fix the git error above, then run this again" >&2; exit 1; }
   git push -q -u origin HEAD || echo "  the push failed (the claim is committed here): run git push -u origin HEAD, and tell Hector"
 fi
 

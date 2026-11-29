@@ -920,12 +920,15 @@ def test_7b_experiment_configs_are_rows_37_and_38_with_one_change_each():
 def test_7b_launcher_runs_an_experiment_by_its_letter(tmp_path):
     """scripts/grpo/sol_7b.sh --exp <letter>: one command for both seeds of an experiment, a 3-step test first, jobs of
     100 steps (A: 50) on two A100s on the class account, no Sol evaluation. The two Queue rows are claimed with --name
-    before anything is submitted; a run whose rows have no owner is refused without it."""
+    before anything is submitted; a run whose rows have no owner is refused without it, and so is a claim from a clone
+    whose git has no name or email (Nov 29, 2026: the commit failed on Sol and left the rows edited)."""
     import os
     import subprocess
 
-    def run(*args, queue=None):
+    def run(*args, queue=None, email="someone@example.com"):
         env = dict(os.environ, **({"MMRQR_QUEUE": str(queue)} if queue else {}))
+        env.update(GIT_CONFIG_COUNT="2", GIT_CONFIG_KEY_0="user.name", GIT_CONFIG_VALUE_0="Someone",
+                   GIT_CONFIG_KEY_1="user.email", GIT_CONFIG_VALUE_1=email)
         return subprocess.run(["bash", str(REPO_ROOT / "scripts" / "grpo" / "sol_7b.sh"), "--dry-run", *args],
                               capture_output=True, text=True, cwd=REPO_ROOT, env=env)
 
@@ -956,6 +959,10 @@ def test_7b_launcher_runs_an_experiment_by_its_letter(tmp_path):
     assert "have no owner yet" in run("--exp", "D", queue=open_rows).stdout
     named = run("--exp", "D", "--name", "Someone", queue=open_rows).stdout
     assert "would claim the Queue rows of 7b_full_se_b04 for Someone" in named and "have no owner yet" not in named
+    assert "ok   git name and email set" in named
+    # the claim is a commit: without a git email it is refused before the rows are touched (a new Sol account)
+    assert "FAIL git has no name or email here" in run("--exp", "D", "--name", "Someone", queue=open_rows, email="").stdout
+    assert "git has no name" not in run("--exp", "D", queue=claimed, email="").stdout       # claimed rows: no commit
     again = run("--exp", "D", queue=claimed).stdout
     assert "Queue rows of 7b_full_se_b04 are claimed" in again and "would claim" not in again
     assert open_rows.read_text() == row.format("open (experiment D)", "open")              # a dry run changes nothing
