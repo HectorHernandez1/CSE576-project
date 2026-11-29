@@ -935,14 +935,15 @@ def test_7b_launcher_runs_an_experiment_by_its_letter(tmp_path):
 
     acct = "--account=class_cse57669240fall2026"
     for letter, (tag, _) in SEVEN_B_EXPERIMENTS.items():
-        cfg, run_name, per_job = f"configs/grpo_sol_7b_full_se_{tag}.yaml", f"7b_full_se_{tag}", 50 if letter == "A" else 100
+        cfg, run_name = f"configs/grpo_sol_7b_full_se_{tag}.yaml", f"7b_full_se_{tag}"
+        per_job, limit = (50, "5:00:00") if letter == "A" else (100, "4:00:00")     # A's steps are slower and unmeasured
         smoke, seed0, seed1 = jobs(run("--exp", letter))
         assert smoke.endswith(f"--config {cfg} --run-name {run_name}_smoke --set grpo.max_steps=3 grpo.eval_strategy=no")
         assert seed0.endswith(f"scripts/grpo/sol_train.sbatch --config {cfg}") and "--dependency=afterok:" in seed0
         assert seed1.endswith(f"--config {cfg} --run-name {run_name}_seed1 --set grpo.seed=1")
         for job in (seed0, seed1):
             assert job.startswith(f"MMRQR_NO_EVAL=1 MMRQR_STEPS_PER_JOB={per_job} sbatch") and acct in job
-            assert "-G a100:2" in job and "--mem=96G" in job and "--time=4:00:00" in job
+            assert "-G a100:2" in job and "--mem=96G" in job and f"--time={limit}" in job
     assert jobs(run("--exp", "b")) == jobs(run("--exp", "B"))
     (one,) = jobs(run("--exp", "C", "--seed", "1", "--no-smoke", "--steps-per-job", "50"))
     assert one.startswith("MMRQR_NO_EVAL=1 MMRQR_STEPS_PER_JOB=50 sbatch") and one.endswith("--set grpo.seed=1")

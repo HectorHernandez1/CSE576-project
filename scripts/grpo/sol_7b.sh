@@ -7,7 +7,7 @@
 #   scripts/grpo/sol_7b.sh status                       # how it is going: paste the output to Hector
 #   scripts/grpo/sol_7b.sh --exp A --dry-run            # print the checks and the sbatch commands, submit nothing
 # The letter picks the config (configs/grpo_sol_7b_full_se_<tag>.yaml: rows 37 and 38's recipe with one change, 300
-# steps) and the job size (100 steps a job; A, whose steps are slower, 50). --seed N submits one seed only.
+# steps) and the job size (100 steps in 4 h a job; A, whose steps are slower, 50 in 5 h). --seed N submits one seed only.
 #
 # The 7B GRPO run on Sol in one command (Queue row 14, configs/grpo_sol_7b_full_mix.yaml: every weight of the 7B
 # trained on StackExchange and E-VQA mixed half and half, 300 steps, two A100s). From the repo root of your clone on a
@@ -72,7 +72,9 @@ done
 # command runs itself once per seed, and seed 1's submit finds seed 0's 3-step test in the queue and waits for it.
 if [[ -n $exp ]]; then
   case $exp in
-    A|a) tag=cap1024; : "${per_job:=50}" ;;      # 1,024-token rollouts at a batch of 1: slower steps, smaller jobs
+    # A: 1,024-token rollouts at a batch of 1, slower steps of unmeasured length: jobs of 50 steps with 5 h each, an
+    # hour more than 50 steps at twice rows 37 and 38's 94 s; a job that times out before its checkpoint gains nothing
+    A|a) tag=cap1024; : "${per_job:=50}"; : "${limit:=5:00:00}" ;;
     B|b) tag=len300 ;;
     C|c) tag=append ;;
     D|d) tag=b04 ;;

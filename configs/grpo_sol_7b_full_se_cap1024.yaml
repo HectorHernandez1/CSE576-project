@@ -9,7 +9,7 @@
 # gained, wrote about 200 tokens and was never cut. A sequence twice as long does not fit the two cards at a batch of
 # 2 (rows 37 and 38 peaked at 78.1 of 79.3 GiB), so the batch is 1 with 32 accumulation steps: still 2 questions x 16
 # rollouts per optimizer step (the fallback configs/grpo_sol.yaml names). Memory and seconds per step are not measured:
-# the 3-step test prints both, and the launcher cuts this run into jobs of 50 steps, not 100.
+# the 3-step test prints both, and the launcher cuts this run into jobs of 50 steps with a 5 h limit, not 100 in 4 h.
 # Success: knowledge above the untrained 7B outside the paired CI on both seeds, no subset below it outside the CI;
 # scored on the 5090, not on Sol. From your own branch off 7b-hector, both seeds in one command:
 #   scripts/grpo/sol_7b.sh --exp A --name "<your name>"

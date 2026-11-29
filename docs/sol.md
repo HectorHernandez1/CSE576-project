@@ -407,14 +407,15 @@ scripts/grpo/sol_7b.sh status                          # once or twice a day; pa
 ```
 
 The one command runs the checks, writes your name into your two Queue rows (one commit on your branch, pushed), queues
-a 3-step test (1 h) and both seeds behind it. Each seed is a chain of 4 h jobs on two A100s, 100 steps a job (A: 50),
-each job submitting the next; the two seeds side by side are the class QOS's whole allowance (960 GPU-minutes), so
-nothing else of yours runs meanwhile. No job scores anything on Sol (`MMRQR_NO_EVAL=1`).
+a 3-step test (1 h) and both seeds behind it. Each seed is a chain of 4 h jobs on two A100s, 100 steps a job (A: 50
+steps in 5 h jobs, so its second seed starts about 2 h after the first), each job submitting the next; the two seeds
+are the class QOS's whole allowance (960 GPU-minutes running), so nothing else of yours runs meanwhile. No job scores anything on Sol (`MMRQR_NO_EVAL=1`).
 
 - The reward targets are in the shared copy (`artifacts/reward_targets/stackexchange_Qwen3-Embedding-0.6B.npz`, run 6's
   file, md5 `9b7ebc62…`, placed Nov 29, 2026); `sol_env.sh` links the folder into the clone, nothing is embedded.
 - Experiment A is the one unmeasured recipe: read the peak memory of the two cards and the seconds per step from the
-  3-step test's log before the run starts. If a job of 50 steps does not fit 4 h, `scancel` it and tell Hector.
+  3-step test's log and send them to Hector. 50 steps fit a 5 h job up to about 200 s a step (rows 37 and 38: 94 s);
+  above that, `scancel` the two training jobs and tell Hector.
 - Stop and tell Hector, instead of letting it run: an out-of-memory error; a job that says "not resubmitting"; the mean
   rollout length under 40 tokens (C and E: the one-sentence collapse of runs 22 and 23); the KL above 1 on 20 steps
   in a row (single steps above 1 recover: 15 of them in rows 37 and 38).
