@@ -203,8 +203,17 @@ def test_resume_starts_fresh_without_a_checkpoint(tmp_path):
     from mmrqr.train.grpo.run import resume_from
     assert resume_from(tmp_path, resume=False) is False
     assert resume_from(tmp_path, resume=True) is False          # nothing to resume: the HF Trainer would raise
-    (tmp_path / "checkpoints" / "checkpoint-50").mkdir(parents=True)
-    assert resume_from(tmp_path, resume=True) is True
+    ckpts = tmp_path / "checkpoints"
+    (ckpts / "checkpoint-50").mkdir(parents=True)
+    assert resume_from(tmp_path, resume=True) is False          # a save cut before its last file: not a checkpoint
+    (ckpts / "checkpoint-50" / "trainer_state.json").write_text("{}")
+    assert resume_from(tmp_path, resume=True) == str(ckpts / "checkpoint-50")
+    # a job killed at its time limit while saving step 100: the newest folder is skipped, by step and not by name
+    (ckpts / "checkpoint-100").mkdir()
+    assert resume_from(tmp_path, resume=True) == str(ckpts / "checkpoint-50")
+    (ckpts / "checkpoint-100" / "trainer_state.json").write_text("{}")
+    assert resume_from(tmp_path, resume=True) == str(ckpts / "checkpoint-100")
+    assert resume_from(tmp_path, resume=False) is False
 
 
 def test_completion_text_shapes():

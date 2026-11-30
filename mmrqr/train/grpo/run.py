@@ -41,13 +41,22 @@ def smoke_overrides(grpo: dict, keep: set[str] | frozenset[str] = frozenset()) -
     return g
 
 
-def resume_from(run_dir: Path, resume: bool) -> bool:
-    """`--resume` continues from the run's last checkpoint when there is one and starts fresh otherwise, so a
-    watchdog or an sbatch script can always pass it (the HF Trainer raises when asked to resume with no checkpoint)."""
-    if resume and not any((run_dir / "checkpoints").glob("checkpoint-*")):
-        log.info("--resume given but no checkpoint under %s yet: starting fresh", run_dir / "checkpoints")
+def resume_from(run_dir: Path, resume: bool) -> bool | str:
+    """`--resume` continues from the run's newest complete checkpoint and starts fresh when there is none, so a
+    watchdog or an sbatch script can always pass it (the HF Trainer raises when asked to resume with no checkpoint).
+    Complete means `trainer_state.json` is there, the last file a save writes: a job killed at its time limit in the
+    middle of a save leaves a newer folder without it, which the Trainer's own "last checkpoint" would pick and fail
+    on in every restart (Nov 29, 2026: a 7B job reached its step-100 save minutes before its limit)."""
+    if not resume:
         return False
-    return resume
+    found = sorted((run_dir / "checkpoints").glob("checkpoint-*"), key=lambda p: int(p.name.rsplit("-", 1)[1]))
+    done = [p for p in found if (p / "trainer_state.json").is_file()]
+    if not done:
+        log.info("--resume given but no complete checkpoint under %s yet: starting fresh", run_dir / "checkpoints")
+        return False
+    if found[-1] != done[-1]:
+        log.warning("%s has no trainer_state.json (a save cut short): resuming from %s", found[-1].name, done[-1].name)
+    return str(done[-1])
 
 
 def build_lora(policy_cfg: dict):
