@@ -220,6 +220,7 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 |---|---:|---:|---:|---:|---:|
 | original query (no rewrite) | 63.6 / 91.8 | 48.2 / 83.4 | 11.1 / 53.5 | 71.7 / 100.0 | 57.0 / 93.6 |
 | Qwen2.5-VL-3B (replace) | 64.4 / 90.5 | 49.8 / 84.4 | 5.3 / 37.0 | 15.2 / 90.9 | 50.1 / 86.0 |
+| Qwen2.5-VL-7B (replace) | 69.6 / 94.4 | 51.4 / 85.3 | 9.4 / 49.0 | 55.2 / 100.0 | 54.4 / 92.0 |
 | GRPO 3b_len (replace) | 67.1 / 93.2 | 49.4 / 84.7 | 9.8 / 50.5 | 57.3 / 96.6 | 53.3 / 88.1 |
 | GRPO 3b_full (replace) | 67.7 / 92.7 | 48.5 / 85.1 | 7.0 / 44.0 | 41.5 / 93.2 | 48.7 / 89.4 |
 | GRPO 3b_full_len (replace) | 65.2 / 92.0 | 47.6 / 82.6 | 9.6 / 43.0 | 44.6 / 93.2 | 48.7 / 87.7 |
@@ -392,6 +393,13 @@ append score, 68.5 under the 8B, which no trained run has beaten outside the pai
 | 33 `3b_full_evqa_floor_b04_seed1` (Sol, scored on the 5090) | run 32 with seed 1 | -0.007 (E-VQA dev, append scale, penalty included) | 64.5 | 17.8 |
 | 34 `3b_full_mix_titlesec_b04` (Sol, scored on the 5090, branch `mixed-data`) | runs 28 and 29's recipe on StackExchange and E-VQA mixed half and half (7,000 questions of each, each set with its own reward target) | -0.003 (128 + 128 dev questions of the two sets, append scale) | 63.4 | 30.3 |
 | 35 `3b_full_mix_titlesec_b04_seed1` (Sol, scored on the 5090, branch `mixed-data`) | run 34 with seed 1 | -0.004 (128 + 128 dev questions of the two sets, append scale) | 64.6 | 28.2 |
+| untrained 7B (scored under the 8B on Nov 23, 2026) | the prompted baseline with Qwen2.5-VL-7B | | 69.6 | 55.2 |
+| 14 `7b_full_mix_titlesec_b04` (Sol, two A100s, scored on the 5090, branch `7b-hector`) | runs 34 and 35's recipe and data with the 7B as the policy, every weight trained; inside the CI of the untrained 7B on every subset | -0.015 (128 + 128 dev questions of the two sets, append scale) | 68.5 | 56.1 |
+| 36 `7b_full_mix_titlesec_b04_seed1` (Sol, two A100s, scored on the 5090, branch `7b-hector`) | run 14 with seed 1 | -0.014 (128 + 128 dev questions of the two sets, append scale) | 70.4 | 55.9 |
+| 37 `7b_full_lr3e-6_s600` (Sol, two A100s, scored on the 5090, branch `7b-hector`) | the 7B, every weight, with four changes in one run: learning rate 3e-6, capped rollouts unmasked, run 6's data and reward (StackExchange, rewrite-scored, KL 0.008), 600 steps; KL reached 0.1, knowledge inside the CI of the untrained 7B, theorem +1.7 in append mode | -0.036 (256 StackExchange dev questions, rewrite scale) | 70.3 | 55.7 |
+| 38 `7b_full_lr3e-6_s600_seed1` (Sol, two A100s, scored on the 5090, branch `7b-hector`) | run 37 with seed 1; traffic below the untrained 7B outside the CI in both modes | -0.042 (256 StackExchange dev questions, rewrite scale) | 68.9 | 49.4 |
+| 41 `7b_full_se_len300` (Sol, two A100s, scored on the 5090, branch `7b-hector`) | runs 37 and 38's recipe for 300 steps with a length penalty of up to 0.05 on the tokens past 300; the MRMR rewrites got shorter (knowledge median 289 tokens against the untrained 7B's 352), knowledge below the untrained 7B outside the CI in append mode (69.4 against 70.9), theorem +1.6 in append mode | -0.082 (256 StackExchange dev questions, rewrite scale, penalty included) | 68.4 | 48.2 |
+| 42 `7b_full_se_len300_seed1` (Sol, two A100s, scored on the 5090, branch `7b-hector`) | run 41 with seed 1; knowledge inside the CI of the untrained 7B in both modes, theorem +2.4 in append mode | -0.070 (256 StackExchange dev questions, rewrite scale, penalty included) | 70.4 | 53.4 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation; knowledge and design are MRMR nDCG@10 (x100) under the 8B
