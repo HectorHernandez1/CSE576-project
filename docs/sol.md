@@ -427,3 +427,33 @@ are the class QOS's whole allowance (960 GPU-minutes running), so nothing else o
   5090 and scores them there.
 - Do not push to `main`, `7b-hector` or `7b-run`, and open no pull request: your branch holds only your claim.
 
+
+**Rows 41 and 42** (experiment B, `configs/grpo_sol_7b_full_se_len300.yaml`, three jobs of 100 steps per seed), submitted
+by Hector on Nov 29, 2026 at 16:34 on the first class account, the one with the higher fair-share that day (0.224
+against 0.055 on the second). The 3-step test (job 2703617) passed in 25 min. All six training jobs ran on the first
+account, without an out-of-memory error (highest peak 78.2 GiB reserved of 79.3 on the first card, job 2703618):
+
+| steps | seed 0 (`7b_full_se_len300`) | wait, run | seed 1 (`7b_full_se_len300_seed1`) | wait, run |
+|---|---|---|---|---|
+| 1 to 100 | 2703618 | 31 min (behind the test), 4 h 00 min | 2703619 | 14.4 h, 3 h 04 min |
+| 101 to 200 | 2709239 | 35.5 h, 2 h 42 min | 2758314 | 22.4 h, 2 h 46 min |
+| 201 to 300 + merge | 2887108 | 33.1 h, 2 h 56 min | 2887153 | 36.0 h, 2 h 47 min |
+
+- Seed 0's first job ended 11 s inside its 4 h limit: scratch stalls slowed single steps to 138 s, the job queued its
+  successor at the USR1 signal (20:56) and the step-100 save landed minutes before the limit. A save cut short there
+  would have left a checkpoint folder without `trainer_state.json`, which the Trainer's own last-checkpoint pick fails
+  on in every restart; a resume now skips such a folder and continues from the newest complete one (f2f1927).
+- The waits grew as the account's fair-share fell (0.224 on Nov 29, 0.109 on Dec 1, 0.132 on Dec 2). On Dec 2 at 14:30
+  about 300 of the 378 pending A100 jobs were ahead of the two last jobs. Nothing a user can change shortened that: the
+  second class account's fair-share was lower (0.113), the class QOS runs only on `public`, and the 4 h limit was left
+  alone because 3 of the 16 jobs of 100 steps on rows 37, 38, 41 and 42 until then ran 3 h 49 min or more (a job cut off
+  before its checkpoint goes back to the end of the queue). Slurm's start estimates for the two jobs moved between Dec 2 11:20 and Dec 3 05:45 from one
+  3-hour check to the next.
+- Dec 1, 2026, evening: the Slurm controller did not answer from the login node (`squeue`: "Socket timed out on
+  send/recv operation" at 20:32, "Unable to contact slurm controller (connect failure)" at 21:47, `scontrol ping`
+  failed too). The two pending jobs were still queued when it answered again.
+- The pull on Dec 3: one stream per policy, Sol to the Mac to the desktop with nothing stored on the Mac
+  (`ssh sol "tail -c +<bytes the desktop has + 1> model.safetensors" | ssh desktop "cat >> model.safetensors"`, so a
+  dropped VPN resumes at the byte it stopped), 72 min and 99 min for 33.2 GB (7.7 and 5.6 MB/s), sha256 equal on Sol
+  and the desktop; the small files (`config.resolved.json`, `checkpoints/completions`, the last `trainer_state.json`)
+  by tar as in `scripts/grpo/sol_pull.sh`.
