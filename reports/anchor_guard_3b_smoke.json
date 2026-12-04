@@ -1,0 +1,373 @@
+{
+  "status": "three_query_smoke_only",
+  "source_commit": "aa94fe834d8ad42a8ab0fae012b2e330715642a9",
+  "query_ids": [
+    "0",
+    "1",
+    "2"
+  ],
+  "anchor_preparation": {
+    "subset": "design",
+    "n_documents": 700,
+    "n_queries": 88,
+    "captioner": "Qwen/Qwen2-VL-2B-Instruct",
+    "bm25_stemmer": "english",
+    "idf_threshold": 3.5,
+    "ner_model": "en_core_web_sm",
+    "ner_model_version": "3.8.0",
+    "spacy_version": "3.8.18"
+  },
+  "cpu_requirements": [
+    "aiohappyeyeballs==2.7.1",
+    "aiohttp==3.14.5",
+    "aiosignal==1.4.0",
+    "annotated-doc==0.0.7",
+    "annotated-types==0.8.0",
+    "anyio==4.16.0",
+    "attrs==26.1.0",
+    "blis==1.3.4",
+    "bm25s==0.3.17",
+    "catalogue==2.0.10",
+    "certifi==2026.11.20",
+    "charset-normalizer==3.5.3",
+    "click==8.5.1",
+    "cloudpathlib==0.26.0",
+    "confection==1.3.4",
+    "cymem==2.0.16",
+    "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85",
+    "frozenlist==1.8.0",
+    "fsspec==2026.9.0",
+    "h11==0.16.0",
+    "httpcore==1.0.9",
+    "httpx==0.29.0",
+    "idna==3.21",
+    "jinja2==3.1.6",
+    "markdown-it-py==4.3.0",
+    "markupsafe==3.0.4",
+    "mdurl==0.1.2",
+    "multidict==7.2.1",
+    "murmurhash==1.0.16",
+    "numpy==2.5.5",
+    "packaging==26.4",
+    "pillow==13.0.0",
+    "pip==26.3",
+    "preshed==3.0.15",
+    "propcache==0.5.4",
+    "pyarrow==26.0.1",
+    "pydantic==2.14.4",
+    "pydantic-core==2.50.5",
+    "pygments==2.21.0",
+    "pystemmer==3.1.0",
+    "pyyaml==6.0.4",
+    "requests==2.34.2",
+    "rich==15.0.0",
+    "setuptools==84.2.1",
+    "shellingham==1.5.4",
+    "smart-open==10.0.2",
+    "spacy==3.8.18",
+    "spacy-legacy==3.0.12",
+    "spacy-loggers==1.0.5",
+    "srsly==2.5.6",
+    "thinc==8.3.14",
+    "tqdm==4.70.1",
+    "typer==0.29.3",
+    "typing-extensions==4.16.0",
+    "typing-inspection==0.4.5",
+    "urllib3==2.8.0",
+    "wasabi==1.1.3",
+    "weasel==1.0.1",
+    "wrapt==2.5.2",
+    "yarl==1.25.1"
+  ],
+  "metrics": {
+    "original": {
+      "subset": "design",
+      "retriever": "dense-Qwen3-Embedding-8B",
+      "k": 100,
+      "rewrite_mode": null,
+      "rewrites": null,
+      "rewrite_part": null,
+      "by_category": {
+        "all": {
+          "ndcg_cut_10": 0.16666666666666666,
+          "recall_100": 1.0,
+          "n_queries": 3
+        },
+        "design": {
+          "ndcg_cut_10": 0.16666666666666666,
+          "recall_100": 1.0,
+          "n_queries": 3
+        }
+      },
+      "per_query": {
+        "0": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "1": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "2": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        }
+      }
+    },
+    "replace": {
+      "subset": "design",
+      "retriever": "dense-Qwen3-Embedding-8B",
+      "k": 100,
+      "rewrite_mode": "replace",
+      "rewrites": "/scratch/ppatra1/CSE576-project/runs/anchor_guard_design.tUfVee/smoke/3b_direct",
+      "rewrite_part": "whole",
+      "by_category": {
+        "all": {
+          "ndcg_cut_10": 0.0,
+          "recall_100": 0.6666666666666666,
+          "n_queries": 3
+        },
+        "design": {
+          "ndcg_cut_10": 0.0,
+          "recall_100": 0.6666666666666666,
+          "n_queries": 3
+        }
+      },
+      "per_query": {
+        "0": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "1": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "2": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        }
+      }
+    },
+    "append": {
+      "subset": "design",
+      "retriever": "dense-Qwen3-Embedding-8B",
+      "k": 100,
+      "rewrite_mode": "append",
+      "rewrites": "/scratch/ppatra1/CSE576-project/runs/anchor_guard_design.tUfVee/smoke/3b_direct",
+      "rewrite_part": "whole",
+      "by_category": {
+        "all": {
+          "ndcg_cut_10": 0.16666666666666666,
+          "recall_100": 1.0,
+          "n_queries": 3
+        },
+        "design": {
+          "ndcg_cut_10": 0.16666666666666666,
+          "recall_100": 1.0,
+          "n_queries": 3
+        }
+      },
+      "per_query": {
+        "0": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "1": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "2": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        }
+      }
+    },
+    "guarded": {
+      "subset": "design",
+      "retriever": "dense-Qwen3-Embedding-8B",
+      "k": 100,
+      "rewrite_mode": "guarded",
+      "rewrites": "/scratch/ppatra1/CSE576-project/runs/anchor_guard_design.tUfVee/smoke/3b_constrained",
+      "rewrite_part": "whole",
+      "by_category": {
+        "all": {
+          "ndcg_cut_10": 0.16666666666666666,
+          "recall_100": 1.0,
+          "n_queries": 3
+        },
+        "design": {
+          "ndcg_cut_10": 0.16666666666666666,
+          "recall_100": 1.0,
+          "n_queries": 3
+        }
+      },
+      "per_query": {
+        "0": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "1": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "2": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        }
+      },
+      "guardrail": {
+        "n_queries": 3,
+        "queries_with_anchors": 3,
+        "rewrites_used": 0,
+        "missing_rewrite_fallbacks": 0,
+        "anchor_fallbacks": 2,
+        "edit_limit_fallbacks": 1,
+        "max_edit_ratio": 0.5,
+        "rejected_rewrites": {
+          "0": {
+            "reason": "missing_anchor",
+            "edit_ratio": 0.856353591160221,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "We"
+              }
+            ]
+          },
+          "1": {
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9043062200956937,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "student"
+              },
+              {
+                "kind": "rare_term",
+                "value": "accompanied"
+              },
+              {
+                "kind": "rare_term",
+                "value": "bottom"
+              },
+              {
+                "kind": "rare_term",
+                "value": "feature"
+              },
+              {
+                "kind": "rare_term",
+                "value": "orientation"
+              },
+              {
+                "kind": "rare_term",
+                "value": "our"
+              },
+              {
+                "kind": "rare_term",
+                "value": "so"
+              },
+              {
+                "kind": "rare_term",
+                "value": "3D"
+              },
+              {
+                "kind": "rare_term",
+                "value": "about"
+              },
+              {
+                "kind": "rare_term",
+                "value": "can"
+              },
+              {
+                "kind": "rare_term",
+                "value": "inferred"
+              },
+              {
+                "kind": "rare_term",
+                "value": "contextualize"
+              },
+              {
+                "kind": "rare_term",
+                "value": "blueprint"
+              },
+              {
+                "kind": "rare_term",
+                "value": "car"
+              },
+              {
+                "kind": "rare_term",
+                "value": "perspectives"
+              },
+              {
+                "kind": "rare_term",
+                "value": "race"
+              },
+              {
+                "kind": "rare_term",
+                "value": "category"
+              },
+              {
+                "kind": "rare_term",
+                "value": "indicated"
+              },
+              {
+                "kind": "rare_term",
+                "value": "combination"
+              },
+              {
+                "kind": "rare_term",
+                "value": "metal"
+              },
+              {
+                "kind": "rare_term",
+                "value": "possibly"
+              },
+              {
+                "kind": "rare_term",
+                "value": "composite"
+              },
+              {
+                "kind": "rare_term",
+                "value": "features"
+              },
+              {
+                "kind": "rare_term",
+                "value": "suitable"
+              },
+              {
+                "kind": "rare_term",
+                "value": "also"
+              },
+              {
+                "kind": "rare_term",
+                "value": "common"
+              },
+              {
+                "kind": "rare_term",
+                "value": "color"
+              },
+              {
+                "kind": "rare_term",
+                "value": "cars"
+              },
+              {
+                "kind": "entity",
+                "value": "one"
+              },
+              {
+                "kind": "numeric",
+                "value": "3"
+              }
+            ]
+          },
+          "2": {
+            "reason": "edit_limit",
+            "edit_ratio": 0.8774509803921569,
+            "missing_anchors": []
+          }
+        }
+      }
+    }
+  },
+  "comparison": "Scores are on the 0–1 scale; harm = nDCG@10 drop greater than 0.05 versus original.\nmode                   nDCG@10  Recall@100    harm %   accepted %\noriginal                0.1667      1.0000       0.0            -\nreplace                 0.0000      0.6667      33.3            -\nappend                  0.1667      1.0000       0.0            -\nguarded                 0.1667      1.0000       0.0          0.0\n"
+}
