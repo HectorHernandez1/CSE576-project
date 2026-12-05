@@ -1,8 +1,6 @@
-# CLAUDE.md
+# Development notes: MM-RQR (CSE 576, Fall 2026, Project 11, Team 2)
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-# MM-RQR (CSE 576, Fall 2026, Project 11, Team 2)
+How the code is organized and the rules the team works by. Start with the README.
 
 Two-stage multimodal retrieval: **stage 1** a small VLM (Qwen2.5-VL-3B) rewrites an image+text query into a
 reasoned search query, trained with GRPO (our contribution); **stage 2** a frozen retriever (Qwen3-Embedding
@@ -110,7 +108,7 @@ their smoke flags (`--limit N`, `--subset`, `--site ... --limit 300`); `knowledg
   (`scripts/vgpo_trl/`, `configs/vgpo_trl*.yaml`) mirror the GRPO ones; results sit under
   `results/vgpo/trl/<run>/` and `write_status.py` renders them like GRPO runs (`HEADLINE_VGPO_RUNS`). Runs 18
   and 19 landed 5 to 7 points under run 7 on knowledge: the shaping is not the next lever. The VERL path was
-  removed Nov 3, 2026. `AGENTS.md` (for Codex) only points here.
+  removed Nov 3, 2026.
 - **Results and git.** `results/` keeps every `metrics.json`, each GRPO run's `report.md`, `curves.png` and
   `examples.jsonl`, and `reward_check/*.json` in git; rewrites and `run.trec` stay local (`.gitignore`).
   `write_status.py` rebuilds the README and `docs/results.md` tables from whatever `metrics.json` the checkout
@@ -121,7 +119,7 @@ their smoke flags (`--limit N`, `--subset`, `--site ... --limit 300`); `knowledg
 ## Rules
 
 - Launch every long desktop job with `scripts/launch.sh`, never bare `nohup ... &` (Oct 11, 2026: an OOM in a
-  terminal scope killed the trainer, the build and the Claude session together).
+  terminal scope killed the trainer and the build together).
 - Every long step is resumable and logs to `logs/`; results go under `results/` as `metrics.json` + `run.trec`.
 - Compare against the right baseline: desktop LoRA runs against run 3 `3b_len`, Sol full-weight runs against
   run 6 `3b_full`. Noise floor is 1 point on knowledge, theorem and negation, 4 on design and traffic; a move

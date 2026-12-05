@@ -82,7 +82,7 @@ inside it is "no change".
   Results-only commits (step 4) go straight to `main`.
 - Whoever hits a Sol-specific failure first (OOM, a TRL or vLLM quirk, a wheel) fixes it in the repo with a test
   where one is possible, so the next person does not hit it. Note it in `sol.md`.
-- Keep the rules in `CLAUDE.md`: `configs/*.yaml` are the only place for models, prompts and paths; `train` and
+- Keep the rules in [development.md](development.md): `configs/*.yaml` are the only place for models, prompts and paths; `train` and
   `rewrite` import `common` only; commits are `<area>: <what changed>`.
 
 ## Compute etiquette

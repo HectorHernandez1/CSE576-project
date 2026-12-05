@@ -58,6 +58,7 @@ This file holds the pipeline, the commands and the headline numbers. The rest li
 - [`docs/evqa_tuning.md`](docs/evqa_tuning.md): handover for tuning the GRPO settings (tuned on StackExchange) for
   E-VQA: data access, each setting and what to try, order of experiments.
 - [`Research_papers/`](Research_papers/README.md): the papers we build on, with links, one line each on how they relate, and the PDFs.
+- [`docs/development.md`](docs/development.md): code layout, architecture, commands and the team's working rules.
 - `reports/`: dated progress reports and the mentor brief. `STATUS.md`: what has run and what is running.
 
 ## Layout
@@ -442,3 +443,25 @@ sbatch scripts/grpo/sol_eval.sbatch 3b_full                            # MRMR ev
   showed that keeping the question recovers most of a replace-mode loss and that no trained run beats the untrained
   3B in append mode (68.5 knowledge). The headline tables stay replace, the paper's setting; a training run is called
   better only if it wins in both. Pre-Nov 7 append numbers: `docs/append_mode.md`.
+
+## License and notices
+
+© 2026 Siddharth Jain, Haamid Juvale, Priyanshu Patra, Hector Hernandez, Venkata Sai Ganesh Manda
+Developed as a course project for **CSE 576: Topics in NLP, Fall 2026**, at **Arizona State University**.
+Course instructor: **Dr. Vivek Gupta**.
+
+The code, configs, docs and our own results in this repository are released under the [MIT License](LICENSE).
+The license covers only our work. It does not cover the third-party models, datasets and libraries below, which keep
+their own licenses. None of their weights or data files are stored here: the scripts download them from their
+sources, except for the short excerpts noted below.
+
+| third party | how we use it | license |
+|---|---|---|
+| [MRMR](https://huggingface.co/MRMRbenchmark) (Zhang et al., ICLR 2026) | evaluation benchmark; example queries and one image (`proposal/latex/figures/negation_333745.jpg`) appear in our results and proposal | MIT |
+| [StackExchange preferences](https://huggingface.co/datasets/HuggingFaceH4/stack-exchange-preferences) (StackExchange data dump) | GRPO training questions and accepted answers; short excerpts appear in `results/**/examples.jsonl` | CC BY-SA 4.0 (attribution to the original StackExchange authors) |
+| [M2KR / Encyclopedic-VQA](https://huggingface.co/datasets/BByrneLab/multi_task_multi_modal_knowledge_retrieval_benchmark_M2KR) (Lin et al., 2024) | second training set (E-VQA) | MIT (M2KR); images from [BByrneLab/M2KR_Images](https://huggingface.co/datasets/BByrneLab/M2KR_Images) under their sources' terms |
+| [Qwen2.5-VL-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct) | stage-1 rewriter policy | [Qwen Research License](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct/blob/main/LICENSE) (non-commercial research use); policies fine-tuned from it are under the same terms |
+| [Qwen2.5-VL-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct), [Qwen2-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen2-VL-2B-Instruct) | larger policy; image captioner | Apache-2.0 |
+| [Qwen3-Embedding 0.6B / 4B / 8B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) | reward embedder and stage-2 retrievers | Apache-2.0 |
+| Libraries in `pyproject.toml` (vLLM, Transformers, TRL, PEFT, DeepSpeed, sentence-transformers, FAISS, bm25s, pytrec_eval, ...) | installed as dependencies, not vendored | each package's own license |
+

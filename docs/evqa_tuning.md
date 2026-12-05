@@ -8,7 +8,7 @@ what to try, and how to test it. Read it with:
 - [evqa_analysis.md](evqa_analysis.md): what happened and why (sections 1, 4, 5, 9 are the essentials);
 - [grpo_runs.md](grpo_runs.md), "Runs 11, 20 and 21": the run log;
 - [training_set.md](training_set.md), "E-VQA training set": how the data was built;
-- `CLAUDE.md`: the rules (launch, tests, run tables, commits) still apply.
+- [development.md](development.md): the rules (launch, tests, run tables, commits) still apply.
 
 ## 0. Getting the data and the code
 
@@ -94,8 +94,8 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
    0.07–0.09, rollouts 58–82 tokens at the end against 14–31), replace mode came back to 63.3 / 64.7, append mode
    stayed at 67.8 / 68.1 (inside the CI of the untrained 68.5 and of run 11); the reward never turned positive, the
    appended rewrites lower the cosine to the gold section all run (`grpo_runs.md`, "Runs 24 and 25").
-4. **Prompt without "Draft an answer."** in training and evaluation, then `<think>` → `<answer>`
-   (`review/ablations.md` 5.1, 5.3). Next: runs 26 and 27 (`prompt.variant=no_answer` with `grpo.beta=0.04` and the
+4. **Prompt without "Draft an answer."** in training and evaluation, then `<think>` → `<answer>`.
+   Next: runs 26 and 27 (`prompt.variant=no_answer` with `grpo.beta=0.04` and the
    append-scored reward, Queue rows 26, 27). The template is shared by training and evaluation, so the variant is a
    config key the trainer records in the run's resolved config and `03_eval_policy.sh` reads back; the untrained 3B
    is scored with the same prompt on the 5090 as the pair's own bar (68.5 stays the campaign's). That bar, measured Nov 7,
@@ -138,8 +138,8 @@ None of these changes what runs; fix them in passing, with the tests (`uv run py
    **Reopened Nov 9, 2026** on Hector's word for two untried knobs: training length first (Queue rows 30 and 31 continue
    both runs from their step-300 checkpoint to 600 steps, `grpo_runs.md`), then the rollout-length floor (step 8).
    **Runs 30 and 31 done Nov 9, 2026, not a win** (the continuations to 600 steps) scored on the 5090: knowledge 63.2 / 62.6 replace, 68.1 / 67.5 append, inside the CI of runs 28 / 29 and of the bar (run 31 -2.6 on run 29 in replace mode, outside the CI) while the dev reward more than doubled (+0.016 / +0.018) and design rose to 34.0 / 34.9: training length is not the lever, and the dev reward and MRMR knowledge part ways past step 300 (`docs/grpo_runs.md`, "Runs 30 and 31").
-6. **`<think>` → `<answer>`** (`prompt.variant think_answer` with `reward.completion_part answer`; review/ablations.md
-   5.3). The reasoning stays out of the query: the reward embeds only the `<answer>` text, a completion without a closed
+6. **`<think>` → `<answer>`** (`prompt.variant think_answer` with `reward.completion_part answer`).
+   The reasoning stays out of the query: the reward embeds only the `<answer>` text, a completion without a closed
    pair earns `empty_completion_reward` (the format penalty; `reward/empty_frac` counts them), and the scorer uses the
    same part (`eval_stage2.py --rewrite-part answer`, which `03_eval_policy.sh` reads from the run's resolved config; a
    tagless rewrite falls back to the original query). Code Nov 8, 2026: `mmrqr/common/answer_tags.py`, the variant in

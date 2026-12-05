@@ -163,7 +163,7 @@ each owner's clone.
 
 ## A teammate's own clone (Nov 2026, from building the E-VQA set)
 
-What Sai's first session added to the steps above. The E-VQA build itself is `review/SOL-build-evqa-dataset.md`.
+What Sai's first session added to the steps above. The E-VQA build itself is `scripts/train/03_build_evqa.py`.
 
 - **Cloning the private repo.** Sol's git first tries a graphical password box (`gnome-ssh-askpass ... cannot open
   display`); harmless, `unset SSH_ASKPASS` silences it. Over HTTPS GitHub refuses the account password: use an SSH key

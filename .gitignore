@@ -40,3 +40,6 @@ Research_papers/*.pdf
 
 # Downloaded VGPO checkpoints and tensor weights
 /vgpo/
+
+# local assistant state
+.claude/

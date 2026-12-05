@@ -1666,7 +1666,7 @@ experiments) is in [evqa_analysis.md](evqa_analysis.md); its numbers come from `
 Run 15 concluded that StackExchange accepted answers, as the reward's target, teach the policy to commit to a short
 answer, and that MRMR wants reference documents instead. So: keep run 6's recipe and change only the data, to E-VQA
 from M2KR, whose target per question is the Wikipedia section the question was written from
-([training_set.md](training_set.md), "E-VQA training set"; the plan in `review/suggestion.md`). Two seeds per side,
+([training_set.md](training_set.md), "E-VQA training set"). Two seeds per side,
 because runs 16 and 17 showed a seed alone can move knowledge by ~4 points.
 
 | run | data | seed | job | training | eval job |
@@ -1760,7 +1760,7 @@ On MRMR knowledge, the two biggest losses of run 20 against run 11 (nDCG 1.00 â†
 ### Next
 
 - **Re-score runs 20 and 21 in append mode** (original query + rewrite), no training: tests whether the answer adds
-  anything once the question's terms are kept (`review/ablations.md` 5.2). **Done Nov 6 (job 533652):** knowledge
+  anything once the question's terms are kept. **Done Nov 6 (job 533652):** knowledge
   8B in append mode is 66.9 / 67.7 for E-VQA, 69.3 for run 11, against 68.5 for the untrained 3B in append mode and
   63.6 with no rewrite. Keeping the question recovers most of E-VQA's loss (+7.0 / +5.1); no trained run beats the
   untrained 3B in append mode beyond chance. Details: [evqa_analysis.md](evqa_analysis.md) section 9.

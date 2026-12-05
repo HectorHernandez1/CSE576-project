@@ -1,5 +1,5 @@
 """`<think> … </think><answer> … </answer>`: the output format of the `think_answer` prompt variant (configs/index.yaml
-`rewrite.prompt_variants`; review/ablations.md 5.3, WikiSeeker's Refiner).
+`rewrite.prompt_variants`; WikiSeeker's Refiner).
 
 Under that format only the answer part is the query: the reward embeds it (`reward.completion_part: answer`,
 mmrqr.train.grpo.reward) and the retriever gets it (`eval_stage2.py --rewrite-part answer`, mmrqr.rewrite.rewrites).

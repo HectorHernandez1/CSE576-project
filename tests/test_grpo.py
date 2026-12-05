@@ -124,7 +124,7 @@ def test_reward_append_mode_and_lazy_targets():
 
 
 def test_reward_embeds_only_the_answer_part_when_asked():
-    """review/ablations.md 5.3 / docs/evqa_tuning.md step 6: with reward.completion_part=answer the thinking stays out of
+    """docs/evqa_tuning.md step 6: with reward.completion_part=answer the thinking stays out of
     the query, and a completion without a closed <answer> pair is scored as empty (the format penalty)."""
     emb = FakeEmbedder()
     kw = dict(example_id=["e1"] * 3, original_query=["raft brim"] * 3, answer=["raft adhesion brim layer"] * 3)

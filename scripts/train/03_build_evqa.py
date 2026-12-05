@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Build the E-VQA training set (config `evqa_data`; why: review/suggestion.md). Three steps, each resumable:
+"""Build the E-VQA training set (config `evqa_data`; why: mmrqr/train/evqa.py). Three steps, each resumable:
 
     # 1. candidate pool + its images (CPU and network; ~3 GB from the iNaturalist zip, 2.8 GB landmarks tar stream)
     uv run python scripts/train/03_build_evqa.py pool --pool-train 300 --pool-dev 32     # smoke run
