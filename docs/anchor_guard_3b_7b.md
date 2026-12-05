@@ -108,3 +108,9 @@ model weights and full rewrite files remain outside Git.
 
 See [anchor_guard.md](anchor_guard.md) for anchor preparation and evaluation
 commands. Use separate output folders for each model and condition.
+
+## Follow-up rejection analysis
+
+The [CPU rejection audit](anchor_guard_rejection_analysis.md) separates overlapping
+failures, proves an observed-length lower bound, and audits anchor types. It
+reproduces both saved guard evaluations without changing their retrieval results.

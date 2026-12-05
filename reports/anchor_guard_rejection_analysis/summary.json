@@ -1,0 +1,966 @@
+{
+  "analysis_schema_version": 1,
+  "subset": "design",
+  "settings": {
+    "idf_threshold": 3.5,
+    "max_edit_ratio": 0.5,
+    "ner_model": "en_core_web_sm",
+    "prompt_variant": "anchor_direct",
+    "max_new_tokens": 100,
+    "temperature": 0.0,
+    "preservation_prompt": "Include every string in this evidence list exactly as given: {anchors}\nPreserve these details and their meaning in the search query.\n"
+  },
+  "n_queries": 88,
+  "candidates": {
+    "3b_constrained": {
+      "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+      "summary": {
+        "n_queries": 88,
+        "primary_reasons": {
+          "missing_anchor": 81,
+          "edit_limit": 7,
+          "kept_rewrite": 0,
+          "missing_rewrite": 0
+        },
+        "independent_failure_groups": {
+          "both_fail": 81,
+          "missing_anchors_only": 0,
+          "edit_limit_only": 7,
+          "passes_both": 0,
+          "missing_rewrite": 0
+        },
+        "length_alone_exceeds_limit": 88,
+        "original_whitespace_tokens": {
+          "min": 100,
+          "median": 206.5,
+          "max": 237
+        },
+        "rewrite_whitespace_tokens": {
+          "min": 6,
+          "median": 24.0,
+          "max": 52
+        },
+        "edit_ratio": {
+          "min": 0.7870967741935484,
+          "median": 0.9334883091089645,
+          "max": 0.9934640522875817
+        },
+        "length_edit_lower_bound": {
+          "min": 0.7175572519083969,
+          "median": 0.8500794795016821,
+          "max": 0.9704433497536946
+        },
+        "finish_reasons": {
+          "stop": 88
+        },
+        "at_generation_cap": 0,
+        "unknown_generation_token_count": 0,
+        "anchor_types": {
+          "rare_term": {
+            "queries_with_required_type": 88,
+            "queries_missing_type": 81,
+            "nonempty_queries_with_required_type": 88,
+            "missing_query_rate_given_nonempty_required_type": 0.9204545454545454,
+            "required_string_query_pairs_casefolded": 3304,
+            "missing_string_query_pairs_casefolded": 1839,
+            "most_often_missing": [
+              {
+                "value": "we",
+                "required_in_queries": 88,
+                "missing_in_queries": 72
+              },
+              {
+                "value": "student",
+                "required_in_queries": 88,
+                "missing_in_queries": 52
+              },
+              {
+                "value": "also",
+                "required_in_queries": 50,
+                "missing_in_queries": 45
+              },
+              {
+                "value": "about",
+                "required_in_queries": 65,
+                "missing_in_queries": 37
+              },
+              {
+                "value": "3d",
+                "required_in_queries": 68,
+                "missing_in_queries": 36
+              },
+              {
+                "value": "can",
+                "required_in_queries": 64,
+                "missing_in_queries": 36
+              },
+              {
+                "value": "our",
+                "required_in_queries": 64,
+                "missing_in_queries": 36
+              },
+              {
+                "value": "highlighted",
+                "required_in_queries": 63,
+                "missing_in_queries": 33
+              },
+              {
+                "value": "units",
+                "required_in_queries": 64,
+                "missing_in_queries": 33
+              },
+              {
+                "value": "accompanied",
+                "required_in_queries": 60,
+                "missing_in_queries": 32
+              }
+            ]
+          },
+          "entity": {
+            "queries_with_required_type": 88,
+            "queries_missing_type": 59,
+            "nonempty_queries_with_required_type": 88,
+            "missing_query_rate_given_nonempty_required_type": 0.6704545454545454,
+            "required_string_query_pairs_casefolded": 550,
+            "missing_string_query_pairs_casefolded": 264,
+            "most_often_missing": [
+              {
+                "value": "one",
+                "required_in_queries": 60,
+                "missing_in_queries": 36
+              },
+              {
+                "value": "mm",
+                "required_in_queries": 64,
+                "missing_in_queries": 32
+              },
+              {
+                "value": "six",
+                "required_in_queries": 60,
+                "missing_in_queries": 27
+              },
+              {
+                "value": "1",
+                "required_in_queries": 23,
+                "missing_in_queries": 17
+              },
+              {
+                "value": "fsae",
+                "required_in_queries": 88,
+                "missing_in_queries": 12
+              },
+              {
+                "value": "2",
+                "required_in_queries": 14,
+                "missing_in_queries": 10
+              },
+              {
+                "value": "two",
+                "required_in_queries": 12,
+                "missing_in_queries": 10
+              },
+              {
+                "value": "seconds",
+                "required_in_queries": 6,
+                "missing_in_queries": 5
+              },
+              {
+                "value": "4.",
+                "required_in_queries": 5,
+                "missing_in_queries": 4
+              },
+              {
+                "value": "three",
+                "required_in_queries": 5,
+                "missing_in_queries": 4
+              }
+            ]
+          },
+          "numeric": {
+            "queries_with_required_type": 87,
+            "queries_missing_type": 54,
+            "nonempty_queries_with_required_type": 87,
+            "missing_query_rate_given_nonempty_required_type": 0.6206896551724138,
+            "required_string_query_pairs_casefolded": 297,
+            "missing_string_query_pairs_casefolded": 177,
+            "most_often_missing": [
+              {
+                "value": "3",
+                "required_in_queries": 71,
+                "missing_in_queries": 38
+              },
+              {
+                "value": "1",
+                "required_in_queries": 29,
+                "missing_in_queries": 22
+              },
+              {
+                "value": "2",
+                "required_in_queries": 21,
+                "missing_in_queries": 15
+              },
+              {
+                "value": "0",
+                "required_in_queries": 13,
+                "missing_in_queries": 12
+              },
+              {
+                "value": "5",
+                "required_in_queries": 12,
+                "missing_in_queries": 9
+              },
+              {
+                "value": "6",
+                "required_in_queries": 14,
+                "missing_in_queries": 6
+              },
+              {
+                "value": "4",
+                "required_in_queries": 9,
+                "missing_in_queries": 5
+              },
+              {
+                "value": "00",
+                "required_in_queries": 4,
+                "missing_in_queries": 4
+              },
+              {
+                "value": "13",
+                "required_in_queries": 4,
+                "missing_in_queries": 4
+              },
+              {
+                "value": "20",
+                "required_in_queries": 4,
+                "missing_in_queries": 3
+              }
+            ]
+          }
+        },
+        "posthoc_acceptance_counts_no_retrieval_scoring": {
+          "both_checks": 0,
+          "anchor_check_only": 7,
+          "edit_check_only": 0,
+          "neither_check_nonempty_outputs": 88
+        }
+      }
+    },
+    "3b_direct": {
+      "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+      "summary": {
+        "n_queries": 88,
+        "primary_reasons": {
+          "missing_anchor": 88,
+          "edit_limit": 0,
+          "kept_rewrite": 0,
+          "missing_rewrite": 0
+        },
+        "independent_failure_groups": {
+          "both_fail": 88,
+          "missing_anchors_only": 0,
+          "edit_limit_only": 0,
+          "passes_both": 0,
+          "missing_rewrite": 0
+        },
+        "length_alone_exceeds_limit": 88,
+        "original_whitespace_tokens": {
+          "min": 100,
+          "median": 206.5,
+          "max": 237
+        },
+        "rewrite_whitespace_tokens": {
+          "min": 7,
+          "median": 9.0,
+          "max": 20
+        },
+        "edit_ratio": {
+          "min": 0.9312977099236641,
+          "median": 0.9857142857142858,
+          "max": 0.9954545454545455
+        },
+        "length_edit_lower_bound": {
+          "min": 0.8549618320610687,
+          "median": 0.9573450134770889,
+          "max": 0.9671361502347418
+        },
+        "finish_reasons": {
+          "stop": 88
+        },
+        "at_generation_cap": 0,
+        "unknown_generation_token_count": 0,
+        "anchor_types": {
+          "rare_term": {
+            "queries_with_required_type": 88,
+            "queries_missing_type": 88,
+            "nonempty_queries_with_required_type": 88,
+            "missing_query_rate_given_nonempty_required_type": 1.0,
+            "required_string_query_pairs_casefolded": 3304,
+            "missing_string_query_pairs_casefolded": 3161,
+            "most_often_missing": [
+              {
+                "value": "student",
+                "required_in_queries": 88,
+                "missing_in_queries": 88
+              },
+              {
+                "value": "we",
+                "required_in_queries": 88,
+                "missing_in_queries": 88
+              },
+              {
+                "value": "3d",
+                "required_in_queries": 68,
+                "missing_in_queries": 68
+              },
+              {
+                "value": "about",
+                "required_in_queries": 65,
+                "missing_in_queries": 65
+              },
+              {
+                "value": "can",
+                "required_in_queries": 64,
+                "missing_in_queries": 64
+              },
+              {
+                "value": "our",
+                "required_in_queries": 64,
+                "missing_in_queries": 64
+              },
+              {
+                "value": "units",
+                "required_in_queries": 64,
+                "missing_in_queries": 64
+              },
+              {
+                "value": "highlighted",
+                "required_in_queries": 63,
+                "missing_in_queries": 63
+              },
+              {
+                "value": "fsae",
+                "required_in_queries": 88,
+                "missing_in_queries": 61
+              },
+              {
+                "value": "accompanied",
+                "required_in_queries": 60,
+                "missing_in_queries": 60
+              }
+            ]
+          },
+          "entity": {
+            "queries_with_required_type": 88,
+            "queries_missing_type": 88,
+            "nonempty_queries_with_required_type": 88,
+            "missing_query_rate_given_nonempty_required_type": 1.0,
+            "required_string_query_pairs_casefolded": 550,
+            "missing_string_query_pairs_casefolded": 513,
+            "most_often_missing": [
+              {
+                "value": "mm",
+                "required_in_queries": 64,
+                "missing_in_queries": 64
+              },
+              {
+                "value": "fsae",
+                "required_in_queries": 88,
+                "missing_in_queries": 61
+              },
+              {
+                "value": "one",
+                "required_in_queries": 60,
+                "missing_in_queries": 60
+              },
+              {
+                "value": "six",
+                "required_in_queries": 60,
+                "missing_in_queries": 60
+              },
+              {
+                "value": "cad",
+                "required_in_queries": 60,
+                "missing_in_queries": 53
+              },
+              {
+                "value": "1",
+                "required_in_queries": 23,
+                "missing_in_queries": 23
+              },
+              {
+                "value": "2",
+                "required_in_queries": 14,
+                "missing_in_queries": 14
+              },
+              {
+                "value": "two",
+                "required_in_queries": 12,
+                "missing_in_queries": 12
+              },
+              {
+                "value": "6061-t6",
+                "required_in_queries": 7,
+                "missing_in_queries": 7
+              },
+              {
+                "value": "3",
+                "required_in_queries": 6,
+                "missing_in_queries": 6
+              }
+            ]
+          },
+          "numeric": {
+            "queries_with_required_type": 87,
+            "queries_missing_type": 86,
+            "nonempty_queries_with_required_type": 87,
+            "missing_query_rate_given_nonempty_required_type": 0.9885057471264368,
+            "required_string_query_pairs_casefolded": 297,
+            "missing_string_query_pairs_casefolded": 289,
+            "most_often_missing": [
+              {
+                "value": "3",
+                "required_in_queries": 71,
+                "missing_in_queries": 70
+              },
+              {
+                "value": "1",
+                "required_in_queries": 29,
+                "missing_in_queries": 29
+              },
+              {
+                "value": "2",
+                "required_in_queries": 21,
+                "missing_in_queries": 21
+              },
+              {
+                "value": "0",
+                "required_in_queries": 13,
+                "missing_in_queries": 13
+              },
+              {
+                "value": "5",
+                "required_in_queries": 12,
+                "missing_in_queries": 12
+              },
+              {
+                "value": "6",
+                "required_in_queries": 14,
+                "missing_in_queries": 12
+              },
+              {
+                "value": "4",
+                "required_in_queries": 9,
+                "missing_in_queries": 8
+              },
+              {
+                "value": "6061",
+                "required_in_queries": 7,
+                "missing_in_queries": 7
+              },
+              {
+                "value": "23",
+                "required_in_queries": 5,
+                "missing_in_queries": 5
+              },
+              {
+                "value": "45",
+                "required_in_queries": 5,
+                "missing_in_queries": 5
+              }
+            ]
+          }
+        },
+        "posthoc_acceptance_counts_no_retrieval_scoring": {
+          "both_checks": 0,
+          "anchor_check_only": 0,
+          "edit_check_only": 0,
+          "neither_check_nonempty_outputs": 88
+        }
+      }
+    },
+    "7b_constrained": {
+      "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+      "summary": {
+        "n_queries": 88,
+        "primary_reasons": {
+          "missing_anchor": 68,
+          "edit_limit": 20,
+          "kept_rewrite": 0,
+          "missing_rewrite": 0
+        },
+        "independent_failure_groups": {
+          "both_fail": 67,
+          "missing_anchors_only": 1,
+          "edit_limit_only": 20,
+          "passes_both": 0,
+          "missing_rewrite": 0
+        },
+        "length_alone_exceeds_limit": 86,
+        "original_whitespace_tokens": {
+          "min": 100,
+          "median": 206.5,
+          "max": 237
+        },
+        "rewrite_whitespace_tokens": {
+          "min": 5,
+          "median": 25.5,
+          "max": 88
+        },
+        "edit_ratio": {
+          "min": 0.453416149068323,
+          "median": 0.9206712433257056,
+          "max": 0.9915611814345991
+        },
+        "length_edit_lower_bound": {
+          "min": 0.4365079365079365,
+          "median": 0.8531103919453433,
+          "max": 0.9789029535864979
+        },
+        "finish_reasons": {
+          "stop": 85,
+          "length": 3
+        },
+        "at_generation_cap": 3,
+        "unknown_generation_token_count": 0,
+        "anchor_types": {
+          "rare_term": {
+            "queries_with_required_type": 88,
+            "queries_missing_type": 67,
+            "nonempty_queries_with_required_type": 88,
+            "missing_query_rate_given_nonempty_required_type": 0.7613636363636364,
+            "required_string_query_pairs_casefolded": 3304,
+            "missing_string_query_pairs_casefolded": 1706,
+            "most_often_missing": [
+              {
+                "value": "we",
+                "required_in_queries": 88,
+                "missing_in_queries": 53
+              },
+              {
+                "value": "about",
+                "required_in_queries": 65,
+                "missing_in_queries": 45
+              },
+              {
+                "value": "our",
+                "required_in_queries": 64,
+                "missing_in_queries": 43
+              },
+              {
+                "value": "can",
+                "required_in_queries": 64,
+                "missing_in_queries": 42
+              },
+              {
+                "value": "so",
+                "required_in_queries": 60,
+                "missing_in_queries": 41
+              },
+              {
+                "value": "accompanied",
+                "required_in_queries": 60,
+                "missing_in_queries": 40
+              },
+              {
+                "value": "bottom",
+                "required_in_queries": 60,
+                "missing_in_queries": 40
+              },
+              {
+                "value": "feature",
+                "required_in_queries": 60,
+                "missing_in_queries": 39
+              },
+              {
+                "value": "inferred",
+                "required_in_queries": 60,
+                "missing_in_queries": 39
+              },
+              {
+                "value": "six",
+                "required_in_queries": 60,
+                "missing_in_queries": 39
+              }
+            ]
+          },
+          "entity": {
+            "queries_with_required_type": 88,
+            "queries_missing_type": 60,
+            "nonempty_queries_with_required_type": 88,
+            "missing_query_rate_given_nonempty_required_type": 0.6818181818181818,
+            "required_string_query_pairs_casefolded": 550,
+            "missing_string_query_pairs_casefolded": 251,
+            "most_often_missing": [
+              {
+                "value": "six",
+                "required_in_queries": 60,
+                "missing_in_queries": 39
+              },
+              {
+                "value": "one",
+                "required_in_queries": 60,
+                "missing_in_queries": 37
+              },
+              {
+                "value": "mm",
+                "required_in_queries": 64,
+                "missing_in_queries": 34
+              },
+              {
+                "value": "cad",
+                "required_in_queries": 60,
+                "missing_in_queries": 24
+              },
+              {
+                "value": "1",
+                "required_in_queries": 23,
+                "missing_in_queries": 11
+              },
+              {
+                "value": "2",
+                "required_in_queries": 14,
+                "missing_in_queries": 10
+              },
+              {
+                "value": "two",
+                "required_in_queries": 12,
+                "missing_in_queries": 6
+              },
+              {
+                "value": "4.",
+                "required_in_queries": 5,
+                "missing_in_queries": 5
+              },
+              {
+                "value": "three",
+                "required_in_queries": 5,
+                "missing_in_queries": 4
+              },
+              {
+                "value": "3",
+                "required_in_queries": 6,
+                "missing_in_queries": 3
+              }
+            ]
+          },
+          "numeric": {
+            "queries_with_required_type": 87,
+            "queries_missing_type": 44,
+            "nonempty_queries_with_required_type": 87,
+            "missing_query_rate_given_nonempty_required_type": 0.5057471264367817,
+            "required_string_query_pairs_casefolded": 297,
+            "missing_string_query_pairs_casefolded": 140,
+            "most_often_missing": [
+              {
+                "value": "3",
+                "required_in_queries": 71,
+                "missing_in_queries": 29
+              },
+              {
+                "value": "2",
+                "required_in_queries": 21,
+                "missing_in_queries": 15
+              },
+              {
+                "value": "1",
+                "required_in_queries": 29,
+                "missing_in_queries": 14
+              },
+              {
+                "value": "5",
+                "required_in_queries": 12,
+                "missing_in_queries": 8
+              },
+              {
+                "value": "0",
+                "required_in_queries": 13,
+                "missing_in_queries": 7
+              },
+              {
+                "value": "4",
+                "required_in_queries": 9,
+                "missing_in_queries": 6
+              },
+              {
+                "value": "6",
+                "required_in_queries": 14,
+                "missing_in_queries": 6
+              },
+              {
+                "value": "100",
+                "required_in_queries": 4,
+                "missing_in_queries": 3
+              },
+              {
+                "value": "23",
+                "required_in_queries": 5,
+                "missing_in_queries": 3
+              },
+              {
+                "value": "45",
+                "required_in_queries": 5,
+                "missing_in_queries": 3
+              }
+            ]
+          }
+        },
+        "posthoc_acceptance_counts_no_retrieval_scoring": {
+          "both_checks": 0,
+          "anchor_check_only": 20,
+          "edit_check_only": 1,
+          "neither_check_nonempty_outputs": 88
+        }
+      }
+    },
+    "7b_direct": {
+      "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+      "summary": {
+        "n_queries": 88,
+        "primary_reasons": {
+          "missing_anchor": 88,
+          "edit_limit": 0,
+          "kept_rewrite": 0,
+          "missing_rewrite": 0
+        },
+        "independent_failure_groups": {
+          "both_fail": 88,
+          "missing_anchors_only": 0,
+          "edit_limit_only": 0,
+          "passes_both": 0,
+          "missing_rewrite": 0
+        },
+        "length_alone_exceeds_limit": 88,
+        "original_whitespace_tokens": {
+          "min": 100,
+          "median": 206.5,
+          "max": 237
+        },
+        "rewrite_whitespace_tokens": {
+          "min": 4,
+          "median": 7.0,
+          "max": 18
+        },
+        "edit_ratio": {
+          "min": 0.944,
+          "median": 0.9898733528175152,
+          "max": 0.9954545454545455
+        },
+        "length_edit_lower_bound": {
+          "min": 0.8903225806451613,
+          "median": 0.9625241355099174,
+          "max": 0.9818181818181818
+        },
+        "finish_reasons": {
+          "stop": 88
+        },
+        "at_generation_cap": 0,
+        "unknown_generation_token_count": 0,
+        "anchor_types": {
+          "rare_term": {
+            "queries_with_required_type": 88,
+            "queries_missing_type": 88,
+            "nonempty_queries_with_required_type": 88,
+            "missing_query_rate_given_nonempty_required_type": 1.0,
+            "required_string_query_pairs_casefolded": 3304,
+            "missing_string_query_pairs_casefolded": 3086,
+            "most_often_missing": [
+              {
+                "value": "student",
+                "required_in_queries": 88,
+                "missing_in_queries": 88
+              },
+              {
+                "value": "we",
+                "required_in_queries": 88,
+                "missing_in_queries": 84
+              },
+              {
+                "value": "3d",
+                "required_in_queries": 68,
+                "missing_in_queries": 67
+              },
+              {
+                "value": "about",
+                "required_in_queries": 65,
+                "missing_in_queries": 65
+              },
+              {
+                "value": "can",
+                "required_in_queries": 64,
+                "missing_in_queries": 64
+              },
+              {
+                "value": "our",
+                "required_in_queries": 64,
+                "missing_in_queries": 64
+              },
+              {
+                "value": "units",
+                "required_in_queries": 64,
+                "missing_in_queries": 64
+              },
+              {
+                "value": "highlighted",
+                "required_in_queries": 63,
+                "missing_in_queries": 63
+              },
+              {
+                "value": "accompanied",
+                "required_in_queries": 60,
+                "missing_in_queries": 60
+              },
+              {
+                "value": "bottom",
+                "required_in_queries": 60,
+                "missing_in_queries": 60
+              }
+            ]
+          },
+          "entity": {
+            "queries_with_required_type": 88,
+            "queries_missing_type": 87,
+            "nonempty_queries_with_required_type": 88,
+            "missing_query_rate_given_nonempty_required_type": 0.9886363636363636,
+            "required_string_query_pairs_casefolded": 550,
+            "missing_string_query_pairs_casefolded": 467,
+            "most_often_missing": [
+              {
+                "value": "mm",
+                "required_in_queries": 64,
+                "missing_in_queries": 62
+              },
+              {
+                "value": "cad",
+                "required_in_queries": 60,
+                "missing_in_queries": 60
+              },
+              {
+                "value": "one",
+                "required_in_queries": 60,
+                "missing_in_queries": 60
+              },
+              {
+                "value": "six",
+                "required_in_queries": 60,
+                "missing_in_queries": 60
+              },
+              {
+                "value": "1",
+                "required_in_queries": 23,
+                "missing_in_queries": 23
+              },
+              {
+                "value": "2",
+                "required_in_queries": 14,
+                "missing_in_queries": 14
+              },
+              {
+                "value": "fsae",
+                "required_in_queries": 88,
+                "missing_in_queries": 14
+              },
+              {
+                "value": "two",
+                "required_in_queries": 12,
+                "missing_in_queries": 12
+              },
+              {
+                "value": "6061-t6",
+                "required_in_queries": 7,
+                "missing_in_queries": 7
+              },
+              {
+                "value": "3",
+                "required_in_queries": 6,
+                "missing_in_queries": 6
+              }
+            ]
+          },
+          "numeric": {
+            "queries_with_required_type": 87,
+            "queries_missing_type": 87,
+            "nonempty_queries_with_required_type": 87,
+            "missing_query_rate_given_nonempty_required_type": 1.0,
+            "required_string_query_pairs_casefolded": 297,
+            "missing_string_query_pairs_casefolded": 293,
+            "most_often_missing": [
+              {
+                "value": "3",
+                "required_in_queries": 71,
+                "missing_in_queries": 70
+              },
+              {
+                "value": "1",
+                "required_in_queries": 29,
+                "missing_in_queries": 29
+              },
+              {
+                "value": "2",
+                "required_in_queries": 21,
+                "missing_in_queries": 21
+              },
+              {
+                "value": "6",
+                "required_in_queries": 14,
+                "missing_in_queries": 14
+              },
+              {
+                "value": "0",
+                "required_in_queries": 13,
+                "missing_in_queries": 13
+              },
+              {
+                "value": "5",
+                "required_in_queries": 12,
+                "missing_in_queries": 12
+              },
+              {
+                "value": "4",
+                "required_in_queries": 9,
+                "missing_in_queries": 9
+              },
+              {
+                "value": "6061",
+                "required_in_queries": 7,
+                "missing_in_queries": 7
+              },
+              {
+                "value": "23",
+                "required_in_queries": 5,
+                "missing_in_queries": 5
+              },
+              {
+                "value": "45",
+                "required_in_queries": 5,
+                "missing_in_queries": 5
+              }
+            ]
+          }
+        },
+        "posthoc_acceptance_counts_no_retrieval_scoring": {
+          "both_checks": 0,
+          "anchor_check_only": 0,
+          "edit_check_only": 0,
+          "neither_check_nonempty_outputs": 88
+        }
+      }
+    }
+  },
+  "provenance": {
+    "input_sha256": "a41dd0b4e74fc98501d45c447db1c4ff2cc38f0bdd590fc73921f22edea1690c",
+    "input_source_commit": null,
+    "original_text_hashes_verified": 88,
+    "verified_evaluations": [
+      {
+        "candidate": "3b_constrained",
+        "sha256": "49ae564196f1c76431bf21c694ce21715fa029e128464321115e9d5ca2c5ee8f",
+        "per_query_decisions_matched": 88
+      },
+      {
+        "candidate": "7b_constrained",
+        "sha256": "74fc6c19c785f4fe1ea724709fea663f3c69b3fabd2bd0435b846bccd3786a3f",
+        "per_query_decisions_matched": 88
+      }
+    ]
+  }
+}
