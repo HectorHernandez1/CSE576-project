@@ -1,0 +1,186 @@
+{
+  "scope": "exploratory Design comparison",
+  "method": "fixed source rankings",
+  "bootstrap_samples": 4000,
+  "bootstrap_seed": 0,
+  "interval": "95% percentile; unadjusted across comparisons",
+  "harm_threshold": "nDCG@10 drop strictly greater than 0.05",
+  "models": {
+    "3b": {
+      "none": {
+        "ndcg_cut_10": 0.3341620210054895,
+        "recall_100": 0.7159090909090909,
+        "harm_rate": 0.5909090909090909,
+        "acceptance_rate": 1.0,
+        "paired_difference": {
+          "n": 88,
+          "mean": -0.38251286959236563,
+          "lo": -0.4732121487431261,
+          "hi": -0.29703958759103005,
+          "wins": 5,
+          "losses": 52,
+          "ties": 31
+        },
+        "accepted_queries_only": {
+          "n": 88,
+          "mean": -0.38251286959236563,
+          "lo": -0.4732121487431261,
+          "hi": -0.29703958759103005,
+          "wins": 5,
+          "losses": 52,
+          "ties": 31
+        }
+      },
+      "anchors": {
+        "ndcg_cut_10": 0.680893092755593,
+        "recall_100": 1.0,
+        "harm_rate": 0.056818181818181816,
+        "acceptance_rate": 0.07954545454545454,
+        "paired_difference": {
+          "n": 88,
+          "mean": -0.03578179784226207,
+          "lo": -0.07997518507541908,
+          "hi": -0.0018939393939393936,
+          "wins": 1,
+          "losses": 5,
+          "ties": 82
+        },
+        "accepted_queries_only": {
+          "n": 7,
+          "mean": -0.44982831573129456,
+          "lo": -0.8120764461734673,
+          "hi": -0.07142857142857142,
+          "wins": 1,
+          "losses": 5,
+          "ties": 1
+        }
+      },
+      "edit": {
+        "ndcg_cut_10": 0.716674890597855,
+        "recall_100": 1.0,
+        "harm_rate": 0.0,
+        "acceptance_rate": 0.0,
+        "paired_difference": {
+          "n": 88,
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "wins": 0,
+          "losses": 0,
+          "ties": 88
+        },
+        "accepted_queries_only": null
+      },
+      "both": {
+        "ndcg_cut_10": 0.716674890597855,
+        "recall_100": 1.0,
+        "harm_rate": 0.0,
+        "acceptance_rate": 0.0,
+        "paired_difference": {
+          "n": 88,
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "wins": 0,
+          "losses": 0,
+          "ties": 88
+        },
+        "accepted_queries_only": null
+      }
+    },
+    "7b": {
+      "none": {
+        "ndcg_cut_10": 0.4095436065746024,
+        "recall_100": 0.8295454545454546,
+        "harm_rate": 0.5454545454545454,
+        "acceptance_rate": 1.0,
+        "paired_difference": {
+          "n": 88,
+          "mean": -0.3071312840232526,
+          "lo": -0.38664878549148524,
+          "hi": -0.22836485595132353,
+          "wins": 4,
+          "losses": 48,
+          "ties": 36
+        },
+        "accepted_queries_only": {
+          "n": 88,
+          "mean": -0.3071312840232526,
+          "lo": -0.38664878549148524,
+          "hi": -0.22836485595132353,
+          "wins": 4,
+          "losses": 48,
+          "ties": 36
+        }
+      },
+      "anchors": {
+        "ndcg_cut_10": 0.640723519466312,
+        "recall_100": 0.9772727272727273,
+        "harm_rate": 0.1590909090909091,
+        "acceptance_rate": 0.22727272727272727,
+        "paired_difference": {
+          "n": 88,
+          "mean": -0.07595137113154309,
+          "lo": -0.12060762368841932,
+          "hi": -0.0383406867974522,
+          "wins": 0,
+          "losses": 14,
+          "ties": 74
+        },
+        "accepted_queries_only": {
+          "n": 20,
+          "mean": -0.33418603297878957,
+          "lo": -0.46696107951635407,
+          "hi": -0.20881335658788164,
+          "wins": 0,
+          "losses": 14,
+          "ties": 6
+        }
+      },
+      "edit": {
+        "ndcg_cut_10": 0.716674890597855,
+        "recall_100": 1.0,
+        "harm_rate": 0.0,
+        "acceptance_rate": 0.011363636363636364,
+        "paired_difference": {
+          "n": 88,
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "wins": 0,
+          "losses": 0,
+          "ties": 88
+        },
+        "accepted_queries_only": {
+          "n": 1,
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "wins": 0,
+          "losses": 0,
+          "ties": 1
+        }
+      },
+      "both": {
+        "ndcg_cut_10": 0.716674890597855,
+        "recall_100": 1.0,
+        "harm_rate": 0.0,
+        "acceptance_rate": 0.0,
+        "paired_difference": {
+          "n": 88,
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "wins": 0,
+          "losses": 0,
+          "ties": 88
+        },
+        "accepted_queries_only": null
+      }
+    }
+  },
+  "source_hashes": {
+    "3b": "91143a3bdbd39eb0b46ad530507f619490a442d932d0549b150a56e7d713e70d",
+    "7b": "7cb70a18baaa681ed44b73b78874b2138e5d14ac8816dcb63c3dbdfa4cb200ae"
+  }
+}

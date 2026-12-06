@@ -16,6 +16,8 @@ from typing import Callable, Iterable, Mapping
 _WORD = re.compile(r"(?u)\b\w\w+\b")
 _DIGITS = re.compile(r"[0-9]+")
 _IMAGE_LABEL = re.compile(r"\[image\s+\d+\s*(?::\s*([^\]]*))?\]|<image\s*\d*\s*>", re.IGNORECASE)
+GUARD_CHECKS = ("both", "anchors", "edit", "none")
+
 Analyzer = Callable[[list[str]], list[list[str]]]
 
 
@@ -143,8 +145,17 @@ def token_edit_ratio(original: str, rewrite: str) -> float:
 
 def guard_rewrite(
     original: str, rewrite: str | None, anchors: AnchorSet, max_edit_ratio: float = 0.5,
+    *, checks: str = "both",
 ) -> GuardDecision:
-    """Apply the paper's substring, numeric-run and token-edit checks."""
+    """Apply selected checks for controlled ablations; both is the unchanged default.
+
+    Every condition falls back for an empty rewrite. Reasons describe the first
+    enabled failing check (anchors before edit). The edit ratio is measured for
+    every nonempty rewrite; missing_anchors lists anchor-triggered rejections,
+    not an independent diagnostic of disabled checks.
+    """
+    if checks not in GUARD_CHECKS:
+        raise ValueError(f"unknown guard checks {checks!r}; choose from {GUARD_CHECKS}")
     rewrite = (rewrite or "").strip()
     count = len(anchors.prompt_values())
     if not rewrite:
@@ -160,8 +171,8 @@ def guard_rewrite(
         if (anchor not in digits if kind == "numeric" else anchor.casefold() not in folded)
     )
     ratio = token_edit_ratio(original, rewrite)
-    if missing:
+    if checks in {"both", "anchors"} and missing:
         return GuardDecision(original, count, missing, ratio, "missing_anchor")
-    if ratio > max_edit_ratio:
+    if checks in {"both", "edit"} and ratio > max_edit_ratio:
         return GuardDecision(original, count, (), ratio, "edit_limit")
     return GuardDecision(rewrite, count, (), ratio, "kept_rewrite")
