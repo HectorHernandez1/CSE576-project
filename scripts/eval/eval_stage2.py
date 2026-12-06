@@ -30,7 +30,7 @@ from mmrqr.common.text_assembly import query_text
 from mmrqr.index.captioning import CaptionCache
 from mmrqr.index.retrieval import BM25Retriever, DenseRetriever
 from mmrqr.common.answer_tags import PARTS
-from mmrqr.rewrite.anchor_guard import anchors_for_query, guard_rewrite, load_anchor_records
+from mmrqr.rewrite.anchor_guard import GUARD_CHECKS, anchors_for_query, guard_rewrite, load_anchor_records
 from mmrqr.rewrite.rewrites import MODES, apply_rewrite, load_rewrites
 
 log = logging.getLogger("eval")
@@ -55,6 +55,10 @@ def main() -> None:
     p.add_argument("--results-dir", default=None)
     p.add_argument("--show", type=int, default=0, help="print top-3 vs gold for the first N queries per subset")
     p.add_argument("--rewrites", default=None, help="directory with <subset>.jsonl rewritten queries (stage-1 output)")
+    p.add_argument("--guard-checks", choices=GUARD_CHECKS, default=None,
+                   help="guarded ablation: both, anchors, edit, none (default: config or both)")
+    p.add_argument("--rewrite-results-dir", default=None,
+                   help="separate output root for rewrite evaluations; input rewrites stay unchanged")
     p.add_argument("--anchors", default=None, help="anchor JSONL directory for guarded mode")
     p.add_argument("--rewrite-mode", nargs="+", choices=MODES, default=["replace"],
                    help="replace the original, append the rewrite, or keep the original if anchors are lost")
@@ -64,7 +68,14 @@ def main() -> None:
     args = p.parse_args()
     if "guarded" in args.rewrite_mode and not (args.anchors and args.rewrites):
         p.error("guarded mode needs both --rewrites and --anchors")
+    if args.guard_checks is not None and "guarded" not in args.rewrite_mode:
+        p.error("--guard-checks requires --rewrite-mode guarded")
+    if args.rewrite_results_dir and not args.rewrites:
+        p.error("--rewrite-results-dir requires --rewrites")
     cfg, subsets, data_dir, artifacts_dir = resolve(args)
+    guard_checks = args.guard_checks or cfg.get("anchor_guard", {}).get("checks", "both")
+    if "guarded" in args.rewrite_mode and guard_checks not in GUARD_CHECKS:
+        p.error(f"unknown configured guard checks: {guard_checks!r}")
     embedder_name = args.embedder or cfg["embedding"]["model"]
     captioner_name = args.captioner or cfg["captioning"]["model"]
     layout = ArtifactLayout(artifacts_dir, captioner_name, embedder_name)
@@ -79,8 +90,14 @@ def main() -> None:
         rewrites_dir = REPO_ROOT / rewrites_dir
     anchors_dir = REPO_ROOT / Path(args.anchors) if args.anchors else None
     # (mode, output root): the plain stage-2 run has one "mode" (original query) under results/<captioner>/
-    variants = [(m, rewrites_dir / f"eval-{m}") for m in args.rewrite_mode] if rewrites_dir \
-        else [(None, results_dir / layout.captioner)]
+    rewrite_output = Path(args.rewrite_results_dir) if args.rewrite_results_dir else rewrites_dir
+    if rewrite_output is not None and not rewrite_output.is_absolute():
+        rewrite_output = REPO_ROOT / rewrite_output
+    variants = [
+        (m, rewrite_output / (f"eval-guarded-{guard_checks}" if m == "guarded" and guard_checks != "both"
+                              else f"eval-{m}"))
+        for m in args.rewrite_mode
+    ] if rewrites_dir else [(None, results_dir / layout.captioner)]
 
     cache = CaptionCache(layout.captions_file)
     retrievers = ["dense", "bm25"] if args.retriever == "both" else [args.retriever]
@@ -110,7 +127,7 @@ def main() -> None:
             records = load_anchor_records(anchors_dir / f"{subset}.jsonl")
             edit_limit = cfg["anchor_guard"]["max_edit_ratio"]
             decisions = [
-                guard_rewrite(o, rewrites.get(q), anchors_for_query(records, str(q), o), edit_limit)
+                guard_rewrite(o, rewrites.get(q), anchors_for_query(records, str(q), o), edit_limit, checks=guard_checks)
                 for o, q in zip(originals, qids, strict=True)
             ]
             guarded_texts = [decision.text for decision in decisions]
@@ -122,6 +139,7 @@ def main() -> None:
                 "anchor_fallbacks": sum(decision.reason == "missing_anchor" for decision in decisions),
                 "edit_limit_fallbacks": sum(decision.reason == "edit_limit" for decision in decisions),
                 "max_edit_ratio": edit_limit,
+                "checks": guard_checks,
                 "rejected_rewrites": {
                     q: {
                         "reason": decision.reason, "edit_ratio": decision.edit_ratio,
