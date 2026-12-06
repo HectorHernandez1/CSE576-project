@@ -61,6 +61,58 @@ This file holds the pipeline, the commands and the headline numbers. The rest li
 - [`docs/development.md`](docs/development.md): code layout, architecture, commands and the team's working rules.
 - `reports/`: dated progress reports and the mentor brief. `STATUS.md`: what has run and what is running.
 
+## Reproducing the main results
+
+**Dependencies.** Linux, Python 3.12, [uv](https://docs.astral.sh/uv/), one NVIDIA GPU with 32 GB (every result except
+the full-weight runs was produced on an RTX 5090; the full-weight 3B runs used one A100 80 GB on ASU Sol, the 7B two).
+`uv sync` installs the pipeline (vLLM, Transformers, FAISS, bm25s, pytrec_eval), `uv sync --extra train` adds TRL, PEFT
+and DeepSpeed for training; exact versions are pinned in `uv.lock` and the ones that worked are listed under "Setup".
+`uv run pytest` checks the install. Model weights are downloaded from Hugging Face on first use; all paths are set in
+`configs/index.yaml` (`paths:`) relative to the repo root, and `data/`, `artifacts/` and `runs/` are not in git.
+
+**Data.**
+
+- MRMR (evaluation): `scripts/index/01_download_mrmr.py` reads the benchmark's Hugging Face parquet files into
+  `data/mrmr/<subset>/`. The `knowledge` subset is ~31 GB of images and needs `--approve-large`.
+- StackExchange (GRPO training set): `scripts/train/01_build_stackexchange.py` filters
+  `HuggingFaceH4/stack-exchange-preferences` to questions with images and an accepted answer and downloads the images
+  (70,548 train / 3,726 dev questions, 13 GB; see "Training set" below and [`docs/training_set.md`](docs/training_set.md)).
+- E-VQA (second training set, runs 20 to 35): `scripts/train/03_build_evqa.py`, see
+  [`docs/evqa_tuning.md`](docs/evqa_tuning.md).
+
+**Steps**, in order (each step is resumable; run long ones through `scripts/launch.sh <name> <command>`):
+
+```bash
+S="knowledge theorem negation design traffic"; E8=Qwen/Qwen3-Embedding-8B
+# 1. Index and the no-rewrite rows ("Results: stage 2 only")
+uv run python scripts/index/01_download_mrmr.py --subset $S --approve-large
+uv run python scripts/index/02_caption_images.py --subset $S                  # Qwen2-VL-2B captions
+uv run python scripts/index/03_embed_corpus.py --subset $S --embedder $E8 --batch-size 4
+uv run python scripts/index/04_build_index.py --subset $S --embedder $E8       # FAISS + BM25
+uv run python scripts/eval/eval_stage2.py --subset $S --embedder $E8 --batch-size 4
+# 2. Prompted rewriter baselines (untrained 3B and 7B), replace and append mode
+uv run python scripts/rewrite/01_prompted_vlm.py --model Qwen/Qwen2.5-VL-3B-Instruct --subset $S
+uv run python scripts/eval/eval_stage2.py --rewrites results/rewrites/Qwen2.5-VL-3B-Instruct \
+    --rewrite-mode replace append --embedder $E8 --batch-size 4
+# 3. Training set and GRPO (run 3, desktop LoRA; run 6, full weights on Sol)
+uv run python scripts/train/01_build_stackexchange.py
+uv run python scripts/grpo/01_caption_train_images.py
+uv run python scripts/grpo/02_train.py --run-name 3b_len --set grpo.beta=0.008 grpo.max_steps=300
+sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full \
+    --set reward.length_penalty=0 grpo.mask_truncated_completions=true          # run 6 as it trained on Oct 25, 2026
+# 4. Score a trained policy on MRMR, report, tables and paired bootstrap CIs
+scripts/grpo/03_eval_policy.sh 3b_len
+uv run python scripts/grpo/04_report_run.py 3b_len --examples 4
+uv run python scripts/eval/write_status.py
+uv run python scripts/eval/compare_runs.py --base results/rewrites/Qwen2.5-VL-3B-Instruct --treat 3b_len --mode replace
+```
+
+Every later run is a `--set` variant of `configs/grpo.yaml`, `configs/grpo_sol.yaml` or a `configs/grpo_sol_7b*.yaml`
+file; the command of each one is in the Queue table of [`docs/grpo_runs.md`](docs/grpo_runs.md), and the 7B runs use
+`scripts/grpo/sol_7b.sh` ([`docs/sol.md`](docs/sol.md)). Expect seed-to-seed variance: run 3's recipe scored 67.1 on
+knowledge, and 62.4 and 63.5 when replayed (runs 16 and 17); run 6 scored 67.7 and its second seed 67.5 (run 11). The
+noise floor we use is 1 point on knowledge, theorem and negation and 4 on design and traffic.
+
 ## Layout
 
 ```
@@ -446,9 +498,9 @@ sbatch scripts/grpo/sol_eval.sbatch 3b_full                            # MRMR ev
 
 ## License and notices
 
-© 2026 Siddharth Jain, Haamid Juvale, Priyanshu Patra, Hector Hernandez, Venkata Sai Ganesh Manda
-Developed as a course project for **CSE 576: Topics in NLP, Fall 2026**, at **Arizona State University**.
-Course instructor: **Dr. Vivek Gupta**.
+> © 2026 Siddharth Jain, Haamid Juvale, Priyanshu Patra, Hector Hernandez, Venkata Sai Ganesh Manda\
+> Developed as a course project for **CSE 576: Topics in NLP, Fall 2026**, at **Arizona State University**.\
+> Course instructor: **Dr. Vivek Gupta**.
 
 The code, configs, docs and our own results in this repository are released under the [MIT License](LICENSE).
 The license covers only our work. It does not cover the third-party models, datasets and libraries below, which keep
