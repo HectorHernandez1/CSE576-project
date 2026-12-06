@@ -63,4 +63,4 @@ rather than rounded embedding similarities. See
 
 Reports retain input hashes, guard decisions and per-query metrics.
 The full suite passed: 194 tests and 74 subtests.
-Traffic validation remains pending; no threshold was selected using these scores.
+Traffic validation is complete; see anchor_guard_ablation_summary.md. No threshold was selected using these scores.

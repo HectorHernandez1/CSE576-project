@@ -40,4 +40,4 @@ No new training is required. The initial Design study reuses saved generations.
 ## Status
 Design implementation, scoring and fixed-source analysis are complete.
 The fixed-source method was added after observing fallback ranking variation;
-see anchor_guard_ablation_results.md. Traffic validation remains pending.
+see anchor_guard_ablation_results.md. Traffic validation is complete; see anchor_guard_ablation_summary.md.
