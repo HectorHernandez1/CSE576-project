@@ -38,4 +38,6 @@ Do not select thresholds using either subset's relevance scores.
 No new training is required. The initial Design study reuses saved generations.
 
 ## Status
-Protocol recorded; ablation implementation and retrieval scoring pending.
+Design implementation, scoring and fixed-source analysis are complete.
+The fixed-source method was added after observing fallback ranking variation;
+see anchor_guard_ablation_results.md. Traffic validation remains pending.
