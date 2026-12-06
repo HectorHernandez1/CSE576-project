@@ -1101,6 +1101,11 @@ def _run_sol_train(tmp_path, trainer: str, env: dict, checkpoints=(), args=("--c
     import os
     import subprocess
 
+    import shlex
+    import shutil
+
+    sleep_command = shutil.which("sleep")
+    assert sleep_command is not None
     repo = tmp_path / "repo"
     (repo / "scripts" / "grpo").mkdir(parents=True)
     (repo / "scripts" / "grpo" / "sol_train.sbatch").write_text((REPO_ROOT / "scripts" / "grpo" / "sol_train.sbatch").read_text())
@@ -1119,6 +1124,11 @@ shift 3; echo "$@" > "{tmp_path}/trainer_args"; export RUN_DIR="{run_dir}"
         # squeue: the job's own tag (-o %k), the user's jobs as "id state tag" lines from $TWINS (--me), else nothing
         "squeue": 'case "$*" in *"-o %k"*) echo "${TAG:-}" ;; *--me*) printf "%s" "${TWINS:-}" ;; esac',
         "scancel": f'echo "$@" >> "{tmp_path}/scancel_calls"', "nvidia-smi": "exit 0",
+        # Fake checkpoints are already complete: skip only the monitor's two-minute
+        # save-settling delay. Keep sleep 2 for USR1 tests and the short polling sleeps.
+        # Otherwise a background monitor can retain captured stdout after the shell
+        # exits, racing subprocess.run's 120-second timeout.
+        "sleep": f'if [[ "$#" == 1 && "$1" == 120 ]]; then exit 0; fi; exec {shlex.quote(sleep_command)} "$@"',
     }
     for name, body in stubs.items():
         (bin_dir / name).write_text("#!/usr/bin/env bash\n" + body + "\n")
@@ -1181,3 +1191,18 @@ def test_sol_train_lets_one_job_of_a_run_train(tmp_path):
 
     status, trainer, _, log = _run_sol_train(tmp_path / "c", done, {**env, "TAG": "", "TWINS": "3 R mmrqr:r1\n"}, checkpoints=(200,))
     assert status == 0 and trainer and not cancelled("c"), log
+
+
+def test_sol_train_fixture_skips_only_the_checkpoint_settling_delay(tmp_path):
+    """Already-written fixture checkpoints need no two-minute save wait."""
+    import subprocess
+
+    status, _, _, _ = _run_sol_train(tmp_path, "exit 0", {"MMRQR_NO_EVAL": "1"})
+    assert status == 0
+    stub = tmp_path / "bin" / "sleep"
+    # Would time out if the fixture accidentally called the real two-minute sleep.
+    subprocess.run([str(stub), "120"], check=True, timeout=2)
+    # Non-settling arguments must reach the actual command; don't swallow errors
+    # or turn the signal test's two-second synchronization into a no-op.
+    invalid = subprocess.run([str(stub), "not-a-duration"], capture_output=True)
+    assert invalid.returncode != 0
