@@ -50,13 +50,15 @@ from mmrqr.common.config import REPO_ROOT  # light import: yaml and pathlib only
 OUT = os.fdopen(os.dup(1), "w", buffering=1)  # the terminal, kept before fds 1 and 2 are redirected
 
 # The demo questions: two per subset, the first of each pair is the default five. Each reaches gold rank 1 with the
-# trained policy in the saved eval and its rewrite stops on its own at 206 to 560 tokens.
+# trained policy in the saved eval. Run live (one at a time, so the rewrite can drift from the batched saved one), seven
+# reach rank 1; design 65 (rank 2), negation 216497 (3), design 64 (3) and traffic 4 (10) do not, and no other question
+# passing the same filters does (scripts/demo/README.md).
 QUESTIONS = {
-    "knowledge": ["validation_Clinical_Medicine_16", "validation_Biology_24"],
+    "knowledge": ["validation_Clinical_Medicine_16", "validation_Chemistry_21"],
     "theorem": ["test_Physics_146", "test_Finance_97"],
     "negation": ["356612", "216497"],
-    "design": ["64", "65"],
-    "traffic": ["4", "75"],
+    "design": ["65", "64"],
+    "traffic": ["75", "4"],
 }
 SUBSETS = list(QUESTIONS)
 EMBEDDER = "Qwen/Qwen3-Embedding-4B"
@@ -297,6 +299,9 @@ def main() -> int:
         say()
         say(dim("  rewriting with the trained 7B ..."))
 
+        # Start every question from an empty prefix cache: design 64 and 65 share their long text, and a rewrite
+        # computed on the other one's cached prefix came out different (Dec 8), so results depended on question order.
+        rewriter.llm.reset_prefix_cache()
         t1 = time.time()
         (text, finish, ntok), = rewriter.rewrite([rewriter.make_input(q, instruction(s), data_dir, s)])
         t2 = time.time()

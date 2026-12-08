@@ -31,9 +31,9 @@ Dec 7 test run hung in vLLM's teardown.
 | load the 7B rewriter (vLLM, 62% of the GPU) | 41 s cold, 26 s with the weights in the page cache |
 | load the embedder and the five indexes | 4 s |
 | warm-up generation (a query outside the demo set) | 6 s |
-| rewrite, per question | 2.6 s to 8.4 s (206 to 833 tokens) |
+| rewrite, per question | 2.7 s to 8.3 s (271 to 833 tokens) |
 | embed and retrieve, per question | under 0.1 s |
-| whole `--set 10` run with `--no-wait` | 1 min 42 s |
+| whole `--set 10` run with `--no-wait` | 1 min 25 s to 1 min 42 s |
 
 Start the script before the segment: "Ready, press Enter" appears after about a minute.
 
@@ -44,13 +44,22 @@ untrained 7B. They show what the pipeline does, not how often it helps; the aver
 
 The live rewrite is not always the saved one. The saved eval generated rewrites in batches of 32 and the demo
 generates one at a time, so greedy decoding drifts partway through some rewrites (they start word for word the same).
-The live output is reproducible: two runs on Dec 8 gave identical rewrites, top 5 lists and ranks. Gold rank live
-(original / untrained 7B / trained live):
+vLLM's prefix cache had the same effect between demo questions: design 64 and 65 share their long text, and design 65
+reached rank 1 only when it ran after 64 and reused its cached prefix. The script now empties the prefix cache before
+each question, so a question gives the same rewrite whatever runs before it: on Dec 8 the ten questions in order and in
+reverse order gave identical rewrites, top 5 lists and ranks. Gold rank live (original / untrained 7B / trained live):
 
 | subset | `--set 5` question | ranks | second question (`--set 10`) | ranks |
 | --- | --- | --- | --- | --- |
-| knowledge | validation_Clinical_Medicine_16 | 18 / 9 / **1** | validation_Biology_24 | 12 / 4 / 2 |
+| knowledge | validation_Clinical_Medicine_16 | 18 / 9 / **1** | validation_Chemistry_21 | 5 / 2 / **1** |
 | theorem | test_Physics_146 | 12 / 3 / **1** | test_Finance_97 | 4 / 2 / **1** |
 | negation | 356612 | 2 / 5 / **1** | 216497 | 2 / 9 / 3 |
-| design | 64 | 6 / 2 / 3 | 65 | 3 / 2 / **1** |
-| traffic | 4 | 12 / 3 / 10 | 75 | 2 / 10 / **1** |
+| design | 65 | 3 / 2 / 2 | 64 | 6 / 2 / 3 |
+| traffic | 75 | 2 / 10 / **1** | 4 | 12 / 3 / 10 |
+
+The first list had validation_Biology_24 (live 12 / 4 / 2) as the second knowledge question and design 64 and traffic
+4 in the default five. Other questions passing the same filters, tried live: knowledge validation_Design_8
+(3 / 4 / **1**); test_Art_94 and test_Diagnostics_and_Laboratory_Medicine_78 reach 1 but so does the untrained 7B;
+validation_Biology_30 and test_Design_112 reach 7; traffic 13, 73 and 6 reach 3, 2 and 2. Negation and design have no
+other question that passes. (Those tries ran before the prefix-cache reset; the knowledge and traffic questions share no
+long text, so the reset should not change them.)
