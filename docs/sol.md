@@ -457,3 +457,27 @@ account, without an out-of-memory error (highest peak 78.2 GiB reserved of 79.3 
   dropped VPN resumes at the byte it stopped), 72 min and 99 min for 33.2 GB (7.7 and 5.6 MB/s), sha256 equal on Sol
   and the desktop; the small files (`config.resolved.json`, `checkpoints/completions`, the last `trainer_state.json`)
   by tar as in `scripts/grpo/sol_pull.sh`.
+
+**Rows 39 and 40** (experiment A, `configs/grpo_sol_7b_full_se_cap1024.yaml`, six jobs of 50 steps per seed, 5 h limit
+each), submitted by Siddharth from his clone (`/scratch/sjain330/CSE576-project`, branch `7b-siddharth`) on his class
+allowance. The 3-step test (job 3094461) passed on Dec 3 in 36 min. All twelve training jobs ran without an
+out-of-memory error (highest peaks 73.5 GiB allocated and 78.3 reserved of 79.3) at a median 80 to 85 s a step, so
+50 steps took about 2 h of a job's 5 h. The times below are read from the job logs (first log line to the log's last
+write); Sol's `sacct` does not show another user's jobs, so the queue waits are counted from the previous job's end,
+when it queued its successor:
+
+| steps | seed 0 (`7b_full_se_cap1024`) | wait, run | seed 1 (`7b_full_se_cap1024_seed1`) | wait, run |
+|---|---|---|---|---|
+| 1 to 50 | 3094462 | 15 min (behind the test), 2 h 08 min | 3094466 | behind seed 0's first job, 2 h 04 min |
+| 51 to 100 | 3098897 | 2 h 24 min, 2 h 03 min | 3102501 | 3 h 28 min, 2 h 00 min |
+| 101 to 150 | 3123831 | 4 h 19 min, 2 h 02 min | 3127739 | 3 h 26 min, 2 h 11 min |
+| 151 to 200 | 3133292 | 2 h 36 min, 2 h 01 min | 3137123 | 9 h 15 min, 3 h 10 min |
+| 201 to 250 | 3140203 | 12 h 00 min, 2 h 08 min | 3162543 | 21 h 49 min, 2 h 00 min |
+| 251 to 300 + merge | 3167536 | 41 h 15 min, 2 h 09 min | 3212528 | 36 h 46 min, 2 h 09 min |
+
+- Compute: 12.5 h of jobs on seed 0 and 13.6 h on seed 1 on two A100s each, about 52 A100-hours for the pair (53 with
+  the test).
+- The merged `model.safetensors` (33,168,748,432 bytes) was written mode 600, so the read access the launcher gave
+  Hector did not reach it; Siddharth ran `chmod -R g+rX runs/grpo/7b_full_se_cap1024*/merged` on Dec 7.
+- The pull on Dec 7, as for rows 41 and 42: one resumable stream per policy, Sol to the Mac to the desktop, about 7 MB/s
+  (about 75 min a policy), sha256 equal on Sol and the desktop.

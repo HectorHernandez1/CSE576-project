@@ -74,6 +74,7 @@ has to beat the holder by more than the noise floor (1 point on knowledge, 4 on 
 | the 7B policy, every weight, on the mixed recipe (not a winner: training changed nothing) | runs 14 and 36 `7b_full_mix_titlesec_b04`, `_seed1` | 68.5, 70.4 | 56.1, 55.9 | runs 34 and 35's recipe and data with Qwen2.5-VL-7B as the policy, full fine-tuning in fp32 over two A100s, two seeds, scored on the 5090: knowledge against the untrained 7B (69.6 replace / 70.9 append under the 8B) -1.1 [-2.5, +0.2] and +0.8 [-0.8, +2.3] in replace mode, -0.5 [-1.7, +0.7] and +0.2 [-1.2, +1.6] in append mode (70.4 / 71.1); every other subset inside the CI too. KL stayed at 0.002 to 0.004 and the dev reward did not move (-0.015 → -0.015, -0.016 → -0.014): the policy is the untrained 7B. Both seeds are above the untrained 3B's 68.5 in append mode outside the CI (+1.9 [+0.3, +3.5], +2.6 [+0.9, +4.3]), as the untrained 7B is (+2.4 [+0.7, +4.0]): the gain is the model's size, not the training ("Runs 14 and 36") |
 | the 7B policy with four changes at once (not a winner: the policy moved, knowledge did not) | runs 37 and 38 `7b_full_lr3e-6_s600`, `_seed1` | 70.3, 68.9 | 55.7, 49.4 | the 7B, every weight, on run 6's data and reward (StackExchange, rewrite-scored, KL 0.008) at three times the learning rate (3e-6), capped rollouts unmasked, 600 steps, two seeds, scored on the 5090: KL reached 0.1 (0.003 in runs 14 and 36) and knowledge stayed inside the CI of the untrained 7B (69.6 replace / 70.9 append): +0.7 [-0.9, +2.2] and -0.8 [-2.4, +0.9] in replace mode, +0.0 [-1.4, +1.5] and -0.7 [-2.2, +0.8] in append mode. Theorem in append mode +1.7 on both seeds, outside the CI; seed 1 lost traffic (-6.0 [-11.3, -0.9] replace, -4.9 [-9.9, -0.3] append). See "Runs 37 and 38" |
 | the 7B with a length penalty past 300 tokens (not a winner: shorter rewrites, knowledge unchanged) | runs 41 and 42 `7b_full_se_len300`, `_seed1` | 68.4, 70.4 | 48.2, 53.4 | experiment B: runs 37 and 38's recipe for 300 steps with up to 0.05 of reward charged on the tokens past 300, two seeds, scored on the 5090: against the untrained 7B (69.6 replace / 70.9 append) knowledge -1.2 [-2.8, +0.4] and +0.8 [-1.1, +2.7] in replace mode, -1.5 [-2.9, -0.2] and -0.1 [-1.6, +1.4] in append mode (69.4 / 70.8): seed 0 below it outside the CI in append mode. The MRMR rewrites got shorter (knowledge median 289 / 227 tokens against 352) without a gain. Theorem in append mode +1.6 and +2.4, outside the CI, as in runs 37 and 38. See "Runs 41 and 42" |
+| the 7B with the rollout cap at 1,024 tokens (not a winner: complete rollouts, knowledge unchanged) | runs 39 and 40 `7b_full_se_cap1024`, `_seed1` | 70.2, 68.8 | 58.8, 63.7 | experiment A (Siddharth): runs 37 and 38's recipe for 300 steps with the rollout cap raised from 500 to 1,024 tokens, two seeds, scored on the 5090: 6% to 14% of the rollouts cut at the cap instead of 64% to 82%. Against the untrained 7B (69.6 replace / 70.9 append) knowledge +0.6 [-1.1, +2.3] and -0.8 [-2.5, +0.9] in replace mode, -0.4 [-1.8, +1.1] and -0.8 [-2.2, +0.7] in append mode (70.5 / 70.1): inside the CI on both seeds, no subset below it outside the CI. Design under the 8B +6.9 and +8.3 in append mode and +8.5 (seed 1) in replace mode, outside the CI, not under the 4B (+1.0, +2.2). The theorem gain of runs 37, 38, 41 and 42 is gone (-0.6, +0.4 in append mode). See "Runs 39 and 40" |
 | highest design of a trained rewriter (not a winner) | run 8 `3b_full_len_lr5e-6` | 62.2 | 63.4 | 65-token restatements of the question: design nears the no-rewrite ceiling, knowledge falls below the untrained model; dev gain 0.000 with KL spikes to 14 |
 | the retriever as the reward (not a winner) | run 15 `3b_full_r8b` | 65.4 | 20.4 | the dev reward rose at all six evals while MRMR fell below run 6 on every subset: the training targets (StackExchange accepted answers) are the gap, not the embedder; the policy learned to commit to a short answer |
 | run 3's recipe replayed on Sol (not a winner) | run 16 `3b_len_sol` | 62.4 | 31.3 | the same LoRA recipe and seed on an A100 shortened twice as far (45-token restatements against run 3's 96) and lost the drafted-answer content: knowledge and BM25 below the untrained model, the best dev reward of any length-shaped run; run 3's result is a trajectory, not a recipe |
@@ -150,8 +151,8 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 36 | `7b_full_mix_titlesec_b04_seed1` | Hector (Sol, branch `7b-hector`; taken over from Siddharth Nov 21, 2026) | row 14 with seed 1 (two seeds per condition), submitted with row 14 and trained beside it: two 4 h two-card jobs are the class QOS's 960 GPU-minutes | from the same clone: `scripts/grpo/sol_7b.sh --steps-per-job 100 --no-smoke --seed 1` | done Nov 23, 2026: jobs 2165624, 2174050, 2264420 (2 h 31 min, 2 h 11 min, 2 h 16 min), no restarts, accounts as row 14; scored on the 5090 Nov 23. Knowledge 70.4 replace, 71.1 append, inside the CI of the untrained 7B (69.6 / 70.9): not a win ("Runs 14 and 36"). Claimed Nov 18, 2026; submitted Nov 21, 2026 |
 | 37 | `7b_full_lr3e-6_s600` | Hector (Sol, branch `7b-hector`) | the 7B, every weight, with the four changes Hector asked for together on Nov 24, 2026 after runs 14 and 36 left it where it started (KL 0.003, dev reward flat, 38% to 50% of the rollouts cut at the cap and masked): (1) learning rate 3e-6, three times runs 14 and 36's (not 5e-6: run 8's 3B left the reference at that rate); (2) rollouts cut at the token cap keep their gradient (`grpo.mask_truncated_completions: false`); (3) run 6's data and reward, the only recipe that put a trained 3B above its untrained level in replace mode (64.4 to 67.7 and 67.5): StackExchange alone, rewrite-scored reward under the 0.6B, KL weight 0.008, no length shaping; (4) 600 steps, every 100th checkpoint kept so step 300 can be scored beside step 600. `configs/grpo_sol_7b_full_se.yaml`; the reward targets are run 6's (`runs/grpo/targets_stackexchange_0.6B.npz`). One run with four changes cannot say which one did what: a pair that wins is taken apart after. Success: knowledge above the untrained 7B (69.6 replace, 70.9 append under the 8B) outside the paired CI on both seeds, no subset below it outside the CI; scored on the 5090 | `scripts/grpo/sol_7b.sh --config configs/grpo_sol_7b_full_se.yaml --steps-per-job 100` (a 3-step test first, then six jobs of 100 steps, two A100s, `MMRQR_NO_EVAL=1`) | done: knowledge 70.3 replace / 70.9 append against the untrained 7B's 69.6 / 70.9, inside the CI; not a win ("Runs 37 and 38"). Trained Nov 25 to 27, 2026, scored on the 5090 Nov 27. Claimed Nov 24, 2026 |
 | 38 | `7b_full_lr3e-6_s600_seed1` | Hector (Sol, branch `7b-hector`) | row 37 with seed 1 (two seeds per condition), submitted with it and trained beside it. Success as row 37 | from the same clone: `scripts/grpo/sol_7b.sh --config configs/grpo_sol_7b_full_se.yaml --steps-per-job 100 --seed 1` | done: knowledge 68.9 replace / 70.2 append, inside the CI of the untrained 7B; traffic below it outside the CI in both modes; not a win ("Runs 37 and 38"). Trained Nov 25 to 27, 2026, scored on the 5090 Nov 27. Claimed Nov 24, 2026 |
-| 39 | `7b_full_se_cap1024` | open (experiment A) | experiment A of five (Nov 29, 2026, `configs/grpo_sol_7b_full_se_cap1024.yaml`): rows 37 and 38's recipe (the 7B, every weight, StackExchange, lr 3e-6, capped rollouts unmasked) for 300 steps with one change: the token cap of a rollout raised from 500 to 1,024, the cap the MRMR scoring uses (`grpo.max_completion_length=1024`; batch 1 with 32 accumulation steps so the longer sequence fits the two cards, still 2 questions × 16 rollouts per step). In rows 37 and 38, 64% to 82% of the rollouts were cut at 500 tokens: the reward read rewrites that stop mid-sentence and the 7B has never been trained on complete ones; run 6's 3B wrote about 200 tokens and was never cut. Memory and seconds per step are read from the 3-step test; jobs of 50 steps. Success: knowledge above the untrained 7B (69.6 replace / 70.9 append) outside the paired CI on both seeds, no subset below it outside the CI; scored on the 5090 | from your own branch off `7b-hector`: `scripts/grpo/sol_7b.sh --exp A --name "<your name>"` (both seeds) | open |
-| 40 | `7b_full_se_cap1024_seed1` | open (experiment A) | row 39 with seed 1 (two seeds per condition), submitted by the same command. Success as row 39 | from your own branch off `7b-hector`: `scripts/grpo/sol_7b.sh --exp A --name "<your name>"` (both seeds) | open |
+| 39 | `7b_full_se_cap1024` | Siddharth (Sol, branch `7b-siddharth`) | experiment A of five (Nov 29, 2026, `configs/grpo_sol_7b_full_se_cap1024.yaml`): rows 37 and 38's recipe (the 7B, every weight, StackExchange, lr 3e-6, capped rollouts unmasked) for 300 steps with one change: the token cap of a rollout raised from 500 to 1,024, the cap the MRMR scoring uses (`grpo.max_completion_length=1024`; batch 1 with 32 accumulation steps so the longer sequence fits the two cards, still 2 questions × 16 rollouts per step). In rows 37 and 38, 64% to 82% of the rollouts were cut at 500 tokens: the reward read rewrites that stop mid-sentence and the 7B has never been trained on complete ones; run 6's 3B wrote about 200 tokens and was never cut. Memory and seconds per step are read from the 3-step test; jobs of 50 steps. Success: knowledge above the untrained 7B (69.6 replace / 70.9 append) outside the paired CI on both seeds, no subset below it outside the CI; scored on the 5090 | from your own branch off `7b-hector`: `scripts/grpo/sol_7b.sh --exp A --name "<your name>"` (both seeds) | done: knowledge 70.2 replace / 70.5 append against the untrained 7B's 69.6 / 70.9, inside the CI; design under the 8B +3.6 replace (inside the CI) / +6.9 append (outside it); not a win ("Runs 39 and 40"). Trained Dec 3 to 6, 2026 (jobs 3094462, 3098897, 3123831, 3133292, 3140203, 3167536), scored on the 5090 Dec 7 |
+| 40 | `7b_full_se_cap1024_seed1` | Siddharth (Sol, branch `7b-siddharth`) | row 39 with seed 1 (two seeds per condition), submitted by the same command. Success as row 39 | from your own branch off `7b-hector`: `scripts/grpo/sol_7b.sh --exp A --name "<your name>"` (both seeds) | done: knowledge 68.8 replace / 70.1 append, inside the CI of the untrained 7B; design +8.5 replace / +8.3 append under the 8B, outside the CI; not a win ("Runs 39 and 40"). Trained Dec 3 to 7, 2026 (jobs 3094466, 3102501, 3127739, 3137123, 3162543, 3212528), scored on the 5090 Dec 7 |
 | 41 | `7b_full_se_len300` | Hector (Sol, branch `7b-hector`) | experiment B of five (Nov 29, 2026, `configs/grpo_sol_7b_full_se_len300.yaml`): rows 37 and 38's recipe (the 7B, every weight, StackExchange, lr 3e-6, capped rollouts unmasked) for 300 steps with one change: a length penalty of up to 0.05 on the tokens a rollout writes past 300 (`reward.length_penalty=0.05 reward.length_free_tokens=300`, run 7's penalty from 300 tokens instead of 128): the same problem as experiment A from the other side, the policy is paid to finish inside the 500-token cap. Success: knowledge above the untrained 7B (69.6 replace / 70.9 append) outside the paired CI on both seeds, no subset below it outside the CI; scored on the 5090 | from your own branch off `7b-hector`: `scripts/grpo/sol_7b.sh --exp B --name "<your name>"` (both seeds) | done: knowledge 68.4 replace / 69.4 append against the untrained 7B's 69.6 / 70.9, below it outside the CI in append mode; not a win ("Runs 41 and 42"). Trained Nov 29 to Dec 2, 2026 (jobs 2703618, 2709239, 2887108), scored on the 5090 Dec 3. Claimed Nov 29, 2026 |
 | 42 | `7b_full_se_len300_seed1` | Hector (Sol, branch `7b-hector`) | row 41 with seed 1 (two seeds per condition), submitted by the same command. Success as row 41 | from your own branch off `7b-hector`: `scripts/grpo/sol_7b.sh --exp B --name "<your name>"` (both seeds) | done: knowledge 70.4 replace / 70.8 append, inside the CI of the untrained 7B; not a win ("Runs 41 and 42"). Trained Nov 30 to Dec 3, 2026 (jobs 2703619, 2758314, 2887153), scored on the 5090 Dec 3. Claimed Nov 29, 2026 |
 | 43 | `7b_full_se_append` | open (experiment C) | experiment C of five (Nov 29, 2026, `configs/grpo_sol_7b_full_se_append.yaml`): rows 37 and 38's recipe (the 7B, every weight, StackExchange, lr 3e-6, capped rollouts unmasked) for 300 steps with one change: the append-scored reward (`reward.score=append`): the reward measures the question with the rewrite appended, the mode the bar is measured in; never trained on StackExchange (row 10 is open). On E-VQA at this KL weight the 3B collapsed to one-sentence answers (runs 22 and 23): watch the rollout length. Success: knowledge above the untrained 7B (69.6 replace / 70.9 append) outside the paired CI on both seeds, no subset below it outside the CI; scored on the 5090 | from your own branch off `7b-hector`: `scripts/grpo/sol_7b.sh --exp C --name "<your name>"` (both seeds) | dropped Dec 6, 2026 (Hector): six 7B runs of 300 steps cannot finish before the Dec 9 report under the class QOS (two running jobs per user), and experiment B (rows 41, 42) already left the trained 7B at the untrained 7B's level |
@@ -160,6 +161,134 @@ it with your name and status `claimed`; `done` rows carry knowledge and design u
 | 46 | `7b_full_se_b04_seed1` | open (experiment D) | row 45 with seed 1 (two seeds per condition), submitted by the same command. Success as row 45 | from your own branch off `7b-hector`: `scripts/grpo/sol_7b.sh --exp D --name "<your name>"` (both seeds) | dropped Dec 6, 2026 (Hector): six 7B runs of 300 steps cannot finish before the Dec 9 report under the class QOS (two running jobs per user), and experiment B (rows 41, 42) already left the trained 7B at the untrained 7B's level |
 | 47 | `7b_full_se_append_b04` | open (experiment E) | experiment E of five (Nov 29, 2026, `configs/grpo_sol_7b_full_se_append_b04.yaml`): rows 37 and 38's recipe (the 7B, every weight, StackExchange, lr 3e-6, capped rollouts unmasked) for 300 steps with one change: the append-scored reward with the KL weight at 0.04 (`reward.score=append grpo.beta=0.04`): runs 14 and 36's reward and KL at the learning rate that moves the 7B; experiment C with the guard against the collapse, and with C, D and rows 37 and 38 the 2 × 2 of reward and KL weight. Success: knowledge above the untrained 7B (69.6 replace / 70.9 append) outside the paired CI on both seeds, no subset below it outside the CI; scored on the 5090 | from your own branch off `7b-hector`: `scripts/grpo/sol_7b.sh --exp E --name "<your name>"` (both seeds) | dropped Dec 6, 2026 (Hector): six 7B runs of 300 steps cannot finish before the Dec 9 report under the class QOS (two running jobs per user), and experiment B (rows 41, 42) already left the trained 7B at the untrained 7B's level |
 | 48 | `7b_full_se_append_b04_seed1` | open (experiment E) | row 47 with seed 1 (two seeds per condition), submitted by the same command. Success as row 47 | from your own branch off `7b-hector`: `scripts/grpo/sol_7b.sh --exp E --name "<your name>"` (both seeds) | dropped Dec 6, 2026 (Hector): six 7B runs of 300 steps cannot finish before the Dec 9 report under the class QOS (two running jobs per user), and experiment B (rows 41, 42) already left the trained 7B at the untrained 7B's level |
+
+## Runs 39 and 40 (Dec 3 to 7, 2026, Sol, Siddharth, branch `7b-siddharth`): experiment A, runs 37 and 38's recipe for 300 steps with the rollout cap raised from 500 to 1,024 tokens, two seeds; the rollouts now finish (6% to 14% cut at the cap against 64% to 82%) and knowledge stayed on the untrained 7B; design rose under the 8B on both seeds, not under the 4B; the theorem gain of the 500-token runs is gone
+
+Queue rows 39 and 40: `configs/grpo_sol_7b_full_se_cap1024.yaml`, experiment A of the five in [sol.md](sol.md) "Five 7B
+experiments". Runs 37 and 38's recipe (Qwen2.5-VL-7B, every weight in fp32 over two A100s, StackExchange alone,
+rewrite-scored reward under the 0.6B, KL weight 0.008, learning rate 3e-6, capped rollouts unmasked, 16 rollouts, 2
+questions a step) for 300 steps with one change: `grpo.max_completion_length=1024`, the cap the MRMR scoring uses, at
+batch 1 × accumulation 32 so the longer sequences fit the two cards. Trained by Siddharth on his class allowance: six
+jobs of 50 steps per seed (5 h limit each), no out-of-memory error (highest peaks 73.5 GiB allocated and 78.3 reserved
+of 79.3), median 80 to 85 s a step against rows 37 and 38's 94 s. The job list and the waits are in [sol.md](sol.md)
+"Rows 39 and 40". `MMRQR_NO_EVAL=1`. Seed 0 merged Dec 6 at 16:44, seed 1 Dec 7 at 08:02. The merged policies (33 GB
+each) were streamed Sol to the Mac to the desktop on Dec 7 with nothing stored on the Mac (sha256 equal on Sol and the
+desktop) and scored on the 5090 in both modes (08:44 to 09:01 and 19:40 to 19:55 MST; GPU at most 73°C). Siddharth's
+merged weights were written mode 600; Hector's read access needed `chmod -R g+rX runs/grpo/7b_full_se_cap1024*/merged`
+on Siddharth's side. The reports (`results/grpo/<run>/report.md`) were rendered on the 5090 with `--data-dir
+data/stackexchange`.
+
+### Question
+
+Runs 37 and 38 moved the 7B, and 64% to 82% of their rollouts were cut at the 500-token cap: the reward read rewrites
+that stop mid-sentence. If the policy trains on complete rollouts under the scoring cap, does the trained 7B pass the
+untrained 7B (69.6 replace / 70.9 append on knowledge under the 8B)? Success as the Queue row set it: knowledge above the
+untrained 7B outside the paired CI on both seeds, no subset below it outside the CI.
+
+### Training (checkpoint-300 `trainer_state.json`)
+
+| | run 39 (seed 0) | run 40 (seed 1) |
+|---|---|---|
+| train reward (no penalty in this recipe), steps 1–50 → 101–150 → 251–300 | -0.048 → -0.039 → -0.049 | -0.048 → -0.052 → -0.043 |
+| KL, median of the same blocks | 0.004 → 0.022 → 0.037 | 0.009 → 0.030 → 0.048 |
+| steps with KL above 0.1, per block of 100 steps | 7, 6, 4 | 1, 7, 3 |
+| steps with KL above 1 (largest) | 9 (7.7 × 10^14 at step 114) | 7 (1.4 × 10^24 at step 186) |
+| gradient norm, median of steps 1–50 → 101–150 → 251–300 | 0.08 → 0.25 → 0.19 | 0.23 → 0.29 → 0.25 |
+| mean rollout length (tokens), same blocks | 670 → 661 → 709 | 634 → 733 → 707 |
+| rollouts cut at the token cap (1,024), same blocks | 7% → 10% → 13% | 6% → 14% → 13% |
+| seconds a step, median of the same blocks | 80 → 79 → 84 | 81 → 80 → 85 |
+| dev reward at steps 50, 100, …, 300 | -0.054, -0.051, -0.043, -0.042, -0.045, -0.040 | -0.050, -0.042, -0.036, -0.033, -0.041, -0.046 |
+| dev rewrite length (tokens) and share cut at the cap, same steps | 668 5%, 625 4%, 598 3%, 735 12%, 570 1%, 759 14% | 648 4%, 575 3%, 759 17%, 792 23%, 719 10%, 629 4% |
+| dev KL, same steps | 0.023, 34.0, 0.030, 712, 0.096, 1.15 | 12,379,938, 0.031, 0.038, 9.37, inf, 0.059 |
+
+The cap did what it was raised for: the StackExchange rollouts average 634 to 733 tokens and 6% to 14% of them reach
+the cap, against 444 to 470 tokens with 64% to 82% cut in runs 37 and 38. The reward did not follow: the train reward
+ends where it starts on both seeds, and the dev reward ends at -0.040 and -0.046 against runs 37 and 38's -0.039 and
+-0.050 at step 300 (rows 37 and 38 scored cut rewrites, so the two are not the same rollouts). The KL spikes on
+single steps as in runs 37, 38, 41 and 42, here to overflow (one dev eval of seed 1 is `inf`), with the step after each
+back at the level before it; no stop condition of [sol.md](sol.md) was met (never 20 steps in a row above 1).
+
+### Result (MRMR nDCG@10 × 100, 8B retriever, all rows scored on the 5090)
+
+Replace mode (the paper's setting):
+
+| run | knowledge | theorem | negation | design | traffic | BM25 knowledge | 4B knowledge |
+|---|---|---|---|---|---|---|---|
+| 39 7B cap 1,024, seed 0 | 70.2 | 51.0 | 8.3 | 58.8 | 54.8 | 61.4 | 69.3 |
+| 40 7B cap 1,024, seed 1 | 68.8 | 51.7 | 8.8 | 63.7 | 51.3 | 61.6 | 67.9 |
+| untrained 7B | 69.6 | 51.4 | 9.4 | 55.2 | 54.4 | 61.4 | 69.2 |
+| 37 7B four changes, seed 0 | 70.3 | 52.4 | 10.1 | 55.7 | 54.2 | 60.8 | 68.5 |
+| 38 7B four changes, seed 1 | 68.9 | 51.6 | 8.4 | 49.4 | 48.5 | 60.9 | 68.0 |
+| 41 7B length penalty, seed 0 | 68.4 | 51.5 | 8.5 | 48.2 | 51.9 | 59.4 | 67.7 |
+| 42 7B length penalty, seed 1 | 70.4 | 51.4 | 8.0 | 53.4 | 53.1 | 60.0 | 69.2 |
+| untrained 3B | 64.4 | 49.8 | 5.3 | 15.2 | 50.1 | 52.6 | 64.1 |
+
+Append mode (original query + rewrite):
+
+| run | knowledge | theorem | negation | design | traffic | BM25 knowledge |
+|---|---|---|---|---|---|---|
+| 39 7B cap 1,024, seed 0 | 70.5 | 48.5 | 9.0 | **52.2** | 56.0 | 60.4 |
+| 40 7B cap 1,024, seed 1 | 70.1 | 49.4 | 9.3 | **53.6** | 54.0 | 59.9 |
+| untrained 7B | 70.9 | 49.0 | 10.7 | 45.3 | 56.2 | 60.8 |
+| 37 7B four changes, seed 0 | 70.9 | 50.7 | 10.8 | 49.6 | 57.2 | 60.7 |
+| 38 7B four changes, seed 1 | 70.2 | 50.8 | 10.5 | 43.0 | 51.3 | 60.0 |
+| 41 7B length penalty, seed 0 | 69.4 | 50.6 | 9.5 | 43.2 | 53.1 | 58.5 |
+| 42 7B length penalty, seed 1 | 70.8 | 51.4 | 10.6 | 46.7 | 53.9 | 58.4 |
+| untrained 3B | 68.5 | 48.2 | 11.1 | 13.3 | 53.8 | 54.2 |
+
+Paired differences (per-query bootstrap, 4,000 resamples, 95% CI, `scripts/eval/compare_runs.py`; the JSONs are
+`results/grpo/7b_full_se_cap1024/compare_vs_{untrained7b,untrained3b,37_38,41_42}_{replace,append}.json` and
+`compare_vs_untrained7b_replace_4b.json`, in git). Against the untrained 7B:
+
+| subset, mode | 39 − untrained 7B | 40 − untrained 7B | seed noise 40 − 39 |
+|---|---|---|---|
+| knowledge, replace | +0.6 [-1.1, +2.3] | -0.8 [-2.5, +0.9] | -1.4 [-3.1, +0.4] |
+| knowledge, append | -0.4 [-1.8, +1.1] | -0.8 [-2.2, +0.7] | -0.4 [-1.9, +1.0] |
+| knowledge, replace, 4B | +0.1 [-1.6, +1.7] | -1.2 [-3.0, +0.6] | -1.3 [-3.0, +0.4] |
+| theorem, replace | -0.4 [-1.8, +0.9] | +0.2 [-1.2, +1.8] | +0.7 [-0.8, +2.1] |
+| theorem, append | -0.6 [-1.6, +0.5] | +0.4 [-0.8, +1.5] | +1.0 [-0.3, +2.2] |
+| negation, replace | -1.2 [-3.4, +0.9] | -0.6 [-3.0, +1.7] | +0.6 [-1.5, +2.6] |
+| negation, append | -1.6 [-3.5, +0.2] | -1.4 [-3.0, +0.1] | +0.3 [-1.4, +2.0] |
+| design, replace | +3.6 [-3.1, +10.3] | **+8.5** [+1.8, +15.0] | +4.9 [-1.2, +10.6] |
+| design, append | **+6.9** [+0.6, +13.4] | **+8.3** [+1.7, +15.4] | +1.4 [-4.6, +7.5] |
+| design, replace, 4B | +1.0 [-5.8, +7.3] | +2.2 [-3.3, +7.7] | +1.2 [-3.9, +6.8] |
+| traffic, replace | +0.4 [-3.8, +4.7] | -3.1 [-8.0, +1.2] | -3.5 [-9.1, +1.8] |
+| traffic, append | -0.1 [-4.2, +3.9] | -2.2 [-6.3, +1.5] | -2.0 [-7.3, +3.0] |
+
+Knowledge and theorem against the untrained 3B and the two other pairs on this recipe:
+
+| subset, mode | 39 − untrained 3B | 40 − untrained 3B | 39, 40 − 37, 38 (four pairs) | 39, 40 − 41, 42 (four pairs) |
+|---|---|---|---|---|
+| knowledge, replace | **+5.8** [+3.6, +8.1] | **+4.5** [+2.2, +6.7] | -1.5 to +1.3, all inside the CI | -1.6 to +1.7; 39 − 41 **+1.7** [+0.1, +3.5] |
+| knowledge, append | **+2.1** [+0.4, +3.7] | +1.6 [-0.0, +3.3] | -0.8 to +0.3, all inside the CI | -0.6 to +1.2, all inside the CI |
+| theorem, append | +0.3 [-1.1, +1.6] | +1.3 [-0.3, +2.9] | -2.3 to -1.3; three of four **below** outside the CI | -3.0 to -1.2; three of four **below** outside the CI |
+
+Read:
+- **Not a win.** Knowledge is on the untrained 7B on both seeds in both modes (-0.8 to +0.6, every CI across zero), and
+  on runs 37 and 38 in all eight pairings. The success condition is not met; its second part holds (no subset below the
+  untrained 7B outside the CI; negation in append mode is the nearest, -1.6 [-3.5, +0.2] and -1.4 [-3.0, +0.1]).
+- **Design rose under the 8B on both seeds** (+6.9 and +8.3 in append mode, outside the CI; +3.6 and +8.5 in replace
+  mode, seed 1 outside it), the first 7B pair above the untrained 7B on design outside the CI on both seeds. Under the 4B the same rewrites score +1.0
+  and +2.2, inside the CI. Design has 88 queries and a 4-point noise floor; one retriever's gain is not a result.
+- **The theorem gain of the 500-token runs is gone.** Runs 37, 38, 41 and 42 rose 1.6 to 2.4 on theorem in append mode;
+  runs 39 and 40 are at -0.6 and +0.4, and below runs 37, 38, 41 and 42 outside the CI in six of eight pairings. The
+  theorem rewrites are the longest (median 805 / 675 tokens against the untrained 7B's 746; 27% / 21% cut at the scoring
+  cap against 22%).
+- **The MRMR rewrites did not get much longer.** Median tokens on knowledge 435 (seed 0) and 360 (seed 1) against the
+  untrained 7B's 352 (runs 41 and 42: 289 and 227); negation 367 / 267 against 299; design 725 / 622 against 735;
+  traffic 422 / 368 against 387. On 61% and 63% of the knowledge queries the nDCG@10 equals the untrained 7B's in
+  replace mode (wins / losses 106 / 110 and 92 / 115 of 555).
+- **Against the 68.5 bar in append mode:** seed 0 +2.1, outside the CI; seed 1 +1.6, inside it; the untrained 7B is
+  +2.4 [+0.7, +4.0] above it without training.
+
+### Next
+
+- Four 7B pairs (runs 14 and 36, 37 and 38, 41 and 42, 39 and 40: eight trained policies) end on the untrained 7B on
+  knowledge. Rollouts cut at the cap, shortened by a penalty, or complete under the scoring cap: none of the three moved
+  knowledge.
+- Experiments C, D and E were dropped on Dec 6, 2026; this is the last 7B pair before the final report.
+- Siddharth's checkpoints and merged weights stay in his Sol clone; the copies on the desktop are under
+  `runs/grpo/7b_full_se_cap1024*/` (33 GB each) and go with the rest of the desktop data after Dec 15, on Hector's word.
 
 ## Runs 41 and 42 (Nov 29 to Dec 3, 2026, Sol, Hector, branch `7b-hector`): experiment B, runs 37 and 38's recipe for 300 steps with a length penalty past 300 tokens, two seeds; the MRMR rewrites got shorter (knowledge median 289 and 227 tokens against 352) and knowledge stayed on the untrained 7B, seed 0 below it in append mode; theorem rose 1.6 and 2.4 in append mode
 

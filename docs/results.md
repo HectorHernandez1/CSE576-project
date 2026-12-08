@@ -116,6 +116,8 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 7b_full_lr3e-6_s600_seed1 (replace) | 68.0 / 92.0 | 47.0 / 82.0 | 5.8 / 51.0 | 51.5 / 95.5 | 45.4 / 91.2 |
 | GRPO 7b_full_mix_titlesec_b04 (replace) | 68.1 / 91.4 | 46.7 / 81.0 | 5.9 / 53.5 | 56.2 / 100.0 | 51.2 / 91.5 |
 | GRPO 7b_full_mix_titlesec_b04_seed1 (replace) | 69.6 / 92.8 | 46.0 / 81.0 | 6.2 / 53.0 | 53.1 / 100.0 | 47.8 / 91.7 |
+| GRPO 7b_full_se_cap1024 (replace) | 69.3 / 92.9 | 46.8 / 81.1 | 5.7 / 51.5 | 59.8 / 100.0 | 50.6 / 89.8 |
+| GRPO 7b_full_se_cap1024_seed1 (replace) | 67.9 / 92.1 | 45.8 / 80.7 | 6.4 / 51.5 | 61.0 / 100.0 | 49.8 / 92.1 |
 | GRPO 7b_full_se_len300 (replace) | 67.7 / 92.7 | 46.7 / 82.0 | 5.7 / 49.0 | 44.7 / 96.6 | 47.2 / 90.1 |
 | GRPO 7b_full_se_len300_seed1 (replace) | 69.2 / 92.2 | 46.3 / 81.2 | 5.9 / 47.5 | 47.7 / 98.9 | 50.0 / 88.8 |
 | VGPO TRL vgpo_trl_sol_full (replace) | 56.9 / 85.0 | 41.9 / 77.5 | 4.9 / 34.5 | 23.1 / 60.2 | 47.3 / 90.0 |
@@ -202,6 +204,10 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 7b_full_mix_titlesec_b04 (append) | 59.8 / 87.9 | 30.7 / 65.5 | 8.9 / 50.0 | 35.8 / 94.3 | 32.5 / 77.6 |
 | GRPO 7b_full_mix_titlesec_b04_seed1 (replace) | 61.5 / 88.7 | 31.4 / 64.6 | 7.3 / 44.5 | 35.8 / 87.5 | 35.1 / 77.4 |
 | GRPO 7b_full_mix_titlesec_b04_seed1 (append) | 59.9 / 88.4 | 30.8 / 65.0 | 8.9 / 48.5 | 35.1 / 88.6 | 35.7 / 77.6 |
+| GRPO 7b_full_se_cap1024 (replace) | 61.4 / 86.3 | 31.7 / 64.8 | 6.7 / 42.5 | 44.8 / 94.3 | 32.9 / 79.7 |
+| GRPO 7b_full_se_cap1024 (append) | 60.4 / 88.7 | 31.2 / 65.3 | 8.4 / 49.5 | 43.7 / 92.0 | 34.0 / 77.6 |
+| GRPO 7b_full_se_cap1024_seed1 (replace) | 61.6 / 87.5 | 30.3 / 61.2 | 8.2 / 45.5 | 45.6 / 89.8 | 38.8 / 78.9 |
+| GRPO 7b_full_se_cap1024_seed1 (append) | 59.9 / 87.8 | 30.4 / 62.7 | 9.0 / 50.0 | 43.1 / 89.8 | 38.4 / 79.9 |
 | GRPO 7b_full_se_len300 (replace) | 59.4 / 87.6 | 30.6 / 61.9 | 7.1 / 44.5 | 33.6 / 80.7 | 34.0 / 81.2 |
 | GRPO 7b_full_se_len300 (append) | 58.5 / 87.4 | 30.3 / 63.5 | 9.3 / 51.5 | 32.7 / 84.1 | 34.0 / 81.8 |
 | GRPO 7b_full_se_len300_seed1 (replace) | 60.0 / 86.4 | 31.7 / 64.4 | 7.0 / 43.5 | 28.4 / 84.1 | 33.0 / 79.4 |
@@ -288,6 +294,10 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 | GRPO 7b_full_mix_titlesec_b04 (append) | 70.4 / 93.9 | 49.3 / 84.3 | 9.7 / 55.5 | 42.0 / 98.9 | 53.7 / 90.0 |
 | GRPO 7b_full_mix_titlesec_b04_seed1 (replace) | 70.4 / 94.3 | 51.9 / 85.3 | 8.9 / 55.5 | 55.9 / 100.0 | 50.5 / 90.6 |
 | GRPO 7b_full_mix_titlesec_b04_seed1 (append) | 71.1 / 95.0 | 49.1 / 83.9 | 10.9 / 52.0 | 43.5 / 97.7 | 52.4 / 90.6 |
+| GRPO 7b_full_se_cap1024 (replace) | 70.2 / 93.2 | 51.0 / 86.0 | 8.3 / 55.0 | 58.8 / 100.0 | 54.8 / 88.1 |
+| GRPO 7b_full_se_cap1024 (append) | 70.5 / 93.8 | 48.5 / 84.5 | 9.0 / 54.0 | 52.2 / 100.0 | 56.0 / 88.1 |
+| GRPO 7b_full_se_cap1024_seed1 (replace) | 68.8 / 93.0 | 51.7 / 86.5 | 8.8 / 54.5 | 63.7 / 98.9 | 51.3 / 91.1 |
+| GRPO 7b_full_se_cap1024_seed1 (append) | 70.1 / 94.0 | 49.4 / 85.3 | 9.3 / 55.5 | 53.6 / 98.9 | 54.0 / 91.1 |
 | GRPO 7b_full_se_len300 (replace) | 68.4 / 93.7 | 51.5 / 87.7 | 8.5 / 52.5 | 48.2 / 96.6 | 51.9 / 88.9 |
 | GRPO 7b_full_se_len300 (append) | 69.4 / 94.4 | 50.6 / 86.4 | 9.5 / 54.5 | 43.2 / 100.0 | 53.1 / 89.2 |
 | GRPO 7b_full_se_len300_seed1 (replace) | 70.4 / 93.7 | 51.4 / 86.0 | 8.0 / 51.5 | 53.4 / 100.0 | 53.1 / 88.8 |
