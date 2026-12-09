@@ -1,0 +1,95 @@
+{
+  "settings": {
+    "original_root": "results/Qwen2-VL-2B-Instruct",
+    "expanded_root": "results/grpo/3b_full_evqa_seed1/rewrites/merged/eval-append",
+    "retriever": "dense-Qwen3-Embedding-8B",
+    "subsets": [
+      "knowledge",
+      "theorem",
+      "negation",
+      "design",
+      "traffic"
+    ],
+    "metric": "ndcg_cut_10",
+    "n_boot": 4000,
+    "seed": 0,
+    "out": "results/query_comparison/evqa_seed1"
+  },
+  "subsets": {
+    "knowledge": {
+      "queries": 555,
+      "original": 0.6356916621752504,
+      "expanded": 0.6773683318130079,
+      "delta": 0.04167666963775752,
+      "delta_ci95": [
+        0.026187607222937757,
+        0.05734582619989988
+      ],
+      "expanded_wins": 127,
+      "original_wins": 77,
+      "ties": 351,
+      "selection_oracle": 0.6990168258587639,
+      "oracle_gain_over_best_fixed": 0.021648494045755973
+    },
+    "theorem": {
+      "queries": 512,
+      "original": 0.4824276428019979,
+      "expanded": 0.4907824555728167,
+      "delta": 0.008354812770818782,
+      "delta_ci95": [
+        -0.003764822956657463,
+        0.020744469060005787
+      ],
+      "expanded_wins": 139,
+      "original_wins": 121,
+      "ties": 252,
+      "selection_oracle": 0.5256358260011236,
+      "oracle_gain_over_best_fixed": 0.034853370428306885
+    },
+    "negation": {
+      "queries": 200,
+      "original": 0.11089178202025315,
+      "expanded": 0.1008857927291566,
+      "delta": -0.010005989291096551,
+      "delta_ci95": [
+        -0.029112714461748554,
+        0.009587931148547274
+      ],
+      "expanded_wins": 16,
+      "original_wins": 21,
+      "ties": 163,
+      "selection_oracle": 0.13073586421840677,
+      "oracle_gain_over_best_fixed": 0.019844082198153618
+    },
+    "design": {
+      "queries": 88,
+      "original": 0.716674890597855,
+      "expanded": 0.3858345000514985,
+      "delta": -0.33084039054635656,
+      "delta_ci95": [
+        -0.41000475973602446,
+        -0.25662468416783285
+      ],
+      "expanded_wins": 4,
+      "original_wins": 52,
+      "ties": 32,
+      "selection_oracle": 0.7196938406995546,
+      "oracle_gain_over_best_fixed": 0.0030189501016995024
+    },
+    "traffic": {
+      "queries": 80,
+      "original": 0.5696301373408978,
+      "expanded": 0.5389660060035502,
+      "delta": -0.030664131337347713,
+      "delta_ci95": [
+        -0.09532718582511107,
+        0.0325724764560214
+      ],
+      "expanded_wins": 17,
+      "original_wins": 29,
+      "ties": 34,
+      "selection_oracle": 0.6442795419904096,
+      "oracle_gain_over_best_fixed": 0.07464940464951175
+    }
+  }
+}
