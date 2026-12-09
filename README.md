@@ -64,6 +64,10 @@ This file holds the pipeline, the commands and the headline numbers. The rest li
   paired CIs, what the policy wrote, where the loss is, threats to validity.
 - [`docs/evqa_tuning.md`](docs/evqa_tuning.md): handover for tuning the GRPO settings (tuned on StackExchange) for
   E-VQA: data access, each setting and what to try, order of experiments.
+- [`docs/short_expansion_ablation.md`](docs/short_expansion_ablation.md) and `results/query_comparison/` (Siddharth):
+  per-query comparison of the original query against the E-VQA policies' append rewrites (runs 20 and 21, 8B
+  retriever, nDCG@10, paired CIs, a per-query selection oracle), and a short neutral expansion pilot on 20 design queries (prepared and
+  reviewed, not yet scored).
 - [`Research_papers/`](Research_papers/README.md): the papers we build on, with links, one line each on how they relate, and the PDFs.
 - [`docs/development.md`](docs/development.md): code layout, architecture, commands and the team's working rules.
 - [`scripts/demo/`](scripts/demo/README.md): the live demo from the M3 video (trained 7B rewriter, then
