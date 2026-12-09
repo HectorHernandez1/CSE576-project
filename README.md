@@ -425,6 +425,10 @@ append score, 68.5 under the 8B, which no trained run has beaten outside the pai
 
 ### Runs so far
 
+The branch names in this table and in `docs/` (`7b-hector`, `7b-siddharth`, `7b-run`, `mixed-data`, `training-data`)
+record where each run was developed. Those branches were merged into main and deleted on Dec 8, 2026: every config,
+script and result they held is on main.
+
 | run | change | dev reward | knowledge | design |
 |--------------|----------------------------------------|-----------:|----------:|-------:|
 | untrained 3B | the prompted baseline | | 64.4 | 15.2 |
