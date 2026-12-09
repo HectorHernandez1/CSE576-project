@@ -2,6 +2,13 @@
 
 CSE 576 (Fall 2026), Project 11, Team 2. Mentor: Sandipan De.
 
+> © 2026 Siddharth Jain, Haamid Juvale, Priyanshu Patra, Hector Hernandez, Venkata Sai Ganesh Manda\
+> Developed as a course project for **CSE 576: Topics in NLP, Fall 2026**, at **Arizona State University**.\
+> Course instructor: **Dr. Vivek Gupta**.
+
+Released under the [MIT License](LICENSE), which covers our code, configs, docs and results only; the third-party
+models, datasets and libraries keep their own licenses (see "License and notices" at the end).
+
 Two-stage pipeline: **stage 1** a small vision-language model rewrites an image+text query into a reasoned
 search query (trained with GRPO, our contribution); **stage 2** an off-the-shelf retriever searches a
 captioned document index. Evaluated on [MRMR](https://huggingface.co/MRMRbenchmark).
@@ -59,6 +66,8 @@ This file holds the pipeline, the commands and the headline numbers. The rest li
   E-VQA: data access, each setting and what to try, order of experiments.
 - [`Research_papers/`](Research_papers/README.md): the papers we build on, with links, one line each on how they relate, and the PDFs.
 - [`docs/development.md`](docs/development.md): code layout, architecture, commands and the team's working rules.
+- [`scripts/demo/`](scripts/demo/README.md): the live demo from the M3 video (trained 7B rewriter, then
+  Qwen3-Embedding-4B dense retrieval, one MRMR question at a time).
 - `reports/`: dated progress reports and the mentor brief. `STATUS.md`: what has run and what is running.
 
 ## Reproducing the main results
@@ -500,11 +509,7 @@ sbatch scripts/grpo/sol_eval.sbatch 3b_full                            # MRMR ev
 
 ## License and notices
 
-> © 2026 Siddharth Jain, Haamid Juvale, Priyanshu Patra, Hector Hernandez, Venkata Sai Ganesh Manda\
-> Developed as a course project for **CSE 576: Topics in NLP, Fall 2026**, at **Arizona State University**.\
-> Course instructor: **Dr. Vivek Gupta**.
-
-The code, configs, docs and our own results in this repository are released under the [MIT License](LICENSE).
+The course notice and copyright holders are at the top of this file. The code, configs, docs and our own results in this repository are released under the [MIT License](LICENSE).
 The license covers only our work. It does not cover the third-party models, datasets and libraries below, which keep
 their own licenses. None of their weights or data files are stored here: the scripts download them from their
 sources, except for the short excerpts noted below.
