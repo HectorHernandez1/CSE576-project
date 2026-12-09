@@ -1,4 +1,4 @@
-"""The <think> -> <answer> format (review/ablations.md 5.3): only the answer part is the query."""
+"""The <think> -> <answer> format: only the answer part is the query."""
 
 from __future__ import annotations
 

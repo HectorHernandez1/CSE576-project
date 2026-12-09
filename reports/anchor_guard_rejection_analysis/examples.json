@@ -1,0 +1,314 @@
+[
+  {
+    "candidate": "3b_constrained",
+    "query_id": "2",
+    "selection_rule": "anchors_pass_edit_fails",
+    "diagnostics": {
+      "reason": "edit_limit",
+      "failure_group": "edit_limit_only",
+      "anchor_count": 43,
+      "missing_anchors": [],
+      "edit_ratio": 0.8774509803921569,
+      "original_whitespace_tokens": 204,
+      "rewrite_whitespace_tokens": 41,
+      "length_edit_lower_bound": 0.7990196078431373,
+      "length_alone_exceeds_limit": true,
+      "generation_model_tokens": 53,
+      "finish_reason": "stop",
+      "at_generation_cap": false
+    },
+    "original": "We are a student engineering team designing a vehicle for the FSAE competition.  Attached is an image that shows an engineering drawing of the vehicle on the top accompanied by six CAD views of the vehicle on the bottom. The six CAD views each feature a different orientation of our design, so that 3D information about our design can be inferred. In the CAD views, the lower side impact structure is highlighted in pink. The CAD views are provided to contextualize the engineering drawing, which has the same orientation as one of the six CAD views. All units displayed in the engineering drawing have units of mm. [Image 1: The image is a technical drawing of a racing car chassis, showing various perspectives and dimensions. The drawing includes:\n\n1. **Overall View**: A detailed line drawing of the entire chassis, including the frame, wheels, and other components.\n2. **Dimensions**: The drawing includes dimensions for the chassis, such as the length and width.\n3. **Annotations**: There are annotations indicating the location of specific parts of the chassis, such as the front, back, and side views.\n4. **Perspective Views**: The drawing includes side, front, back, and top views of the chassis, providing a comprehensive view of the design.\n\nThe]",
+    "rewrite": "\"student FSAE drawing accompanied six CAD bottom feature orientation our so 3D about can inferred lower highlighted pink contextualize units displayed racing car perspectives dimensions entire Dimensions length width Annotations annotations indicating back Perspective comprehensive one mm 1 2 3 4.\""
+  },
+  {
+    "candidate": "7b_constrained",
+    "query_id": "8",
+    "selection_rule": "anchors_pass_edit_fails",
+    "diagnostics": {
+      "reason": "edit_limit",
+      "failure_group": "edit_limit_only",
+      "anchor_count": 40,
+      "missing_anchors": [],
+      "edit_ratio": 0.8744186046511628,
+      "original_whitespace_tokens": 215,
+      "rewrite_whitespace_tokens": 41,
+      "length_edit_lower_bound": 0.8093023255813954,
+      "length_alone_exceeds_limit": true,
+      "generation_model_tokens": 52,
+      "finish_reason": "stop",
+      "at_generation_cap": false
+    },
+    "original": "We are a student engineering team designing a vehicle for the FSAE competition.  Attached is an image that shows an engineering drawing of the vehicle on the top accompanied by six CAD views of the vehicle on the bottom. The six CAD views each feature a different orientation of our design, so that 3D information about our design can be inferred. In the CAD views, the main hoop is highlighted in pink. The CAD views are provided to contextualize the engineering drawing, which has the same orientation as one of the six CAD views. All units displayed in the engineering drawing have units of mm. The main hoop is made of a steel tube. [Image 1: The image is a technical drawing of a racing car chassis, showing various perspectives and views. The drawing includes:\n\n1. **Overall View**: A top-down view of the chassis, showing the overall structure and layout.\n2. **Left Perspective View**: A side view of the chassis from the left side, highlighting the left side of the car.\n3. **Right Perspective View**: A side view of the chassis from the right side, showing the right side of the car.\n4. **Front View**: A front view of the chassis, showing the front part of the car.\n5. **Back View**: A back view of the chassis]",
+    "rewrite": "We student FSAE drawing accompanied six CAD views bottom feature orientation our so 3D about can inferred highlighted pink contextualize units displayed racing car perspectives layout Left Perspective left highlighting Right right Back back one mm 1 3 2 4 5"
+  },
+  {
+    "candidate": "7b_constrained",
+    "query_id": "83",
+    "selection_rule": "missing_anchors_only",
+    "diagnostics": {
+      "reason": "missing_anchor",
+      "failure_group": "missing_anchors_only",
+      "anchor_count": 45,
+      "missing_anchors": [
+        {
+          "kind": "rare_term",
+          "value": "weight"
+        },
+        {
+          "kind": "rare_term",
+          "value": "standing"
+        },
+        {
+          "kind": "rare_term",
+          "value": "hip"
+        },
+        {
+          "kind": "rare_term",
+          "value": "erect"
+        },
+        {
+          "kind": "rare_term",
+          "value": "sitting"
+        },
+        {
+          "kind": "rare_term",
+          "value": "width"
+        },
+        {
+          "kind": "rare_term",
+          "value": "grip"
+        },
+        {
+          "kind": "rare_term",
+          "value": "length"
+        },
+        {
+          "kind": "rare_term",
+          "value": "foot"
+        },
+        {
+          "kind": "rare_term",
+          "value": "bare"
+        },
+        {
+          "kind": "rare_term",
+          "value": "95th"
+        },
+        {
+          "kind": "rare_term",
+          "value": "percentile"
+        },
+        {
+          "kind": "rare_term",
+          "value": "male"
+        },
+        {
+          "kind": "rare_term",
+          "value": "5th"
+        },
+        {
+          "kind": "rare_term",
+          "value": "female"
+        },
+        {
+          "kind": "rare_term",
+          "value": "well"
+        },
+        {
+          "kind": "rare_term",
+          "value": "metric"
+        },
+        {
+          "kind": "rare_term",
+          "value": "imperial"
+        },
+        {
+          "kind": "rare_term",
+          "value": "units"
+        },
+        {
+          "kind": "rare_term",
+          "value": "right"
+        },
+        {
+          "kind": "rare_term",
+          "value": "action"
+        },
+        {
+          "kind": "entity",
+          "value": "foot width"
+        },
+        {
+          "kind": "entity",
+          "value": "95th"
+        },
+        {
+          "kind": "entity",
+          "value": "5th"
+        },
+        {
+          "kind": "numeric",
+          "value": "95"
+        },
+        {
+          "kind": "numeric",
+          "value": "5"
+        }
+      ],
+      "edit_ratio": 0.453416149068323,
+      "original_whitespace_tokens": 161,
+      "rewrite_whitespace_tokens": 88,
+      "length_edit_lower_bound": 0.453416149068323,
+      "length_alone_exceeds_limit": false,
+      "generation_model_tokens": 100,
+      "finish_reason": "length",
+      "at_generation_cap": true
+    },
+    "original": "We are a student engineering team designing a vehicle for the FSAE competition.  Also attached is an image that shows information about the riders that can be accommodated in the vehicle. At the top of the image, there is general anthropomorphic information. Below that, there is information about the largest man and smallest woman our vehicle can accommodate.  [Image 1: The image is a table and two corresponding illustrations that describe the dimensions and measurements of a vehicle's seating system. The table lists the measurements for different dimensions of the vehicle, including weight, standing height, hip height, erect sitting height, sitting shoulder height, sitting shoulder width, hip width, shoulder grip length, foot length (bare), foot width (bare), and various other dimensions. The table also includes measurements for the 95th percentile male and 5th percentile female, as well as the metric and imperial units for each measurement.\n\nThe illustrations on the right side of the image show the vehicle's seating system in action, with]",
+    "rewrite": "We are a student engineering team designing a vehicle for the FSAE competition. Also attached is an image that shows information about the riders that can be accommodated in the vehicle. At the top of the image, there is general anthropomorphic information. Below that, there is information about the largest man and smallest woman our vehicle can accommodate. The image is a table and two corresponding illustrations that describe the dimensions and measurements of a vehicle's seating system. The table lists the measurements for different dimensions of the"
+  },
+  {
+    "candidate": "3b_constrained",
+    "query_id": "0",
+    "selection_rule": "fewest_missing_both_fail",
+    "diagnostics": {
+      "reason": "missing_anchor",
+      "failure_group": "both_fail",
+      "anchor_count": 39,
+      "missing_anchors": [
+        {
+          "kind": "rare_term",
+          "value": "We"
+        }
+      ],
+      "edit_ratio": 0.856353591160221,
+      "original_whitespace_tokens": 181,
+      "rewrite_whitespace_tokens": 38,
+      "length_edit_lower_bound": 0.7900552486187845,
+      "length_alone_exceeds_limit": true,
+      "generation_model_tokens": 58,
+      "finish_reason": "stop",
+      "at_generation_cap": false
+    },
+    "original": "We are a student engineering team designing a vehicle for the FSAE competition.  Attached is an image that shows an engineering drawing of the vehicle on the top accompanied by six CAD views of the vehicle on the bottom. The six CAD views each feature a different orientation of our design, so that 3D information about our design can be inferred. In the CAD views, the wheels are highlighted in pink. The CAD views are provided to contextualize the engineering drawing, which has the same orientation as one of the six CAD views. All units displayed in the engineering drawing have units of mm. [Image 1: The image is a technical blueprint of a racing car chassis. The blueprint includes various views of the chassis, including top, front, back, and side views. The dimensions of the chassis are also provided, with a length of 1524.9 units. The blueprint is detailed with annotations and labels, indicating specific parts and dimensions. The chassis is designed with a robust frame, wheels, and seating area, and it appears to be a racing car intended for competitive events.]",
+    "rewrite": "\"student FSAE drawing accompanied six CAD bottom feature orientation our so 3D about can inferred highlighted pink contextualize units displayed blueprint racing car back dimensions also length 1524 annotations indicating robust appears intended one mm 1524.9 3 9\""
+  },
+  {
+    "candidate": "7b_constrained",
+    "query_id": "9",
+    "selection_rule": "capped_both_fail",
+    "diagnostics": {
+      "reason": "missing_anchor",
+      "failure_group": "both_fail",
+      "anchor_count": 47,
+      "missing_anchors": [
+        {
+          "kind": "rare_term",
+          "value": "accompanied"
+        },
+        {
+          "kind": "rare_term",
+          "value": "six"
+        },
+        {
+          "kind": "rare_term",
+          "value": "bottom"
+        },
+        {
+          "kind": "rare_term",
+          "value": "feature"
+        },
+        {
+          "kind": "rare_term",
+          "value": "orientation"
+        },
+        {
+          "kind": "rare_term",
+          "value": "our"
+        },
+        {
+          "kind": "rare_term",
+          "value": "so"
+        },
+        {
+          "kind": "rare_term",
+          "value": "3D"
+        },
+        {
+          "kind": "rare_term",
+          "value": "about"
+        },
+        {
+          "kind": "rare_term",
+          "value": "can"
+        },
+        {
+          "kind": "rare_term",
+          "value": "inferred"
+        },
+        {
+          "kind": "rare_term",
+          "value": "contextualize"
+        },
+        {
+          "kind": "rare_term",
+          "value": "displayed"
+        },
+        {
+          "kind": "rare_term",
+          "value": "racing"
+        },
+        {
+          "kind": "rare_term",
+          "value": "car"
+        },
+        {
+          "kind": "rare_term",
+          "value": "profile"
+        },
+        {
+          "kind": "entity",
+          "value": "six"
+        },
+        {
+          "kind": "entity",
+          "value": "one"
+        },
+        {
+          "kind": "entity",
+          "value": "4."
+        },
+        {
+          "kind": "numeric",
+          "value": "3"
+        },
+        {
+          "kind": "numeric",
+          "value": "1"
+        },
+        {
+          "kind": "numeric",
+          "value": "2"
+        },
+        {
+          "kind": "numeric",
+          "value": "4"
+        },
+        {
+          "kind": "numeric",
+          "value": "5"
+        }
+      ],
+      "edit_ratio": 0.7832512315270936,
+      "original_whitespace_tokens": 203,
+      "rewrite_whitespace_tokens": 81,
+      "length_edit_lower_bound": 0.6009852216748769,
+      "length_alone_exceeds_limit": true,
+      "generation_model_tokens": 100,
+      "finish_reason": "length",
+      "at_generation_cap": true
+    },
+    "original": "We are a student engineering team designing a vehicle for the FSAE competition.  Attached is an image that shows an engineering drawing of the vehicle on the top accompanied by six CAD views of the vehicle on the bottom. The six CAD views each feature a different orientation of our design, so that 3D information about our design can be inferred. In the CAD views, the upper side impact member is highlighted in blue and the lower side impact member is highlighted in pink. The CAD views are provided to contextualize the engineering drawing, which has the same orientation as one of the six CAD views. All units displayed in the engineering drawing have units of mm. [Image 1: The image is a technical drawing of a racing car, showing various perspectives and dimensions. The drawing includes:\n\n1. **Overall View**: The car is shown from the front, side, and top views.\n2. **Dimensions**: The dimensions of the car are provided, including length (309.74 cm) and width (231.56 cm).\n3. **Body Structure**: The car's body structure is detailed, showing the frame and various components.\n4. **Side View**: The side view shows the car's side profile.\n5. **Top View**: The top view shows the car's top profile]",
+    "rewrite": "We are a student engineering team designing a vehicle for the FSAE competition. We need to find documents that discuss the design requirements of a vehicle that violates the given design specifications. The specifications include an overall length of 309.74 cm and a width of 231.56 cm. The CAD views show the upper side impact member highlighted in blue and the lower side impact member highlighted in pink. The drawing includes various perspectives and dimensions, and the units are in mm"
+  }
+]

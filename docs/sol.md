@@ -163,7 +163,7 @@ each owner's clone.
 
 ## A teammate's own clone (Nov 2026, from building the E-VQA set)
 
-What Sai's first session added to the steps above. The E-VQA build itself is `review/SOL-build-evqa-dataset.md`.
+What Sai's first session added to the steps above. The E-VQA build itself is `scripts/train/03_build_evqa.py`.
 
 - **Cloning the private repo.** Sol's git first tries a graphical password box (`gnome-ssh-askpass ... cannot open
   display`); harmless, `unset SSH_ASKPASS` silences it. Over HTTPS GitHub refuses the account password: use an SSH key
@@ -242,3 +242,242 @@ Until step 2, a teammate can link the builder's copy by hand before sourcing `so
 `ln -s /scratch/vmanda12/CSE576-project/data/evqa data/evqa` and
 `mkdir -p artifacts && ln -s /scratch/vmanda12/CSE576-project/artifacts/captions artifacts/captions`. Data in a
 personal scratch is purged for everyone after 90 days unaccessed, so step 2 is the lasting fix.
+
+## The 7B run (branch `7b-run`, Nov 18, 2026)
+
+Queue rows 14 and 36: the 7B policy trained with GRPO, every weight, on StackExchange and E-VQA mixed half and half,
+300 steps, two A100s in one process (`configs/grpo_sol_7b_full_mix.yaml`, whose header has the memory arithmetic).
+Siddharth submits it from his own clone and account; the data, the weights and the Python environment are the shared
+copy in Hector's scratch.
+
+**Branch `7b-hector` (Nov 21, 2026): Hector runs both seeds himself, cut into jobs of 100 steps.** One 8 h job does
+not finish the run (5.8 h of steps, 2.1 h of dev evals, 19 min to the first step), and the class QOS caps a user at
+960 GPU-minutes running. `MMRQR_STEPS_PER_JOB=100` (`scripts/grpo/sol_7b.sh --steps-per-job 100`) makes each job train
+100 steps past the checkpoint it started from, stop right after that step's dev eval and checkpoint
+(`02_train.py --stop-after`, exit status 75) and submit the next job; no step is trained twice. A job is about 3 h
+under a 4 h limit, so the two seeds' jobs together are exactly the 960 GPU-minutes and train side by side. A job that
+dies or hits its limit still resubmits itself from the last checkpoint as before. From
+`/scratch/hehernan/CSE576-7b-hector`:
+
+```bash
+scripts/grpo/sol_7b.sh --steps-per-job 100 --no-smoke
+scripts/grpo/sol_7b.sh --steps-per-job 100 --no-smoke --seed 1
+```
+
+Submitted Nov 21, 2026: job 2165623 (seed 0) and job 2165624 (seed 1); each run's later jobs are submitted by the one before.
+Both runs reached step 200 on Nov 21 (jobs 2172109 and 2174050 resumed from checkpoint-100 after 4.5 h and 3.5 h in the
+queue). Their last jobs (2201134 and 2201036) then waited more than a day: the class account's fair-share factor for
+Hector had fallen to 0.17 after about 20 GPU-hours, with every A100 in use. On Nov 22, with the professor's OK, the same
+two jobs were queued a second time on Hector's other class account (`class_cse59827694spring2026`, fair-share 0.94:
+jobs 2264419 and 2264420), the first pair left in the queue. `sol_train.sbatch` keeps a run to one job: the job that
+starts cancels the run's other jobs, and a job that finds an older one running leaves. The class QOS limits (two
+running jobs, 960 GPU-minutes) are per user, across both accounts.
+The first submission (jobs 2164141 and 2164142) died in seconds: the job listed the run's checkpoints before there were any,
+and `ls` on a missing directory under `set -o pipefail` ended the script. Fixed with a test that runs the job script against
+stubbed `uv`, `sbatch` and `squeue` (`test_sol_train_cuts_a_run_into_jobs_at_checkpoints`).
+The 3-step test is skipped: the same settings passed on this account in jobs 2084091, 2084092 and 2149727. The jobs
+ask for 96 GB of RAM (job 2149727 reached its 64 GB). On `7b-run` the launcher is unchanged (Siddharth's command, one
+8 h job at a time); rows 14 and 36 are Hector's now, so nothing is submitted from `7b-run` without asking him.
+
+Both runs finished on Nov 22, 2026 (seed 1 at 20:15, seed 0 at 20:21 MST; jobs 2264420 and 2264419, 2 h 16 min and
+2 h 27 min): each resumed from checkpoint-200, moved it to `keep/`, wrote `merged/` (33 GB, fp32) and exited 0, and
+each cancelled its older twin on the first class account when it started. To the 5090: a merged 7B policy is 33 GB,
+and through the laptop with the desktop on Wi-Fi it took 3.3 h (4 to 6 MB/s; two pulls side by side carried 6 MB/s
+against 4 for one). `sol_pull.sh` is one tar stream, which starts over if it breaks, so the big file was pulled by
+byte offset instead (`ssh sol "tail -c +$((have+1)) model.safetensors" | ssh desktop "cat >> model.safetensors"`,
+repeated until the sizes match), the small files as a tar, then `sha256sum` on both sides. Results:
+[grpo_runs.md](grpo_runs.md) "Runs 14 and 36".
+
+**Rows 37 and 38** (`configs/grpo_sol_7b_full_se.yaml`, six jobs of 100 steps per seed), submitted Nov 24, 2026 at 19:15
+on the first class account: the 3-step test (job 2364202) passed on Nov 25 (22 min, 75 s a step, peaks 70.9 and 67.4 GiB),
+seed 0's first job (2364203) ran steps 1 to 100 that morning (2 h 49 min, peak 78.1 GiB reserved of 79.3 on the first
+card) and queued its second (2393930). Seed 1's first job (2364205) waited 24 h (fair-share 0.20 on the first class
+account, 0.61 on the second), so on Nov 25 at 19:17 it was queued a second time on `class_cse59827694spring2026` (job
+2407928, the same `--comment=mmrqr:7b_full_lr3e-6_s600_seed1`; the first copy stays in the queue and the one that
+starts cancels the other). Hector's rule for these two runs (Nov 24): a job goes on the second account only after 24 h
+in the queue.
+
+The copy on the second account started first (Nov 25, 23:01, under 4 h in its queue), cancelled 2364205 and ran steps 1
+to 100 (2 h 37 min, peaks 73.9 and 69.4 GiB reserved). A job submits its successor on the account it ran on, so seed 1's
+second job (2413620) landed on the second account with no wait behind it. Slurm does not let a user change a pending
+job's account (`scontrol update ... Account=` is refused), so on Nov 26 at 02:48 the same job was submitted on the first
+class account (2437736) and 2413620 cancelled: the 24 h rule holds per job, not per run.
+
+Nov 26, 2026: Hector dropped the 24 h wait for these two runs ("you have to use the second account"). From then on a
+waiting job of rows 37 and 38 is queued on both class accounts at once, one copy each, and the copy that starts cancels
+the other. First pair under the new rule, at 11:13: seed 0's third job (2452766 on the first account, 2456243 on the
+second) and seed 1's third job (2455556 and 2456256). Both runs were at step 200 of 600 (seed 0's second job 2393930
+waited 16.5 h on the first account, seed 1's second job 2437736 5.3 h).
+
+Both copies on the second account started within 15 minutes (11:19 and 11:27) and cancelled their twins. From there each
+job chained its successor on the second account and the runs finished on it: no first-account copies were added after
+Nov 26 14:47, because the ASU VPN on the Mac was down until Nov 27 14:47 and nobody could reach the login node. The
+chain needs no one: every job submitted the next.
+
+| steps | seed 0 (`7b_full_lr3e-6_s600`) | wait, run | seed 1 (`7b_full_lr3e-6_s600_seed1`) | wait, run |
+|---|---|---|---|---|
+| 1 to 100 | 2364203 (first account) | 15 h, 2 h 49 min | 2407928 (second) | 4 h on the second (27.8 h on the first), 2 h 37 min |
+| 101 to 200 | 2393930 (first) | 16.5 h, 2 h 43 min | 2437736 (first) | 5.3 h, 2 h 53 min |
+| 201 to 300 | 2456243 (second) | 6 min, 4 h 00 min | 2456256 (second) | 13 min, 3 h 50 min |
+| 301 to 400 | 2468794 (second) | 6.6 h, 2 h 44 min | 2468847 (second) | 4.1 h, 2 h 51 min |
+| 401 to 500 | 2480935 (second) | 3.4 h, 2 h 44 min | 2475399 (second) | 16 min, 2 h 51 min |
+| 501 to 600 | 2484531 (second) | 2 min, 2 h 46 min | 2481439 (second) | 3.0 h, 2 h 37 min |
+
+Seed 1 finished Nov 27 at 06:59, seed 0 at 09:26, each with `merged/` (31 GB) and checkpoints 100 to 500 in `keep/`; no
+out-of-memory error in 12 jobs (highest peak 78.1 GiB reserved of 79.3 on the first card, job 2364203). The two third
+jobs started 7 minutes apart and took 53 and 46 minutes from job start to the policy on the cards, against 17 minutes
+for a later job (2468794); both logs show the same times for the caption cache (11:51:58) and the loaded policy
+(12:13:04), so the shared scratch stalled, not one job. Seed 0's job ended 2 seconds inside its 4 h limit. A 7B job of
+100 steps needs `--time=5:00:00` to survive such a stall. Hector's fair-share on the second class account went from 0.61 (Nov 25) to 0.03 (Nov 27).
+
+```bash
+MMRQR_NO_EVAL=1 MMRQR_STEPS_PER_JOB=100 sbatch --parsable --account=class_cse59827694spring2026 -G a100:2 --mem=96G \
+  --time=4:00:00 --comment=mmrqr:7b_full_lr3e-6_s600_seed1 scripts/grpo/sol_train.sbatch \
+  --config configs/grpo_sol_7b_full_se.yaml --run-name 7b_full_lr3e-6_s600_seed1 --set grpo.seed=1
+```
+
+**Hector, once, before anyone submits** (the 7B weights, 16 GB, into the shared `hf/`; compute nodes reach the
+internet, the login node kills the download). Done Nov 18, 2026, job 1918914:
+
+```bash
+cd /scratch/hehernan/CSE576-project && git fetch origin && git switch 7b-run && git pull
+salloc -p public -q class -A class_cse57669240fall2026 -c 4 --mem=16G -t 0-1
+scripts/grpo/sol_fetch.sh --7b; exit
+```
+
+**Siddharth, on a Sol login node, from the repo root of his clone** (no clone yet: `git clone
+https://github.com/HectorHernandez1/CSE576-project.git /scratch/$USER/CSE576-project`, then `cd` into it; `uv` once
+with `curl -LsSf https://astral.sh/uv/install.sh | sh`):
+
+```bash
+git fetch origin && git switch 7b-run && git pull
+scripts/grpo/sol_7b.sh
+```
+
+The script prints one line per check and submits nothing while one fails. It then gives Hector read access to the
+clone, submits a 3-step test at the real settings (1 h limit) and the 300-step run behind it (`--dependency=afterok`,
+8 h limit), both on two A100s and on `class_cse57669240fall2026`, and prints the job ids and the run's path to send to
+Hector. The run resumes and resubmits itself like every training job here and does not submit an MRMR evaluation.
+
+- `scripts/grpo/sol_7b.sh status`: the queue, the step, the last 25 steps' reward, KL and length, the latest dev
+  eval, errors, and the last lines of the newest log. This is the report to paste to Hector.
+- `scripts/grpo/sol_7b.sh --seed 1`: the second seed. It can be queued at any time; Slurm starts it when the first
+  run is done, because one run is the class QOS's whole per-user allowance (two cards for 8 h, 960 GPU-minutes
+  running). No other GPU job of Siddharth's runs beside it.
+- A two-card job waits longer in the queue than a one-card job: Hector's tests waited 3 to 22 h (Nov 19 and 20, 2026).
+- Tested on Hector's account from a second clone on this branch, three steps at the real settings (Nov 21, 2026, jobs
+  2084091 and 2084092): 69 s a step, 19 min from job start to the first step, peak 70.5 and 67.2 GiB of the two
+  79 GiB cards. 300 steps are 5.8 h plus six dev evals, so the run finishes in one 8 h job or needs a second for its
+  last steps (it resubmits itself). The run logs each card's weights and memory before the first step and its peak
+  at the end (`policy weights (GiB)`, `cuda:N before the first step`, `cuda:N peak during training`).
+- How the split was found: with `[11GiB, 24GiB]` the second card held 22.0 GiB of the weights, carried three times
+  (weights, gradients, reference copy), and ran out at the first step (jobs 1922148 and 2070661). A card that is not
+  the last places its budget minus 2 GiB, so `[15GiB, 24GiB]` places 12.4 GiB on the first card. To try another split
+  without editing the file: `--set policy.max_memory=14GiB,24GiB` (no brackets, no spaces).
+- Not tested on the 7B yet: a dev eval (every 50 steps) and a resume from a checkpoint.
+- Out of memory: the job resubmits itself from the last checkpoint; if it happens before step 50 it stops for good.
+  Either way tell Hector and paste `scripts/grpo/sol_7b.sh status`.
+- The fallback is the same run through a LoRA on one A100, `scripts/grpo/sol_7b.sh --lora`
+  (`configs/grpo_sol_7b_mix.yaml`): smoke job 1918915 passed, two steps at the real settings (job 1920771) took 52 s
+  each with a peak near 49 GB.
+
+**Afterwards (Hector):** the trained policy (`runs/grpo/7b_full_mix_titlesec_b04/merged`, 33 GB in fp32) is pulled
+from Siddharth's clone to the 5090 with `scripts/grpo/sol_pull.sh` and scored there in both modes.
+
+## Five 7B experiments (Nov 29, 2026, branch `7b-hector`)
+
+Rows 37 and 38 moved the 7B (KL 0.1) and left MRMR knowledge on the untrained 7B. Five runs follow, each rows 37 and 38's
+recipe (`configs/grpo_sol_7b_full_se.yaml`) with one change, 300 steps, two seeds, one person per experiment on their
+own class allowance (Queue rows 39 to 48 in [grpo_runs.md](grpo_runs.md)):
+
+| letter | run | change | why |
+|---|---|---|---|
+| A | `7b_full_se_cap1024` | rollout cap 500 → 1,024 tokens (batch 1, 32 accumulation steps) | 64% to 82% of rows 37 and 38's rollouts were cut at 500 tokens; scoring allows 1,024 |
+| B | `7b_full_se_len300` | length penalty 0.05 past 300 tokens | the same problem from the other side: the policy is paid to finish inside the cap |
+| C | `7b_full_se_append` | `reward.score` append | the reward measures the mode the bar is measured in; never trained on StackExchange |
+| D | `7b_full_se_b04` | KL weight 0.008 → 0.04 | the KL rose to 0.1 with spikes while the train reward fell |
+| E | `7b_full_se_append_b04` | C and D together | runs 14 and 36's reward and KL at the rate that moves the 7B |
+
+On a Sol login node, in your own clone (ASU VPN on), from your own branch:
+
+```bash
+git fetch origin && git switch -c 7b-<your name> origin/7b-hector
+scripts/grpo/sol_7b.sh --exp A --name "Your Name"      # your letter; add --dry-run first to see what it will do
+scripts/grpo/sol_7b.sh status                          # once or twice a day; paste the output to Hector
+```
+
+The one command runs the checks, writes your name into your two Queue rows (one commit on your branch, pushed), queues
+a 3-step test (1 h) and both seeds behind it. Each seed is a chain of 4 h jobs on two A100s, 100 steps a job (A: 50
+steps in 5 h jobs, so its second seed starts about 2 h after the first), each job submitting the next; the two seeds
+are the class QOS's whole allowance (960 GPU-minutes running), so nothing else of yours runs meanwhile. No job scores anything on Sol (`MMRQR_NO_EVAL=1`).
+
+- The claim is a git commit, and a new Sol account has no git name or email: the checks say so and give the two
+  `git config --global` lines. Nov 29, 2026: Hector's own submit of B failed there ("unable to auto-detect email
+  address") after the rows were edited; the check now comes first, and a failed commit puts the rows back.
+- The reward targets are in the shared copy (`artifacts/reward_targets/stackexchange_Qwen3-Embedding-0.6B.npz`, run 6's
+  file, md5 `9b7ebc62…`, placed Nov 29, 2026); `sol_env.sh` links the folder into the clone, nothing is embedded.
+- Experiment A is the one unmeasured recipe: read the peak memory of the two cards and the seconds per step from the
+  3-step test's log and send them to Hector. 50 steps fit a 5 h job up to about 200 s a step (rows 37 and 38: 94 s);
+  above that, `scancel` the two training jobs and tell Hector.
+- Stop and tell Hector, instead of letting it run: an out-of-memory error; a job that says "not resubmitting"; the mean
+  rollout length under 40 tokens (C and E: the one-sentence collapse of runs 22 and 23); the KL above 1 on 20 steps
+  in a row (single steps above 1 recover: 15 of them in rows 37 and 38).
+- Done: `runs/grpo/<run>/merged` exists for both seeds. Send Hector the two paths and the last `status` output, and
+  delete nothing: the launcher has given him read access to the clone, he pulls the two policies (33 GB each) to the
+  5090 and scores them there.
+- Do not push to `main`, `7b-hector` or `7b-run`, and open no pull request: your branch holds only your claim.
+
+
+**Rows 41 and 42** (experiment B, `configs/grpo_sol_7b_full_se_len300.yaml`, three jobs of 100 steps per seed), submitted
+by Hector on Nov 29, 2026 at 16:34 on the first class account, the one with the higher fair-share that day (0.224
+against 0.055 on the second). The 3-step test (job 2703617) passed in 25 min. All six training jobs ran on the first
+account, without an out-of-memory error (highest peak 78.2 GiB reserved of 79.3 on the first card, job 2703618):
+
+| steps | seed 0 (`7b_full_se_len300`) | wait, run | seed 1 (`7b_full_se_len300_seed1`) | wait, run |
+|---|---|---|---|---|
+| 1 to 100 | 2703618 | 31 min (behind the test), 4 h 00 min | 2703619 | 14.4 h, 3 h 04 min |
+| 101 to 200 | 2709239 | 35.5 h, 2 h 42 min | 2758314 | 22.4 h, 2 h 46 min |
+| 201 to 300 + merge | 2887108 | 33.1 h, 2 h 56 min | 2887153 | 36.0 h, 2 h 47 min |
+
+- Seed 0's first job ended 11 s inside its 4 h limit: scratch stalls slowed single steps to 138 s, the job queued its
+  successor at the USR1 signal (20:56) and the step-100 save landed minutes before the limit. A save cut short there
+  would have left a checkpoint folder without `trainer_state.json`, which the Trainer's own last-checkpoint pick fails
+  on in every restart; a resume now skips such a folder and continues from the newest complete one (f2f1927).
+- The waits grew as the account's fair-share fell (0.224 on Nov 29, 0.109 on Dec 1, 0.132 on Dec 2). On Dec 2 at 14:30
+  about 300 of the 378 pending A100 jobs were ahead of the two last jobs. Nothing a user can change shortened that: the
+  second class account's fair-share was lower (0.113), the class QOS runs only on `public`, and the 4 h limit was left
+  alone because 3 of the 16 jobs of 100 steps on rows 37, 38, 41 and 42 until then ran 3 h 49 min or more (a job cut off
+  before its checkpoint goes back to the end of the queue). Slurm's start estimates for the two jobs moved between Dec 2 11:20 and Dec 3 05:45 from one
+  3-hour check to the next.
+- Dec 1, 2026, evening: the Slurm controller did not answer from the login node (`squeue`: "Socket timed out on
+  send/recv operation" at 20:32, "Unable to contact slurm controller (connect failure)" at 21:47, `scontrol ping`
+  failed too). The two pending jobs were still queued when it answered again.
+- The pull on Dec 3: one stream per policy, Sol to the Mac to the desktop with nothing stored on the Mac
+  (`ssh sol "tail -c +<bytes the desktop has + 1> model.safetensors" | ssh desktop "cat >> model.safetensors"`, so a
+  dropped VPN resumes at the byte it stopped), 72 min and 99 min for 33.2 GB (7.7 and 5.6 MB/s), sha256 equal on Sol
+  and the desktop; the small files (`config.resolved.json`, `checkpoints/completions`, the last `trainer_state.json`)
+  by tar as in `scripts/grpo/sol_pull.sh`.
+
+**Rows 39 and 40** (experiment A, `configs/grpo_sol_7b_full_se_cap1024.yaml`, six jobs of 50 steps per seed, 5 h limit
+each), submitted by Siddharth from his clone (`/scratch/sjain330/CSE576-project`, branch `7b-siddharth`) on his class
+allowance. The 3-step test (job 3094461) passed on Dec 3 in 36 min. All twelve training jobs ran without an
+out-of-memory error (highest peaks 73.5 GiB allocated and 78.3 reserved of 79.3) at a median 80 to 85 s a step, so
+50 steps took about 2 h of a job's 5 h. The times below are read from the job logs (first log line to the log's last
+write); Sol's `sacct` does not show another user's jobs, so the queue waits are counted from the previous job's end,
+when it queued its successor:
+
+| steps | seed 0 (`7b_full_se_cap1024`) | wait, run | seed 1 (`7b_full_se_cap1024_seed1`) | wait, run |
+|---|---|---|---|---|
+| 1 to 50 | 3094462 | 15 min (behind the test), 2 h 08 min | 3094466 | behind seed 0's first job, 2 h 04 min |
+| 51 to 100 | 3098897 | 2 h 24 min, 2 h 03 min | 3102501 | 3 h 28 min, 2 h 00 min |
+| 101 to 150 | 3123831 | 4 h 19 min, 2 h 02 min | 3127739 | 3 h 26 min, 2 h 11 min |
+| 151 to 200 | 3133292 | 2 h 36 min, 2 h 01 min | 3137123 | 9 h 15 min, 3 h 10 min |
+| 201 to 250 | 3140203 | 12 h 00 min, 2 h 08 min | 3162543 | 21 h 49 min, 2 h 00 min |
+| 251 to 300 + merge | 3167536 | 41 h 15 min, 2 h 09 min | 3212528 | 36 h 46 min, 2 h 09 min |
+
+- Compute: 12.5 h of jobs on seed 0 and 13.6 h on seed 1 on two A100s each, about 52 A100-hours for the pair (53 with
+  the test).
+- The merged `model.safetensors` (33,168,748,432 bytes) was written mode 600, so the read access the launcher gave
+  Hector did not reach it; Siddharth ran `chmod -R g+rX runs/grpo/7b_full_se_cap1024*/merged` on Dec 7.
+- The pull on Dec 7, as for rows 41 and 42: one resumable stream per policy, Sol to the Mac to the desktop, about 7 MB/s
+  (about 75 min a policy), sha256 equal on Sol and the desktop.

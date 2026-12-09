@@ -5,7 +5,7 @@ Source: Encyclopedic-VQA (Mensink et al., ICCV 2023) as packaged in M2KR (PreFLM
 (the split's passage corpus, ~50k Wikipedia sections). Images live in a separate repo as two archives,
 iNaturalist (`inat.zip`) and Google Landmarks v2 (`google-landmark.tar`).
 
-Why this set (review/suggestion.md): run 15 showed the StackExchange targets (accepted answers) teach the policy to
+Why this set: run 15 showed the StackExchange targets (accepted answers) teach the policy to
 commit to a short answer; E-VQA's positives are encyclopedia sections from a real corpus. The gold section goes in
 the record's `answer`, so the GRPO loader and reward run unchanged on this directory.
 

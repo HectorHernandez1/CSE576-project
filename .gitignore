@@ -16,6 +16,8 @@ results/**
 !results/vgpo/trl/*/curves.png
 !results/vgpo/trl/*/examples.jsonl
 !results/reward_check/*.json
+!results/data_audit/*.json
+!results/data_audit/*.md
 logs/
 
 # python / uv
@@ -38,3 +40,6 @@ Research_papers/*.pdf
 
 # Downloaded VGPO checkpoints and tensor weights
 /vgpo/
+
+# local assistant state
+.claude/

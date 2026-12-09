@@ -1,0 +1,95 @@
+# GRPO on ASU Sol for the 7B policy (Qwen2.5-VL-7B), every weight trained, on StackExchange alone, at three times the
+# learning rate, for 600 steps (Queue rows 37 and 38, branch 7b-hector, Nov 24, 2026). Runs 14 and 36 (the mixed
+# recipe, configs/grpo_sol_7b_full_mix.yaml) left the 7B where it started: KL 0.003 against 0.03 to 0.06 for the 3B on
+# the same recipe, the dev reward flat, 38% to 50% of the rollouts cut at the token cap and masked. Hector asked on
+# Nov 24, 2026 for the four changes together, in one run:
+#   1. grpo.learning_rate 3e-6 (1e-6 before): the policy has to move. Not 5e-6: run 8's 3B left the reference at that
+#      rate (KL 14).
+#   2. grpo.mask_truncated_completions false (true before): a rollout cut at the cap keeps its gradient.
+#   3. the data and the reward of run 6, the only recipe that put a trained 3B above its untrained level in replace
+#      mode (64.4 to 67.7 and 67.5 on two seeds): StackExchange alone, reward.score rewrite, KL weight 0.008.
+#   4. grpo.max_steps 600 (300 before). Every 100th checkpoint is kept (sol_train.sbatch), so step 300 can be scored
+#      beside step 600.
+# One run with four changes cannot say which one did what; a pair that beats the untrained 7B is taken apart after.
+# The file is configs/grpo_sol.yaml (the Sol recipe on StackExchange) with the 7B over two cards, no length shaping,
+# this rate and 600 steps; tests/test_grpo.py keeps the two files equal outside SEVEN_B_FULL_SE_DIFFERENCES. Submit:
+#   scripts/grpo/sol_7b.sh --config configs/grpo_sol_7b_full_se.yaml --steps-per-job 100            # seed 0
+#   scripts/grpo/sol_7b.sh --config configs/grpo_sol_7b_full_se.yaml --steps-per-job 100 --seed 1   # seed 1
+# The two cards, the embedder's card and vLLM's share are the mixed 7B run's (the notes in
+# configs/grpo_sol_7b_full_mix.yaml); the bars are the untrained 7B's 69.6 replace / 70.9 append on knowledge.
+# reward.targets_cache: every StackExchange question's target under the 0.6B is run 6's targets.npz (298 MB, 40 min
+# to embed); copy it to that path in the clone before the first job, so the 3-step test and both seeds read one file
+# (a job that finds every target there writes nothing).
+
+run_name: 7b_full_lr3e-6_s600
+
+paths:
+  train_data: data/stackexchange      # linked into the clone by sol_env.sh
+  runs_dir: runs/grpo
+
+policy:
+  model: Qwen/Qwen2.5-VL-7B-Instruct    # 7B: the larger policy (grpo_sol.yaml: the 3B)
+  max_memory: [15GiB, 24GiB]            # 7B: the weight budget of each card, in order; two A100s
+  max_pixels: 1003520
+  lora: null                          # Sol: full fine-tuning (every parameter, RQR's setup); grpo.yaml trains a rank-16 LoRA
+
+prompt:
+  task: "Task: retrieve relevant documents that help answer the question."
+  variant: null                       # null = rewrite.prompt_template; or a name from rewrite.prompt_variants (no_answer)
+
+data:
+  max_images: 4
+  max_train: null
+  max_dev: 256
+  train_sample: null                  # null = train on every question; N = a fixed random sample of N (same on every machine)
+  target: section                     # the reward's positive document: the record's answer as built (StackExchange: the accepted answer)
+
+reward:
+  embedder: Qwen/Qwen3-Embedding-0.6B
+  instruction: "Retrieve relevant documents that help answer the question."
+  score: rewrite                      # run 6's reward: the rewrite alone against the captioned question
+  max_length: 2048
+  batch_size: 32
+  device: cuda:1                      # 7B: the reward embedder on the second card (grpo_sol.yaml: null, the trainer's card)
+  targets_cache: runs/grpo/targets_stackexchange_0.6B.npz   # run 6's targets, shared by the test and both seeds (see above)
+  empty_completion_reward: -1.0
+  completion_part: whole              # whole = the completion is the query; answer = only its <answer> … </answer> text is
+  length_penalty: 0                   # run 6's recipe: no length shaping (grpo_sol.yaml: 0.05, run 7's)
+  length_free_tokens: 128
+  length_floor_tokens: 0
+  length_floor_penalty: 0
+
+grpo:
+  model_init_kwargs: {dtype: float32}   # Sol: fp32 master weights; grpo.yaml uses bfloat16
+  learning_rate: 3.0e-6                 # change 1: three times RQR's rate (runs 14 and 36 at 1e-6 did not move the 7B)
+  optim: adafactor                      # Sol: no Adam states; the rate is used as given
+  beta: 0.008                           # change 3: run 6's KL weight (the mixed runs: 0.04)
+  num_generations: 16
+  max_completion_length: 500
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 16
+  steps_per_generation: 16
+  temperature: 1.0
+  bf16: true
+  gradient_checkpointing: true
+  lr_scheduler_type: constant
+  warmup_steps: 0
+  max_steps: 600                        # change 4: twice the steps; checkpoints 100 to 500 are kept beside the last
+  logging_steps: 1
+  save_steps: 50
+  save_total_limit: 3                 # a full-weight 7B checkpoint is 33 GB (fp32), 3 kept, plus keep/checkpoint-100 to -500
+  eval_strategy: steps
+  eval_steps: 50
+  per_device_eval_batch_size: 16
+  num_generations_eval: 4
+  mask_truncated_completions: false   # change 2: a capped rollout keeps its gradient (the mixed runs masked 38% to 50% of them)
+  log_completions: true
+  num_completions_to_print: 2
+  report_to: none
+  seed: 0
+  use_vllm: true
+  vllm_mode: colocate
+  vllm_gpu_memory_utilization: 0.35   # 7B: 28 GiB of the first card, the 7B's 17 GB of weights + KV cache (grpo_sol.yaml: 0.2)
+  vllm_max_model_length: 12288
+  vllm_importance_sampling_correction: true
+  torch_empty_cache_steps: 1

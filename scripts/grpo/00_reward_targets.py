@@ -44,12 +44,13 @@ def main() -> None:
 
     from mmrqr.common.embedding import Qwen3Embedder
     from mmrqr.train.grpo.reward import EmbeddingReward
-    from mmrqr.train.grpo.run import (load_training_examples, make_embedder, reward_targets_tag, run_dir_for,
-                                      targets_cache_path)
+    from mmrqr.train.grpo.run import (data_sources, load_training_examples, make_embedder, reward_targets_tag,
+                                      run_dir_for, targets_cache_path, train_data_dir)
 
-    data_dir = Path(cfg["paths"]["train_data"])
-    data_dir = data_dir if data_dir.is_absolute() else REPO_ROOT / data_dir
-    train_ex, dev_ex = load_training_examples(cfg, index_cfg, data_dir, smoke=False)
+    if data_sources(cfg):
+        raise SystemExit("a mixed run (data.sources) keeps one targets cache per source under the run and embeds them "
+                         "at start-up; this script fills a single shared cache")
+    train_ex, dev_ex = load_training_examples(cfg, index_cfg, train_data_dir(cfg), smoke=False)
     reward = EmbeddingReward(make_embedder(r, Qwen3Embedder), r["instruction"], r["score"], r["empty_completion_reward"])
     cache = targets_cache_path(r, run_dir_for(cfg))
     t0 = time.time()

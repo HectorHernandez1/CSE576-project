@@ -42,7 +42,7 @@ fetched every image of a site before the merge applied the cap and spent 85 min 
 Why: across nineteen runs on the StackExchange set, two optimizers (GRPO, VGPO) and three rewards, the best MRMR
 knowledge gain over the untrained model is about 3 points (runs 3 and 6), run 3 did not reproduce on two more seeds
 (runs 16, 17), and VGPO scored below GRPO (runs 18, 19); run 15 points at the targets (accepted answers teach the policy to commit to
-an answer). The plan and its reasoning are in `review/suggestion.md`. This set changes only the data: image +
+an answer). This set changes only the data: image +
 question -> the Wikipedia section that answers it, the section in the record's `answer`, so the reward code is
 unchanged and run 6 on this set against run 6 on StackExchange is a one-variable test.
 

@@ -1,0 +1,523 @@
+{
+  "base": [
+    "Qwen2.5-VL-7B-Instruct"
+  ],
+  "treat": [
+    "7b_full_se_cap1024",
+    "7b_full_se_cap1024_seed1"
+  ],
+  "retriever": "dense-Qwen3-Embedding-8B",
+  "mode": "append",
+  "subsets": {
+    "knowledge": {
+      "runs": {
+        "Qwen2.5-VL-7B-Instruct": {
+          "ndcg10": 0.7089979080513329,
+          "recall100": 0.9418018018018018
+        },
+        "7b_full_se_cap1024": {
+          "ndcg10": 0.7054820501935634,
+          "recall100": 0.9381681681681681
+        },
+        "7b_full_se_cap1024_seed1": {
+          "ndcg10": 0.7012813351062692,
+          "recall100": 0.9402402402402403
+        }
+      },
+      "pairs": {
+        "7b_full_se_cap1024 - Qwen2.5-VL-7B-Instruct": {
+          "n": 555,
+          "mean": -0.003515857857769514,
+          "lo": -0.01800170642206046,
+          "hi": 0.010973826483052097,
+          "wins": 95,
+          "losses": 100,
+          "ties": 360
+        },
+        "7b_full_se_cap1024_seed1 - Qwen2.5-VL-7B-Instruct": {
+          "n": 555,
+          "mean": -0.007716572945063666,
+          "lo": -0.02198162813510838,
+          "hi": 0.006605394284927006,
+          "wins": 88,
+          "losses": 105,
+          "ties": 362
+        }
+      },
+      "seed_noise": {
+        "7b_full_se_cap1024_seed1 - 7b_full_se_cap1024": {
+          "n": 555,
+          "mean": -0.004200715087294149,
+          "lo": -0.018577761563545597,
+          "hi": 0.010141652616492814,
+          "wins": 93,
+          "losses": 99,
+          "ties": 363
+        }
+      },
+      "by_category": {
+        "Agriculture": {
+          "n": 45,
+          "base": 0.6321338198893749,
+          "treat": 0.640053477983126
+        },
+        "Art": {
+          "n": 39,
+          "base": 0.9296374049394119,
+          "treat": 0.9341949746839802
+        },
+        "Art_Theory": {
+          "n": 42,
+          "base": 0.7962691730452077,
+          "treat": 0.8153092126142539
+        },
+        "Basic_Medical_Science": {
+          "n": 42,
+          "base": 0.7264318695117749,
+          "treat": 0.7172490654355558
+        },
+        "Biology": {
+          "n": 36,
+          "base": 0.6902209847316567,
+          "treat": 0.7485236807374691
+        },
+        "Chemistry": {
+          "n": 35,
+          "base": 0.860879354478234,
+          "treat": 0.8408866490000138
+        },
+        "Clinical_Medicine": {
+          "n": 56,
+          "base": 0.5614610561958078,
+          "treat": 0.5178691670357141
+        },
+        "Design": {
+          "n": 40,
+          "base": 0.6698525231236252,
+          "treat": 0.6346754467352839
+        },
+        "Diagnostics_and_Laboratory_Medicine": {
+          "n": 45,
+          "base": 0.3966501567011661,
+          "treat": 0.38101514723032937
+        },
+        "Geography": {
+          "n": 21,
+          "base": 0.7495502135497433,
+          "treat": 0.7476716033087076
+        },
+        "History": {
+          "n": 36,
+          "base": 0.7970968841668316,
+          "treat": 0.7630102306262103
+        },
+        "Literature": {
+          "n": 4,
+          "base": 0.7790775009189006,
+          "treat": 0.7731224782883482
+        },
+        "Music": {
+          "n": 36,
+          "base": 0.6835264615542823,
+          "treat": 0.6706315238734468
+        },
+        "Pharmacy": {
+          "n": 24,
+          "base": 0.8861762465082984,
+          "treat": 0.8890748586796711
+        },
+        "Psychology": {
+          "n": 29,
+          "base": 0.7278095337909662,
+          "treat": 0.7292097853293453
+        },
+        "Sociology": {
+          "n": 25,
+          "base": 0.7696237273031808,
+          "treat": 0.7989018409153235
+        }
+      },
+      "rewrites": {
+        "Qwen2.5-VL-7B-Instruct": {
+          "n": 555,
+          "median_tokens": 352,
+          "capped": 0.007207207207207207,
+          "one_sentence": 0.0,
+          "kept_steps": 0.9855855855855856
+        },
+        "7b_full_se_cap1024": {
+          "n": 555,
+          "median_tokens": 435,
+          "capped": 0.007207207207207207,
+          "one_sentence": 0.0,
+          "kept_steps": 0.9981981981981982
+        },
+        "7b_full_se_cap1024_seed1": {
+          "n": 555,
+          "median_tokens": 360,
+          "capped": 0.010810810810810811,
+          "one_sentence": 0.0,
+          "kept_steps": 0.9981981981981982
+        }
+      },
+      "by_length": {
+        "7b_full_se_cap1024 - Qwen2.5-VL-7B-Instruct": {
+          "60-150": {
+            "n": 3,
+            "mean": 0.0
+          },
+          "150-1000000000": {
+            "n": 552,
+            "mean": -0.0035349657809095676
+          }
+        },
+        "7b_full_se_cap1024_seed1 - Qwen2.5-VL-7B-Instruct": {
+          "60-150": {
+            "n": 6,
+            "mean": -0.036344848189111295
+          },
+          "150-1000000000": {
+            "n": 549,
+            "mean": -0.007403695619992109
+          }
+        }
+      }
+    },
+    "theorem": {
+      "runs": {
+        "Qwen2.5-VL-7B-Instruct": {
+          "ndcg10": 0.4904148971283546,
+          "recall100": 0.8491644965277778
+        },
+        "7b_full_se_cap1024": {
+          "ndcg10": 0.48463986874981674,
+          "recall100": 0.8448676215277777
+        },
+        "7b_full_se_cap1024_seed1": {
+          "ndcg10": 0.4942757778748656,
+          "recall100": 0.8531358506944444
+        }
+      },
+      "pairs": {
+        "7b_full_se_cap1024 - Qwen2.5-VL-7B-Instruct": {
+          "n": 512,
+          "mean": -0.005775028378537878,
+          "lo": -0.01646449550332358,
+          "hi": 0.005052660504246092,
+          "wins": 107,
+          "losses": 116,
+          "ties": 289
+        },
+        "7b_full_se_cap1024_seed1 - Qwen2.5-VL-7B-Instruct": {
+          "n": 512,
+          "mean": 0.0038608807465109955,
+          "lo": -0.007543373377572283,
+          "hi": 0.015210138569450802,
+          "wins": 126,
+          "losses": 107,
+          "ties": 279
+        }
+      },
+      "seed_noise": {
+        "7b_full_se_cap1024_seed1 - 7b_full_se_cap1024": {
+          "n": 512,
+          "mean": 0.009635909125048874,
+          "lo": -0.0027248184285495166,
+          "hi": 0.021544796498362963,
+          "wins": 125,
+          "losses": 109,
+          "ties": 278
+        }
+      },
+      "rewrites": {
+        "Qwen2.5-VL-7B-Instruct": {
+          "n": 512,
+          "median_tokens": 746.0,
+          "capped": 0.220703125,
+          "one_sentence": 0.0,
+          "kept_steps": 0.998046875
+        },
+        "7b_full_se_cap1024": {
+          "n": 512,
+          "median_tokens": 805.0,
+          "capped": 0.279296875,
+          "one_sentence": 0.0,
+          "kept_steps": 1.0
+        },
+        "7b_full_se_cap1024_seed1": {
+          "n": 512,
+          "median_tokens": 675.5,
+          "capped": 0.205078125,
+          "one_sentence": 0.0,
+          "kept_steps": 0.994140625
+        }
+      },
+      "by_length": {
+        "7b_full_se_cap1024 - Qwen2.5-VL-7B-Instruct": {
+          "150-1000000000": {
+            "n": 512,
+            "mean": -0.005775028378537878
+          }
+        },
+        "7b_full_se_cap1024_seed1 - Qwen2.5-VL-7B-Instruct": {
+          "150-1000000000": {
+            "n": 512,
+            "mean": 0.003860880746510995
+          }
+        }
+      }
+    },
+    "negation": {
+      "runs": {
+        "Qwen2.5-VL-7B-Instruct": {
+          "ndcg10": 0.1067879892913975,
+          "recall100": 0.52
+        },
+        "7b_full_se_cap1024": {
+          "ndcg10": 0.0903988866794702,
+          "recall100": 0.54
+        },
+        "7b_full_se_cap1024_seed1": {
+          "ndcg10": 0.09292913344333488,
+          "recall100": 0.555
+        }
+      },
+      "pairs": {
+        "7b_full_se_cap1024 - Qwen2.5-VL-7B-Instruct": {
+          "n": 200,
+          "mean": -0.016389102611927296,
+          "lo": -0.03532400246746623,
+          "hi": 0.0020119029655867194,
+          "wins": 16,
+          "losses": 22,
+          "ties": 162
+        },
+        "7b_full_se_cap1024_seed1 - Qwen2.5-VL-7B-Instruct": {
+          "n": 200,
+          "mean": -0.013858855848062616,
+          "lo": -0.030158495237069836,
+          "hi": 0.0012362018284217578,
+          "wins": 13,
+          "losses": 21,
+          "ties": 166
+        }
+      },
+      "seed_noise": {
+        "7b_full_se_cap1024_seed1 - 7b_full_se_cap1024": {
+          "n": 200,
+          "mean": 0.00253024676386468,
+          "lo": -0.013856796819606687,
+          "hi": 0.019606281862040782,
+          "wins": 15,
+          "losses": 19,
+          "ties": 166
+        }
+      },
+      "rewrites": {
+        "Qwen2.5-VL-7B-Instruct": {
+          "n": 200,
+          "median_tokens": 299.0,
+          "capped": 0.0,
+          "one_sentence": 0.0,
+          "kept_steps": 0.995
+        },
+        "7b_full_se_cap1024": {
+          "n": 200,
+          "median_tokens": 367.0,
+          "capped": 0.0,
+          "one_sentence": 0.0,
+          "kept_steps": 1.0
+        },
+        "7b_full_se_cap1024_seed1": {
+          "n": 200,
+          "median_tokens": 267.5,
+          "capped": 0.0,
+          "one_sentence": 0.0,
+          "kept_steps": 1.0
+        }
+      },
+      "by_length": {
+        "7b_full_se_cap1024 - Qwen2.5-VL-7B-Instruct": {
+          "150-1000000000": {
+            "n": 200,
+            "mean": -0.016389102611927296
+          }
+        },
+        "7b_full_se_cap1024_seed1 - Qwen2.5-VL-7B-Instruct": {
+          "150-1000000000": {
+            "n": 200,
+            "mean": -0.013858855848062615
+          }
+        }
+      }
+    },
+    "design": {
+      "runs": {
+        "Qwen2.5-VL-7B-Instruct": {
+          "ndcg10": 0.4531527582080642,
+          "recall100": 1.0
+        },
+        "7b_full_se_cap1024": {
+          "ndcg10": 0.5219903981409802,
+          "recall100": 1.0
+        },
+        "7b_full_se_cap1024_seed1": {
+          "ndcg10": 0.5361913447034582,
+          "recall100": 0.9886363636363636
+        }
+      },
+      "pairs": {
+        "7b_full_se_cap1024 - Qwen2.5-VL-7B-Instruct": {
+          "n": 88,
+          "mean": 0.06883763993291593,
+          "lo": 0.005957264596670686,
+          "hi": 0.1340260070793346,
+          "wins": 22,
+          "losses": 15,
+          "ties": 51
+        },
+        "7b_full_se_cap1024_seed1 - Qwen2.5-VL-7B-Instruct": {
+          "n": 88,
+          "mean": 0.08303858649539402,
+          "lo": 0.016991431577047612,
+          "hi": 0.15361024064918202,
+          "wins": 27,
+          "losses": 12,
+          "ties": 49
+        }
+      },
+      "seed_noise": {
+        "7b_full_se_cap1024_seed1 - 7b_full_se_cap1024": {
+          "n": 88,
+          "mean": 0.0142009465624781,
+          "lo": -0.04574599733640184,
+          "hi": 0.0753081866476558,
+          "wins": 23,
+          "losses": 20,
+          "ties": 45
+        }
+      },
+      "rewrites": {
+        "Qwen2.5-VL-7B-Instruct": {
+          "n": 88,
+          "median_tokens": 735.0,
+          "capped": 0.022727272727272728,
+          "one_sentence": 0.0,
+          "kept_steps": 1.0
+        },
+        "7b_full_se_cap1024": {
+          "n": 88,
+          "median_tokens": 725.5,
+          "capped": 0.056818181818181816,
+          "one_sentence": 0.0,
+          "kept_steps": 1.0
+        },
+        "7b_full_se_cap1024_seed1": {
+          "n": 88,
+          "median_tokens": 622.5,
+          "capped": 0.011363636363636364,
+          "one_sentence": 0.0,
+          "kept_steps": 1.0
+        }
+      },
+      "by_length": {
+        "7b_full_se_cap1024 - Qwen2.5-VL-7B-Instruct": {
+          "150-1000000000": {
+            "n": 88,
+            "mean": 0.06883763993291593
+          }
+        },
+        "7b_full_se_cap1024_seed1 - Qwen2.5-VL-7B-Instruct": {
+          "150-1000000000": {
+            "n": 88,
+            "mean": 0.08303858649539402
+          }
+        }
+      }
+    },
+    "traffic": {
+      "runs": {
+        "Qwen2.5-VL-7B-Instruct": {
+          "ndcg10": 0.5617905992653504,
+          "recall100": 0.9125
+        },
+        "7b_full_se_cap1024": {
+          "ndcg10": 0.5603932703047503,
+          "recall100": 0.88125
+        },
+        "7b_full_se_cap1024_seed1": {
+          "ndcg10": 0.5400560756008136,
+          "recall100": 0.9114583333333334
+        }
+      },
+      "pairs": {
+        "7b_full_se_cap1024 - Qwen2.5-VL-7B-Instruct": {
+          "n": 80,
+          "mean": -0.001397328960600197,
+          "lo": -0.04211908057089378,
+          "hi": 0.03918576035711191,
+          "wins": 18,
+          "losses": 21,
+          "ties": 41
+        },
+        "7b_full_se_cap1024_seed1 - Qwen2.5-VL-7B-Instruct": {
+          "n": 80,
+          "mean": -0.02173452366453681,
+          "lo": -0.06330794210136034,
+          "hi": 0.014760364119805308,
+          "wins": 15,
+          "losses": 19,
+          "ties": 46
+        }
+      },
+      "seed_noise": {
+        "7b_full_se_cap1024_seed1 - 7b_full_se_cap1024": {
+          "n": 80,
+          "mean": -0.02033719470393661,
+          "lo": -0.0730274368273843,
+          "hi": 0.029774159215182908,
+          "wins": 20,
+          "losses": 23,
+          "ties": 37
+        }
+      },
+      "rewrites": {
+        "Qwen2.5-VL-7B-Instruct": {
+          "n": 80,
+          "median_tokens": 387.0,
+          "capped": 0.0,
+          "one_sentence": 0.0,
+          "kept_steps": 1.0
+        },
+        "7b_full_se_cap1024": {
+          "n": 80,
+          "median_tokens": 422.0,
+          "capped": 0.0,
+          "one_sentence": 0.0,
+          "kept_steps": 1.0
+        },
+        "7b_full_se_cap1024_seed1": {
+          "n": 80,
+          "median_tokens": 368.5,
+          "capped": 0.0,
+          "one_sentence": 0.0,
+          "kept_steps": 1.0
+        }
+      },
+      "by_length": {
+        "7b_full_se_cap1024 - Qwen2.5-VL-7B-Instruct": {
+          "150-1000000000": {
+            "n": 80,
+            "mean": -0.001397328960600197
+          }
+        },
+        "7b_full_se_cap1024_seed1 - Qwen2.5-VL-7B-Instruct": {
+          "150-1000000000": {
+            "n": 80,
+            "mean": -0.02173452366453681
+          }
+        }
+      }
+    }
+  }
+}

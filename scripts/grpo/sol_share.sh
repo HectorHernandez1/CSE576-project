@@ -11,7 +11,7 @@
 set -euo pipefail
 repo=$(pwd -P)
 parent=$(dirname "$repo")
-[[ -f "$repo/CLAUDE.md" && -d "$repo/scripts/grpo" ]] || { echo "run from the repo root" >&2; exit 2; }
+[[ -f "$repo/pyproject.toml" && -d "$repo/scripts/grpo" ]] || { echo "run from the repo root" >&2; exit 2; }
 # Every folder between the clone and your scratch root needs pass-through, not just the nearest one (a clone at
 # /scratch/$USER/projects/CSE576-project needs it on projects/ too). Folders above /scratch/$USER belong to the system.
 top=$(cd "/scratch/$USER" 2>/dev/null && pwd -P || echo "$parent")

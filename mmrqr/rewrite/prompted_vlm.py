@@ -96,6 +96,7 @@ class VLLMRewriter:
         subset: str,
         store: RewriteStore,
         batch_size: int = 32,
+        query_instructions: Mapping[str, str] | None = None,
     ) -> int:
         todo = [q for q in queries if str(q["id"]) not in store.done]
         log.info("%s: %d queries, %d already rewritten, %d to do", subset, len(queries), len(queries) - len(todo), len(todo))
@@ -104,8 +105,9 @@ class VLLMRewriter:
             batch = todo[start : start + batch_size]
             inputs, kept = [], []
             for q in batch:
+                text_instruction = instruction if query_instructions is None else query_instructions[str(q["id"])]
                 try:
-                    inputs.append(self.make_input(q, instruction, data_dir, subset))
+                    inputs.append(self.make_input(q, text_instruction, data_dir, subset))
                     kept.append(q)
                 except Exception as e:
                     log.warning("%s: skipping query %s: %s", subset, q["id"], e)

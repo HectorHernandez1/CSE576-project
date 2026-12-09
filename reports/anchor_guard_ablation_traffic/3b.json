@@ -1,0 +1,6709 @@
+{
+  "status": "fixed_ranking_traffic_scoring_complete",
+  "scope": "pre-specified second-subset check; overall study exploratory",
+  "archive_commit": "5d231de5f1743cc8e422697eca0b0b57885eaf9a",
+  "anchor_preparation": {
+    "subset": "traffic",
+    "n_documents": 796,
+    "n_queries": 80,
+    "captioner": "Qwen/Qwen2-VL-2B-Instruct",
+    "bm25_stemmer": "english",
+    "idf_threshold": 3.5,
+    "ner_model": "en_core_web_sm",
+    "ner_model_version": "3.8.0",
+    "spacy_version": "3.8.18"
+  },
+  "settings": {
+    "idf_threshold": 3.5,
+    "max_edit_ratio": 0.5,
+    "ner_model": "en_core_web_sm",
+    "prompt_variant": "anchor_direct",
+    "max_new_tokens": 100,
+    "temperature": 0.0,
+    "preservation_prompt": "Include every string in this evidence list exactly as given: {anchors}\nPreserve these details and their meaning in the search query.\n"
+  },
+  "generation": {
+    "count": 80,
+    "models": [
+      "Qwen/Qwen2.5-VL-3B-Instruct"
+    ],
+    "finish_reasons": {
+      "stop": 79,
+      "length": 1
+    },
+    "at_token_cap": 1,
+    "sha256": "6b5f441922e59d766ece75d23646fa216d3f9f10fa53424371a4376fc81d6551",
+    "revision_from_log": "66285546d2b821cf421d4f5eb2576359d3770cd3"
+  },
+  "provenance": {
+    "inputs": {
+      "snapshot": {
+        "path": "/scratch/ppatra1/CSE576-project/runs/anchor_guard_ablation_traffic.rPcdxR/verified_snapshot.json",
+        "sha256": "cd8fc2346495408eccd2c71d3e3de6e0f4203e1bb869e7f9889447a263cfdfdd"
+      },
+      "original_run": {
+        "path": "/scratch/ppatra1/CSE576-project/runs/anchor_guard_ablation_traffic.rPcdxR/scores/original/Qwen2-VL-2B-Instruct/traffic/dense-Qwen3-Embedding-8B/run.trec",
+        "sha256": "f5595e8e09a25eb154672cf027a81be7b030a3fceb0c4a01c932c0a872da8db7"
+      },
+      "rewrite_run": {
+        "path": "/scratch/ppatra1/CSE576-project/runs/anchor_guard_ablation_traffic.rPcdxR/scores/3b/eval-guarded-none/traffic/dense-Qwen3-Embedding-8B/run.trec",
+        "sha256": "39c399ce23b4d552bd0bf8b42f71c2371308315a3478367102caf07747d78938"
+      },
+      "original_metrics": {
+        "path": "/scratch/ppatra1/CSE576-project/runs/anchor_guard_ablation_traffic.rPcdxR/scores/original/Qwen2-VL-2B-Instruct/traffic/dense-Qwen3-Embedding-8B/metrics.json",
+        "sha256": "eb63d6932dfc21dd5e7221d0fa3902cd6cf3e7cdfbfe0efcfe5506c69438f873"
+      },
+      "rewrite_metrics": {
+        "path": "/scratch/ppatra1/CSE576-project/runs/anchor_guard_ablation_traffic.rPcdxR/scores/3b/eval-guarded-none/traffic/dense-Qwen3-Embedding-8B/metrics.json",
+        "sha256": "aaa678f692e8f7848985d8bcfece4a5c1c34f78e79827c7e15b2851375cf2c94"
+      },
+      "qrels": {
+        "path": "/scratch/ppatra1/CSE576-project/runs/anchor_guard_ablation_traffic.rPcdxR/traffic_qrels.tsv",
+        "sha256": "f83db3aaccf50f0eb599a3fc89136b58a57b1b280ef02a2fe764ac8fd505640c"
+      }
+    },
+    "source_commit": "5d231de5f1743cc8e422697eca0b0b57885eaf9a",
+    "verified_source_queries": 80,
+    "candidate": "3b_constrained",
+    "composer_sha256": "f2962331aab83f3a84f51d0639c83ed00e5147fdec0b738a30d9b6de608c1fd3"
+  },
+  "original": {
+    "subset": "traffic",
+    "retriever": "dense-Qwen3-Embedding-8B",
+    "k": 100,
+    "rewrite_mode": null,
+    "evaluation_method": "fixed_source_rankings",
+    "by_category": {
+      "all": {
+        "ndcg_cut_10": 0.5696301373408978,
+        "recall_100": 0.9364583333333334,
+        "n_queries": 80
+      },
+      "traffic": {
+        "ndcg_cut_10": 0.5696301373408978,
+        "recall_100": 0.9364583333333334,
+        "n_queries": 80
+      }
+    },
+    "per_query": {
+      "0": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "1": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "2": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "3": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "4": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.5
+      },
+      "5": {
+        "recall_100": 0.75,
+        "ndcg_cut_10": 0.592512031964586
+      },
+      "6": {
+        "recall_100": 0.75,
+        "ndcg_cut_10": 0.5543375550857161
+      },
+      "7": {
+        "recall_100": 0.75,
+        "ndcg_cut_10": 0.7365896932159578
+      },
+      "8": {
+        "recall_100": 0.8333333333333334,
+        "ndcg_cut_10": 0.892210845475489
+      },
+      "9": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.8067791927789942
+      },
+      "10": {
+        "recall_100": 0.8333333333333334,
+        "ndcg_cut_10": 0.8829374068620365
+      },
+      "11": {
+        "recall_100": 0.8333333333333334,
+        "ndcg_cut_10": 0.892210845475489
+      },
+      "12": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.6131471927654584
+      },
+      "13": {
+        "recall_100": 0.0,
+        "ndcg_cut_10": 0.0
+      },
+      "14": {
+        "recall_100": 0.0,
+        "ndcg_cut_10": 0.0
+      },
+      "15": {
+        "recall_100": 0.0,
+        "ndcg_cut_10": 0.0
+      },
+      "16": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "17": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.6309297535714575
+      },
+      "18": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "19": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "20": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.6309297535714575
+      },
+      "21": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.5
+      },
+      "22": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.5
+      },
+      "23": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.5
+      },
+      "24": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.0
+      },
+      "25": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "26": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "27": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.6934264036172708
+      },
+      "28": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.31546487678572877
+      },
+      "29": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.3010299956639812
+      },
+      "30": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.0
+      },
+      "31": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.0
+      },
+      "32": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.0
+      },
+      "33": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "34": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.43067655807339306
+      },
+      "35": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "36": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.6861979535631136
+      },
+      "37": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.7286594176617927
+      },
+      "38": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.0
+      },
+      "39": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.2890648263178879
+      },
+      "40": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "41": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.38685280723454163
+      },
+      "42": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.6309297535714575
+      },
+      "43": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.5714285040141098
+      },
+      "44": {
+        "recall_100": 0.5,
+        "ndcg_cut_10": 0.38685280723454163
+      },
+      "45": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.5802792108518124
+      },
+      "46": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "47": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "48": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "49": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "50": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "51": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.0
+      },
+      "52": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "53": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.0
+      },
+      "54": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.6309297535714575
+      },
+      "55": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.0
+      },
+      "56": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.2890648263178879
+      },
+      "57": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.2890648263178879
+      },
+      "58": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.0
+      },
+      "59": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.2890648263178879
+      },
+      "60": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.6309297535714575
+      },
+      "61": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.2960819109658652
+      },
+      "62": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "63": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.0
+      },
+      "64": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.5
+      },
+      "65": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.0
+      },
+      "66": {
+        "recall_100": 0.6666666666666666,
+        "ndcg_cut_10": 0.14126697285982898
+      },
+      "67": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "68": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.3889580943680543
+      },
+      "69": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.46845052016107697
+      },
+      "70": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.8772153153380493
+      },
+      "71": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.43067655807339306
+      },
+      "72": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.38685280723454163
+      },
+      "73": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.21840743681816419
+      },
+      "74": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "75": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "76": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "77": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.0
+      },
+      "78": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 1.0
+      },
+      "79": {
+        "recall_100": 1.0,
+        "ndcg_cut_10": 0.5
+      }
+    }
+  },
+  "conditions": {
+    "none": {
+      "subset": "traffic",
+      "retriever": "dense-Qwen3-Embedding-8B",
+      "k": 100,
+      "rewrite_mode": "guarded",
+      "rewrite_part": "whole",
+      "candidate": "3b_constrained",
+      "evaluation_method": "fixed_source_rankings",
+      "score_semantics": "strictly descending rank surrogates",
+      "by_category": {
+        "all": {
+          "ndcg_cut_10": 0.4353579719011029,
+          "recall_100": 0.8364583333333334,
+          "n_queries": 80
+        },
+        "traffic": {
+          "ndcg_cut_10": 0.4353579719011029,
+          "recall_100": 0.8364583333333334,
+          "n_queries": 80
+        }
+      },
+      "per_query": {
+        "0": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "1": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "2": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "3": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "4": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.43067655807339306
+        },
+        "5": {
+          "recall_100": 0.25,
+          "ndcg_cut_10": 0.15101961822780524
+        },
+        "6": {
+          "recall_100": 0.25,
+          "ndcg_cut_10": 0.0
+        },
+        "7": {
+          "recall_100": 0.25,
+          "ndcg_cut_10": 0.123151194370365
+        },
+        "8": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.8417771098923534
+        },
+        "9": {
+          "recall_100": 0.6666666666666666,
+          "ndcg_cut_10": 0.21252302622743086
+        },
+        "10": {
+          "recall_100": 0.8333333333333334,
+          "ndcg_cut_10": 0.5058520011127917
+        },
+        "11": {
+          "recall_100": 0.8333333333333334,
+          "ndcg_cut_10": 0.892210845475489
+        },
+        "12": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6131471927654584
+        },
+        "13": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "14": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "15": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "16": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "17": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "18": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "19": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "20": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.43067655807339306
+        },
+        "21": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.43067655807339306
+        },
+        "22": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "23": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.31546487678572877
+        },
+        "24": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.18457569677956817
+        },
+        "25": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "26": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.9197207891481876
+        },
+        "27": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "28": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "29": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "30": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "31": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "32": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "33": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "34": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "35": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "36": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.2797643380184693
+        },
+        "37": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.36650177721905447
+        },
+        "38": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "39": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "40": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "41": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.43067655807339306
+        },
+        "42": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.38685280723454163
+        },
+        "43": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.4911492931622974
+        },
+        "44": {
+          "recall_100": 0.5,
+          "ndcg_cut_10": 0.23719771276929622
+        },
+        "45": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.39564672360221187
+        },
+        "46": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "47": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "48": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "49": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "50": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "51": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "52": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "53": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "54": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "55": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "56": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "57": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "58": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "59": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "60": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.31546487678572877
+        },
+        "61": {
+          "recall_100": 0.6666666666666666,
+          "ndcg_cut_10": 0.0
+        },
+        "62": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.3562071871080222
+        },
+        "63": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "64": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.3562071871080222
+        },
+        "65": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.46927872602275644
+        },
+        "66": {
+          "recall_100": 0.6666666666666666,
+          "ndcg_cut_10": 0.0
+        },
+        "67": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "68": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5012658353418871
+        },
+        "69": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.7903864795495061
+        },
+        "70": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "71": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "72": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5640920940185894
+        },
+        "73": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.21840743681816419
+        },
+        "74": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "75": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "76": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "77": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "78": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "79": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.3562071871080222
+        }
+      },
+      "guardrail": {
+        "checks": "none",
+        "n_queries": 80,
+        "rewrites_used": 80,
+        "missing_rewrite_fallbacks": 0,
+        "anchor_fallbacks": 0,
+        "edit_limit_fallbacks": 0,
+        "max_edit_ratio": 0.5,
+        "decisions": {
+          "0": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9473684210526315,
+            "missing_anchors": []
+          },
+          "1": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9183673469387755,
+            "missing_anchors": []
+          },
+          "2": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8333333333333334,
+            "missing_anchors": []
+          },
+          "3": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.6476190476190476,
+            "missing_anchors": []
+          },
+          "4": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8787878787878788,
+            "missing_anchors": []
+          },
+          "5": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8869565217391304,
+            "missing_anchors": []
+          },
+          "6": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.984375,
+            "missing_anchors": []
+          },
+          "7": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8541666666666666,
+            "missing_anchors": []
+          },
+          "8": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.6413043478260869,
+            "missing_anchors": []
+          },
+          "9": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8688524590163934,
+            "missing_anchors": []
+          },
+          "10": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8369565217391305,
+            "missing_anchors": []
+          },
+          "11": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9139784946236559,
+            "missing_anchors": []
+          },
+          "12": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.6153846153846154,
+            "missing_anchors": []
+          },
+          "13": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9157894736842105,
+            "missing_anchors": []
+          },
+          "14": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8524590163934426,
+            "missing_anchors": []
+          },
+          "15": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8666666666666667,
+            "missing_anchors": []
+          },
+          "16": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9176470588235294,
+            "missing_anchors": []
+          },
+          "17": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.7777777777777778,
+            "missing_anchors": []
+          },
+          "18": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8494623655913979,
+            "missing_anchors": []
+          },
+          "19": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.7156862745098039,
+            "missing_anchors": []
+          },
+          "20": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9010989010989011,
+            "missing_anchors": []
+          },
+          "21": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8961038961038961,
+            "missing_anchors": []
+          },
+          "22": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9081632653061225,
+            "missing_anchors": []
+          },
+          "23": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9010989010989011,
+            "missing_anchors": []
+          },
+          "24": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8969072164948454,
+            "missing_anchors": []
+          },
+          "25": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9156626506024096,
+            "missing_anchors": []
+          },
+          "26": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9473684210526315,
+            "missing_anchors": []
+          },
+          "27": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.926605504587156,
+            "missing_anchors": []
+          },
+          "28": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8666666666666667,
+            "missing_anchors": []
+          },
+          "29": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.826530612244898,
+            "missing_anchors": []
+          },
+          "30": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9347826086956522,
+            "missing_anchors": []
+          },
+          "31": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8651685393258427,
+            "missing_anchors": []
+          },
+          "32": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.967391304347826,
+            "missing_anchors": []
+          },
+          "33": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8452380952380952,
+            "missing_anchors": []
+          },
+          "34": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9230769230769231,
+            "missing_anchors": []
+          },
+          "35": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8787878787878788,
+            "missing_anchors": []
+          },
+          "36": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9247311827956989,
+            "missing_anchors": []
+          },
+          "37": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.95,
+            "missing_anchors": []
+          },
+          "38": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8181818181818182,
+            "missing_anchors": []
+          },
+          "39": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8846153846153846,
+            "missing_anchors": []
+          },
+          "40": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9315068493150684,
+            "missing_anchors": []
+          },
+          "41": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.7717391304347826,
+            "missing_anchors": []
+          },
+          "42": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8873239436619719,
+            "missing_anchors": []
+          },
+          "43": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9487179487179487,
+            "missing_anchors": []
+          },
+          "44": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.868421052631579,
+            "missing_anchors": []
+          },
+          "45": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8658536585365854,
+            "missing_anchors": []
+          },
+          "46": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9069767441860465,
+            "missing_anchors": []
+          },
+          "47": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.970873786407767,
+            "missing_anchors": []
+          },
+          "48": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9183673469387755,
+            "missing_anchors": []
+          },
+          "49": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.6111111111111112,
+            "missing_anchors": []
+          },
+          "50": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9767441860465116,
+            "missing_anchors": []
+          },
+          "51": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8645833333333334,
+            "missing_anchors": []
+          },
+          "52": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8488372093023255,
+            "missing_anchors": []
+          },
+          "53": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9761904761904762,
+            "missing_anchors": []
+          },
+          "54": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.865979381443299,
+            "missing_anchors": []
+          },
+          "55": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9866666666666667,
+            "missing_anchors": []
+          },
+          "56": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8987341772151899,
+            "missing_anchors": []
+          },
+          "57": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9565217391304348,
+            "missing_anchors": []
+          },
+          "58": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8941176470588236,
+            "missing_anchors": []
+          },
+          "59": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8867924528301887,
+            "missing_anchors": []
+          },
+          "60": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.875,
+            "missing_anchors": []
+          },
+          "61": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.896551724137931,
+            "missing_anchors": []
+          },
+          "62": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9054054054054054,
+            "missing_anchors": []
+          },
+          "63": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.5681818181818182,
+            "missing_anchors": []
+          },
+          "64": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9322033898305084,
+            "missing_anchors": []
+          },
+          "65": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8431372549019608,
+            "missing_anchors": []
+          },
+          "66": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9157894736842105,
+            "missing_anchors": []
+          },
+          "67": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9782608695652174,
+            "missing_anchors": []
+          },
+          "68": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8172043010752689,
+            "missing_anchors": []
+          },
+          "69": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.835820895522388,
+            "missing_anchors": []
+          },
+          "70": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8571428571428571,
+            "missing_anchors": []
+          },
+          "71": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9154929577464789,
+            "missing_anchors": []
+          },
+          "72": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8613861386138614,
+            "missing_anchors": []
+          },
+          "73": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.85,
+            "missing_anchors": []
+          },
+          "74": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8785046728971962,
+            "missing_anchors": []
+          },
+          "75": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8032786885245902,
+            "missing_anchors": []
+          },
+          "76": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.7272727272727273,
+            "missing_anchors": []
+          },
+          "77": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9285714285714286,
+            "missing_anchors": []
+          },
+          "78": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9583333333333334,
+            "missing_anchors": []
+          },
+          "79": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9367088607594937,
+            "missing_anchors": []
+          }
+        }
+      }
+    },
+    "anchors": {
+      "subset": "traffic",
+      "retriever": "dense-Qwen3-Embedding-8B",
+      "k": 100,
+      "rewrite_mode": "guarded",
+      "rewrite_part": "whole",
+      "candidate": "3b_constrained",
+      "evaluation_method": "fixed_source_rankings",
+      "score_semantics": "strictly descending rank surrogates",
+      "by_category": {
+        "all": {
+          "ndcg_cut_10": 0.5455268723697634,
+          "recall_100": 0.9010416666666666,
+          "n_queries": 80
+        },
+        "traffic": {
+          "ndcg_cut_10": 0.5455268723697634,
+          "recall_100": 0.9010416666666666,
+          "n_queries": 80
+        }
+      },
+      "per_query": {
+        "0": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "1": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "2": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "3": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "4": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.43067655807339306
+        },
+        "5": {
+          "recall_100": 0.25,
+          "ndcg_cut_10": 0.15101961822780524
+        },
+        "6": {
+          "recall_100": 0.75,
+          "ndcg_cut_10": 0.5543375550857161
+        },
+        "7": {
+          "recall_100": 0.75,
+          "ndcg_cut_10": 0.7365896932159578
+        },
+        "8": {
+          "recall_100": 0.8333333333333334,
+          "ndcg_cut_10": 0.892210845475489
+        },
+        "9": {
+          "recall_100": 0.6666666666666666,
+          "ndcg_cut_10": 0.21252302622743086
+        },
+        "10": {
+          "recall_100": 0.8333333333333334,
+          "ndcg_cut_10": 0.5058520011127917
+        },
+        "11": {
+          "recall_100": 0.8333333333333334,
+          "ndcg_cut_10": 0.892210845475489
+        },
+        "12": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6131471927654584
+        },
+        "13": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "14": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "15": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "16": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "17": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "18": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "19": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "20": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "21": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.43067655807339306
+        },
+        "22": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "23": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.31546487678572877
+        },
+        "24": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.18457569677956817
+        },
+        "25": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "26": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "27": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6934264036172708
+        },
+        "28": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "29": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.3010299956639812
+        },
+        "30": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "31": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "32": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "33": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "34": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.43067655807339306
+        },
+        "35": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "36": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6861979535631136
+        },
+        "37": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.7286594176617927
+        },
+        "38": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "39": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.2890648263178879
+        },
+        "40": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "41": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.38685280723454163
+        },
+        "42": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "43": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5714285040141098
+        },
+        "44": {
+          "recall_100": 0.5,
+          "ndcg_cut_10": 0.23719771276929622
+        },
+        "45": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.39564672360221187
+        },
+        "46": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "47": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "48": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "49": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "50": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "51": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "52": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "53": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "54": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "55": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "56": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "57": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "58": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "59": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "60": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.31546487678572877
+        },
+        "61": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.2960819109658652
+        },
+        "62": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "63": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "64": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.3562071871080222
+        },
+        "65": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.46927872602275644
+        },
+        "66": {
+          "recall_100": 0.6666666666666666,
+          "ndcg_cut_10": 0.14126697285982898
+        },
+        "67": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "68": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.3889580943680543
+        },
+        "69": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.7903864795495061
+        },
+        "70": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.8772153153380493
+        },
+        "71": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.43067655807339306
+        },
+        "72": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5640920940185894
+        },
+        "73": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.21840743681816419
+        },
+        "74": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "75": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "76": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "77": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "78": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "79": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        }
+      },
+      "guardrail": {
+        "checks": "anchors",
+        "n_queries": 80,
+        "rewrites_used": 26,
+        "missing_rewrite_fallbacks": 0,
+        "anchor_fallbacks": 54,
+        "edit_limit_fallbacks": 0,
+        "max_edit_ratio": 0.5,
+        "decisions": {
+          "0": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9473684210526315,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "rare_term",
+                "value": "company"
+              },
+              {
+                "kind": "rare_term",
+                "value": "city"
+              },
+              {
+                "kind": "rare_term",
+                "value": "load"
+              },
+              {
+                "kind": "rare_term",
+                "value": "barrels"
+              },
+              {
+                "kind": "rare_term",
+                "value": "stacked"
+              },
+              {
+                "kind": "rare_term",
+                "value": "equipped"
+              },
+              {
+                "kind": "rare_term",
+                "value": "reflective"
+              },
+              {
+                "kind": "rare_term",
+                "value": "tall"
+              },
+              {
+                "kind": "rare_term",
+                "value": "buildings"
+              },
+              {
+                "kind": "rare_term",
+                "value": "busy"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              }
+            ]
+          },
+          "1": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9183673469387755,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Mike"
+              },
+              {
+                "kind": "rare_term",
+                "value": "waiting"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "small"
+              },
+              {
+                "kind": "rare_term",
+                "value": "flatbed"
+              },
+              {
+                "kind": "rare_term",
+                "value": "barrels"
+              },
+              {
+                "kind": "rare_term",
+                "value": "tall"
+              },
+              {
+                "kind": "rare_term",
+                "value": "few"
+              },
+              {
+                "kind": "rare_term",
+                "value": "trees"
+              },
+              {
+                "kind": "rare_term",
+                "value": "business"
+              },
+              {
+                "kind": "rare_term",
+                "value": "district"
+              },
+              {
+                "kind": "rare_term",
+                "value": "commercial"
+              },
+              {
+                "kind": "rare_term",
+                "value": "presence"
+              },
+              {
+                "kind": "rare_term",
+                "value": "large"
+              },
+              {
+                "kind": "rare_term",
+                "value": "architectural"
+              },
+              {
+                "kind": "rare_term",
+                "value": "style"
+              },
+              {
+                "kind": "entity",
+                "value": "Mike"
+              },
+              {
+                "kind": "entity",
+                "value": "four"
+              }
+            ]
+          },
+          "2": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8333333333333334,
+            "missing_anchors": []
+          },
+          "3": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.6476190476190476,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              }
+            ]
+          },
+          "4": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8787878787878788,
+            "missing_anchors": []
+          },
+          "5": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8869565217391304,
+            "missing_anchors": []
+          },
+          "6": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.984375,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jack"
+              },
+              {
+                "kind": "rare_term",
+                "value": "man"
+              },
+              {
+                "kind": "rare_term",
+                "value": "studs"
+              },
+              {
+                "kind": "rare_term",
+                "value": "were"
+              },
+              {
+                "kind": "rare_term",
+                "value": "blinking"
+              },
+              {
+                "kind": "rare_term",
+                "value": "he"
+              },
+              {
+                "kind": "rare_term",
+                "value": "did"
+              },
+              {
+                "kind": "rare_term",
+                "value": "nighttime"
+              },
+              {
+                "kind": "rare_term",
+                "value": "city"
+              },
+              {
+                "kind": "rare_term",
+                "value": "individuals"
+              },
+              {
+                "kind": "rare_term",
+                "value": "equipped"
+              },
+              {
+                "kind": "rare_term",
+                "value": "tall"
+              },
+              {
+                "kind": "rare_term",
+                "value": "buildings"
+              },
+              {
+                "kind": "rare_term",
+                "value": "windows"
+              },
+              {
+                "kind": "rare_term",
+                "value": "atmosphere"
+              },
+              {
+                "kind": "rare_term",
+                "value": "calm"
+              },
+              {
+                "kind": "rare_term",
+                "value": "artificial"
+              },
+              {
+                "kind": "rare_term",
+                "value": "creating"
+              },
+              {
+                "kind": "rare_term",
+                "value": "serene"
+              },
+              {
+                "kind": "rare_term",
+                "value": "quiet"
+              },
+              {
+                "kind": "rare_term",
+                "value": "ambiance"
+              },
+              {
+                "kind": "entity",
+                "value": "Jack"
+              },
+              {
+                "kind": "entity",
+                "value": "Three"
+              }
+            ]
+          },
+          "7": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8541666666666666,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "woman"
+              }
+            ]
+          },
+          "8": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.6413043478260869,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "figure"
+              },
+              {
+                "kind": "rare_term",
+                "value": "waiting"
+              },
+              {
+                "kind": "rare_term",
+                "value": "friend"
+              }
+            ]
+          },
+          "9": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8688524590163934,
+            "missing_anchors": []
+          },
+          "10": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8369565217391305,
+            "missing_anchors": []
+          },
+          "11": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9139784946236559,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "rare_term",
+                "value": "spot"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "long"
+              },
+              {
+                "kind": "rare_term",
+                "value": "camera"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              }
+            ]
+          },
+          "12": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.6153846153846154,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              }
+            ]
+          },
+          "13": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9157894736842105,
+            "missing_anchors": []
+          },
+          "14": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8524590163934426,
+            "missing_anchors": []
+          },
+          "15": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8666666666666667,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "He"
+              }
+            ]
+          },
+          "16": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9176470588235294,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "windshield"
+              },
+              {
+                "kind": "rare_term",
+                "value": "woman"
+              },
+              {
+                "kind": "rare_term",
+                "value": "long"
+              },
+              {
+                "kind": "rare_term",
+                "value": "brown"
+              },
+              {
+                "kind": "rare_term",
+                "value": "hair"
+              },
+              {
+                "kind": "rare_term",
+                "value": "dark"
+              },
+              {
+                "kind": "rare_term",
+                "value": "nighttime"
+              },
+              {
+                "kind": "rare_term",
+                "value": "drove"
+              }
+            ]
+          },
+          "17": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.7777777777777778,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Troy"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Monday"
+              },
+              {
+                "kind": "rare_term",
+                "value": "creating"
+              },
+              {
+                "kind": "rare_term",
+                "value": "somewhat"
+              },
+              {
+                "kind": "entity",
+                "value": "Monday"
+              }
+            ]
+          },
+          "18": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8494623655913979,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              }
+            ]
+          },
+          "19": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.7156862745098039,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jack"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Tuesday"
+              },
+              {
+                "kind": "rare_term",
+                "value": "somewhat"
+              },
+              {
+                "kind": "entity",
+                "value": "Jack"
+              },
+              {
+                "kind": "entity",
+                "value": "Tuesday"
+              }
+            ]
+          },
+          "20": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9010989010989011,
+            "missing_anchors": [
+              {
+                "kind": "entity",
+                "value": "a very hot"
+              },
+              {
+                "kind": "entity",
+                "value": "two"
+              }
+            ]
+          },
+          "21": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8961038961038961,
+            "missing_anchors": []
+          },
+          "22": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9081632653061225,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jenny"
+              },
+              {
+                "kind": "rare_term",
+                "value": "tree"
+              },
+              {
+                "kind": "rare_term",
+                "value": "summer"
+              },
+              {
+                "kind": "rare_term",
+                "value": "waiting"
+              },
+              {
+                "kind": "rare_term",
+                "value": "silver"
+              },
+              {
+                "kind": "rare_term",
+                "value": "sedan"
+              },
+              {
+                "kind": "rare_term",
+                "value": "lush"
+              },
+              {
+                "kind": "rare_term",
+                "value": "trees"
+              },
+              {
+                "kind": "rare_term",
+                "value": "daytime"
+              },
+              {
+                "kind": "rare_term",
+                "value": "atmosphere"
+              },
+              {
+                "kind": "rare_term",
+                "value": "calm"
+              },
+              {
+                "kind": "rare_term",
+                "value": "immediate"
+              },
+              {
+                "kind": "rare_term",
+                "value": "vicinity"
+              },
+              {
+                "kind": "entity",
+                "value": "Jenny"
+              },
+              {
+                "kind": "entity",
+                "value": "summer day"
+              },
+              {
+                "kind": "entity",
+                "value": "daytime"
+              }
+            ]
+          },
+          "23": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9010989010989011,
+            "missing_anchors": []
+          },
+          "24": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8969072164948454,
+            "missing_anchors": []
+          },
+          "25": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9156626506024096,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Mike"
+              },
+              {
+                "kind": "rare_term",
+                "value": "viewer"
+              },
+              {
+                "kind": "rare_term",
+                "value": "few"
+              },
+              {
+                "kind": "rare_term",
+                "value": "trees"
+              },
+              {
+                "kind": "rare_term",
+                "value": "serene"
+              },
+              {
+                "kind": "entity",
+                "value": "Mike"
+              }
+            ]
+          },
+          "26": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9473684210526315,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Tom"
+              },
+              {
+                "kind": "rare_term",
+                "value": "silver"
+              },
+              {
+                "kind": "rare_term",
+                "value": "perspective"
+              },
+              {
+                "kind": "rare_term",
+                "value": "windshield"
+              },
+              {
+                "kind": "rare_term",
+                "value": "trees"
+              },
+              {
+                "kind": "entity",
+                "value": "Tom"
+              }
+            ]
+          },
+          "27": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.926605504587156,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Ginny"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "gauges"
+              },
+              {
+                "kind": "entity",
+                "value": "Ginny"
+              },
+              {
+                "kind": "entity",
+                "value": "two"
+              }
+            ]
+          },
+          "28": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8666666666666667,
+            "missing_anchors": []
+          },
+          "29": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.826530612244898,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jessica"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "outdoors"
+              },
+              {
+                "kind": "entity",
+                "value": "Jessica"
+              }
+            ]
+          },
+          "30": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9347826086956522,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "been"
+              },
+              {
+                "kind": "rare_term",
+                "value": "sitting"
+              },
+              {
+                "kind": "rare_term",
+                "value": "quite"
+              }
+            ]
+          },
+          "31": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8651685393258427,
+            "missing_anchors": []
+          },
+          "32": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.967391304347826,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "been"
+              },
+              {
+                "kind": "rare_term",
+                "value": "sitting"
+              },
+              {
+                "kind": "rare_term",
+                "value": "frame"
+              },
+              {
+                "kind": "rare_term",
+                "value": "few"
+              },
+              {
+                "kind": "rare_term",
+                "value": "photo"
+              },
+              {
+                "kind": "rare_term",
+                "value": "taken"
+              },
+              {
+                "kind": "rare_term",
+                "value": "adding"
+              },
+              {
+                "kind": "rare_term",
+                "value": "soft"
+              },
+              {
+                "kind": "rare_term",
+                "value": "diffused"
+              },
+              {
+                "kind": "entity",
+                "value": "the evening"
+              }
+            ]
+          },
+          "33": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8452380952380952,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "rare_term",
+                "value": "preparing"
+              },
+              {
+                "kind": "rare_term",
+                "value": "spans"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              }
+            ]
+          },
+          "34": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9230769230769231,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "kept"
+              },
+              {
+                "kind": "rare_term",
+                "value": "let"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "body"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picturesque"
+              }
+            ]
+          },
+          "35": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8787878787878788,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Mike"
+              },
+              {
+                "kind": "entity",
+                "value": "Mike"
+              }
+            ]
+          },
+          "36": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9247311827956989,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "firmly"
+              },
+              {
+                "kind": "rare_term",
+                "value": "moment"
+              },
+              {
+                "kind": "rare_term",
+                "value": "due"
+              },
+              {
+                "kind": "rare_term",
+                "value": "somewhat"
+              }
+            ]
+          },
+          "37": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.95,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "preparing"
+              },
+              {
+                "kind": "rare_term",
+                "value": "saw"
+              },
+              {
+                "kind": "rare_term",
+                "value": "viewer"
+              }
+            ]
+          },
+          "38": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8181818181818182,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Ginny"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "viewer"
+              },
+              {
+                "kind": "rare_term",
+                "value": "aligned"
+              },
+              {
+                "kind": "rare_term",
+                "value": "license"
+              },
+              {
+                "kind": "rare_term",
+                "value": "plate"
+              },
+              {
+                "kind": "rare_term",
+                "value": "painted"
+              },
+              {
+                "kind": "entity",
+                "value": "Ginny"
+              }
+            ]
+          },
+          "39": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8846153846153846,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Mike"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "entity",
+                "value": "Mike"
+              },
+              {
+                "kind": "entity",
+                "value": "60 km/h."
+              }
+            ]
+          },
+          "40": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9315068493150684,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Fred"
+              },
+              {
+                "kind": "rare_term",
+                "value": "still"
+              },
+              {
+                "kind": "entity",
+                "value": "Fred"
+              },
+              {
+                "kind": "entity",
+                "value": "60 km/h."
+              },
+              {
+                "kind": "entity",
+                "value": "the day"
+              }
+            ]
+          },
+          "41": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.7717391304347826,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "perspective"
+              },
+              {
+                "kind": "entity",
+                "value": "40 km/h."
+              },
+              {
+                "kind": "entity",
+                "value": "60 km/h."
+              }
+            ]
+          },
+          "42": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8873239436619719,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Troy"
+              },
+              {
+                "kind": "entity",
+                "value": "50 km/h."
+              }
+            ]
+          },
+          "43": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9487179487179487,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "rare_term",
+                "value": "notable"
+              },
+              {
+                "kind": "rare_term",
+                "value": "slower"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              }
+            ]
+          },
+          "44": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.868421052631579,
+            "missing_anchors": []
+          },
+          "45": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8658536585365854,
+            "missing_anchors": []
+          },
+          "46": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9069767441860465,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              }
+            ]
+          },
+          "47": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.970873786407767,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "owner"
+              },
+              {
+                "kind": "rare_term",
+                "value": "structure"
+              },
+              {
+                "kind": "rare_term",
+                "value": "columns"
+              },
+              {
+                "kind": "rare_term",
+                "value": "ceiling"
+              },
+              {
+                "kind": "rare_term",
+                "value": "beams"
+              },
+              {
+                "kind": "rare_term",
+                "value": "trees"
+              },
+              {
+                "kind": "rare_term",
+                "value": "HDB"
+              },
+              {
+                "kind": "rare_term",
+                "value": "public"
+              },
+              {
+                "kind": "rare_term",
+                "value": "commercial"
+              },
+              {
+                "kind": "entity",
+                "value": "HDB SEASON"
+              }
+            ]
+          },
+          "48": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9183673469387755,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "owner"
+              }
+            ]
+          },
+          "49": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.6111111111111112,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jack"
+              },
+              {
+                "kind": "entity",
+                "value": "Jack"
+              },
+              {
+                "kind": "entity",
+                "value": "a sunny day"
+              }
+            ]
+          },
+          "50": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9767441860465116,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "10"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Monday"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "rare_term",
+                "value": "silver"
+              },
+              {
+                "kind": "rare_term",
+                "value": "metal"
+              },
+              {
+                "kind": "rare_term",
+                "value": "pole"
+              },
+              {
+                "kind": "rare_term",
+                "value": "tall"
+              },
+              {
+                "kind": "rare_term",
+                "value": "buildings"
+              },
+              {
+                "kind": "rare_term",
+                "value": "floors"
+              },
+              {
+                "kind": "rare_term",
+                "value": "trees"
+              },
+              {
+                "kind": "rare_term",
+                "value": "median"
+              },
+              {
+                "kind": "entity",
+                "value": "10 p.m."
+              },
+              {
+                "kind": "entity",
+                "value": "Monday"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              },
+              {
+                "kind": "numeric",
+                "value": "10"
+              }
+            ]
+          },
+          "51": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8645833333333334,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "guidance"
+              },
+              {
+                "kind": "entity",
+                "value": "three"
+              }
+            ]
+          },
+          "52": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8488372093023255,
+            "missing_anchors": []
+          },
+          "53": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9761904761904762,
+            "missing_anchors": []
+          },
+          "54": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.865979381443299,
+            "missing_anchors": []
+          },
+          "55": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9866666666666667,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "rare_term",
+                "value": "city"
+              },
+              {
+                "kind": "rare_term",
+                "value": "camera"
+              },
+              {
+                "kind": "rare_term",
+                "value": "row"
+              },
+              {
+                "kind": "rare_term",
+                "value": "buildings"
+              },
+              {
+                "kind": "rare_term",
+                "value": "balconies"
+              },
+              {
+                "kind": "rare_term",
+                "value": "atmosphere"
+              },
+              {
+                "kind": "rare_term",
+                "value": "quiet"
+              },
+              {
+                "kind": "rare_term",
+                "value": "calm"
+              },
+              {
+                "kind": "rare_term",
+                "value": "overcast"
+              },
+              {
+                "kind": "rare_term",
+                "value": "might"
+              },
+              {
+                "kind": "rare_term",
+                "value": "cloudy"
+              },
+              {
+                "kind": "rare_term",
+                "value": "day"
+              },
+              {
+                "kind": "rare_term",
+                "value": "wait"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              }
+            ]
+          },
+          "56": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8987341772151899,
+            "missing_anchors": []
+          },
+          "57": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9565217391304348,
+            "missing_anchors": []
+          },
+          "58": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8941176470588236,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Alice"
+              },
+              {
+                "kind": "rare_term",
+                "value": "empty"
+              },
+              {
+                "kind": "entity",
+                "value": "Alice"
+              }
+            ]
+          },
+          "59": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8867924528301887,
+            "missing_anchors": []
+          },
+          "60": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.875,
+            "missing_anchors": []
+          },
+          "61": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.896551724137931,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "group"
+              },
+              {
+                "kind": "rare_term",
+                "value": "sitting"
+              },
+              {
+                "kind": "rare_term",
+                "value": "back"
+              },
+              {
+                "kind": "rare_term",
+                "value": "truck"
+              },
+              {
+                "kind": "entity",
+                "value": "the \"Singapore Construction"
+              },
+              {
+                "kind": "entity",
+                "value": "66 km/h."
+              }
+            ]
+          },
+          "62": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9054054054054054,
+            "missing_anchors": [
+              {
+                "kind": "entity",
+                "value": "89 km/h."
+              }
+            ]
+          },
+          "63": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.5681818181818182,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "prominently"
+              },
+              {
+                "kind": "entity",
+                "value": "60 km/h."
+              }
+            ]
+          },
+          "64": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.9322033898305084,
+            "missing_anchors": []
+          },
+          "65": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8431372549019608,
+            "missing_anchors": []
+          },
+          "66": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9157894736842105,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Mike"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "group"
+              },
+              {
+                "kind": "rare_term",
+                "value": "people"
+              },
+              {
+                "kind": "rare_term",
+                "value": "sitting"
+              },
+              {
+                "kind": "rare_term",
+                "value": "back"
+              },
+              {
+                "kind": "rare_term",
+                "value": "small"
+              },
+              {
+                "kind": "rare_term",
+                "value": "truck"
+              },
+              {
+                "kind": "rare_term",
+                "value": "carrying"
+              },
+              {
+                "kind": "rare_term",
+                "value": "load"
+              },
+              {
+                "kind": "rare_term",
+                "value": "workers"
+              },
+              {
+                "kind": "rare_term",
+                "value": "passengers"
+              },
+              {
+                "kind": "rare_term",
+                "value": "large"
+              },
+              {
+                "kind": "rare_term",
+                "value": "building"
+              },
+              {
+                "kind": "rare_term",
+                "value": "floors"
+              },
+              {
+                "kind": "rare_term",
+                "value": "entrance"
+              },
+              {
+                "kind": "rare_term",
+                "value": "city"
+              },
+              {
+                "kind": "rare_term",
+                "value": "town"
+              },
+              {
+                "kind": "entity",
+                "value": "Mike"
+              }
+            ]
+          },
+          "67": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9782608695652174,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Fred"
+              },
+              {
+                "kind": "rare_term",
+                "value": "lorry"
+              },
+              {
+                "kind": "rare_term",
+                "value": "garage"
+              },
+              {
+                "kind": "rare_term",
+                "value": "entrance"
+              },
+              {
+                "kind": "rare_term",
+                "value": "word"
+              },
+              {
+                "kind": "rare_term",
+                "value": "story"
+              },
+              {
+                "kind": "rare_term",
+                "value": "building"
+              },
+              {
+                "kind": "rare_term",
+                "value": "structure"
+              },
+              {
+                "kind": "rare_term",
+                "value": "empty"
+              },
+              {
+                "kind": "rare_term",
+                "value": "atmosphere"
+              },
+              {
+                "kind": "rare_term",
+                "value": "quiet"
+              }
+            ]
+          },
+          "68": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8172043010752689,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "dressed"
+              },
+              {
+                "kind": "rare_term",
+                "value": "somewhat"
+              },
+              {
+                "kind": "rare_term",
+                "value": "relaxed"
+              }
+            ]
+          },
+          "69": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.835820895522388,
+            "missing_anchors": []
+          },
+          "70": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8571428571428571,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "tall"
+              },
+              {
+                "kind": "rare_term",
+                "value": "buildings"
+              },
+              {
+                "kind": "rare_term",
+                "value": "casual"
+              },
+              {
+                "kind": "rare_term",
+                "value": "clothing"
+              },
+              {
+                "kind": "rare_term",
+                "value": "atmosphere"
+              },
+              {
+                "kind": "rare_term",
+                "value": "day"
+              },
+              {
+                "kind": "rare_term",
+                "value": "city"
+              },
+              {
+                "kind": "entity",
+                "value": "Upp Bt Timah Rd"
+              }
+            ]
+          },
+          "71": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9154929577464789,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Lily"
+              }
+            ]
+          },
+          "72": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.8613861386138614,
+            "missing_anchors": []
+          },
+          "73": {
+            "source": "rewrite",
+            "reason": "kept_rewrite",
+            "edit_ratio": 0.85,
+            "missing_anchors": []
+          },
+          "74": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8785046728971962,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Susan"
+              },
+              {
+                "kind": "entity",
+                "value": "Susan"
+              }
+            ]
+          },
+          "75": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8032786885245902,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "dimensional"
+              },
+              {
+                "kind": "rare_term",
+                "value": "material"
+              },
+              {
+                "kind": "rare_term",
+                "value": "solid"
+              },
+              {
+                "kind": "rare_term",
+                "value": "neutral"
+              },
+              {
+                "kind": "rare_term",
+                "value": "gray"
+              },
+              {
+                "kind": "rare_term",
+                "value": "highlight"
+              },
+              {
+                "kind": "rare_term",
+                "value": "source"
+              },
+              {
+                "kind": "rare_term",
+                "value": "upper"
+              },
+              {
+                "kind": "rare_term",
+                "value": "composition"
+              },
+              {
+                "kind": "rare_term",
+                "value": "minimalistic"
+              },
+              {
+                "kind": "rare_term",
+                "value": "geometric"
+              },
+              {
+                "kind": "rare_term",
+                "value": "form"
+              },
+              {
+                "kind": "entity",
+                "value": "three"
+              },
+              {
+                "kind": "entity",
+                "value": "only 0.25 meters"
+              }
+            ]
+          },
+          "76": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.7272727272727273,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "elements"
+              },
+              {
+                "kind": "rare_term",
+                "value": "interest"
+              },
+              {
+                "kind": "rare_term",
+                "value": "carrying"
+              },
+              {
+                "kind": "rare_term",
+                "value": "backpacks"
+              }
+            ]
+          },
+          "77": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9285714285714286,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "rare_term",
+                "value": "stretching"
+              },
+              {
+                "kind": "rare_term",
+                "value": "flanked"
+              },
+              {
+                "kind": "rare_term",
+                "value": "greenery"
+              },
+              {
+                "kind": "rare_term",
+                "value": "buildings"
+              },
+              {
+                "kind": "rare_term",
+                "value": "series"
+              },
+              {
+                "kind": "rare_term",
+                "value": "large"
+              },
+              {
+                "kind": "rare_term",
+                "value": "resembling"
+              },
+              {
+                "kind": "rare_term",
+                "value": "foliage"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              },
+              {
+                "kind": "entity",
+                "value": "greenery"
+              },
+              {
+                "kind": "entity",
+                "value": "a sunny day"
+              }
+            ]
+          },
+          "78": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9583333333333334,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "dinner"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Mike"
+              },
+              {
+                "kind": "rare_term",
+                "value": "skating"
+              },
+              {
+                "kind": "rare_term",
+                "value": "painted"
+              },
+              {
+                "kind": "rare_term",
+                "value": "shades"
+              },
+              {
+                "kind": "rare_term",
+                "value": "pink"
+              },
+              {
+                "kind": "rare_term",
+                "value": "purple"
+              },
+              {
+                "kind": "rare_term",
+                "value": "creating"
+              },
+              {
+                "kind": "rare_term",
+                "value": "dramatic"
+              },
+              {
+                "kind": "rare_term",
+                "value": "beautiful"
+              },
+              {
+                "kind": "rare_term",
+                "value": "backdrop"
+              },
+              {
+                "kind": "rare_term",
+                "value": "few"
+              },
+              {
+                "kind": "rare_term",
+                "value": "lit"
+              },
+              {
+                "kind": "rare_term",
+                "value": "smoothly"
+              },
+              {
+                "kind": "rare_term",
+                "value": "large"
+              },
+              {
+                "kind": "rare_term",
+                "value": "adding"
+              },
+              {
+                "kind": "rare_term",
+                "value": "landscape"
+              },
+              {
+                "kind": "rare_term",
+                "value": "serene"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picturesque"
+              },
+              {
+                "kind": "rare_term",
+                "value": "capturing"
+              },
+              {
+                "kind": "rare_term",
+                "value": "beauty"
+              },
+              {
+                "kind": "entity",
+                "value": "Mike"
+              }
+            ]
+          },
+          "79": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9367088607594937,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Susan"
+              },
+              {
+                "kind": "rare_term",
+                "value": "strolling"
+              },
+              {
+                "kind": "rare_term",
+                "value": "bustling"
+              },
+              {
+                "kind": "rare_term",
+                "value": "flanked"
+              },
+              {
+                "kind": "rare_term",
+                "value": "tall"
+              },
+              {
+                "kind": "rare_term",
+                "value": "sleek"
+              },
+              {
+                "kind": "rare_term",
+                "value": "large"
+              },
+              {
+                "kind": "rare_term",
+                "value": "distinctive"
+              },
+              {
+                "kind": "rare_term",
+                "value": "mushroom"
+              },
+              {
+                "kind": "rare_term",
+                "value": "structure"
+              },
+              {
+                "kind": "rare_term",
+                "value": "atmosphere"
+              },
+              {
+                "kind": "entity",
+                "value": "Susan"
+              },
+              {
+                "kind": "entity",
+                "value": "a sunny day"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "edit": {
+      "subset": "traffic",
+      "retriever": "dense-Qwen3-Embedding-8B",
+      "k": 100,
+      "rewrite_mode": "guarded",
+      "rewrite_part": "whole",
+      "candidate": "3b_constrained",
+      "evaluation_method": "fixed_source_rankings",
+      "score_semantics": "strictly descending rank surrogates",
+      "by_category": {
+        "all": {
+          "ndcg_cut_10": 0.5696301373408978,
+          "recall_100": 0.9364583333333334,
+          "n_queries": 80
+        },
+        "traffic": {
+          "ndcg_cut_10": 0.5696301373408978,
+          "recall_100": 0.9364583333333334,
+          "n_queries": 80
+        }
+      },
+      "per_query": {
+        "0": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "1": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "2": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "3": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "4": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "5": {
+          "recall_100": 0.75,
+          "ndcg_cut_10": 0.592512031964586
+        },
+        "6": {
+          "recall_100": 0.75,
+          "ndcg_cut_10": 0.5543375550857161
+        },
+        "7": {
+          "recall_100": 0.75,
+          "ndcg_cut_10": 0.7365896932159578
+        },
+        "8": {
+          "recall_100": 0.8333333333333334,
+          "ndcg_cut_10": 0.892210845475489
+        },
+        "9": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.8067791927789942
+        },
+        "10": {
+          "recall_100": 0.8333333333333334,
+          "ndcg_cut_10": 0.8829374068620365
+        },
+        "11": {
+          "recall_100": 0.8333333333333334,
+          "ndcg_cut_10": 0.892210845475489
+        },
+        "12": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6131471927654584
+        },
+        "13": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "14": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "15": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "16": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "17": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "18": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "19": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "20": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "21": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "22": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "23": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "24": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "25": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "26": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "27": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6934264036172708
+        },
+        "28": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.31546487678572877
+        },
+        "29": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.3010299956639812
+        },
+        "30": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "31": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "32": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "33": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "34": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.43067655807339306
+        },
+        "35": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "36": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6861979535631136
+        },
+        "37": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.7286594176617927
+        },
+        "38": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "39": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.2890648263178879
+        },
+        "40": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "41": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.38685280723454163
+        },
+        "42": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "43": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5714285040141098
+        },
+        "44": {
+          "recall_100": 0.5,
+          "ndcg_cut_10": 0.38685280723454163
+        },
+        "45": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5802792108518124
+        },
+        "46": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "47": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "48": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "49": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "50": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "51": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "52": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "53": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "54": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "55": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "56": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.2890648263178879
+        },
+        "57": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.2890648263178879
+        },
+        "58": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "59": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.2890648263178879
+        },
+        "60": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "61": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.2960819109658652
+        },
+        "62": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "63": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "64": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "65": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "66": {
+          "recall_100": 0.6666666666666666,
+          "ndcg_cut_10": 0.14126697285982898
+        },
+        "67": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "68": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.3889580943680543
+        },
+        "69": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.46845052016107697
+        },
+        "70": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.8772153153380493
+        },
+        "71": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.43067655807339306
+        },
+        "72": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.38685280723454163
+        },
+        "73": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.21840743681816419
+        },
+        "74": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "75": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "76": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "77": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "78": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "79": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        }
+      },
+      "guardrail": {
+        "checks": "edit",
+        "n_queries": 80,
+        "rewrites_used": 0,
+        "missing_rewrite_fallbacks": 0,
+        "anchor_fallbacks": 0,
+        "edit_limit_fallbacks": 80,
+        "max_edit_ratio": 0.5,
+        "decisions": {
+          "0": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9473684210526315,
+            "missing_anchors": []
+          },
+          "1": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9183673469387755,
+            "missing_anchors": []
+          },
+          "2": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8333333333333334,
+            "missing_anchors": []
+          },
+          "3": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.6476190476190476,
+            "missing_anchors": []
+          },
+          "4": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8787878787878788,
+            "missing_anchors": []
+          },
+          "5": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8869565217391304,
+            "missing_anchors": []
+          },
+          "6": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.984375,
+            "missing_anchors": []
+          },
+          "7": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8541666666666666,
+            "missing_anchors": []
+          },
+          "8": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.6413043478260869,
+            "missing_anchors": []
+          },
+          "9": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8688524590163934,
+            "missing_anchors": []
+          },
+          "10": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8369565217391305,
+            "missing_anchors": []
+          },
+          "11": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9139784946236559,
+            "missing_anchors": []
+          },
+          "12": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.6153846153846154,
+            "missing_anchors": []
+          },
+          "13": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9157894736842105,
+            "missing_anchors": []
+          },
+          "14": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8524590163934426,
+            "missing_anchors": []
+          },
+          "15": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8666666666666667,
+            "missing_anchors": []
+          },
+          "16": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9176470588235294,
+            "missing_anchors": []
+          },
+          "17": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.7777777777777778,
+            "missing_anchors": []
+          },
+          "18": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8494623655913979,
+            "missing_anchors": []
+          },
+          "19": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.7156862745098039,
+            "missing_anchors": []
+          },
+          "20": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9010989010989011,
+            "missing_anchors": []
+          },
+          "21": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8961038961038961,
+            "missing_anchors": []
+          },
+          "22": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9081632653061225,
+            "missing_anchors": []
+          },
+          "23": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9010989010989011,
+            "missing_anchors": []
+          },
+          "24": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8969072164948454,
+            "missing_anchors": []
+          },
+          "25": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9156626506024096,
+            "missing_anchors": []
+          },
+          "26": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9473684210526315,
+            "missing_anchors": []
+          },
+          "27": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.926605504587156,
+            "missing_anchors": []
+          },
+          "28": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8666666666666667,
+            "missing_anchors": []
+          },
+          "29": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.826530612244898,
+            "missing_anchors": []
+          },
+          "30": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9347826086956522,
+            "missing_anchors": []
+          },
+          "31": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8651685393258427,
+            "missing_anchors": []
+          },
+          "32": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.967391304347826,
+            "missing_anchors": []
+          },
+          "33": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8452380952380952,
+            "missing_anchors": []
+          },
+          "34": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9230769230769231,
+            "missing_anchors": []
+          },
+          "35": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8787878787878788,
+            "missing_anchors": []
+          },
+          "36": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9247311827956989,
+            "missing_anchors": []
+          },
+          "37": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.95,
+            "missing_anchors": []
+          },
+          "38": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8181818181818182,
+            "missing_anchors": []
+          },
+          "39": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8846153846153846,
+            "missing_anchors": []
+          },
+          "40": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9315068493150684,
+            "missing_anchors": []
+          },
+          "41": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.7717391304347826,
+            "missing_anchors": []
+          },
+          "42": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8873239436619719,
+            "missing_anchors": []
+          },
+          "43": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9487179487179487,
+            "missing_anchors": []
+          },
+          "44": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.868421052631579,
+            "missing_anchors": []
+          },
+          "45": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8658536585365854,
+            "missing_anchors": []
+          },
+          "46": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9069767441860465,
+            "missing_anchors": []
+          },
+          "47": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.970873786407767,
+            "missing_anchors": []
+          },
+          "48": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9183673469387755,
+            "missing_anchors": []
+          },
+          "49": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.6111111111111112,
+            "missing_anchors": []
+          },
+          "50": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9767441860465116,
+            "missing_anchors": []
+          },
+          "51": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8645833333333334,
+            "missing_anchors": []
+          },
+          "52": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8488372093023255,
+            "missing_anchors": []
+          },
+          "53": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9761904761904762,
+            "missing_anchors": []
+          },
+          "54": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.865979381443299,
+            "missing_anchors": []
+          },
+          "55": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9866666666666667,
+            "missing_anchors": []
+          },
+          "56": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8987341772151899,
+            "missing_anchors": []
+          },
+          "57": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9565217391304348,
+            "missing_anchors": []
+          },
+          "58": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8941176470588236,
+            "missing_anchors": []
+          },
+          "59": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8867924528301887,
+            "missing_anchors": []
+          },
+          "60": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.875,
+            "missing_anchors": []
+          },
+          "61": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.896551724137931,
+            "missing_anchors": []
+          },
+          "62": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9054054054054054,
+            "missing_anchors": []
+          },
+          "63": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.5681818181818182,
+            "missing_anchors": []
+          },
+          "64": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9322033898305084,
+            "missing_anchors": []
+          },
+          "65": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8431372549019608,
+            "missing_anchors": []
+          },
+          "66": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9157894736842105,
+            "missing_anchors": []
+          },
+          "67": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9782608695652174,
+            "missing_anchors": []
+          },
+          "68": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8172043010752689,
+            "missing_anchors": []
+          },
+          "69": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.835820895522388,
+            "missing_anchors": []
+          },
+          "70": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8571428571428571,
+            "missing_anchors": []
+          },
+          "71": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9154929577464789,
+            "missing_anchors": []
+          },
+          "72": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8613861386138614,
+            "missing_anchors": []
+          },
+          "73": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.85,
+            "missing_anchors": []
+          },
+          "74": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8785046728971962,
+            "missing_anchors": []
+          },
+          "75": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8032786885245902,
+            "missing_anchors": []
+          },
+          "76": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.7272727272727273,
+            "missing_anchors": []
+          },
+          "77": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9285714285714286,
+            "missing_anchors": []
+          },
+          "78": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9583333333333334,
+            "missing_anchors": []
+          },
+          "79": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9367088607594937,
+            "missing_anchors": []
+          }
+        }
+      }
+    },
+    "both": {
+      "subset": "traffic",
+      "retriever": "dense-Qwen3-Embedding-8B",
+      "k": 100,
+      "rewrite_mode": "guarded",
+      "rewrite_part": "whole",
+      "candidate": "3b_constrained",
+      "evaluation_method": "fixed_source_rankings",
+      "score_semantics": "strictly descending rank surrogates",
+      "by_category": {
+        "all": {
+          "ndcg_cut_10": 0.5696301373408978,
+          "recall_100": 0.9364583333333334,
+          "n_queries": 80
+        },
+        "traffic": {
+          "ndcg_cut_10": 0.5696301373408978,
+          "recall_100": 0.9364583333333334,
+          "n_queries": 80
+        }
+      },
+      "per_query": {
+        "0": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "1": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "2": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "3": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "4": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "5": {
+          "recall_100": 0.75,
+          "ndcg_cut_10": 0.592512031964586
+        },
+        "6": {
+          "recall_100": 0.75,
+          "ndcg_cut_10": 0.5543375550857161
+        },
+        "7": {
+          "recall_100": 0.75,
+          "ndcg_cut_10": 0.7365896932159578
+        },
+        "8": {
+          "recall_100": 0.8333333333333334,
+          "ndcg_cut_10": 0.892210845475489
+        },
+        "9": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.8067791927789942
+        },
+        "10": {
+          "recall_100": 0.8333333333333334,
+          "ndcg_cut_10": 0.8829374068620365
+        },
+        "11": {
+          "recall_100": 0.8333333333333334,
+          "ndcg_cut_10": 0.892210845475489
+        },
+        "12": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6131471927654584
+        },
+        "13": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "14": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "15": {
+          "recall_100": 0.0,
+          "ndcg_cut_10": 0.0
+        },
+        "16": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "17": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "18": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "19": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "20": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "21": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "22": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "23": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "24": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "25": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "26": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "27": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6934264036172708
+        },
+        "28": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.31546487678572877
+        },
+        "29": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.3010299956639812
+        },
+        "30": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "31": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "32": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "33": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "34": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.43067655807339306
+        },
+        "35": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "36": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6861979535631136
+        },
+        "37": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.7286594176617927
+        },
+        "38": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "39": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.2890648263178879
+        },
+        "40": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "41": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.38685280723454163
+        },
+        "42": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "43": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5714285040141098
+        },
+        "44": {
+          "recall_100": 0.5,
+          "ndcg_cut_10": 0.38685280723454163
+        },
+        "45": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5802792108518124
+        },
+        "46": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "47": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "48": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "49": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "50": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "51": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "52": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "53": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "54": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "55": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "56": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.2890648263178879
+        },
+        "57": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.2890648263178879
+        },
+        "58": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "59": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.2890648263178879
+        },
+        "60": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.6309297535714575
+        },
+        "61": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.2960819109658652
+        },
+        "62": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "63": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "64": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        },
+        "65": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "66": {
+          "recall_100": 0.6666666666666666,
+          "ndcg_cut_10": 0.14126697285982898
+        },
+        "67": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "68": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.3889580943680543
+        },
+        "69": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.46845052016107697
+        },
+        "70": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.8772153153380493
+        },
+        "71": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.43067655807339306
+        },
+        "72": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.38685280723454163
+        },
+        "73": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.21840743681816419
+        },
+        "74": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "75": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "76": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "77": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.0
+        },
+        "78": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 1.0
+        },
+        "79": {
+          "recall_100": 1.0,
+          "ndcg_cut_10": 0.5
+        }
+      },
+      "guardrail": {
+        "checks": "both",
+        "n_queries": 80,
+        "rewrites_used": 0,
+        "missing_rewrite_fallbacks": 0,
+        "anchor_fallbacks": 54,
+        "edit_limit_fallbacks": 26,
+        "max_edit_ratio": 0.5,
+        "decisions": {
+          "0": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9473684210526315,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "rare_term",
+                "value": "company"
+              },
+              {
+                "kind": "rare_term",
+                "value": "city"
+              },
+              {
+                "kind": "rare_term",
+                "value": "load"
+              },
+              {
+                "kind": "rare_term",
+                "value": "barrels"
+              },
+              {
+                "kind": "rare_term",
+                "value": "stacked"
+              },
+              {
+                "kind": "rare_term",
+                "value": "equipped"
+              },
+              {
+                "kind": "rare_term",
+                "value": "reflective"
+              },
+              {
+                "kind": "rare_term",
+                "value": "tall"
+              },
+              {
+                "kind": "rare_term",
+                "value": "buildings"
+              },
+              {
+                "kind": "rare_term",
+                "value": "busy"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              }
+            ]
+          },
+          "1": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9183673469387755,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Mike"
+              },
+              {
+                "kind": "rare_term",
+                "value": "waiting"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "small"
+              },
+              {
+                "kind": "rare_term",
+                "value": "flatbed"
+              },
+              {
+                "kind": "rare_term",
+                "value": "barrels"
+              },
+              {
+                "kind": "rare_term",
+                "value": "tall"
+              },
+              {
+                "kind": "rare_term",
+                "value": "few"
+              },
+              {
+                "kind": "rare_term",
+                "value": "trees"
+              },
+              {
+                "kind": "rare_term",
+                "value": "business"
+              },
+              {
+                "kind": "rare_term",
+                "value": "district"
+              },
+              {
+                "kind": "rare_term",
+                "value": "commercial"
+              },
+              {
+                "kind": "rare_term",
+                "value": "presence"
+              },
+              {
+                "kind": "rare_term",
+                "value": "large"
+              },
+              {
+                "kind": "rare_term",
+                "value": "architectural"
+              },
+              {
+                "kind": "rare_term",
+                "value": "style"
+              },
+              {
+                "kind": "entity",
+                "value": "Mike"
+              },
+              {
+                "kind": "entity",
+                "value": "four"
+              }
+            ]
+          },
+          "2": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8333333333333334,
+            "missing_anchors": []
+          },
+          "3": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.6476190476190476,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              }
+            ]
+          },
+          "4": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8787878787878788,
+            "missing_anchors": []
+          },
+          "5": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8869565217391304,
+            "missing_anchors": []
+          },
+          "6": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.984375,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jack"
+              },
+              {
+                "kind": "rare_term",
+                "value": "man"
+              },
+              {
+                "kind": "rare_term",
+                "value": "studs"
+              },
+              {
+                "kind": "rare_term",
+                "value": "were"
+              },
+              {
+                "kind": "rare_term",
+                "value": "blinking"
+              },
+              {
+                "kind": "rare_term",
+                "value": "he"
+              },
+              {
+                "kind": "rare_term",
+                "value": "did"
+              },
+              {
+                "kind": "rare_term",
+                "value": "nighttime"
+              },
+              {
+                "kind": "rare_term",
+                "value": "city"
+              },
+              {
+                "kind": "rare_term",
+                "value": "individuals"
+              },
+              {
+                "kind": "rare_term",
+                "value": "equipped"
+              },
+              {
+                "kind": "rare_term",
+                "value": "tall"
+              },
+              {
+                "kind": "rare_term",
+                "value": "buildings"
+              },
+              {
+                "kind": "rare_term",
+                "value": "windows"
+              },
+              {
+                "kind": "rare_term",
+                "value": "atmosphere"
+              },
+              {
+                "kind": "rare_term",
+                "value": "calm"
+              },
+              {
+                "kind": "rare_term",
+                "value": "artificial"
+              },
+              {
+                "kind": "rare_term",
+                "value": "creating"
+              },
+              {
+                "kind": "rare_term",
+                "value": "serene"
+              },
+              {
+                "kind": "rare_term",
+                "value": "quiet"
+              },
+              {
+                "kind": "rare_term",
+                "value": "ambiance"
+              },
+              {
+                "kind": "entity",
+                "value": "Jack"
+              },
+              {
+                "kind": "entity",
+                "value": "Three"
+              }
+            ]
+          },
+          "7": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8541666666666666,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "woman"
+              }
+            ]
+          },
+          "8": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.6413043478260869,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "figure"
+              },
+              {
+                "kind": "rare_term",
+                "value": "waiting"
+              },
+              {
+                "kind": "rare_term",
+                "value": "friend"
+              }
+            ]
+          },
+          "9": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8688524590163934,
+            "missing_anchors": []
+          },
+          "10": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8369565217391305,
+            "missing_anchors": []
+          },
+          "11": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9139784946236559,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "rare_term",
+                "value": "spot"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "long"
+              },
+              {
+                "kind": "rare_term",
+                "value": "camera"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              }
+            ]
+          },
+          "12": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.6153846153846154,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              }
+            ]
+          },
+          "13": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9157894736842105,
+            "missing_anchors": []
+          },
+          "14": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8524590163934426,
+            "missing_anchors": []
+          },
+          "15": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8666666666666667,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "He"
+              }
+            ]
+          },
+          "16": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9176470588235294,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "windshield"
+              },
+              {
+                "kind": "rare_term",
+                "value": "woman"
+              },
+              {
+                "kind": "rare_term",
+                "value": "long"
+              },
+              {
+                "kind": "rare_term",
+                "value": "brown"
+              },
+              {
+                "kind": "rare_term",
+                "value": "hair"
+              },
+              {
+                "kind": "rare_term",
+                "value": "dark"
+              },
+              {
+                "kind": "rare_term",
+                "value": "nighttime"
+              },
+              {
+                "kind": "rare_term",
+                "value": "drove"
+              }
+            ]
+          },
+          "17": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.7777777777777778,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Troy"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Monday"
+              },
+              {
+                "kind": "rare_term",
+                "value": "creating"
+              },
+              {
+                "kind": "rare_term",
+                "value": "somewhat"
+              },
+              {
+                "kind": "entity",
+                "value": "Monday"
+              }
+            ]
+          },
+          "18": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8494623655913979,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              }
+            ]
+          },
+          "19": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.7156862745098039,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jack"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Tuesday"
+              },
+              {
+                "kind": "rare_term",
+                "value": "somewhat"
+              },
+              {
+                "kind": "entity",
+                "value": "Jack"
+              },
+              {
+                "kind": "entity",
+                "value": "Tuesday"
+              }
+            ]
+          },
+          "20": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9010989010989011,
+            "missing_anchors": [
+              {
+                "kind": "entity",
+                "value": "a very hot"
+              },
+              {
+                "kind": "entity",
+                "value": "two"
+              }
+            ]
+          },
+          "21": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8961038961038961,
+            "missing_anchors": []
+          },
+          "22": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9081632653061225,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jenny"
+              },
+              {
+                "kind": "rare_term",
+                "value": "tree"
+              },
+              {
+                "kind": "rare_term",
+                "value": "summer"
+              },
+              {
+                "kind": "rare_term",
+                "value": "waiting"
+              },
+              {
+                "kind": "rare_term",
+                "value": "silver"
+              },
+              {
+                "kind": "rare_term",
+                "value": "sedan"
+              },
+              {
+                "kind": "rare_term",
+                "value": "lush"
+              },
+              {
+                "kind": "rare_term",
+                "value": "trees"
+              },
+              {
+                "kind": "rare_term",
+                "value": "daytime"
+              },
+              {
+                "kind": "rare_term",
+                "value": "atmosphere"
+              },
+              {
+                "kind": "rare_term",
+                "value": "calm"
+              },
+              {
+                "kind": "rare_term",
+                "value": "immediate"
+              },
+              {
+                "kind": "rare_term",
+                "value": "vicinity"
+              },
+              {
+                "kind": "entity",
+                "value": "Jenny"
+              },
+              {
+                "kind": "entity",
+                "value": "summer day"
+              },
+              {
+                "kind": "entity",
+                "value": "daytime"
+              }
+            ]
+          },
+          "23": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9010989010989011,
+            "missing_anchors": []
+          },
+          "24": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8969072164948454,
+            "missing_anchors": []
+          },
+          "25": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9156626506024096,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Mike"
+              },
+              {
+                "kind": "rare_term",
+                "value": "viewer"
+              },
+              {
+                "kind": "rare_term",
+                "value": "few"
+              },
+              {
+                "kind": "rare_term",
+                "value": "trees"
+              },
+              {
+                "kind": "rare_term",
+                "value": "serene"
+              },
+              {
+                "kind": "entity",
+                "value": "Mike"
+              }
+            ]
+          },
+          "26": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9473684210526315,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Tom"
+              },
+              {
+                "kind": "rare_term",
+                "value": "silver"
+              },
+              {
+                "kind": "rare_term",
+                "value": "perspective"
+              },
+              {
+                "kind": "rare_term",
+                "value": "windshield"
+              },
+              {
+                "kind": "rare_term",
+                "value": "trees"
+              },
+              {
+                "kind": "entity",
+                "value": "Tom"
+              }
+            ]
+          },
+          "27": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.926605504587156,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Ginny"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "gauges"
+              },
+              {
+                "kind": "entity",
+                "value": "Ginny"
+              },
+              {
+                "kind": "entity",
+                "value": "two"
+              }
+            ]
+          },
+          "28": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8666666666666667,
+            "missing_anchors": []
+          },
+          "29": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.826530612244898,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jessica"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "outdoors"
+              },
+              {
+                "kind": "entity",
+                "value": "Jessica"
+              }
+            ]
+          },
+          "30": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9347826086956522,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "been"
+              },
+              {
+                "kind": "rare_term",
+                "value": "sitting"
+              },
+              {
+                "kind": "rare_term",
+                "value": "quite"
+              }
+            ]
+          },
+          "31": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8651685393258427,
+            "missing_anchors": []
+          },
+          "32": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.967391304347826,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "been"
+              },
+              {
+                "kind": "rare_term",
+                "value": "sitting"
+              },
+              {
+                "kind": "rare_term",
+                "value": "frame"
+              },
+              {
+                "kind": "rare_term",
+                "value": "few"
+              },
+              {
+                "kind": "rare_term",
+                "value": "photo"
+              },
+              {
+                "kind": "rare_term",
+                "value": "taken"
+              },
+              {
+                "kind": "rare_term",
+                "value": "adding"
+              },
+              {
+                "kind": "rare_term",
+                "value": "soft"
+              },
+              {
+                "kind": "rare_term",
+                "value": "diffused"
+              },
+              {
+                "kind": "entity",
+                "value": "the evening"
+              }
+            ]
+          },
+          "33": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8452380952380952,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "rare_term",
+                "value": "preparing"
+              },
+              {
+                "kind": "rare_term",
+                "value": "spans"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              }
+            ]
+          },
+          "34": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9230769230769231,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "kept"
+              },
+              {
+                "kind": "rare_term",
+                "value": "let"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "body"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picturesque"
+              }
+            ]
+          },
+          "35": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8787878787878788,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Mike"
+              },
+              {
+                "kind": "entity",
+                "value": "Mike"
+              }
+            ]
+          },
+          "36": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9247311827956989,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "firmly"
+              },
+              {
+                "kind": "rare_term",
+                "value": "moment"
+              },
+              {
+                "kind": "rare_term",
+                "value": "due"
+              },
+              {
+                "kind": "rare_term",
+                "value": "somewhat"
+              }
+            ]
+          },
+          "37": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.95,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "preparing"
+              },
+              {
+                "kind": "rare_term",
+                "value": "saw"
+              },
+              {
+                "kind": "rare_term",
+                "value": "viewer"
+              }
+            ]
+          },
+          "38": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8181818181818182,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Ginny"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "viewer"
+              },
+              {
+                "kind": "rare_term",
+                "value": "aligned"
+              },
+              {
+                "kind": "rare_term",
+                "value": "license"
+              },
+              {
+                "kind": "rare_term",
+                "value": "plate"
+              },
+              {
+                "kind": "rare_term",
+                "value": "painted"
+              },
+              {
+                "kind": "entity",
+                "value": "Ginny"
+              }
+            ]
+          },
+          "39": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8846153846153846,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Mike"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "entity",
+                "value": "Mike"
+              },
+              {
+                "kind": "entity",
+                "value": "60 km/h."
+              }
+            ]
+          },
+          "40": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9315068493150684,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Fred"
+              },
+              {
+                "kind": "rare_term",
+                "value": "still"
+              },
+              {
+                "kind": "entity",
+                "value": "Fred"
+              },
+              {
+                "kind": "entity",
+                "value": "60 km/h."
+              },
+              {
+                "kind": "entity",
+                "value": "the day"
+              }
+            ]
+          },
+          "41": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.7717391304347826,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "perspective"
+              },
+              {
+                "kind": "entity",
+                "value": "40 km/h."
+              },
+              {
+                "kind": "entity",
+                "value": "60 km/h."
+              }
+            ]
+          },
+          "42": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8873239436619719,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Troy"
+              },
+              {
+                "kind": "entity",
+                "value": "50 km/h."
+              }
+            ]
+          },
+          "43": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9487179487179487,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "rare_term",
+                "value": "notable"
+              },
+              {
+                "kind": "rare_term",
+                "value": "slower"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              }
+            ]
+          },
+          "44": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.868421052631579,
+            "missing_anchors": []
+          },
+          "45": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8658536585365854,
+            "missing_anchors": []
+          },
+          "46": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9069767441860465,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              }
+            ]
+          },
+          "47": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.970873786407767,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "owner"
+              },
+              {
+                "kind": "rare_term",
+                "value": "structure"
+              },
+              {
+                "kind": "rare_term",
+                "value": "columns"
+              },
+              {
+                "kind": "rare_term",
+                "value": "ceiling"
+              },
+              {
+                "kind": "rare_term",
+                "value": "beams"
+              },
+              {
+                "kind": "rare_term",
+                "value": "trees"
+              },
+              {
+                "kind": "rare_term",
+                "value": "HDB"
+              },
+              {
+                "kind": "rare_term",
+                "value": "public"
+              },
+              {
+                "kind": "rare_term",
+                "value": "commercial"
+              },
+              {
+                "kind": "entity",
+                "value": "HDB SEASON"
+              }
+            ]
+          },
+          "48": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9183673469387755,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "owner"
+              }
+            ]
+          },
+          "49": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.6111111111111112,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jack"
+              },
+              {
+                "kind": "entity",
+                "value": "Jack"
+              },
+              {
+                "kind": "entity",
+                "value": "a sunny day"
+              }
+            ]
+          },
+          "50": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9767441860465116,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "10"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Monday"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "rare_term",
+                "value": "silver"
+              },
+              {
+                "kind": "rare_term",
+                "value": "metal"
+              },
+              {
+                "kind": "rare_term",
+                "value": "pole"
+              },
+              {
+                "kind": "rare_term",
+                "value": "tall"
+              },
+              {
+                "kind": "rare_term",
+                "value": "buildings"
+              },
+              {
+                "kind": "rare_term",
+                "value": "floors"
+              },
+              {
+                "kind": "rare_term",
+                "value": "trees"
+              },
+              {
+                "kind": "rare_term",
+                "value": "median"
+              },
+              {
+                "kind": "entity",
+                "value": "10 p.m."
+              },
+              {
+                "kind": "entity",
+                "value": "Monday"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              },
+              {
+                "kind": "numeric",
+                "value": "10"
+              }
+            ]
+          },
+          "51": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8645833333333334,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "guidance"
+              },
+              {
+                "kind": "entity",
+                "value": "three"
+              }
+            ]
+          },
+          "52": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8488372093023255,
+            "missing_anchors": []
+          },
+          "53": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9761904761904762,
+            "missing_anchors": []
+          },
+          "54": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.865979381443299,
+            "missing_anchors": []
+          },
+          "55": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9866666666666667,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "rare_term",
+                "value": "city"
+              },
+              {
+                "kind": "rare_term",
+                "value": "camera"
+              },
+              {
+                "kind": "rare_term",
+                "value": "row"
+              },
+              {
+                "kind": "rare_term",
+                "value": "buildings"
+              },
+              {
+                "kind": "rare_term",
+                "value": "balconies"
+              },
+              {
+                "kind": "rare_term",
+                "value": "atmosphere"
+              },
+              {
+                "kind": "rare_term",
+                "value": "quiet"
+              },
+              {
+                "kind": "rare_term",
+                "value": "calm"
+              },
+              {
+                "kind": "rare_term",
+                "value": "overcast"
+              },
+              {
+                "kind": "rare_term",
+                "value": "might"
+              },
+              {
+                "kind": "rare_term",
+                "value": "cloudy"
+              },
+              {
+                "kind": "rare_term",
+                "value": "day"
+              },
+              {
+                "kind": "rare_term",
+                "value": "wait"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              }
+            ]
+          },
+          "56": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8987341772151899,
+            "missing_anchors": []
+          },
+          "57": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9565217391304348,
+            "missing_anchors": []
+          },
+          "58": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8941176470588236,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Alice"
+              },
+              {
+                "kind": "rare_term",
+                "value": "empty"
+              },
+              {
+                "kind": "entity",
+                "value": "Alice"
+              }
+            ]
+          },
+          "59": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8867924528301887,
+            "missing_anchors": []
+          },
+          "60": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.875,
+            "missing_anchors": []
+          },
+          "61": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.896551724137931,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "group"
+              },
+              {
+                "kind": "rare_term",
+                "value": "sitting"
+              },
+              {
+                "kind": "rare_term",
+                "value": "back"
+              },
+              {
+                "kind": "rare_term",
+                "value": "truck"
+              },
+              {
+                "kind": "entity",
+                "value": "the \"Singapore Construction"
+              },
+              {
+                "kind": "entity",
+                "value": "66 km/h."
+              }
+            ]
+          },
+          "62": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9054054054054054,
+            "missing_anchors": [
+              {
+                "kind": "entity",
+                "value": "89 km/h."
+              }
+            ]
+          },
+          "63": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.5681818181818182,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "prominently"
+              },
+              {
+                "kind": "entity",
+                "value": "60 km/h."
+              }
+            ]
+          },
+          "64": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.9322033898305084,
+            "missing_anchors": []
+          },
+          "65": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8431372549019608,
+            "missing_anchors": []
+          },
+          "66": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9157894736842105,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Mike"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picture"
+              },
+              {
+                "kind": "rare_term",
+                "value": "group"
+              },
+              {
+                "kind": "rare_term",
+                "value": "people"
+              },
+              {
+                "kind": "rare_term",
+                "value": "sitting"
+              },
+              {
+                "kind": "rare_term",
+                "value": "back"
+              },
+              {
+                "kind": "rare_term",
+                "value": "small"
+              },
+              {
+                "kind": "rare_term",
+                "value": "truck"
+              },
+              {
+                "kind": "rare_term",
+                "value": "carrying"
+              },
+              {
+                "kind": "rare_term",
+                "value": "load"
+              },
+              {
+                "kind": "rare_term",
+                "value": "workers"
+              },
+              {
+                "kind": "rare_term",
+                "value": "passengers"
+              },
+              {
+                "kind": "rare_term",
+                "value": "large"
+              },
+              {
+                "kind": "rare_term",
+                "value": "building"
+              },
+              {
+                "kind": "rare_term",
+                "value": "floors"
+              },
+              {
+                "kind": "rare_term",
+                "value": "entrance"
+              },
+              {
+                "kind": "rare_term",
+                "value": "city"
+              },
+              {
+                "kind": "rare_term",
+                "value": "town"
+              },
+              {
+                "kind": "entity",
+                "value": "Mike"
+              }
+            ]
+          },
+          "67": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9782608695652174,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Fred"
+              },
+              {
+                "kind": "rare_term",
+                "value": "lorry"
+              },
+              {
+                "kind": "rare_term",
+                "value": "garage"
+              },
+              {
+                "kind": "rare_term",
+                "value": "entrance"
+              },
+              {
+                "kind": "rare_term",
+                "value": "word"
+              },
+              {
+                "kind": "rare_term",
+                "value": "story"
+              },
+              {
+                "kind": "rare_term",
+                "value": "building"
+              },
+              {
+                "kind": "rare_term",
+                "value": "structure"
+              },
+              {
+                "kind": "rare_term",
+                "value": "empty"
+              },
+              {
+                "kind": "rare_term",
+                "value": "atmosphere"
+              },
+              {
+                "kind": "rare_term",
+                "value": "quiet"
+              }
+            ]
+          },
+          "68": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8172043010752689,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "dressed"
+              },
+              {
+                "kind": "rare_term",
+                "value": "somewhat"
+              },
+              {
+                "kind": "rare_term",
+                "value": "relaxed"
+              }
+            ]
+          },
+          "69": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.835820895522388,
+            "missing_anchors": []
+          },
+          "70": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8571428571428571,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "tall"
+              },
+              {
+                "kind": "rare_term",
+                "value": "buildings"
+              },
+              {
+                "kind": "rare_term",
+                "value": "casual"
+              },
+              {
+                "kind": "rare_term",
+                "value": "clothing"
+              },
+              {
+                "kind": "rare_term",
+                "value": "atmosphere"
+              },
+              {
+                "kind": "rare_term",
+                "value": "day"
+              },
+              {
+                "kind": "rare_term",
+                "value": "city"
+              },
+              {
+                "kind": "entity",
+                "value": "Upp Bt Timah Rd"
+              }
+            ]
+          },
+          "71": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9154929577464789,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Lily"
+              }
+            ]
+          },
+          "72": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.8613861386138614,
+            "missing_anchors": []
+          },
+          "73": {
+            "source": "original",
+            "reason": "edit_limit",
+            "edit_ratio": 0.85,
+            "missing_anchors": []
+          },
+          "74": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8785046728971962,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Susan"
+              },
+              {
+                "kind": "entity",
+                "value": "Susan"
+              }
+            ]
+          },
+          "75": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.8032786885245902,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "dimensional"
+              },
+              {
+                "kind": "rare_term",
+                "value": "material"
+              },
+              {
+                "kind": "rare_term",
+                "value": "solid"
+              },
+              {
+                "kind": "rare_term",
+                "value": "neutral"
+              },
+              {
+                "kind": "rare_term",
+                "value": "gray"
+              },
+              {
+                "kind": "rare_term",
+                "value": "highlight"
+              },
+              {
+                "kind": "rare_term",
+                "value": "source"
+              },
+              {
+                "kind": "rare_term",
+                "value": "upper"
+              },
+              {
+                "kind": "rare_term",
+                "value": "composition"
+              },
+              {
+                "kind": "rare_term",
+                "value": "minimalistic"
+              },
+              {
+                "kind": "rare_term",
+                "value": "geometric"
+              },
+              {
+                "kind": "rare_term",
+                "value": "form"
+              },
+              {
+                "kind": "entity",
+                "value": "three"
+              },
+              {
+                "kind": "entity",
+                "value": "only 0.25 meters"
+              }
+            ]
+          },
+          "76": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.7272727272727273,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "elements"
+              },
+              {
+                "kind": "rare_term",
+                "value": "interest"
+              },
+              {
+                "kind": "rare_term",
+                "value": "carrying"
+              },
+              {
+                "kind": "rare_term",
+                "value": "backpacks"
+              }
+            ]
+          },
+          "77": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9285714285714286,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Jane"
+              },
+              {
+                "kind": "rare_term",
+                "value": "stretching"
+              },
+              {
+                "kind": "rare_term",
+                "value": "flanked"
+              },
+              {
+                "kind": "rare_term",
+                "value": "greenery"
+              },
+              {
+                "kind": "rare_term",
+                "value": "buildings"
+              },
+              {
+                "kind": "rare_term",
+                "value": "series"
+              },
+              {
+                "kind": "rare_term",
+                "value": "large"
+              },
+              {
+                "kind": "rare_term",
+                "value": "resembling"
+              },
+              {
+                "kind": "rare_term",
+                "value": "foliage"
+              },
+              {
+                "kind": "entity",
+                "value": "Jane"
+              },
+              {
+                "kind": "entity",
+                "value": "greenery"
+              },
+              {
+                "kind": "entity",
+                "value": "a sunny day"
+              }
+            ]
+          },
+          "78": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9583333333333334,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "dinner"
+              },
+              {
+                "kind": "rare_term",
+                "value": "Mike"
+              },
+              {
+                "kind": "rare_term",
+                "value": "skating"
+              },
+              {
+                "kind": "rare_term",
+                "value": "painted"
+              },
+              {
+                "kind": "rare_term",
+                "value": "shades"
+              },
+              {
+                "kind": "rare_term",
+                "value": "pink"
+              },
+              {
+                "kind": "rare_term",
+                "value": "purple"
+              },
+              {
+                "kind": "rare_term",
+                "value": "creating"
+              },
+              {
+                "kind": "rare_term",
+                "value": "dramatic"
+              },
+              {
+                "kind": "rare_term",
+                "value": "beautiful"
+              },
+              {
+                "kind": "rare_term",
+                "value": "backdrop"
+              },
+              {
+                "kind": "rare_term",
+                "value": "few"
+              },
+              {
+                "kind": "rare_term",
+                "value": "lit"
+              },
+              {
+                "kind": "rare_term",
+                "value": "smoothly"
+              },
+              {
+                "kind": "rare_term",
+                "value": "large"
+              },
+              {
+                "kind": "rare_term",
+                "value": "adding"
+              },
+              {
+                "kind": "rare_term",
+                "value": "landscape"
+              },
+              {
+                "kind": "rare_term",
+                "value": "serene"
+              },
+              {
+                "kind": "rare_term",
+                "value": "picturesque"
+              },
+              {
+                "kind": "rare_term",
+                "value": "capturing"
+              },
+              {
+                "kind": "rare_term",
+                "value": "beauty"
+              },
+              {
+                "kind": "entity",
+                "value": "Mike"
+              }
+            ]
+          },
+          "79": {
+            "source": "original",
+            "reason": "missing_anchor",
+            "edit_ratio": 0.9367088607594937,
+            "missing_anchors": [
+              {
+                "kind": "rare_term",
+                "value": "Susan"
+              },
+              {
+                "kind": "rare_term",
+                "value": "strolling"
+              },
+              {
+                "kind": "rare_term",
+                "value": "bustling"
+              },
+              {
+                "kind": "rare_term",
+                "value": "flanked"
+              },
+              {
+                "kind": "rare_term",
+                "value": "tall"
+              },
+              {
+                "kind": "rare_term",
+                "value": "sleek"
+              },
+              {
+                "kind": "rare_term",
+                "value": "large"
+              },
+              {
+                "kind": "rare_term",
+                "value": "distinctive"
+              },
+              {
+                "kind": "rare_term",
+                "value": "mushroom"
+              },
+              {
+                "kind": "rare_term",
+                "value": "structure"
+              },
+              {
+                "kind": "rare_term",
+                "value": "atmosphere"
+              },
+              {
+                "kind": "entity",
+                "value": "Susan"
+              },
+              {
+                "kind": "entity",
+                "value": "a sunny day"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

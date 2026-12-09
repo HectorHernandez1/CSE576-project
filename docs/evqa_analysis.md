@@ -1,7 +1,7 @@
 # Why training on E-VQA made MRMR knowledge worse (runs 11, 20, 21; Nov 5, 2026)
 
 The run log is in [grpo_runs.md](grpo_runs.md) ("Runs 11, 20 and 21"); the training set in
-[training_set.md](training_set.md) ("E-VQA training set"); the plan that motivated it in `review/suggestion.md`.
+[training_set.md](training_set.md) ("E-VQA training set").
 This page is the analysis: what changed, how sure we are, and why.
 
 Every number below comes from
@@ -188,8 +188,6 @@ E-VQA the reference document *is* the answer's context.
 | drop "(3) Draft an answer." (ablation 5.1) | does the prompt drive the collapse? | less collapse on E-VQA | config only, 2 runs |
 | rank reward over hard negatives (ablation 3.1) | does a reward with competitors stop paying vague answers? | short generic answers rank badly and get no reward | reward code + offline check, 2 runs |
 | InfoSeek | — | same construction (questions from entity facts), same failure: **not worth building** | — |
-
-Ablation numbers refer to `review/ablations.md`.
 
 ## 9. Append mode: the same rewrites with the original question kept (Nov 5–6, 2026)
 

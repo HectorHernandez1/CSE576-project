@@ -2,6 +2,13 @@
 
 CSE 576 (Fall 2026), Project 11, Team 2. Mentor: Sandipan De.
 
+> © 2026 Siddharth Jain, Haamid Juvale, Priyanshu Patra, Hector Hernandez, Venkata Sai Ganesh Manda\
+> Developed as a course project for **CSE 576: Topics in NLP, Fall 2026**, at **Arizona State University**.\
+> Course instructor: **Dr. Vivek Gupta**.
+
+Released under the [MIT License](LICENSE), which covers our code, configs, docs and results only; the third-party
+models, datasets and libraries keep their own licenses (see "License and notices" at the end).
+
 Two-stage pipeline: **stage 1** a small vision-language model rewrites an image+text query into a reasoned
 search query (trained with GRPO, our contribution); **stage 2** an off-the-shelf retriever searches a
 captioned document index. Evaluated on [MRMR](https://huggingface.co/MRMRbenchmark).
@@ -58,7 +65,62 @@ This file holds the pipeline, the commands and the headline numbers. The rest li
 - [`docs/evqa_tuning.md`](docs/evqa_tuning.md): handover for tuning the GRPO settings (tuned on StackExchange) for
   E-VQA: data access, each setting and what to try, order of experiments.
 - [`Research_papers/`](Research_papers/README.md): the papers we build on, with links, one line each on how they relate, and the PDFs.
+- [`docs/development.md`](docs/development.md): code layout, architecture, commands and the team's working rules.
+- [`scripts/demo/`](scripts/demo/README.md): the live demo from the M3 video (trained 7B rewriter, then
+  Qwen3-Embedding-4B dense retrieval, one MRMR question at a time).
 - `reports/`: dated progress reports and the mentor brief. `STATUS.md`: what has run and what is running.
+
+## Reproducing the main results
+
+**Dependencies.** Linux, Python 3.12, [uv](https://docs.astral.sh/uv/), one NVIDIA GPU with 32 GB (every result except
+the full-weight runs was produced on an RTX 5090; the full-weight 3B runs used one A100 80 GB on ASU Sol, the 7B two).
+`uv sync` installs the pipeline (vLLM, Transformers, FAISS, bm25s, pytrec_eval), `uv sync --extra train` adds TRL, PEFT
+and DeepSpeed for training; exact versions are pinned in `uv.lock` and the ones that worked are listed under "Setup".
+`uv run pytest` checks the install. Model weights are downloaded from Hugging Face on first use; all paths are set in
+`configs/index.yaml` (`paths:`) relative to the repo root, and `data/`, `artifacts/` and `runs/` are not in git.
+
+**Data.**
+
+- MRMR (evaluation): `scripts/index/01_download_mrmr.py` reads the benchmark's Hugging Face parquet files into
+  `data/mrmr/<subset>/`. The `knowledge` subset is ~31 GB of images and needs `--approve-large`.
+- StackExchange (GRPO training set): `scripts/train/01_build_stackexchange.py` filters
+  `HuggingFaceH4/stack-exchange-preferences` to questions with images and an accepted answer and downloads the images
+  (70,548 train / 3,726 dev questions, 13 GB; see "Training set" below and [`docs/training_set.md`](docs/training_set.md)).
+- E-VQA (second training set, runs 20 to 35): `scripts/train/03_build_evqa.py`, see
+  [`docs/evqa_tuning.md`](docs/evqa_tuning.md).
+
+**Steps**, in order (each step is resumable; run long ones through `scripts/launch.sh <name> <command>`):
+
+```bash
+S="knowledge theorem negation design traffic"; E8=Qwen/Qwen3-Embedding-8B
+# 1. Index and the no-rewrite rows ("Results: stage 2 only")
+uv run python scripts/index/01_download_mrmr.py --subset $S --approve-large
+uv run python scripts/index/02_caption_images.py --subset $S                  # Qwen2-VL-2B captions
+uv run python scripts/index/03_embed_corpus.py --subset $S --embedder $E8 --batch-size 4
+uv run python scripts/index/04_build_index.py --subset $S --embedder $E8       # FAISS + BM25
+uv run python scripts/eval/eval_stage2.py --subset $S --embedder $E8 --batch-size 4
+# 2. Prompted rewriter baselines (untrained 3B and 7B), replace and append mode
+uv run python scripts/rewrite/01_prompted_vlm.py --model Qwen/Qwen2.5-VL-3B-Instruct --subset $S
+uv run python scripts/eval/eval_stage2.py --rewrites results/rewrites/Qwen2.5-VL-3B-Instruct \
+    --rewrite-mode replace append --embedder $E8 --batch-size 4
+# 3. Training set and GRPO (run 3, desktop LoRA; run 6, full weights on Sol)
+uv run python scripts/train/01_build_stackexchange.py
+uv run python scripts/grpo/01_caption_train_images.py
+uv run python scripts/grpo/02_train.py --run-name 3b_len --set grpo.beta=0.008 grpo.max_steps=300
+sbatch scripts/grpo/sol_train.sbatch --run-name 3b_full \
+    --set reward.length_penalty=0 grpo.mask_truncated_completions=true          # run 6 as it trained on Oct 25, 2026
+# 4. Score a trained policy on MRMR, report, tables and paired bootstrap CIs
+scripts/grpo/03_eval_policy.sh 3b_len
+uv run python scripts/grpo/04_report_run.py 3b_len --examples 4
+uv run python scripts/eval/write_status.py
+uv run python scripts/eval/compare_runs.py --base results/rewrites/Qwen2.5-VL-3B-Instruct --treat 3b_len --mode replace
+```
+
+Every later run is a `--set` variant of `configs/grpo.yaml`, `configs/grpo_sol.yaml` or a `configs/grpo_sol_7b*.yaml`
+file; the command of each one is in the Queue table of [`docs/grpo_runs.md`](docs/grpo_runs.md), and the 7B runs use
+`scripts/grpo/sol_7b.sh` ([`docs/sol.md`](docs/sol.md)). Expect seed-to-seed variance: run 3's recipe scored 67.1 on
+knowledge, and 62.4 and 63.5 when replayed (runs 16 and 17); run 6 scored 67.7 and its second seed 67.5 (run 11). The
+noise floor we use is 1 point on knowledge, theorem and negation and 4 on design and traffic.
 
 ## Layout
 
@@ -220,6 +282,7 @@ nDCG@10 / Recall@100 (x100). Same index as above (captions from Qwen2-VL-2B-Inst
 |---|---:|---:|---:|---:|---:|
 | original query (no rewrite) | 63.6 / 91.8 | 48.2 / 83.4 | 11.1 / 53.5 | 71.7 / 100.0 | 57.0 / 93.6 |
 | Qwen2.5-VL-3B (replace) | 64.4 / 90.5 | 49.8 / 84.4 | 5.3 / 37.0 | 15.2 / 90.9 | 50.1 / 86.0 |
+| Qwen2.5-VL-7B (replace) | 69.6 / 94.4 | 51.4 / 85.3 | 9.4 / 49.0 | 55.2 / 100.0 | 54.4 / 92.0 |
 | GRPO 3b_len (replace) | 67.1 / 93.2 | 49.4 / 84.7 | 9.8 / 50.5 | 57.3 / 96.6 | 53.3 / 88.1 |
 | GRPO 3b_full (replace) | 67.7 / 92.7 | 48.5 / 85.1 | 7.0 / 44.0 | 41.5 / 93.2 | 48.7 / 89.4 |
 | GRPO 3b_full_len (replace) | 65.2 / 92.0 | 47.6 / 82.6 | 9.6 / 43.0 | 44.6 / 93.2 | 48.7 / 87.7 |
@@ -390,6 +453,17 @@ append score, 68.5 under the 8B, which no trained run has beaten outside the pai
 | 31 `3b_full_evqa_titlesec_b04_s600_seed1` (Sol, scored on the 5090) | run 29 continued the same way (seed 1) | +0.018 (E-VQA dev, append scale) | 62.6 | 34.9 |
 | 32 `3b_full_evqa_floor_b04` (Sol, scored on the 5090) | run 28's recipe with a floor on rollout length in the reward (0.03 charged to rollouts under 60 tokens, linearly) | -0.010 (E-VQA dev, append scale, penalty included) | 61.9 | 16.4 |
 | 33 `3b_full_evqa_floor_b04_seed1` (Sol, scored on the 5090) | run 32 with seed 1 | -0.007 (E-VQA dev, append scale, penalty included) | 64.5 | 17.8 |
+| 34 `3b_full_mix_titlesec_b04` (Sol, scored on the 5090, branch `mixed-data`) | runs 28 and 29's recipe on StackExchange and E-VQA mixed half and half (7,000 questions of each, each set with its own reward target) | -0.003 (128 + 128 dev questions of the two sets, append scale) | 63.4 | 30.3 |
+| 35 `3b_full_mix_titlesec_b04_seed1` (Sol, scored on the 5090, branch `mixed-data`) | run 34 with seed 1 | -0.004 (128 + 128 dev questions of the two sets, append scale) | 64.6 | 28.2 |
+| untrained 7B (scored under the 8B on Nov 23, 2026) | the prompted baseline with Qwen2.5-VL-7B | | 69.6 | 55.2 |
+| 14 `7b_full_mix_titlesec_b04` (Sol, two A100s, scored on the 5090, branch `7b-hector`) | runs 34 and 35's recipe and data with the 7B as the policy, every weight trained; inside the CI of the untrained 7B on every subset | -0.015 (128 + 128 dev questions of the two sets, append scale) | 68.5 | 56.1 |
+| 36 `7b_full_mix_titlesec_b04_seed1` (Sol, two A100s, scored on the 5090, branch `7b-hector`) | run 14 with seed 1 | -0.014 (128 + 128 dev questions of the two sets, append scale) | 70.4 | 55.9 |
+| 37 `7b_full_lr3e-6_s600` (Sol, two A100s, scored on the 5090, branch `7b-hector`) | the 7B, every weight, with four changes in one run: learning rate 3e-6, capped rollouts unmasked, run 6's data and reward (StackExchange, rewrite-scored, KL 0.008), 600 steps; KL reached 0.1, knowledge inside the CI of the untrained 7B, theorem +1.7 in append mode | -0.036 (256 StackExchange dev questions, rewrite scale) | 70.3 | 55.7 |
+| 38 `7b_full_lr3e-6_s600_seed1` (Sol, two A100s, scored on the 5090, branch `7b-hector`) | run 37 with seed 1; traffic below the untrained 7B outside the CI in both modes | -0.042 (256 StackExchange dev questions, rewrite scale) | 68.9 | 49.4 |
+| 41 `7b_full_se_len300` (Sol, two A100s, scored on the 5090, branch `7b-hector`) | runs 37 and 38's recipe for 300 steps with a length penalty of up to 0.05 on the tokens past 300; the MRMR rewrites got shorter (knowledge median 289 tokens against the untrained 7B's 352), knowledge below the untrained 7B outside the CI in append mode (69.4 against 70.9), theorem +1.6 in append mode | -0.082 (256 StackExchange dev questions, rewrite scale, penalty included) | 68.4 | 48.2 |
+| 42 `7b_full_se_len300_seed1` (Sol, two A100s, scored on the 5090, branch `7b-hector`) | run 41 with seed 1; knowledge inside the CI of the untrained 7B in both modes, theorem +2.4 in append mode | -0.070 (256 StackExchange dev questions, rewrite scale, penalty included) | 70.4 | 53.4 |
+| 39 `7b_full_se_cap1024` (Sol, two A100s, Siddharth, scored on the 5090, branch `7b-siddharth`) | runs 37 and 38's recipe for 300 steps with the rollout cap raised from 500 to 1,024 tokens (6% to 14% of the rollouts cut instead of 64% to 82%); knowledge inside the CI of the untrained 7B in both modes, design +6.9 in append mode outside the CI under the 8B (not under the 4B), the theorem gain of runs 37, 38, 41 and 42 gone | -0.040 (256 StackExchange dev questions, rewrite scale) | 70.2 | 58.8 |
+| 40 `7b_full_se_cap1024_seed1` (Sol, two A100s, Siddharth, scored on the 5090, branch `7b-siddharth`) | run 39 with seed 1; knowledge inside the CI of the untrained 7B in both modes, design +8.5 replace / +8.3 append outside the CI under the 8B (not under the 4B) | -0.046 (256 StackExchange dev questions, rewrite scale) | 68.8 | 63.7 |
 | no rewrite | original query plus captions | | 63.4 | 71.3 |
 
 Dev reward is the embedding gain at the last evaluation; knowledge and design are MRMR nDCG@10 (x100) under the 8B
@@ -432,3 +506,21 @@ sbatch scripts/grpo/sol_eval.sbatch 3b_full                            # MRMR ev
   showed that keeping the question recovers most of a replace-mode loss and that no trained run beats the untrained
   3B in append mode (68.5 knowledge). The headline tables stay replace, the paper's setting; a training run is called
   better only if it wins in both. Pre-Nov 7 append numbers: `docs/append_mode.md`.
+
+## License and notices
+
+The course notice and copyright holders are at the top of this file. The code, configs, docs and our own results in this repository are released under the [MIT License](LICENSE).
+The license covers only our work. It does not cover the third-party models, datasets and libraries below, which keep
+their own licenses. None of their weights or data files are stored here: the scripts download them from their
+sources, except for the short excerpts noted below.
+
+| third party | how we use it | license |
+|---|---|---|
+| [MRMR](https://huggingface.co/MRMRbenchmark) (Zhang et al., ICLR 2026) | evaluation benchmark; example queries and one image (`proposal/latex/figures/negation_333745.jpg`) appear in our results and proposal | MIT |
+| [StackExchange preferences](https://huggingface.co/datasets/HuggingFaceH4/stack-exchange-preferences) (StackExchange data dump) | GRPO training questions and accepted answers; short excerpts appear in `results/**/examples.jsonl` | CC BY-SA 4.0 (attribution to the original StackExchange authors) |
+| [M2KR / Encyclopedic-VQA](https://huggingface.co/datasets/BByrneLab/multi_task_multi_modal_knowledge_retrieval_benchmark_M2KR) (Lin et al., 2024) | second training set (E-VQA) | MIT (M2KR); images from [BByrneLab/M2KR_Images](https://huggingface.co/datasets/BByrneLab/M2KR_Images) under their sources' terms |
+| [Qwen2.5-VL-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct) | stage-1 rewriter policy | [Qwen Research License](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct/blob/main/LICENSE) (non-commercial research use); policies fine-tuned from it are under the same terms |
+| [Qwen2.5-VL-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct), [Qwen2-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen2-VL-2B-Instruct) | larger policy; image captioner | Apache-2.0 |
+| [Qwen3-Embedding 0.6B / 4B / 8B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) | reward embedder and stage-2 retrievers | Apache-2.0 |
+| Libraries in `pyproject.toml` (vLLM, Transformers, TRL, PEFT, DeepSpeed, sentence-transformers, FAISS, bm25s, pytrec_eval, ...) | installed as dependencies, not vendored | each package's own license |
+
