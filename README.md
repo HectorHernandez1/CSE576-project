@@ -72,6 +72,9 @@ This file holds the pipeline, the commands and the headline numbers. The rest li
 - [`docs/development.md`](docs/development.md): code layout, architecture, commands and the team's working rules.
 - [`scripts/demo/`](scripts/demo/README.md): the live demo from the M3 video (trained 7B rewriter, then
   Qwen3-Embedding-4B dense retrieval, one MRMR question at a time).
+- [`docs/paper_findings_experiment_A.md`](docs/paper_findings_experiment_A.md): experiment A (runs 39 and 40, rollout
+  cap raised to 1,024 tokens) written up for the final report. `figures/`: its chart against the untrained 7B and two
+  screenshots of the live demo.
 - `reports/`: dated progress reports and the mentor brief. `STATUS.md`: what has run and what is running.
 
 ## Reproducing the main results
